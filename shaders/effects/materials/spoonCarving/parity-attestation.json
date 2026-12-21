@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/spoonCarving",
-  "sourceHash": "e27907ed631694b15b2d1f51ee55d4aff4c3d6aed013b728042ec5d34a19508e",
+  "sourceHash": "d5c6f2f548818f4d3513cea55179d9e3c092d752b9f8722ae883306e3e80aa40",
   "caseHash": "1d065f9b56b5342759fe70fecfdaacbfe8d439831561f10e8c4192314d076faa",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3419
+      "uniqueColors": 2630
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3419
+      "uniqueColors": 2630
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

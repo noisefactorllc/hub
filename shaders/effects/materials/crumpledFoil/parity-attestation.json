@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/crumpledFoil",
-  "sourceHash": "bb797da8d14555ea0163ee735f0fb5d10ad3d50e98cba54422d70a3febf3f11f",
+  "sourceHash": "d796a291458133c3a83f0a0da518cf5778863b8fc3abe5a655c5dd32ccd18de8",
   "caseHash": "45b4efc4e1cbd0474bbbe134315d0cea2dc72d723b4a5b3377f7e9f16016dbaa",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3893
+      "uniqueColors": 1472
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3893
+      "uniqueColors": 1472
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/iridescentShards",
-  "sourceHash": "51447249cd08b65d1f84cca12eb03f36c832216026f974de220d4b26392ae790",
+  "sourceHash": "d4b7d47999bd23ec8b5753ac052646950367dec7132f8d2645e8842d8a0de822",
   "caseHash": "016f739bfad80c2e63862521f71f9e7968f02ba5c69e2dfaac50e11f8346e055",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4066
+      "uniqueColors": 3753
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4066
+      "uniqueColors": 3753
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/opalFault",
-  "sourceHash": "d66029de6b6408a06833875ad600413d68a94ccb10dd6a3358a65b7f36040a13",
+  "sourceHash": "5501d17e68a6df44d90a082e00f43dc497b1fc09f8636512782dba83d4e63c75",
   "caseHash": "a8ad926684ee6fc04434b4935d7f26ec372e54c1dc96a45e5778abb24c1955d4",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4070
+      "uniqueColors": 3739
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4070
+      "uniqueColors": 3739
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

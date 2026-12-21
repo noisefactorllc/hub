@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/brassVents",
-  "sourceHash": "f34fca3a2745252e24549ab77fbd2ae62548c274dc85cb92ef491d5c9dd9ce00",
+  "sourceHash": "d6ec9ecc72b532cc5f2fa0345226eb7de9e11f9c3efba46d4609d2d827fb97f7",
   "caseHash": "7a95f1bb8aeddc433591c4c29cefa29b63cb709aacd57180bbe49335a71afaa3",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2088
+      "uniqueColors": 2270
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2088
+      "uniqueColors": 2270
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

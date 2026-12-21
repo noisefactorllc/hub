@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/hammeredCopper",
-  "sourceHash": "49e1cb37414e1462dd5fc4d31aacda6025cddfcd2928c58fb7e1f6285ffa9856",
+  "sourceHash": "43ada747d36566f1977f31d423c57d2fee31282abdd0f4df71607716e38dc847",
   "caseHash": "7427de7bf647ec638d263e26bb49e5f18e94be7cdf6382359ab2542c45dcf005",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3962
+      "uniqueColors": 3226
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3962
+      "uniqueColors": 3226
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

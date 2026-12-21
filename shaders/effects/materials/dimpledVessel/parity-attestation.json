@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/dimpledVessel",
-  "sourceHash": "e207dff74b9233808ea413805a41838b4a3bac113f4db1928d12652bb7a8c058",
+  "sourceHash": "6d977e99e20167ee973c69a6757a85617c4fec7f2556621d8edfdea8f19a052a",
   "caseHash": "ee09c17c43dadc7c51373cec815d778ef6d370eb8163a8bda6b896a802d408fb",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3273
+      "uniqueColors": 2684
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3273
+      "uniqueColors": 2684
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "flows/tyrianTangle",
-  "sourceHash": "7362ceeb99cc6b580aa101b863da17bd5c7bfbb4bdfbba7aa6b059659465c2d0",
+  "sourceHash": "540c8cb83ba70c24e5fbbf91d9a4cf42dca312fb353729a562d71c0b1039c365",
   "caseHash": "bd5d4030c832bc97999d062ef314fc4b30c026704d11533e0fc1d7bd0c5722cc",
   "resolution": [
     64,
@@ -11,16 +11,16 @@
     "webgl2": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4082,
+      "nonzeroRgbPixels": 4084,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3283
+      "uniqueColors": 3531
     },
     "webgpu": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4082,
+      "nonzeroRgbPixels": 4084,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3283
+      "uniqueColors": 3531
     }
   },
   "execution": {

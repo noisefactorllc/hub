@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/rimstonePools",
-  "sourceHash": "a125c1155d869e3d22a8e5351a1176e4441fdec027eca28bb1b7e26570002183",
+  "sourceHash": "0697105748e5b6b48a61a8fee68b607b7e073b29133abb298f40f3e46eaa1e49",
   "caseHash": "378d0af85d5fa371319bd4435d8a9d8e28f4ea88363660cec0392540f306e156",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3021
+      "uniqueColors": 2380
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3021
+      "uniqueColors": 2380
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

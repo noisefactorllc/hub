@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/koiCollar",
-  "sourceHash": "90b40ab75196c9b124f2cf97ba104377c55df6b93932244e104ad9c8758d7344",
+  "sourceHash": "c734040c83860b90d321e6c72c9148c1a82e41f4f4251b84bf964ff2499ba843",
   "caseHash": "0a9473e4b7022be634fd525cfa45f166a46fd7fd3cecf13d4aa12bf30228acbc",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3411
+      "uniqueColors": 3045
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3411
+      "uniqueColors": 3045
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

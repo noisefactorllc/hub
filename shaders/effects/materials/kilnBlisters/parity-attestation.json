@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/kilnBlisters",
-  "sourceHash": "e275c2867d4280fee9ee14fa17edc6ff8162340e837d5b531596c6664cced2ba",
+  "sourceHash": "a355efb9ccb09e788cd1cf3d94b7f2cb427babc80e0061ed37231de415c43521",
   "caseHash": "e322a45da67775730c0715392cc5813cdca6176972d26dbfa36ef94f9b6d846a",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2414
+      "uniqueColors": 2664
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2414
+      "uniqueColors": 2664
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

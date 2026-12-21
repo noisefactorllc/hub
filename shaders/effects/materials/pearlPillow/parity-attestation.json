@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/pearlPillow",
-  "sourceHash": "af7eeb83ae349494341daab5e64685cc712d138e0b59d920b89c80b30a7cae6a",
+  "sourceHash": "6e9eaa09effaf6116cb834acd4b97f899c96c16d9a9eba407871566863feda8f",
   "caseHash": "209c7277d87a0460d30b468845bac9311201d31120564cba7f78d54ca965b9c5",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4044
+      "uniqueColors": 3316
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4044
+      "uniqueColors": 3316
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

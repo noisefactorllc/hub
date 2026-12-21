@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/pillowBreath",
-  "sourceHash": "a3c168cd2440aa1a78b3ccc814bc5ea5bcd2d4bc2e0cad84d302ccc0b001a363",
+  "sourceHash": "b107f89c68d1ea2eae2a36f6e8a5e75a50f0ad84b8ec33055daf0d442dfa0e14",
   "caseHash": "f939b50fce1d735b57a58473375df7f14b6ce3b4722956e78cbbb5546372a7e6",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3544
+      "uniqueColors": 503
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3544
+      "uniqueColors": 503
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

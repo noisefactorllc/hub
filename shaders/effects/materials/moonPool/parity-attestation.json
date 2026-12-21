@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/moonPool",
-  "sourceHash": "7b987894a5a6beae26777da35fc180b91a5eb9cb643814c62111005bfda3ed8c",
+  "sourceHash": "f562f8994f0e07aeb5da02b93df56e638b045c24175aefd2c0a4c826e8db3bc0",
   "caseHash": "bffe4e363bb2560c8726acb43c5c21fc1fdfb35bd558718a2088f1605bd7961f",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4054
+      "uniqueColors": 3856
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4054
+      "uniqueColors": 3856
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

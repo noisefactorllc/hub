@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/scallopFan",
-  "sourceHash": "8df605fec6945e205aab4b68cd704fb0db8e2fc91114d855c1853b2e675a41b4",
+  "sourceHash": "1d1bb5cfa4ed848704e2f07d1ffb5d6b8cf54907ed03ff64dec9f067306bcf8f",
   "caseHash": "04c52ab0ffcbab61094fdea1e98957cc00a3b4e58f2527042c046fc4ab1792dc",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4073
+      "uniqueColors": 3534
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4073
+      "uniqueColors": 3534
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

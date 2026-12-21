@@ -11,43 +11,30 @@
         "width": 64,
         "height": 64,
         "nonzeroRgbPixels": 4096,
-        "uniqueColors": 2421,
+        "uniqueColors": 2422,
         "alpha": [
           255,
           255
         ],
         "readbackOrder": "top-down",
-        "sha256": "d38bf23fc91137997bda1551cee995d3a61fee0d54da4bbd41b768cb6a0e356a"
+        "sha256": "7b7918e1449a55666d815bb78d1a5f8972750605cab5951ce388c72f0f839a62"
       },
       "webgpu": {
         "surface": "global_o0_write",
         "width": 64,
         "height": 64,
         "nonzeroRgbPixels": 4096,
-        "uniqueColors": 2421,
+        "uniqueColors": 2422,
         "alpha": [
           255,
           255
         ],
         "readbackOrder": "top-down",
-        "sha256": "d38bf23fc91137997bda1551cee995d3a61fee0d54da4bbd41b768cb6a0e356a"
+        "sha256": "7b7918e1449a55666d815bb78d1a5f8972750605cab5951ce388c72f0f839a62"
       }
     },
     "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)": {
       "webgl2": {
-        "surface": "global_o0_write",
-        "width": 64,
-        "height": 64,
-        "nonzeroRgbPixels": 4096,
-        "uniqueColors": 2414,
-        "alpha": [
-          255,
-          255
-        ],
-        "readbackOrder": "top-down",
-        "sha256": "3d75bec22e2be1198dfc7218488318aa866f209596865074d19f57510801fd22"
-      },
-      "webgpu": {
         "surface": "global_o0_write",
         "width": 64,
         "height": 64,
@@ -58,7 +45,20 @@
           255
         ],
         "readbackOrder": "top-down",
-        "sha256": "dbc72465b65a102e2e9b366feae3c079f0359eb7d6845ab78f61fa537763bf86"
+        "sha256": "4845d79596979e07156bf4ca2a2db1cf8388e5d7c0d295ace427e23ce0e34c1d"
+      },
+      "webgpu": {
+        "surface": "global_o0_write",
+        "width": 64,
+        "height": 64,
+        "nonzeroRgbPixels": 4096,
+        "uniqueColors": 2422,
+        "alpha": [
+          255,
+          255
+        ],
+        "readbackOrder": "top-down",
+        "sha256": "052900a373353c897341ed1349677e693306516f23e8019efbc069339ec82cd9"
       }
     }
   }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/chesterfield",
-  "sourceHash": "ae56537d895cce54e2c8852e6bbf605e3d59487723419e325dbd8a81b6b68465",
+  "sourceHash": "dcebd59c31bb75e7e5f7c8288640d42f205916c0717f6a957b674b56c102a170",
   "caseHash": "abc8912ce1a0214b5d91613bf6a09a18b8a216de5041ccb98c8d06f43b44a03d",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3804
+      "uniqueColors": 2917
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3804
+      "uniqueColors": 2917
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

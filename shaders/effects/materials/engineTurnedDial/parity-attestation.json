@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/engineTurnedDial",
-  "sourceHash": "9c7df597b11ec68db94ac305708374682a65a03c56150007a7706fdeee4a065c",
+  "sourceHash": "831e5c6904f4428b53f7b31e7ef7bb8cdefe9a8b7dd13857f0c4911ef393712b",
   "caseHash": "0a7e108d5615d0fcdcc1e3fcc89b38e7ed04ce8a77e0f71050a438a24fb2c036",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3200
+      "uniqueColors": 1584
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3200
+      "uniqueColors": 1584
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

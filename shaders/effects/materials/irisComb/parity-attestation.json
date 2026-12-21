@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/irisComb",
-  "sourceHash": "8fe06e500362d0311319393d7c1c0aa6f5da63346885ad205b0cb61e1fa21c2c",
+  "sourceHash": "9701a7cc01ea32492b20a96b849d82b8bda0d995ca451d6cea7f626040ec8c3b",
   "caseHash": "34e5667090af5b7c9e179fa64838ed18a67034e1018fc596deb88791656b9344",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4073
+      "uniqueColors": 3639
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 4073
+      "uniqueColors": 3639
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

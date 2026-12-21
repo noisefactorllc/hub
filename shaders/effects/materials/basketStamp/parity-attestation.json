@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/basketStamp",
-  "sourceHash": "ed88d0c9ffb1bcf00ecdbab34aa8d20705b6b6da2d4d806314b5c854dfb6138f",
+  "sourceHash": "7149400a636a93d9a4174350984c8f57206cae2afd6d0add692b329da2043aca",
   "caseHash": "884489f2eb1fd2a7765949b9aa58368b7576fe828bf4b7d8a06eda0e4e62247f",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3277
+      "uniqueColors": 2189
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3277
+      "uniqueColors": 2189
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

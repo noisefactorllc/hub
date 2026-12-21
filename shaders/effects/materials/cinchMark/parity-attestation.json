@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/cinchMark",
-  "sourceHash": "9aa3db0b8a4965928a848a14fdc92a1c44ab9ae37e45ae3b3139be3ff510fbd1",
+  "sourceHash": "f5f3af42182b2a7a75f85bb5f7a58f6edf4d660c22a8685756695851e2b1f5a0",
   "caseHash": "4c72cb5dcab5001c9bcd5eff5b8a54607487807bf153b550d6273e2cd3876160",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3016
+      "uniqueColors": 2318
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3016
+      "uniqueColors": 2318
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,

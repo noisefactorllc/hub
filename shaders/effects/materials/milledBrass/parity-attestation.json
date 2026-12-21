@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/milledBrass",
-  "sourceHash": "c510250bad8d60e51d80e8b2d9529458b5d55a8fbd6b3cd57027053b485c4e17",
+  "sourceHash": "129efb8c2cb671a9c7509b9716e2312dd1df66f44fa057733c882af3520bc84d",
   "caseHash": "4ba95c8d35ca584fea4ed69c3f473aeff9e7e12270ac83da825ffc833b4b88e8",
   "resolution": [
     64,
@@ -13,19 +13,19 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3796
+      "uniqueColors": 1664
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3796
+      "uniqueColors": 1664
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,
