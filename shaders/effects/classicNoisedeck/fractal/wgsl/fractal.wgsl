@@ -130,19 +130,12 @@ fn pal(t0: f32, paletteOffset: vec3<f32>, paletteAmp: vec3<f32>, paletteFreq: ve
     return col;
 }
 
-fn fx(z: vec2<f32>) -> vec2<f32> {
-    return vec2<f32>(pow(z.x, 3.0) - 3.0 * z.x * pow(z.y, 2.0) - 1.0, 3.0 * pow(z.x, 2.0) * z.y - pow(z.y, 3.0));
-}
-
-fn fpx(z: vec2<f32>) -> vec2<f32> {
-    return vec2<f32>(3.0 * pow(z.x, 2.0) - 3.0 * pow(z.y, 2.0), 6.0 * z.x * z.y);
-}
-
-fn divide(z1: vec2<f32>, z2: vec2<f32>) -> vec2<f32> {
-    return vec2<f32>(
-        (z1.x * z2.x + z1.y * z2.y) / (pow(z2.x, 2.0) + pow(z2.y, 2.0)),
-        (z1.y * z2.x - z1.x * z2.y) / (pow(z2.x, 2.0) + pow(z2.y, 2.0))
-    );
+// (z^3 - 1) / (3 z^2) = (z - (1/z)^2) / 3. Bound the reciprocal at
+// the origin and avoid signed pow and overflowing intermediate products.
+fn newtonStep(z: vec2<f32>) -> vec2<f32> {
+    let inv = vec2<f32>(z.x, -z.y) / max(dot(z, z), 1.0e-12);
+    let invSquared = vec2<f32>(inv.x * inv.x - inv.y * inv.y, 2.0 * inv.x * inv.y);
+    return (z - invSquared) / 3.0;
 }
 
 fn newton(st0: vec2<f32>, maxIter: i32, offsetX: f32, offsetY: f32, speed: f32, centerX: f32, centerY: f32, zoomAmt: f32, rotation: f32, time: f32, mode: i32, aspect: f32) -> f32 {
@@ -158,7 +151,7 @@ fn newton(st0: vec2<f32>, maxIter: i32, offsetX: f32, offsetY: f32, speed: f32, 
     var iterCount = 0.0;
     var tst = vec2<f32>(0.0, 0.0);
     for (var i: i32 = 0; i < maxIter; i = i + 1) {
-        tst = divide(fx(n), fpx(n));
+        tst = newtonStep(n);
         tst = tst + vec2<f32>(sin(time * TAU), cos(time * TAU)) * 0.1 * s;
         tst = tst + vec2<f32>(offX, offY);
         if (length(tst) < 0.001) {

@@ -190,21 +190,12 @@ vec3 pal(float t) {
 
 // Newton - MIT License
 // from https://github.com/rupak10987/Shaders/blob/main/shader_files/newton%20fractal%20p3.frag
-vec2 fx(vec2 z) {
-    vec2 xn = vec2(pow(z.x, 3.0) - 3.0 * z.x * pow(z.y, 2.0) - 1.0, 3.0 * pow(z.x, 2.0) * z.y - pow(z.y, 3.0));
-    return xn;
-}
-
-vec2 fpx(vec2 z) {
-    vec2 xn = vec2(3.0 * pow(z.x, 2.0) - 3.0 * pow(z.y, 2.0), 6.0 * z.x * z.y);
-    return xn;
-}
-
-vec2 divide(vec2 z1,vec2 z2) {
-    vec2 result;
-    result.x = (z1.x * z2.x + z1.y * z2.y) / (pow(z2.x, 2.0) + pow(z2.y, 2.0));
-    result.y = (z1.y * z2.x - z1.x * z2.y) / (pow(z2.x, 2.0) + pow(z2.y, 2.0));
-    return result;
+// (z^3 - 1) / (3 z^2) = (z - (1/z)^2) / 3. Bound the reciprocal at
+// the origin and avoid signed pow and overflowing intermediate products.
+vec2 newtonStep(vec2 z) {
+    vec2 inv = vec2(z.x, -z.y) / max(dot(z, z), 1.0e-12);
+    vec2 invSquared = vec2(inv.x * inv.x - inv.y * inv.y, 2.0 * inv.x * inv.y);
+    return (z - invSquared) / 3.0;
 }
 
 float newton(vec2 st) {
@@ -224,7 +215,7 @@ float newton(vec2 st) {
     vec2 tst;
 
     for (int i = 0; i < iterations; i++) { // was 30
-        tst = divide(fx(n), fpx(n));
+        tst = newtonStep(n);
 
         // animation experiments
         tst += vec2(sin(time * TAU), cos(time * TAU)) * 0.1 * s;
