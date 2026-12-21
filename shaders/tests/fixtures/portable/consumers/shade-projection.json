@@ -60913,7 +60913,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 107, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.674)\n  .apertureInk()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-35,-29,21), zoom: 1.0091999999999999, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 3.01, aperture: 13, focalDistance: 1.98, blendMode: alpha, depositOpacity: 94, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 107, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.674, fadeIn: 0.099)\n  .apertureInk()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-35,-29,21), zoom: 1.0091999999999999, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 3.01, aperture: 13, focalDistance: 1.98, blendMode: alpha, depositOpacity: 94, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -61380,7 +61380,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 92, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.674)\n  .capillaryFan()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(37,-17,38), zoom: 0.9917999999999999, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.98, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 94, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 92, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.674, fadeIn: 0.099)\n  .capillaryFan()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(37,-17,38), zoom: 0.9917999999999999, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.98, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 94, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -61847,7 +61847,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 81, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 1.057)\n  .catherineWheel()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(18,11,26), zoom: 0.9124559999999999, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.45, aperture: 14, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 81, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 1.057, fadeIn: 0.07)\n  .catherineWheel()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(18,11,26), zoom: 0.9124559999999999, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.45, aperture: 14, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -62286,7 +62286,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 51, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.376)\n  .cloudLoom()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(44,-24,-9), zoom: 1.12, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.31, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 51, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.376, fadeIn: 0.177)\n  .cloudLoom()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(44,-24,-9), zoom: 1.12, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.31, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -62725,7 +62725,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 64, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.611)\n  .coralBreath()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(35,31,-7), zoom: 1.5, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.62, aperture: 7, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 64, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.611, fadeIn: 0.109)\n  .coralBreath()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(35,31,-7), zoom: 1.5, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.62, aperture: 7, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -63192,7 +63192,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 146, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.205)\n  .crosswind()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(48,33,16), zoom: 1.08, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.21, aperture: 18, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 146, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.205, fadeIn: 0.326)\n  .crosswind()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(48,33,16), zoom: 1.08, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.21, aperture: 18, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -63631,7 +63631,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 131, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 1.17)\n  .doubleHelix()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,-14,-59), zoom: 1.334, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 131, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 1.17, fadeIn: 0.062)\n  .doubleHelix()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,-14,-59), zoom: 1.334, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -64070,7 +64070,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 144, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 1.17)\n  .faultSmoke()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(57,32,22), zoom: 1.0764, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 144, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 1.17, fadeIn: 0.062)\n  .faultSmoke()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(57,32,22), zoom: 1.0764, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -64305,7 +64305,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 97, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.35)\n  .filamentBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-4,21,8), zoom: 1.16, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.85, aperture: 8, focalDistance: 2.05, blendMode: alpha, depositOpacity: 75, intensity: 17, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 97, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.35, fadeIn: 0.191)\n  .filamentBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-4,21,8), zoom: 1.16, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.85, aperture: 8, focalDistance: 2.05, blendMode: alpha, depositOpacity: 75, intensity: 17, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -64540,7 +64540,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 56, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.383)\n  .filamentColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(37,18,-24), zoom: 1.02, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.06, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 56, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.383, fadeIn: 0.174)\n  .filamentColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(37,18,-24), zoom: 1.02, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.06, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -64775,7 +64775,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 106, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.181)\n  .filamentConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(38,-16,-8), zoom: 1.09, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.01, aperture: 13, focalDistance: 1.92, blendMode: alpha, depositOpacity: 77, intensity: 11, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 106, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.181, fadeIn: 0.367)\n  .filamentConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(38,-16,-8), zoom: 1.09, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.01, aperture: 13, focalDistance: 1.92, blendMode: alpha, depositOpacity: 77, intensity: 11, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -65010,7 +65010,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 88, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.833)\n  .filamentGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(18,23,12), zoom: 1.23, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.9, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 83, intensity: 45, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 88, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.833, fadeIn: 0.08)\n  .filamentGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(18,23,12), zoom: 1.23, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.9, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 83, intensity: 45, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -65245,7 +65245,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 115, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.422)\n  .filamentOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(29,-8,39), zoom: 1.25, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.87, aperture: 8, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 115, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.422, fadeIn: 0.158)\n  .filamentOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(29,-8,39), zoom: 1.25, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.87, aperture: 8, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -65480,7 +65480,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 138, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.305)\n  .filamentOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(12,-7,-16), zoom: 1.11, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.82, aperture: 11, focalDistance: 1.91, blendMode: alpha, depositOpacity: 79, intensity: 21, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 138, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.305, fadeIn: 0.219)\n  .filamentOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(12,-7,-16), zoom: 1.11, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.82, aperture: 11, focalDistance: 1.91, blendMode: alpha, depositOpacity: 79, intensity: 21, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -65715,7 +65715,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 47, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.543)\n  .filamentRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(34,-26,20), zoom: 1.19, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.84, aperture: 9, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 53, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 47, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.543, fadeIn: 0.123)\n  .filamentRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(34,-26,20), zoom: 1.19, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.84, aperture: 9, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 53, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -65950,7 +65950,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 147, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.623)\n  .filamentSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-41,14,18), zoom: 1.16, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.95, aperture: 13, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 44, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 147, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.623, fadeIn: 0.107)\n  .filamentSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-41,14,18), zoom: 1.16, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.95, aperture: 13, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 44, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -66185,7 +66185,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 24, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.387)\n  .filamentSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,8,7), zoom: 1.11, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 9, focalDistance: 2.03, blendMode: alpha, depositOpacity: 74, intensity: 17, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 24, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.387, fadeIn: 0.172)\n  .filamentSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,8,7), zoom: 1.11, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 9, focalDistance: 2.03, blendMode: alpha, depositOpacity: 74, intensity: 17, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -66420,7 +66420,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 65, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.494)\n  .filamentTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(45,-12,9), zoom: 1.37, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.85, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 43, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 65, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.494, fadeIn: 0.135)\n  .filamentTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(45,-12,9), zoom: 1.37, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.85, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 43, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -66655,7 +66655,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 45, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.771)\n  .fluorescentBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(7,9,2), zoom: 1.07, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.8, aperture: 8, focalDistance: 1.94, blendMode: alpha, depositOpacity: 67, intensity: 21, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 45, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.771, fadeIn: 0.087)\n  .fluorescentBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(7,9,2), zoom: 1.07, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.8, aperture: 8, focalDistance: 1.94, blendMode: alpha, depositOpacity: 67, intensity: 21, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -66890,7 +66890,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 136, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.962)\n  .fluorescentColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(29,-23,9), zoom: 1.12, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.11, aperture: 12, focalDistance: 1.98, blendMode: additive, depositOpacity: 35, intensity: 39, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 136, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.962, fadeIn: 0.069)\n  .fluorescentColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(29,-23,9), zoom: 1.12, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.11, aperture: 12, focalDistance: 1.98, blendMode: additive, depositOpacity: 35, intensity: 39, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -67125,7 +67125,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 54, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.35)\n  .fluorescentConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(6,-7,-8), zoom: 1.12, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.01, aperture: 6, focalDistance: 2.05, blendMode: alpha, depositOpacity: 80, intensity: 14, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 54, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.35, fadeIn: 0.191)\n  .fluorescentConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(6,-7,-8), zoom: 1.12, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.01, aperture: 6, focalDistance: 2.05, blendMode: alpha, depositOpacity: 80, intensity: 14, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -67360,7 +67360,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 36, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.558)\n  .fluorescentGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(31,7,4), zoom: 1.25, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.09, aperture: 17, focalDistance: 1.98, blendMode: additive, depositOpacity: 27, intensity: 25, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 36, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.558, fadeIn: 0.12)\n  .fluorescentGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(31,7,4), zoom: 1.25, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.09, aperture: 17, focalDistance: 1.98, blendMode: additive, depositOpacity: 27, intensity: 25, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -67595,7 +67595,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 63, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.299)\n  .fluorescentOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(29,12,32), zoom: 1.26, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.2, aperture: 10, focalDistance: 1.98, blendMode: additive, depositOpacity: 30, intensity: 18, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 63, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.299, fadeIn: 0.223)\n  .fluorescentOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(29,12,32), zoom: 1.26, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.2, aperture: 10, focalDistance: 1.98, blendMode: additive, depositOpacity: 30, intensity: 18, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -67830,7 +67830,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 86, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.341)\n  .fluorescentOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(10,28,-9), zoom: 1.01, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.09, aperture: 9, focalDistance: 2.07, blendMode: alpha, depositOpacity: 78, intensity: 19, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 86, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.341, fadeIn: 0.195)\n  .fluorescentOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(10,28,-9), zoom: 1.01, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.09, aperture: 9, focalDistance: 2.07, blendMode: alpha, depositOpacity: 78, intensity: 19, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -68065,7 +68065,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 127, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.521)\n  .fluorescentRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,-37,-17), zoom: 1.21, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.27, aperture: 20, focalDistance: 1.98, blendMode: additive, depositOpacity: 30, intensity: 30, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 127, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.521, fadeIn: 0.128)\n  .fluorescentRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,-37,-17), zoom: 1.21, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.27, aperture: 20, focalDistance: 1.98, blendMode: additive, depositOpacity: 30, intensity: 30, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -68300,7 +68300,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 95, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.758)\n  .fluorescentSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(24,11,-15), zoom: 1.28, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.22, aperture: 18, focalDistance: 1.98, blendMode: additive, depositOpacity: 24, intensity: 55, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 95, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.758, fadeIn: 0.088)\n  .fluorescentSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(24,11,-15), zoom: 1.28, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.22, aperture: 18, focalDistance: 1.98, blendMode: additive, depositOpacity: 24, intensity: 55, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -68535,7 +68535,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 104, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.462)\n  .fluorescentSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-29,-9,18), zoom: 1.04, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.09, aperture: 8, focalDistance: 1.82, blendMode: alpha, depositOpacity: 74, intensity: 12, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 104, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.462, fadeIn: 0.144)\n  .fluorescentSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-29,-9,18), zoom: 1.04, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.09, aperture: 8, focalDistance: 1.82, blendMode: alpha, depositOpacity: 74, intensity: 12, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -68770,7 +68770,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 145, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 1.024)\n  .fluorescentTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(26,15,23), zoom: 1.2, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.36, aperture: 14, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 19, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 145, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 1.024, fadeIn: 0.065)\n  .fluorescentTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(26,15,23), zoom: 1.2, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.36, aperture: 14, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 19, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -69237,7 +69237,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 40, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.278)\n  .fountainPen()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(2,14,-16), zoom: 1.19, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.57, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 40, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.278, fadeIn: 0.24)\n  .fountainPen()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(2,14,-16), zoom: 1.19, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.57, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -69472,7 +69472,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 71, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.41)\n  .frothBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(13,14,8), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 7, focalDistance: 1.88, blendMode: alpha, depositOpacity: 83, intensity: 14, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 71, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.41, fadeIn: 0.163)\n  .frothBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(13,14,8), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 7, focalDistance: 1.88, blendMode: alpha, depositOpacity: 83, intensity: 14, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -69707,7 +69707,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 30, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.615)\n  .frothColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(18,17,-28), zoom: 1.11, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 3.37, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 30, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.615, fadeIn: 0.108)\n  .frothColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(18,17,-28), zoom: 1.11, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 3.37, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -69942,7 +69942,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 80, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.422)\n  .frothConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-10,17,-9), zoom: 1.09, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.23, aperture: 8, focalDistance: 1.92, blendMode: alpha, depositOpacity: 69, intensity: 5, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 80, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.422, fadeIn: 0.158)\n  .frothConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-10,17,-9), zoom: 1.09, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.23, aperture: 8, focalDistance: 1.92, blendMode: alpha, depositOpacity: 69, intensity: 5, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -70177,7 +70177,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 62, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.366)\n  .frothGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(32,-13,16), zoom: 1.36, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 3.09, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 99, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 62, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.366, fadeIn: 0.182)\n  .frothGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(32,-13,16), zoom: 1.36, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 3.09, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 99, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -70412,7 +70412,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 89, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.367)\n  .frothOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(22,-24,6), zoom: 1.11, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 3.01, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 89, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.367, fadeIn: 0.182)\n  .frothOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(22,-24,6), zoom: 1.11, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 3.01, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -70647,7 +70647,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 112, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.368)\n  .frothOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(37,17,11), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.06, aperture: 9, focalDistance: 1.86, blendMode: alpha, depositOpacity: 70, intensity: 10, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 112, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.368, fadeIn: 0.181)\n  .frothOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(37,17,11), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.06, aperture: 9, focalDistance: 1.86, blendMode: alpha, depositOpacity: 70, intensity: 10, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -70882,7 +70882,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 21, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.447)\n  .frothRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(32,22,14), zoom: 1.38, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 2.79, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 99, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 21, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.447, fadeIn: 0.149)\n  .frothRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(32,22,14), zoom: 1.38, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 2.79, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 99, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -71117,7 +71117,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 121, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.762)\n  .frothSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(15,8,-8), zoom: 1.24, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.99, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 99, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 121, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.762, fadeIn: 0.087)\n  .frothSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(15,8,-8), zoom: 1.24, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.99, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 99, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -71352,7 +71352,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 130, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.512)\n  .frothSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(9,-8,5), zoom: 1.07, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.01, aperture: 7, focalDistance: 1.85, blendMode: alpha, depositOpacity: 84, intensity: 16, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 130, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.512, fadeIn: 0.13)\n  .frothSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(9,-8,5), zoom: 1.07, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.01, aperture: 7, focalDistance: 1.85, blendMode: alpha, depositOpacity: 84, intensity: 16, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -71587,7 +71587,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 39, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.459)\n  .frothTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(30,17,-9), zoom: 1.23, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 3.18, aperture: 17, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 39, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.459, fadeIn: 0.145)\n  .frothTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(30,17,-9), zoom: 1.23, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 3.18, aperture: 17, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -72054,7 +72054,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 66, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.205)\n  .halfHitch()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-35,4,-21), zoom: 1.34, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.35, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 66, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.205, fadeIn: 0.326)\n  .halfHitch()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-35,4,-21), zoom: 1.34, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.35, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -72493,7 +72493,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 118, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.467)\n  .haloFurnace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(25,26,-18), zoom: 1.39, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.26, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 118, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.467, fadeIn: 0.143)\n  .haloFurnace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(25,26,-18), zoom: 1.39, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.26, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -72728,7 +72728,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 29, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.305)\n  .inkCurrent()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-13,-6,4), zoom: 1.13, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.6, aperture: 18, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 17, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 29, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.305, fadeIn: 0.219)\n  .inkCurrent()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-13,-6,4), zoom: 1.13, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.6, aperture: 18, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 17, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -73195,7 +73195,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 133, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 1.057)\n  .koiPond()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-22,17,13), zoom: 1.0325160000000002, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.45, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 133, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 1.057, fadeIn: 0.07)\n  .koiPond()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-22,17,13), zoom: 1.0325160000000002, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.45, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -73634,7 +73634,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 90, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 1.17)\n  .labyrinthGas()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(12,-23,-7), zoom: 1.0764, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 90, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 1.17, fadeIn: 0.062)\n  .labyrinthGas()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(12,-23,-7), zoom: 1.0764, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -73869,7 +73869,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 58, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.191)\n  .moltenBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(6,-3,13), zoom: 1.1, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 2.53, aperture: 6, focalDistance: 1.86, blendMode: alpha, depositOpacity: 62, intensity: 12, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 58, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.191, fadeIn: 0.349)\n  .moltenBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(6,-3,13), zoom: 1.1, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 2.53, aperture: 6, focalDistance: 1.86, blendMode: alpha, depositOpacity: 62, intensity: 12, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -74104,7 +74104,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 17, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.717)\n  .moltenColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(25,18,2), zoom: 1.08, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.91, aperture: 14, focalDistance: 1.98, blendMode: alpha, depositOpacity: 99, intensity: 24, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 17, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.717, fadeIn: 0.093)\n  .moltenColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(25,18,2), zoom: 1.08, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.91, aperture: 14, focalDistance: 1.98, blendMode: alpha, depositOpacity: 99, intensity: 24, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -74339,7 +74339,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 67, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.35)\n  .moltenConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(44,-23,13), zoom: 1.01, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.95, aperture: 11, focalDistance: 1.94, blendMode: alpha, depositOpacity: 75, intensity: 18, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 67, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.35, fadeIn: 0.191)\n  .moltenConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(44,-23,13), zoom: 1.01, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.95, aperture: 11, focalDistance: 1.94, blendMode: alpha, depositOpacity: 75, intensity: 18, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -74574,7 +74574,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 49, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.305)\n  .moltenGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(19,32,-7), zoom: 1.36, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.55, aperture: 9, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 43, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 49, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.305, fadeIn: 0.219)\n  .moltenGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(19,32,-7), zoom: 1.36, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.55, aperture: 9, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 43, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -74809,7 +74809,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 76, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.436)\n  .moltenOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(32,-7,-11), zoom: 1.3, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.19, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 44, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 76, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.436, fadeIn: 0.153)\n  .moltenOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(32,-7,-11), zoom: 1.3, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.19, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 44, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -75044,7 +75044,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 99, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.326)\n  .moltenOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(19,-12,-17), zoom: 1.06, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 12, focalDistance: 1.84, blendMode: alpha, depositOpacity: 82, intensity: 27, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 99, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.326, fadeIn: 0.205)\n  .moltenOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(19,-12,-17), zoom: 1.06, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 12, focalDistance: 1.84, blendMode: alpha, depositOpacity: 82, intensity: 27, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -75279,7 +75279,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 140, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.838)\n  .moltenRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(26,-8,-11), zoom: 1.37, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.6, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 31, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 140, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.838, fadeIn: 0.08)\n  .moltenRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(26,-8,-11), zoom: 1.37, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.6, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 31, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -75514,7 +75514,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 108, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.6)\n  .moltenSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(23,12,57), zoom: 1.25, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.58, aperture: 10, focalDistance: 1.98, blendMode: additive, depositOpacity: 37, intensity: 28, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 108, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.6, fadeIn: 0.111)\n  .moltenSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(23,12,57), zoom: 1.25, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.58, aperture: 10, focalDistance: 1.98, blendMode: additive, depositOpacity: 37, intensity: 28, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -75749,7 +75749,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 117, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.177)\n  .moltenSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(15,-11,3), zoom: 1.08, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.24, aperture: 10, focalDistance: 1.92, blendMode: alpha, depositOpacity: 84, intensity: 12, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 117, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.177, fadeIn: 0.377)\n  .moltenSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(15,-11,3), zoom: 1.08, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.24, aperture: 10, focalDistance: 1.92, blendMode: alpha, depositOpacity: 84, intensity: 12, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -75984,7 +75984,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 26, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.6)\n  .moltenTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(49,-9,7), zoom: 1.34, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.31, aperture: 17, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 26, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.6, fadeIn: 0.111)\n  .moltenTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(49,-9,7), zoom: 1.34, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.31, aperture: 17, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -76423,7 +76423,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 25, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 1.17)\n  .orbitalAsh()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(18,13,21), zoom: 1.5824, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 25, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 1.17, fadeIn: 0.062)\n  .orbitalAsh()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(18,13,21), zoom: 1.5824, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -76658,7 +76658,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 19, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.256)\n  .plasmaBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-28,24,17), zoom: 1.18, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.19, aperture: 11, focalDistance: 1.85, blendMode: alpha, depositOpacity: 76, intensity: 11, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 19, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.256, fadeIn: 0.26)\n  .plasmaBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-28,24,17), zoom: 1.18, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.19, aperture: 11, focalDistance: 1.85, blendMode: alpha, depositOpacity: 76, intensity: 11, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -76893,7 +76893,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 110, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.512)\n  .plasmaColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(18,-7,10), zoom: 0.97, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.62, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 19, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 110, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.512, fadeIn: 0.13)\n  .plasmaColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(18,-7,10), zoom: 0.97, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.62, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 19, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -77128,7 +77128,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 28, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.531)\n  .plasmaConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(11,9,-21), zoom: 1.12, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.01, aperture: 10, focalDistance: 2.05, blendMode: alpha, depositOpacity: 67, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 28, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.531, fadeIn: 0.126)\n  .plasmaConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(11,9,-21), zoom: 1.12, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.01, aperture: 10, focalDistance: 2.05, blendMode: alpha, depositOpacity: 67, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -77363,7 +77363,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 142, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.377)\n  .plasmaGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(38,17,-12), zoom: 1.32, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.23, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 33, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 142, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.377, fadeIn: 0.177)\n  .plasmaGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(38,17,-12), zoom: 1.32, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.23, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 33, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -77598,7 +77598,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 37, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.558)\n  .plasmaOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(27,14,-28), zoom: 1.27, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.23, aperture: 14, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 41, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 37, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.558, fadeIn: 0.12)\n  .plasmaOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(27,14,-28), zoom: 1.27, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.23, aperture: 14, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 41, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -77833,7 +77833,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 60, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.512)\n  .plasmaOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,-11,-23), zoom: 1.07, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.94, aperture: 8, focalDistance: 2.07, blendMode: alpha, depositOpacity: 64, intensity: 19, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 60, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.512, fadeIn: 0.13)\n  .plasmaOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,-11,-23), zoom: 1.07, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.94, aperture: 8, focalDistance: 2.07, blendMode: alpha, depositOpacity: 64, intensity: 19, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -78068,7 +78068,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 101, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.573)\n  .plasmaRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-8,18,-14), zoom: 1.26, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.18, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 25, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 101, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.573, fadeIn: 0.116)\n  .plasmaRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-8,18,-14), zoom: 1.26, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.18, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 25, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -78303,7 +78303,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 69, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.51)\n  .plasmaSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(34,54,17), zoom: 1.2, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.23, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 41, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 69, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.51, fadeIn: 0.131)\n  .plasmaSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(34,54,17), zoom: 1.2, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.23, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 41, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -78538,7 +78538,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 78, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.462)\n  .plasmaSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(6,-8,1), zoom: 1.21, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 2.58, aperture: 9, focalDistance: 1.87, blendMode: alpha, depositOpacity: 52, intensity: 26, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 78, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.462, fadeIn: 0.144)\n  .plasmaSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(6,-8,1), zoom: 1.21, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 2.58, aperture: 9, focalDistance: 1.87, blendMode: alpha, depositOpacity: 52, intensity: 26, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -78773,7 +78773,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 119, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.377)\n  .plasmaTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(53,-36,12), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.28, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 27, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 119, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.377, fadeIn: 0.177)\n  .plasmaTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(53,-36,12), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.28, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 27, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -79240,7 +79240,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 53, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.307)\n  .pollenDrift()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(41,-9,-10), zoom: 1.3, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.62, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 53, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.307, fadeIn: 0.217)\n  .pollenDrift()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(41,-9,-10), zoom: 1.3, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.62, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -79679,7 +79679,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 38, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 1.17)\n  .quartzFume()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-21,34,-8), zoom: 1.3892, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 38, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 1.17, fadeIn: 0.062)\n  .quartzFume()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-21,34,-8), zoom: 1.3892, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -80146,7 +80146,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 94, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.674)\n  .riftValley()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(44,21,-22), zoom: 1.0179, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.57, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 94, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 94, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.674, fadeIn: 0.099)\n  .riftValley()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(44,21,-22), zoom: 1.0179, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.57, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 94, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -80613,7 +80613,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 120, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.278)\n  .riptide()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(42,9,3), zoom: 1.24, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.19, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 120, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.278, fadeIn: 0.24)\n  .riptide()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(42,9,3), zoom: 1.24, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.19, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -81080,7 +81080,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 105, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 1.057)\n  .saltFlats()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(65,3,-29), zoom: 1.108728, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.45, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 105, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 1.057, fadeIn: 0.07)\n  .saltFlats()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(65,3,-29), zoom: 1.108728, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.45, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -81547,7 +81547,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 27, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.343)\n  .seaHolly()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,-22,7), zoom: 1.23, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.19, aperture: 8, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 27, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.343, fadeIn: 0.194)\n  .seaHolly()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,-22,7), zoom: 1.23, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.19, aperture: 8, focalDistance: 1.98, blendMode: alpha, depositOpacity: 88, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -82014,7 +82014,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 68, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.674)\n  .silkDelta()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-15,19,-30), zoom: 1.0266, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.79, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 94, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 68, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.674, fadeIn: 0.099)\n  .silkDelta()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-15,19,-30), zoom: 1.0266, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.79, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 94, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -82453,7 +82453,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 103, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.376)\n  .sirenCoil()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-39,20,27), zoom: 1.4, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.41, aperture: 8, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 103, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.376, fadeIn: 0.177)\n  .sirenCoil()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-39,20,27), zoom: 1.4, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.41, aperture: 8, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -82688,7 +82688,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 84, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.251)\n  .siroccoBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(8,9,13), zoom: 1.06, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.18, aperture: 9, focalDistance: 1.93, blendMode: alpha, depositOpacity: 74, intensity: 12, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 84, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.251, fadeIn: 0.265)\n  .siroccoBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(8,9,13), zoom: 1.06, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.18, aperture: 9, focalDistance: 1.93, blendMode: alpha, depositOpacity: 74, intensity: 12, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -82923,7 +82923,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 43, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.657)\n  .siroccoColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(11,4,-7), zoom: 1.3, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.11, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 43, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.657, fadeIn: 0.101)\n  .siroccoColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(11,4,-7), zoom: 1.3, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.11, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -83158,7 +83158,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 93, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.224)\n  .siroccoConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(27,9,23), zoom: 1.1, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.97, aperture: 11, focalDistance: 2.04, blendMode: alpha, depositOpacity: 82, intensity: 18, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 93, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.224, fadeIn: 0.298)\n  .siroccoConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(27,9,23), zoom: 1.1, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.97, aperture: 11, focalDistance: 2.04, blendMode: alpha, depositOpacity: 82, intensity: 18, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -83393,7 +83393,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 75, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.47)\n  .siroccoGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-19,7,-11), zoom: 1.27, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.33, aperture: 8, focalDistance: 1.87, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 75, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.47, fadeIn: 0.142)\n  .siroccoGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-19,7,-11), zoom: 1.27, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.33, aperture: 8, focalDistance: 1.87, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -83628,7 +83628,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 102, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.476)\n  .siroccoOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(26,14,14), zoom: 1.38, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 23, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 102, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.476, fadeIn: 0.14)\n  .siroccoOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(26,14,14), zoom: 1.38, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 23, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -83863,7 +83863,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 125, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.305)\n  .siroccoOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(23,7,4), zoom: 1.08, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.02, aperture: 8, focalDistance: 1.89, blendMode: alpha, depositOpacity: 80, intensity: 17, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 125, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.305, fadeIn: 0.219)\n  .siroccoOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(23,7,4), zoom: 1.08, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.02, aperture: 8, focalDistance: 1.89, blendMode: alpha, depositOpacity: 80, intensity: 17, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -84098,7 +84098,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 34, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.739)\n  .siroccoRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(55,5,-5), zoom: 1.21, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.09, aperture: 13, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 31, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 34, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.739, fadeIn: 0.09)\n  .siroccoRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(55,5,-5), zoom: 1.21, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.09, aperture: 13, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 31, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -84333,7 +84333,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 134, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.375)\n  .siroccoSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(23,-22,24), zoom: 1.13, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.63, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 134, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.375, fadeIn: 0.178)\n  .siroccoSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(23,-22,24), zoom: 1.13, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.63, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -84568,7 +84568,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 143, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.422)\n  .siroccoSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(16,-14,21), zoom: 1.09, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.94, aperture: 10, focalDistance: 1.82, blendMode: alpha, depositOpacity: 68, intensity: 11, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 143, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.422, fadeIn: 0.158)\n  .siroccoSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(16,-14,21), zoom: 1.09, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 1.94, aperture: 10, focalDistance: 1.82, blendMode: alpha, depositOpacity: 68, intensity: 11, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -84803,7 +84803,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 52, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.368)\n  .siroccoTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(31,38,23), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.53, aperture: 14, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 52, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.368, fadeIn: 0.181)\n  .siroccoTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(31,38,23), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.53, aperture: 14, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -85270,7 +85270,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 79, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 1.057)\n  .spindle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(52,21,-49), zoom: 1.192596, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.45, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 79, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 1.057, fadeIn: 0.07)\n  .spindle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(52,21,-49), zoom: 1.192596, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.45, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -85709,7 +85709,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 129, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.507)\n  .splitAtom()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-12,-14,39), zoom: 1.69, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.24, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 129, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.507, fadeIn: 0.131)\n  .splitAtom()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-12,-14,39), zoom: 1.69, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.24, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -86148,7 +86148,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 116, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 1.17)\n  .sunkenBell()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(25,-9,19), zoom: 1.2236, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 116, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 1.17, fadeIn: 0.062)\n  .sunkenBell()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(25,-9,19), zoom: 1.2236, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.07, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 84, intensity: 32, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -86587,7 +86587,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 77, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.507)\n  .tidalArch()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-19,-32,33), zoom: 1.63, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.41, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 27, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 77, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.507, fadeIn: 0.131)\n  .tidalArch()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-19,-32,33), zoom: 1.63, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.41, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 96, intensity: 27, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -87054,7 +87054,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 16, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.324)\n  .tidalJet()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-29,10,16), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.86, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 16, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.324, fadeIn: 0.206)\n  .tidalJet()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-29,10,16), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.86, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -87289,7 +87289,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 32, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.243)\n  .tyrianBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(21,-42,16), zoom: 1.06, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.13, aperture: 8, focalDistance: 1.84, blendMode: alpha, depositOpacity: 77, intensity: 16, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 32, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.243, fadeIn: 0.274)\n  .tyrianBreaker()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(21,-42,16), zoom: 1.06, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.13, aperture: 8, focalDistance: 1.84, blendMode: alpha, depositOpacity: 77, intensity: 16, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -87524,7 +87524,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 123, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.661)\n  .tyrianColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-22,12,-31), zoom: 1.04, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 3.72, aperture: 8, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 123, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.661, fadeIn: 0.101)\n  .tyrianColumn()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-22,12,-31), zoom: 1.04, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 3.72, aperture: 8, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -87759,7 +87759,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 41, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.312)\n  .tyrianConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(16,-6,1), zoom: 1.11, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.01, aperture: 8, focalDistance: 2.04, blendMode: alpha, depositOpacity: 74, intensity: 18, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 41, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.312, fadeIn: 0.214)\n  .tyrianConfluence()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(16,-6,1), zoom: 1.11, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.01, aperture: 8, focalDistance: 2.04, blendMode: alpha, depositOpacity: 74, intensity: 18, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -87994,7 +87994,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 23, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.444)\n  .tyrianGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-28,11,10), zoom: 1.32, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.79, aperture: 18, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 23, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.444, fadeIn: 0.15)\n  .tyrianGyre()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-28,11,10), zoom: 1.32, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.79, aperture: 18, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -88229,7 +88229,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 50, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.35)\n  .tyrianOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(9,11,-27), zoom: 1.22, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.63, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 50, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 79, depth: 1, attrition: 0.35, fadeIn: 0.191)\n  .tyrianOrbit()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(9,11,-27), zoom: 1.22, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.63, aperture: 16, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -88464,7 +88464,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 73, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.35)\n  .tyrianOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-6,12,19), zoom: 1.17, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.13, aperture: 8, focalDistance: 2.01, blendMode: alpha, depositOpacity: 75, intensity: 11, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 73, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.35, fadeIn: 0.191)\n  .tyrianOverfall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-6,12,19), zoom: 1.17, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.13, aperture: 8, focalDistance: 2.01, blendMode: alpha, depositOpacity: 75, intensity: 11, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -88699,7 +88699,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 114, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.447)\n  .tyrianRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-31,11,21), zoom: 1.13, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.45, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 114, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.447, fadeIn: 0.149)\n  .tyrianRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-31,11,21), zoom: 1.13, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.45, aperture: 12, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -88934,7 +88934,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 82, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.539)\n  .tyrianSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,23,-7), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 3.35, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 99, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 82, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 22, depth: 1, attrition: 0.539, fadeIn: 0.124)\n  .tyrianSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(14,23,-7), zoom: 1.14, density: 100, sizeVariation: 96, shapeMode: soft, pointSize: 3.35, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 99, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -89169,7 +89169,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 91, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.299)\n  .tyrianSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-10,9,-2), zoom: 1.07, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.16, aperture: 9, focalDistance: 1.79, blendMode: alpha, depositOpacity: 89, intensity: 10, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 91, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.299, fadeIn: 0.223)\n  .tyrianSurge()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-10,9,-2), zoom: 1.07, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.16, aperture: 9, focalDistance: 1.79, blendMode: alpha, depositOpacity: 89, intensity: 10, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -89404,7 +89404,7 @@
         "format": "rgba32f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 132, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.365)\n  .tyrianTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(19,-14,22), zoom: 1.38, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 3.01, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 132, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.365, fadeIn: 0.183)\n  .tyrianTangle()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(19,-14,22), zoom: 1.38, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 3.01, aperture: 20, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -89871,7 +89871,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 55, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.674)\n  .undertow()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(46,13,7), zoom: 1.1745, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.92, aperture: 9, focalDistance: 1.98, blendMode: alpha, depositOpacity: 94, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 55, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.674, fadeIn: 0.099)\n  .undertow()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(46,13,7), zoom: 1.1745, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.92, aperture: 9, focalDistance: 1.98, blendMode: alpha, depositOpacity: 94, intensity: 22, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -90310,7 +90310,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 42, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.432)\n  .vaporBloom()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-9,-25,-21), zoom: 1.16, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.75, aperture: 17, focalDistance: 1.91, blendMode: alpha, depositOpacity: 92, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 42, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 41, depth: 1, attrition: 0.432, fadeIn: 0.154)\n  .vaporBloom()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(-9,-25,-21), zoom: 1.16, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.75, aperture: 17, focalDistance: 1.91, blendMode: alpha, depositOpacity: 92, intensity: 0, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",
@@ -177104,6 +177104,30 @@
         },
         "name": "attrition"
       },
+      "fadeIn": {
+        "type": "float",
+        "default": 0.1,
+        "min": 0,
+        "max": 1,
+        "uniform": "fadeIn",
+        "ui": {
+          "label": "fade in",
+          "control": "slider"
+        },
+        "name": "fadeIn"
+      },
+      "fadeOut": {
+        "type": "float",
+        "default": 0.13,
+        "min": 0,
+        "max": 1,
+        "uniform": "fadeOut",
+        "ui": {
+          "label": "fade out",
+          "control": "slider"
+        },
+        "name": "fadeOut"
+      },
       "resetState": {
         "type": "boolean",
         "default": false,
@@ -177169,6 +177193,8 @@
         "uniforms": {
           "layoutMode": "layout",
           "attrition": "attrition",
+          "fadeIn": "fadeIn",
+          "fadeOut": "fadeOut",
           "resetState": "resetState"
         },
         "outputs": {
