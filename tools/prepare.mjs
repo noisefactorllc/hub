@@ -2,11 +2,15 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
-import {guard} from './guard.mjs'
+import {guard,verifyReleaseSource} from './guard.mjs'
 
 const engine=process.argv[2]
 assert(engine,'Expected the Noisemaker compiler checkout')
-const {base,source}=guard()
+const {base,source,release}=guard()
+if(release) {
+  const pin=execFileSync('git',['--no-replace-objects','-C',engine,'show',base+':hub.json'])
+  verifyReleaseSource(JSON.parse(pin),source)
+}
 const cwd='.build/engine'
 function unpack(repo,revision,directory,paths) {
   const input=execFileSync('git',['--no-replace-objects','-C',repo,'archive',revision,'--',...paths],{maxBuffer:128*2**20})

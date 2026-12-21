@@ -4,6 +4,7 @@ import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {dirname,join,resolve} from 'node:path'
 import test from 'node:test'
+import {verifyReleaseSource} from '../tools/guard.mjs'
 import {verifyBundle} from '../tools/release-build.mjs'
 
 function directory(t) {
@@ -71,6 +72,17 @@ test('release requires the tracked compiler, source tree and exact prerelease id
   for(const invalid of [{source},{engine:'b'.repeat(40)},{version:'2.0.0'},{version:'2.0.0-pre.01'},{version:'v'+version}]) {
     put('release.json',{...valid,...invalid})
     assert.throws(guard)
+  }
+})
+
+test('a release must use the exact shader tree consumed by the named engine',()=>{
+  const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
+  const pin={commit:git('rev-parse','HEAD')}
+  const source=git('rev-parse','HEAD:shaders')
+  verifyReleaseSource(pin,source)
+  assert.throws(()=>verifyReleaseSource(pin,'0'.repeat(40)),/differs from the engine pin/)
+  for(const bad of [{},{...pin,version:'extra'},{commit:'main'},{commit:pin.commit+'\n'}]) {
+    assert.throws(()=>verifyReleaseSource(bad,source))
   }
 })
 

@@ -50,6 +50,13 @@ export function guard() {
   return result
 }
 
+export function verifyReleaseSource(pin,source) {
+  assert.deepEqual(Object.keys(pin),['commit'])
+  assert.match(pin.commit,/^[a-f0-9]{40}$/)
+  git('merge-base','--is-ancestor',pin.commit,'HEAD')
+  assert.equal(git('rev-parse','--verify',pin.commit+':shaders'),source,'Release catalog differs from the engine pin')
+}
+
 export function preparedInputs({base,source}) {
   assert(source,'No Hub effects to build')
   const prepared=JSON.parse(readFileSync('.build/engine/inputs.json'))
