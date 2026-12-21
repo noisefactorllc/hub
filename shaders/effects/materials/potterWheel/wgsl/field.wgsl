@@ -11,13 +11,17 @@
 const TAU: f32 = 6.28318530718;
 const PI: f32 = 3.14159265359;
 
-// Bias integer lattice addresses by half a cell so reciprocal rounding cannot cross a repeat boundary.
-fn grainHash(ij: vec2f, period: vec2f) -> f32 {
-    var q: vec2f = ij - period * floor((ij + vec2f(0.5)) / period);
-    var bits: u32 = u32(q.x) * 1597334677u + u32(q.y) * 3812015801u;
+fn grainHash(q: vec2u) -> f32 {
+    var bits: u32 = q.x * 1597334677u + q.y * 3812015801u;
     bits = (bits ^ (bits >> 16u)) * 2246822519u;
     bits = (bits ^ (bits >> 13u)) * 3266489917u;
     return f32((bits ^ (bits >> 16u)) & 16777215u) / 16777216.0;
+}
+
+// Bias integer lattice addresses by half a cell so reciprocal rounding cannot cross a repeat boundary.
+fn grainAt(ij: vec2f, period: vec2f) -> f32 {
+    var q: vec2f = ij - period * floor((ij + vec2f(0.5)) / period);
+    return grainHash(vec2u(q));
 }
 
 fn an(p: vec2f, rate: vec2f) -> f32 {
@@ -25,8 +29,8 @@ fn an(p: vec2f, rate: vec2f) -> f32 {
     var i: vec2f = floor(q);
     var u: vec2f = fract(q);
     var w: vec2f = u * u * (vec2f(3.0) - 2.0 * u);
-    var a: f32 = mix(grainHash(i, rate), grainHash(i + vec2f(1.0, 0.0), rate), w.x);
-    var b: f32 = mix(grainHash(i + vec2f(0.0, 1.0), rate), grainHash(i + vec2f(1.0), rate), w.x);
+    var a: f32 = mix(grainAt(i, rate), grainAt(i + vec2f(1.0, 0.0), rate), w.x);
+    var b: f32 = mix(grainAt(i + vec2f(0.0, 1.0), rate), grainAt(i + vec2f(1.0), rate), w.x);
     var footprint: vec2f = rate / (zoom * fullResolution);
     return mix(mix(a, b, w.y), 0.5, smoothstep(0.48, 1.6, max(footprint.x, footprint.y)));
 }
@@ -55,13 +59,13 @@ fn cell(p: vec2f, frequency: f32) -> vec3f {
     for (var j: i32 = 0; j < 9; j++) {
         var delta: vec2f = vec2f(f32(j % 3), f32(j / 3)) - vec2f(1.0);
         var ij: vec2f = lattice + delta;
-        var rnd: vec2f = vec2f(grainHash(ij, rate), grainHash(ij + vec2f(7.0, 11.0), rate));
+        var rnd: vec2f = vec2f(grainAt(ij, rate), grainAt(ij + vec2f(7.0, 11.0), rate));
         var r: vec2f = delta + vec2f(0.13) + 0.74 * rnd - local;
         var d: f32 = dot(r, r);
         second = min(second, max(nearest, d));
         if (d < nearest) {
             nearest = d;
-            id = grainHash(ij + vec2f(3.0, 1.0), rate);
+            id = grainAt(ij + vec2f(3.0, 1.0), rate);
         }
     }
     return vec3f(sqrt(nearest), sqrt(second) - sqrt(nearest), id);

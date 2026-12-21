@@ -1,3 +1,4 @@
+
 // Simple reverb effect: blend input with scaled-down version of itself.
 // Each pass samples the previous result at 50% scale and blends.
 
@@ -34,18 +35,9 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     // Save original input for alpha blending
     let original: vec4<f32> = textureSample(inputTex, inputSampler, localUV);
 
-    // ridges folds the sampling domain, not the field values, so
-    // the ridged variant keeps the unridged value distribution across seeds.
-    let useRidges: bool = ridges != 0;
-    var baseUV: vec2<f32> = localUV;
-    if (useRidges) {
-        baseUV = 1.0 - abs(2.0 * baseUV - 1.0);
-    }
-    let current: vec4<f32> = textureSample(inputTex, inputSampler, baseUV);
-
     // Centered echo accumulation with an RMS weight norm keeps the blended
     // field's spread constant across iteration counts.
-    var accum: vec4<f32> = current - vec4<f32>(0.5);
+    var accum: vec4<f32> = original - vec4<f32>(0.5);
     var weightNormAcc: f32 = 1.0;
     var weight: f32 = 0.5;
     var scale: f32 = 2.0;
@@ -55,11 +47,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         let warpedGlobalUV: vec2<f32> = globalUV * scale;
         let wrappedGlobalUV: vec2<f32> = applyWrap(warpedGlobalUV);
         let sampledLocalUV: vec2<f32> = fract((wrappedGlobalUV * fullResolution - tileOffset) / dims);
-        var sampledUV: vec2<f32> = sampledLocalUV;
-        if (useRidges) {
-            sampledUV = 1.0 - abs(2.0 * sampledUV - 1.0);
-        }
-        let scaled: vec4<f32> = textureSample(inputTex, inputSampler, sampledUV);
+        let scaled: vec4<f32> = textureSample(inputTex, inputSampler, sampledLocalUV);
 
         accum = accum + (scaled - vec4<f32>(0.5)) * weight;
         weightNormAcc = weightNormAcc + weight * weight;
@@ -70,5 +58,11 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
 
     let result: vec4<f32> = clamp(vec4<f32>(0.5) + accum / sqrt(max(weightNormAcc, 1e-12)), vec4<f32>(0.0), vec4<f32>(1.0));
 
-    return vec4<f32>(mix(original.rgb, result.rgb, alpha), 1.0);
+    var color = result.rgb;
+    if (ridges != 0) {
+        // Fold the field's midtones into ridges. Keep the tails and sample positions intact.
+        let q = clamp(2.0 * (color - 0.25), vec3<f32>(0.0), vec3<f32>(1.0));
+        color += 0.5 * (abs(abs(3.0 * q - 1.0) - 1.0) - q);
+    }
+    return vec4<f32>(mix(original.rgb, color, alpha), 1.0);
 }

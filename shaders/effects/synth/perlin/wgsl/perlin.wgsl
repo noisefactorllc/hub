@@ -163,19 +163,11 @@ fn noise3D(p: vec3<f32>) -> f32 {
     return mix(nxy0, nxy1, u.z);
 }
 
-// Continuous measure-preserving domain fold: equal limits from both sides
-// of every integer boundary (positive and negative).
-fn ridgeFold(p: vec2<f32>) -> vec2<f32> {
-    let q = p + 0.5;
-    return floor(q) + abs(abs(3.0 * fract(q) - 1.0) - 1.0) - 0.5;
-}
-
 // FBM for 2D periodic noise. Centered octaves with an RMS weight norm keep
 // the summed field's spread constant across octave counts.
-fn fbm2D(st: vec2<f32>, timeAngle: f32, channelOffset: f32, ridgedMode: i32) -> f32 {
+fn fbm2D(st: vec2<f32>, timeAngle: f32, channelOffset: f32) -> f32 {
     let MAX_OCT: i32 = 8;
     var amplitude: f32 = 0.5;
-    var frequency: f32 = 1.0;
     var sum: f32 = 0.0;
     var weightNormAcc: f32 = 0.0;
     var oct = params.octaves;
@@ -183,19 +175,13 @@ fn fbm2D(st: vec2<f32>, timeAngle: f32, channelOffset: f32, ridgedMode: i32) -> 
 
     for (var i: i32 = 0; i < MAX_OCT; i = i + 1) {
         if (i >= oct) { break; }
-        var ps: vec2<f32> = st * frequency;
-        if (ridgedMode == 1) {
-            // ridges folds the sampling domain, not the field
-            // values, so the ridged variant keeps the unridged value
-            // distribution across seeds.
-            ps = ridgeFold(ps);
-        }
+        // Scale by the exact octave power of two before lattice sampling.
+        let ps = ldexp(st, vec2<i32>(i));
         var n = noise2D(ps, timeAngle, channelOffset);  // -1..1
         n = clamp(n * 1.5, -1.0, 1.0);
         n = (n + 1.0) * 0.5;
         sum = sum + (n - 0.5) * amplitude;
         weightNormAcc = weightNormAcc + amplitude * amplitude;
-        frequency = frequency * 2.0;
         amplitude = amplitude * 0.5;
     }
     return clamp(0.5 + sum / sqrt(max(weightNormAcc, 1e-12)), 0.0, 1.0);
@@ -205,7 +191,7 @@ fn fbm2D(st: vec2<f32>, timeAngle: f32, channelOffset: f32, ridgedMode: i32) -> 
 // 2D cross-section moves through 3D noise as time varies
 // Centered octaves with an RMS weight norm keep the summed field's spread
 // constant across octave counts.
-fn fbm3D(st: vec2<f32>, timeAngle: f32, channelOffset: f32, ridgedMode: i32) -> f32 {
+fn fbm3D(st: vec2<f32>, timeAngle: f32, channelOffset: f32) -> f32 {
     let MAX_OCT: i32 = 8;
     var amplitude: f32 = 0.5;
     var frequency: f32 = 1.0;
@@ -218,13 +204,7 @@ fn fbm3D(st: vec2<f32>, timeAngle: f32, channelOffset: f32, ridgedMode: i32) -> 
     let z = timeAngle / TAU * Z_PERIOD + channelOffset;
 
     for (var i: i32 = 0; i < oct; i = i + 1) {
-        var p = vec3<f32>(st * frequency, z);
-        if (ridgedMode == 1) {
-            // ridges folds the sampling domain, not the field
-            // values, so the ridged variant keeps the unridged value
-            // distribution across seeds.
-            p = vec3<f32>(ridgeFold(p.xy), p.z);
-        }
+        let p = vec3<f32>(st * frequency, z);
         var n = noise3D(p);  // -1..1
         // Scale up by ~1.5 to spread the gaussian-ish distribution
         // Perlin noise rarely hits +-1, so this expands the usable range
@@ -307,9 +287,9 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     var col = vec3<f32>(0.0);
     if (DIMENSIONS == 2) {
         // 2D periodic noise (faster)
-        let r = fbm2D(st, timeAngle, 0.0, params.ridges);
-        let g = fbm2D(st, timeAngle, 0.333, params.ridges);
-        let b = fbm2D(st, timeAngle, 0.667, params.ridges);
+        let r = fbm2D(st, timeAngle, 0.0);
+        let g = fbm2D(st, timeAngle, 0.333);
+        let b = fbm2D(st, timeAngle, 0.667);
         if (params.colorMode == 0) {
             col = vec3<f32>(r);
         } else {
@@ -321,7 +301,7 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
         let numChannels: i32 = select(3, 1, params.colorMode == 0);
         for (var c: i32 = 0; c < numChannels; c = c + 1) {
             let chOffset = select(select(2.67, 1.33, c == 1), 0.0, c == 0);
-            let val = fbm3D(st, timeAngle, chOffset, params.ridges);
+            let val = fbm3D(st, timeAngle, chOffset);
             if (c == 0) {
                 col.x = val;
             } else if (c == 1) {
@@ -335,5 +315,10 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
         }
     }
 
+    if (params.ridges != 0) {
+        // Fold the field's midtones into ridges. Keep the tails and sample positions intact.
+        let q = clamp(2.0 * (col - 0.25), vec3<f32>(0.0), vec3<f32>(1.0));
+        col += 0.5 * (abs(abs(3.0 * q - 1.0) - 1.0) - q);
+    }
     return vec4<f32>(col, 1.0);
 }

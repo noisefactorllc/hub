@@ -81,13 +81,6 @@ float smoothlerp(float x, float a, float b) {
     return a + quintic(x) * (b - a);
 }
 
-// Continuous measure-preserving domain fold: equal limits from both sides
-// of every integer boundary (positive and negative).
-vec2 ridgeFold(vec2 p) {
-    vec2 q = p + 0.5;
-    return floor(q) + abs(abs(3.0 * fract(q) - 1.0) - 1.0) - 0.5;
-}
-
 // Wrap z index for periodicity at lattice level
 float wrapZ(float z) {
     return mod(z, Z_PERIOD);
@@ -177,7 +170,7 @@ float noise3D(vec3 p) {
 #if DIMENSIONS == 2
 // FBM for 2D periodic noise. Centered octaves with an RMS weight norm keep
 // the summed field's spread constant across octave counts.
-float fbm2D(vec2 st, float timeAngle, float channelOffset, int ridgedMode) {
+float fbm2D(vec2 st, float timeAngle, float channelOffset) {
     const int MAX_OCT = 8;
     float amplitude = 0.5;
     float frequency = 1.0;
@@ -189,12 +182,6 @@ float fbm2D(vec2 st, float timeAngle, float channelOffset, int ridgedMode) {
     for (int i = 0; i < MAX_OCT; i++) {
         if (i >= oct) break;
         vec2 ps = st * frequency;
-        if (ridgedMode == 1) {
-            // ridges folds the sampling domain, not the field
-            // values, so the ridged variant keeps the unridged value
-            // distribution across seeds.
-            ps = ridgeFold(ps);
-        }
         float n = noise2D(ps, timeAngle, channelOffset);  // -1..1
         n = clamp(n * 1.5, -1.0, 1.0);
         n = (n + 1.0) * 0.5;
@@ -212,7 +199,7 @@ float fbm2D(vec2 st, float timeAngle, float channelOffset, int ridgedMode) {
 // 2D cross-section moves through 3D noise as time varies
 // Centered octaves with an RMS weight norm keep the summed field's spread
 // constant across octave counts.
-float fbm3D(vec2 st, float timeAngle, float channelOffset, int ridgedMode) {
+float fbm3D(vec2 st, float timeAngle, float channelOffset) {
     const int MAX_OCT = 8;
     float amplitude = 0.5;
     float frequency = 1.0;
@@ -226,12 +213,6 @@ float fbm3D(vec2 st, float timeAngle, float channelOffset, int ridgedMode) {
 
     for (int i = 0; i < oct; i++) {
         vec3 p = vec3(st * frequency, z);
-        if (ridgedMode == 1) {
-            // ridges folds the sampling domain, not the field
-            // values, so the ridged variant keeps the unridged value
-            // distribution across seeds.
-            p.xy = ridgeFold(p.xy);
-        }
         float n = noise3D(p);  // -1..1
         // Scale up by ~1.5 to spread the gaussian-ish distribution
         // Perlin noise rarely hits +-1, so this expands the usable range
@@ -321,9 +302,9 @@ void main() {
 
 #if DIMENSIONS == 2
     // 2D periodic noise (faster)
-    float r = fbm2D(st, timeAngle, 0.0, ridges);
-    float g = fbm2D(st, timeAngle, 0.333, ridges);
-    float b = fbm2D(st, timeAngle, 0.667, ridges);
+    float r = fbm2D(st, timeAngle, 0.0);
+    float g = fbm2D(st, timeAngle, 0.333);
+    float b = fbm2D(st, timeAngle, 0.667);
     vec3 col = (colorMode == 0) ? vec3(r) : vec3(r, g, b);
 #else
     // 3D cross-section noise (original), evaluated in a single channel loop
@@ -332,7 +313,7 @@ void main() {
     vec3 col = vec3(0.0);
     for (int c = 0; c < numChannels; c++) {
         float chOffset = (c == 0) ? 0.0 : ((c == 1) ? 1.33 : 2.67);
-        float val = fbm3D(st, timeAngle, chOffset, ridges);
+        float val = fbm3D(st, timeAngle, chOffset);
         if (c == 0) {
             col.r = val;
         } else if (c == 1) {
@@ -346,5 +327,10 @@ void main() {
     }
 #endif
     
+    if (ridges != 0) {
+        // Fold the field's midtones into ridges. Keep the tails and sample positions intact.
+        vec3 q = clamp(2.0 * (col - 0.25), 0.0, 1.0);
+        col += 0.5 * (abs(abs(3.0 * q - 1.0) - 1.0) - q);
+    }
     fragColor = vec4(col, 1.0);
 }

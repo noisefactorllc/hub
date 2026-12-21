@@ -1202,6 +1202,103 @@
         "flows/tyrianTangle",
         "flows/undertow",
         "flows/vaporBloom",
+        "materials/abaloneLip",
+        "materials/amberPitch",
+        "materials/aragoniteNeedles",
+        "materials/argyleNap",
+        "materials/bambooGlaze",
+        "materials/bambooJoint",
+        "materials/basketStamp",
+        "materials/blindStamp",
+        "materials/boundGrip",
+        "materials/boxPleats",
+        "materials/braidedReins",
+        "materials/brassEyelets",
+        "materials/brassVents",
+        "materials/bronzeSpatter",
+        "materials/burlEye",
+        "materials/caneWeave",
+        "materials/cardPockets",
+        "materials/carvedRosette",
+        "materials/cavePearls",
+        "materials/cedarShingles",
+        "materials/chesterfield",
+        "materials/cinchMark",
+        "materials/cleavedSpar",
+        "materials/combGlaze",
+        "materials/copperGong",
+        "materials/cordedSpine",
+        "materials/crackleBasin",
+        "materials/crumpledFoil",
+        "materials/crushedPeacock",
+        "materials/curlyMaple",
+        "materials/dimpledVessel",
+        "materials/embroideryHoop",
+        "materials/engineTurnedDial",
+        "materials/facetedBowl",
+        "materials/fingerTrails",
+        "materials/foldedCopper",
+        "materials/foldedPorcelain",
+        "materials/foldedSuede",
+        "materials/fossilImprint",
+        "materials/glazeRun",
+        "materials/gougeMarks",
+        "materials/hammeredCopper",
+        "materials/indigoTaffeta",
+        "materials/iridescentShards",
+        "materials/irisComb",
+        "materials/karstWindow",
+        "materials/kilnBlisters",
+        "materials/kintsugiFork",
+        "materials/knotInAsh",
+        "materials/koiCollar",
+        "materials/latheRose",
+        "materials/lightningOak",
+        "materials/liquidPearl",
+        "materials/lotusSeal",
+        "materials/marquetryStar",
+        "materials/milledBrass",
+        "materials/mohair",
+        "materials/moonCabochon",
+        "materials/moonPool",
+        "materials/opalBreccia",
+        "materials/opalFault",
+        "materials/pearlPillow",
+        "materials/pearlStrand",
+        "materials/peelingGilt",
+        "materials/pillowBreath",
+        "materials/pineCone",
+        "materials/pipedSatin",
+        "materials/porcelainReed",
+        "materials/potterWheel",
+        "materials/punchedHide",
+        "materials/rainChannels",
+        "materials/redCanyon",
+        "materials/repousseSun",
+        "materials/ribbonCoral",
+        "materials/rimstonePools",
+        "materials/rivetedBronze",
+        "materials/saddleSeam",
+        "materials/sandDollar",
+        "materials/scallopFan",
+        "materials/seedStitch",
+        "materials/shagreen",
+        "materials/shellGills",
+        "materials/silkCascade",
+        "materials/silkCockade",
+        "materials/skivedLayers",
+        "materials/slateLedges",
+        "materials/splitPile",
+        "materials/spoonCarving",
+        "materials/steamCoil",
+        "materials/stoneLabyrinth",
+        "materials/thermalRun",
+        "materials/tidalSilt",
+        "materials/tumbledCobbles",
+        "materials/turnedBowl",
+        "materials/velvetRope",
+        "materials/velvetStage",
+        "materials/verdigrisBellows",
         "mixer/applyMode",
         "mixer/blendMode",
         "mixer/cellSplit",
@@ -2792,6 +2889,394 @@
         {
           "effectId": "flows/vaporBloom",
           "param": "stateSize"
+        },
+        {
+          "effectId": "materials/abaloneLip",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/amberPitch",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/aragoniteNeedles",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/argyleNap",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/bambooGlaze",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/bambooJoint",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/basketStamp",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/blindStamp",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/boundGrip",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/boxPleats",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/braidedReins",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/brassEyelets",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/brassVents",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/bronzeSpatter",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/burlEye",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/caneWeave",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/cardPockets",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/carvedRosette",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/cavePearls",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/cedarShingles",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/chesterfield",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/cinchMark",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/cleavedSpar",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/combGlaze",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/copperGong",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/cordedSpine",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/crackleBasin",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/crumpledFoil",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/crushedPeacock",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/curlyMaple",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/dimpledVessel",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/embroideryHoop",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/engineTurnedDial",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/facetedBowl",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/fingerTrails",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/foldedCopper",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/foldedPorcelain",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/foldedSuede",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/fossilImprint",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/glazeRun",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/gougeMarks",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/hammeredCopper",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/indigoTaffeta",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/iridescentShards",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/irisComb",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/karstWindow",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/kilnBlisters",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/kintsugiFork",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/knotInAsh",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/koiCollar",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/latheRose",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/lightningOak",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/liquidPearl",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/lotusSeal",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/marquetryStar",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/milledBrass",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/mohair",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/moonCabochon",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/moonPool",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/opalBreccia",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/opalFault",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/pearlPillow",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/pearlStrand",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/peelingGilt",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/pillowBreath",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/pineCone",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/pipedSatin",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/porcelainReed",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/potterWheel",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/punchedHide",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/rainChannels",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/redCanyon",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/repousseSun",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/ribbonCoral",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/rimstonePools",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/rivetedBronze",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/saddleSeam",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/sandDollar",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/scallopFan",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/seedStitch",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/shagreen",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/shellGills",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/silkCascade",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/silkCockade",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/skivedLayers",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/slateLedges",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/splitPile",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/spoonCarving",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/steamCoil",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/stoneLabyrinth",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/thermalRun",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/tidalSilt",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/tumbledCobbles",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/turnedBowl",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/velvetRope",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/velvetStage",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/verdigrisBellows",
+          "param": "outputMode"
         },
         {
           "effectId": "mixer/applyMode",

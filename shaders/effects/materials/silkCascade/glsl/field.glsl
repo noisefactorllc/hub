@@ -16,13 +16,17 @@ out vec4 fragColor;
 const float TAU = 6.28318530718;
 const float PI = 3.14159265359;
 
-// Bias integer lattice addresses by half a cell so reciprocal rounding cannot cross a repeat boundary.
-float grainHash(vec2 ij, vec2 period) {
-    vec2 q = ij - period * floor((ij + vec2(0.5)) / period);
-    uint bits = uint(q.x) * 1597334677u + uint(q.y) * 3812015801u;
+float grainHash(uvec2 q) {
+    uint bits = q.x * 1597334677u + q.y * 3812015801u;
     bits = (bits ^ (bits >> 16u)) * 2246822519u;
     bits = (bits ^ (bits >> 13u)) * 3266489917u;
     return float((bits ^ (bits >> 16u)) & 16777215u) / 16777216.0;
+}
+
+// Bias integer lattice addresses by half a cell so reciprocal rounding cannot cross a repeat boundary.
+float grainAt(vec2 ij, vec2 period) {
+    vec2 q = ij - period * floor((ij + vec2(0.5)) / period);
+    return grainHash(uvec2(q));
 }
 
 float an(vec2 p, vec2 rate) {
@@ -30,8 +34,8 @@ float an(vec2 p, vec2 rate) {
     vec2 i = floor(q);
     vec2 u = fract(q);
     vec2 w = u * u * (vec2(3.0) - 2.0 * u);
-    float a = mix(grainHash(i, rate), grainHash(i + vec2(1.0, 0.0), rate), w.x);
-    float b = mix(grainHash(i + vec2(0.0, 1.0), rate), grainHash(i + vec2(1.0), rate), w.x);
+    float a = mix(grainAt(i, rate), grainAt(i + vec2(1.0, 0.0), rate), w.x);
+    float b = mix(grainAt(i + vec2(0.0, 1.0), rate), grainAt(i + vec2(1.0), rate), w.x);
     vec2 footprint = rate / (zoom * fullResolution);
     return mix(mix(a, b, w.y), 0.5, smoothstep(0.48, 1.6, max(footprint.x, footprint.y)));
 }

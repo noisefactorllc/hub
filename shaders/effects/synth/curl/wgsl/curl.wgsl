@@ -1,3 +1,4 @@
+
 // OCTAVES, RIDGES, OUTPUT_MODE are compile-time consts injected by the
 // runtime via injectDefines (see definition.js `globals.{octaves,ridges,
 // outputMode}.define`). Same fix as the GLSL backend — collapsing the
@@ -187,13 +188,6 @@ fn curlNoise3D(p: vec3f) -> vec3f {
     );
 }
 
-// Continuous measure-preserving domain fold: equal limits from both sides
-// of every integer boundary (positive and negative).
-fn ridgeFold(p: vec2f) -> vec2f {
-    let q = p + 0.5;
-    return floor(q) + abs(abs(3.0 * fract(q) - 1.0) - 1.0) - 0.5;
-}
-
 @fragment
 fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
     let uv = (fragCoord.xy + u.tileOffset) / u.fullResolution;
@@ -201,19 +195,19 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
 
     // Center and scale coordinates
     let centered = (uv - 0.5) * vec2f(aspect, 1.0);
-    var p = vec3f(centered * (21.0 - u.scale), 0.5);
-
-    // ridges folds the sampling domain, not the field values, so
-    // the ridged variant keeps the unridged value distribution across seeds.
-    if (RIDGES) {
-        p = vec3f(ridgeFold(p.xy), p.z);
-    }
+    let p = vec3f(centered * (21.0 - u.scale), 0.5);
 
     // Compute 3D curl noise
-    var curl = curlNoise3D(p);
+    let curl = curlNoise3D(p);
 
     // Smooth compression to [0, 1] — tanh saturates gracefully, intensity controls curve
-    let curlNorm = tanh(curl * u.intensity) * 0.5 + 0.5;
+    var curlNorm = tanh(curl * u.intensity) * 0.5 + 0.5;
+
+    if (RIDGES) {
+        // Fold the field's midtones into ridges. Keep the tails and sample positions intact.
+        let q = clamp(2.0 * (curlNorm - 0.25), vec3<f32>(0.0), vec3<f32>(1.0));
+        curlNorm += 0.5 * (abs(abs(3.0 * q - 1.0) - 1.0) - q);
+    }
 
     var color: vec3f;
 

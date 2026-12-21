@@ -35,17 +35,9 @@ void main() {
 
     vec4 original = texture(inputTex, localUV);
 
-    // ridges folds the sampling domain, not the field values, so
-    // the ridged variant keeps the unridged value distribution across seeds.
-    vec2 baseUV = localUV;
-    if (ridges) {
-        baseUV = 1.0 - abs(2.0 * baseUV - 1.0);
-    }
-    vec4 current = texture(inputTex, baseUV);
-
     // Centered echo accumulation with an RMS weight norm keeps the blended
     // field's spread constant across iteration counts.
-    vec4 accum = current - vec4(0.5);
+    vec4 accum = original - vec4(0.5);
     float weightNormAcc = 1.0;
     float weight = 0.5;
     float scale = 2.0;
@@ -55,12 +47,7 @@ void main() {
         vec2 warpedGlobalUV = globalUV * scale;
         vec2 wrappedGlobalUV = applyWrap(warpedGlobalUV);
         vec2 sampledLocalUV = fract((wrappedGlobalUV * fullResolution - tileOffset) / vec2(dims));
-        
-        vec2 scaledUVv = sampledLocalUV;
-        if (ridges) {
-            scaledUVv = 1.0 - abs(2.0 * scaledUVv - 1.0);
-        }
-        vec4 scaled = texture(inputTex, scaledUVv);
+        vec4 scaled = texture(inputTex, sampledLocalUV);
 
         accum += (scaled - vec4(0.5)) * weight;
         weightNormAcc += weight * weight;
@@ -70,5 +57,10 @@ void main() {
     }
 
     vec4 result = clamp(vec4(0.5) + accum / sqrt(max(weightNormAcc, 1e-12)), 0.0, 1.0);
+    if (ridges) {
+        // Fold the field's midtones into ridges. Keep the tails and sample positions intact.
+        vec3 q = clamp(2.0 * (result.rgb - 0.25), 0.0, 1.0);
+        result.rgb += 0.5 * (abs(abs(3.0 * q - 1.0) - 1.0) - q);
+    }
     fragColor = vec4(mix(original.rgb, result.rgb, alpha), 1.0);
 }

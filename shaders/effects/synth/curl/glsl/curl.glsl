@@ -1,6 +1,7 @@
 #version 300 es
 precision highp float;
 
+
 // OCTAVES, RIDGES, OUTPUT_MODE are compile-time defines injected by the
 // runtime (see definition.js `globals.{octaves,ridges,outputMode}.define`).
 //
@@ -191,13 +192,6 @@ vec3 curlNoise3D(vec3 p) {
     );
 }
 
-// Continuous measure-preserving domain fold: equal limits from both sides
-// of every integer boundary (positive and negative).
-vec2 ridgeFold(vec2 p) {
-    vec2 q = p + 0.5;
-    return floor(q) + abs(abs(3.0 * fract(q) - 1.0) - 1.0) - 0.5;
-}
-
 void main() {
     vec2 globalCoord = gl_FragCoord.xy + tileOffset;
     vec2 uv = globalCoord / fullResolution;
@@ -206,18 +200,17 @@ void main() {
     // Center and scale coordinates
     vec2 centered = (uv - 0.5) * vec2(aspect, 1.0);
     vec3 p = vec3(centered * (21.0 - scale), 0.5);
-    // ridges folds the sampling domain, not the field values, so
-    // the ridged variant keeps the unridged value distribution across seeds.
-    vec3 pd = p;
-    if (RIDGES) {
-        pd.xy = ridgeFold(p.xy);
-    }
-
     // Compute 3D curl noise
-    vec3 curl = curlNoise3D(pd);
+    vec3 curl = curlNoise3D(p);
 
     // Smooth compression to [0, 1] — tanh saturates gracefully, intensity controls curve
     curl = tanh(curl * intensity) * 0.5 + 0.5;
+
+    if (RIDGES) {
+        // Fold the field's midtones into ridges. Keep the tails and sample positions intact.
+        vec3 q = clamp(2.0 * (curl - 0.25), 0.0, 1.0);
+        curl += 0.5 * (abs(abs(3.0 * q - 1.0) - 1.0) - q);
+    }
 
     vec3 color;
 
