@@ -1,6 +1,6 @@
 # heightGrid
 
-Arrange every slot allocated by `pointsEmit()` in an XZ grid and set its Y elevation from height-map luminance. The grid is `gridScale` wide, and its depth follows the shape of the frame, which every surface shares: a square frame gives a square grid, and on a frame that is not square the surfaces keep their proportions. Sample the diffuse surface at the same grid coordinates for each particle's RGBA color. Both surfaces update every frame, independent of the emitter's layout and attrition. The height map's top row maps to the `-Z` edge. From above, a view along `-Y` with `+X` to screen-right matches the source image orientation. Velocities are reset to zero; per-particle seeds are retained.
+Arrange every slot allocated by `pointsEmit()` in an XZ grid and set its Y elevation from height-map luminance. The grid is `gridScale` wide, and its depth follows the shape of the frame, which every surface shares: a square frame gives a square grid, and on a frame that is not square the surfaces keep their proportions. Sample the diffuse surface at the same grid coordinates for each particle's RGBA color. Both surfaces update every frame. The grid fixes each slot’s position while preserving the emitter’s birth and fade markers. The height map's top row maps to the `-Z` edge. From above, a view along `-Y` with `+X` to screen-right matches the source image orientation. Velocities are reset to zero; per-particle seeds are retained.
 
 | Parameter | Type | Default | Range | Description |
 |-----------|------|---------|-------|-------------|

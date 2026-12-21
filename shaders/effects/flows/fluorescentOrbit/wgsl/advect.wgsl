@@ -115,10 +115,10 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     if (xyz.w<0.5){return AgentOutputs(xyz,vel,rgba,vec4f(0.0));}
     var newborn: bool =xyz.w>1.5;
     var clear: bool =u.particleReset!=0;
-    // Keep birth pigment through diffuse overrides. The sign of the fade marks an active map.
+    // Keep birth pigment through diffuse overrides. The sign marks an active map.
     var frozen: bool =!clear && !newborn && u.motion<=0.0 && abs(prev.w)>0.0;
     if(frozen && u.diffuseActive>0.5){
-        return AgentOutputs(xyz,vel,textureColor(xyz.xy),vec4f(prev.rgb,-abs(prev.w)));
+        return AgentOutputs(xyz,vel,textureColor(xyz.xy),vec4f(prev.rgb,-1.0));
     }
     if(frozen && prev.w>0.0){return AgentOutputs(xyz,vel,rgba,prev);}
     var slot: u32 =u32(addr.x+addr.y*vec2i(textureDimensions(xyzTex, 0)).x);
@@ -133,16 +133,13 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     var origin: vec3f =vec3f(0.5,0.5,0.0);
     var p: vec3f =xyz.xyz-origin;
     var oldV: vec3f =vel.xyz;
-    var fadeIn: f32 =abs(prev.w);
     var birth: vec3f =prev.rgb;
     var zScale: f32 =max(0.001,u.particleDepth);
-    if(newborn || clear || fadeIn<=0.0){
+    if(newborn || clear || prev.w==0.0){
         var nozzle: vec3f =spawnSite(r,t);
         nozzle.z*=u.particleDepth;
         if(u.particleAdvanced==0){p=mix(p,nozzle,u.sourceMix);}
         if(u.particleAdvanced==0){oldV=vec3f(0.0);}
-        fadeIn=0.05;
-        if(prev.w==0.0 || clear || u.motion<=0.0){fadeIn=1.0;}
         birth=rgba.rgb;
     }
     if(u.particleAdvanced!=0 && !frozen){p-=oldV/60.0;}
@@ -157,7 +154,6 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     v.z*=u.particleDepth;
     var stepVec: vec3f =dt*v;
     var moved: vec3f =p+stepVec;
-    fadeIn=min(1.0,fadeIn+dt/(0.192*(1.0+0.64*key)));
     var box: f32 =max(abs(moved.x),max(abs(moved.y),abs(moved.z)/zScale));
     var alive: f32 =xyz.w;
     if(box>0.498){alive=0.0;}
@@ -189,13 +185,12 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     var color: vec3f =clamp(tone*scatter+u.glint*crystal*sqrt(max(tone,vec3f(0.0))),vec3f(0.0),vec3f(1.0));
     if (nmExtendedColor) { color = tone*scatter+u.glint*crystal*sqrt(max(tone,vec3f(0.0))); }
     var opacity: f32 =1.0-smoothstep(0.449,0.498,box);
-    opacity*=smoothstep(0.0,1.0,fadeIn)*clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
+    opacity*=clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
     var pigment: vec4f =vec4f(color*opacity,opacity);
-    if(frozen){return AgentOutputs(xyz,vel,pigment,vec4f(birth,fadeIn));}
+    if(frozen){return AgentOutputs(xyz,vel,pigment,vec4f(birth,1.0));}
     if(u.diffuseActive>0.5){
         pigment=textureColor(moved.xy+origin.xy);
-        fadeIn=-fadeIn;
     }
-    return AgentOutputs(vec4f(moved+origin,alive),vec4f(stepVec*60.0,vel.w),pigment,vec4f(birth,fadeIn));
+    return AgentOutputs(vec4f(moved+origin,alive),vec4f(stepVec*60.0,vel.w),pigment,vec4f(birth,select(1.0,-1.0,u.diffuseActive>0.5)));
 
 }

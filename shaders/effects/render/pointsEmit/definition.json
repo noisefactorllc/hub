@@ -75,6 +75,28 @@
                 "control": "slider"
             }
         },
+        "fadeIn": {
+            "type": "float",
+            "default": 0.1,
+            "min": 0,
+            "max": 1,
+            "uniform": "fadeIn",
+            "ui": {
+                "label": "fade in",
+                "control": "slider"
+            }
+        },
+        "fadeOut": {
+            "type": "float",
+            "default": 0.13,
+            "min": 0,
+            "max": 1,
+            "uniform": "fadeOut",
+            "ui": {
+                "label": "fade out",
+                "control": "slider"
+            }
+        },
         "resetState": {
             "type": "boolean",
             "default": false,
@@ -134,6 +156,8 @@
             "uniforms": {
                 "layoutMode": "layout",
                 "attrition": "attrition",
+                "fadeIn": "fadeIn",
+                "fadeOut": "fadeOut",
                 "resetState": "resetState"
             },
             "outputs": {

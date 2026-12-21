@@ -214,7 +214,7 @@
             }
         }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 108, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.6)\n  .moltenSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(23,12,57), zoom: 1.25, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.58, aperture: 10, focalDistance: 1.98, blendMode: additive, depositOpacity: 37, intensity: 28, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 108, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 60, depth: 1, attrition: 0.6, fadeIn: 0.111)\n  .moltenSquall()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(23,12,57), zoom: 1.25, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.58, aperture: 10, focalDistance: 1.98, blendMode: additive, depositOpacity: 37, intensity: 28, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",

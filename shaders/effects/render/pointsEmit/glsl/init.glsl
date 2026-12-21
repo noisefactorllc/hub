@@ -14,7 +14,9 @@ uniform int seed;
 // Effect parameters
 uniform int stateSize;
 uniform int layoutMode; // 0=Random, 1=Grid, 2=Center, 3=Ring
-uniform float attrition; // Per-frame respawn chance (0-10%)
+uniform float attrition; // Percent per simulation tick
+uniform float fadeIn;
+uniform float fadeOut;
 uniform bool resetState; // Force all agents to respawn
 uniform float diffuseActive;
 
@@ -110,24 +112,37 @@ void main() {
     vec4 pCol = texelFetch(rgbaTex, stateCoord, 0);
     
     bool needsRespawn = resetState || pPos.w < 0.5;
-    float alive = 1.0;
-    // Look ahead on the fixed simulation clock. Offset zero is the same
-    // draw that warned this slot on earlier ticks, even across a time wrap.
+    // Use the same slot draw for the warning and for the eventual replacement.
+    // The clock runs at 60 simulation ticks per second across loop boundaries.
+    float outgoing = 1.0;
     if (attrition > 0.0) {
-        const uint fadeTicks = 8u;
         uint threshold = uint(attrition * (16777216.0 / 100.0));
         uint draw = agentSeed * 1664525u + uint(frame);
-        for (uint offset = 0u; offset < fadeTicks; ++offset) {
-            if ((hash_uint(draw + offset) >> 8u) >= threshold) continue;
-            if (offset == 0u) {
-                needsRespawn = true;
-                continue; // The replacement may itself have a short run.
+        needsRespawn = needsRespawn || (hash_uint(draw) >> 8u) < threshold;
+        uint ticks = uint(floor(clamp(fadeOut, 0.0, 1.0) * 60.0 + 0.5));
+        for (uint offset = 1u; offset < ticks; ++offset) {
+            if ((hash_uint(draw + offset) >> 8u) < threshold) {
+                outgoing = smoothstep(0.0, float(ticks), float(offset));
+                break;
             }
-            // Stay in the live half of the marker until the actual event.
-            alive = 0.5 + 0.5 * smoothstep(0.0, float(fadeTicks), float(offset));
-            break;
         }
     }
+    // Ramp only replacement slots. Sample at the end of the tick to keep
+    // births strictly above 1.5, even when the next tick is another birth.
+    float incoming = 1.0;
+    if (fadeIn > 0.0 && !resetState && frame > 0 && (needsRespawn || pPos.w < 1.0 || pPos.w > 1.5)) {
+        float previous = pPos.w > 1.5 ? pPos.w - 1.0 : pPos.w;
+        float coverage = needsRespawn ? 0.0 : clamp(previous * 2.0 - 1.0, 0.0, 1.0);
+        // Invert the quadratic ease to advance one tick without storing age
+        // in an extra surface. An earlier death can only reduce coverage.
+        float edge = sqrt(0.5 * min(coverage, 1.0 - coverage));
+        float phase = coverage < 0.5 ? edge : 1.0 - edge;
+        float next = min(1.0, phase + 1.0 / max(1.0, fadeIn * 60.0));
+        float edgeDistance = min(next, 1.0 - next);
+        float eased = 2.0 * edgeDistance * edgeDistance;
+        incoming = next < 0.5 ? eased : 1.0 - eased;
+    }
+    float alive = 0.5 + 0.5 * min(incoming, outgoing);
 
     if (!needsRespawn) {
         outXYZ = vec4(pPos.xyz, alive);

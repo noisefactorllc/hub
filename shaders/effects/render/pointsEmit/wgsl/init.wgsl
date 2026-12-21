@@ -7,6 +7,8 @@ struct Uniforms {
     stateSize: i32,
     layoutMode: i32,
     attrition: f32,
+    fadeIn: f32,
+    fadeOut: f32,
     resetState: u32,
     diffuseActive: f32,
 };
@@ -103,24 +105,37 @@ fn main(@builtin(position) coord: vec4<f32>) -> Outputs {
     let pCol = textureLoad(rgbaTex, stateCoord, 0);
     
     var needsRespawn = u.resetState != 0u || pPos.w < 0.5;
-    var alive = 1.0;
-    // Look ahead on the fixed simulation clock. Offset zero is the same
-    // draw that warned this slot on earlier ticks, even across a time wrap.
+    // Use the same slot draw for the warning and for the eventual replacement.
+    // The clock runs at 60 simulation ticks per second across loop boundaries.
+    var outgoing = 1.0;
     if (u.attrition > 0.0) {
-        const fadeTicks = 8u;
         let threshold = u32(u.attrition * (16777216.0 / 100.0));
         let draw = agentSeed * 1664525u + u32(u.frame);
-        for (var offset = 0u; offset < fadeTicks; offset++) {
-            if ((hash_uint(draw + offset) >> 8u) >= threshold) { continue; }
-            if (offset == 0u) {
-                needsRespawn = true;
-                continue; // The replacement may itself have a short run.
+        needsRespawn = needsRespawn || (hash_uint(draw) >> 8u) < threshold;
+        let ticks = u32(floor(clamp(u.fadeOut, 0.0, 1.0) * 60.0 + 0.5));
+        for (var offset = 1u; offset < ticks; offset++) {
+            if ((hash_uint(draw + offset) >> 8u) < threshold) {
+                outgoing = smoothstep(0.0, f32(ticks), f32(offset));
+                break;
             }
-            // Stay in the live half of the marker until the actual event.
-            alive = 0.5 + 0.5 * smoothstep(0.0, f32(fadeTicks), f32(offset));
-            break;
         }
     }
+    // Ramp only replacement slots. Sample at the end of the tick to keep
+    // births strictly above 1.5, even when the next tick is another birth.
+    var incoming = 1.0;
+    if (u.fadeIn > 0.0 && u.resetState == 0u && u.frame > 0 && (needsRespawn || pPos.w < 1.0 || pPos.w > 1.5)) {
+        let previous = select(pPos.w, pPos.w - 1.0, pPos.w > 1.5);
+        let coverage = select(clamp(previous * 2.0 - 1.0, 0.0, 1.0), 0.0, needsRespawn);
+        // Invert the quadratic ease to advance one tick without storing age
+        // in an extra surface. An earlier death can only reduce coverage.
+        let edge = sqrt(0.5 * min(coverage, 1.0 - coverage));
+        let phase = select(1.0 - edge, edge, coverage < 0.5);
+        let next = min(1.0, phase + 1.0 / max(1.0, u.fadeIn * 60.0));
+        let edgeDistance = min(next, 1.0 - next);
+        let eased = 2.0 * edgeDistance * edgeDistance;
+        incoming = select(1.0 - eased, eased, next < 0.5);
+    }
+    let alive = 0.5 + 0.5 * min(incoming, outgoing);
 
     if (!needsRespawn) {
         return Outputs(vec4f(pPos.xyz, alive), pVel, pCol);

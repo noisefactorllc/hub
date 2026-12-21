@@ -45,7 +45,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     let point = vec3f((uv.x - 0.5) * u.gridScale, elevation * u.heightScale + u.heightOffset, (0.5 - uv.y) * gridDepth);
     let frame = select(point, point * vec3f(1.0, 1.0, u.particleDepth) / 80.0 + vec3f(0.5, 0.5, 0.0), u.particleDepth > 0.0);
     return Outputs(
-        vec4f(frame, 1.0),
+        vec4f(frame, textureLoad(xyzTex, coord, 0).w),
         vec4f(0.0, 0.0, 0.0, textureLoad(velTex, coord, 0).w),
         diffuse
     );

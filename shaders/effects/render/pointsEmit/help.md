@@ -17,12 +17,16 @@ This is the starting point for all agent-based effects. It creates and manages t
 | layout | int | random | random/grid/center/ring/clusters/spiral | Layout |
 | depth | float | 0 | 0-1 | Set the thickness of a spatial layout relative to its width. Zero keeps the planar layout. |
 | seed | int | 0 | 0-100 | Seed |
-| attrition | float | 0 | 0-10 | Attrition |
+| attrition | float | 0 | 0-10 | Chance of replacing each particle per simulation tick, in percent. |
+| fadeIn | float | 0.1 | 0-1 | Seconds for replacement particles to reach full brightness and opacity. |
+| fadeOut | float | 0.13 | 0-1 | Seconds to dim before a scheduled replacement. |
 | resetState | boolean | false | - | State |
 | heightTex | surface | none | - | Height map forwarded down the particle pipeline (unset reads chained input) |
 | diffuseTex | surface | none | - | Diffuse map forwarded down the particle pipeline (unset reads chained input) |
 
 ## Notes
+
+The initial population skips fade-in. Particles scheduled for early replacement can already be dimming at startup. The emitter uses the slot, seed and simulation tick to predict replacements. Each fade follows simulation time across loop boundaries. A short-lived particle can start dimming before it reaches full brightness. Set either time to zero for an immediate transition. The renderers scale the deposit once, leaving source colors and trail decay independent.
 
 Agent count by stateSize:
 - 64 × 64 = 4,096 agents
