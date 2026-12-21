@@ -72,18 +72,33 @@ vec4 specimen(vec2 p, float t, float drive) {
     float h = 0.14 + 0.22 * n;
     float dye = 0.13;
     float a = 0.26 + 0.14 * dust;
-    for (int i = 0; i < 4; i++) {
+    float jag = noise2(vec2(11.5 * q.y, 22.5 * q.x)) - 0.5;
+    float grit = (dust - 0.5) * 0.08;
+    float ridge = 0.193 * sin(2.1 * q.y + 0.31 * drive * sin(t)) + 0.46 * (n - 0.5);
+    // Each peeling lamina exposes a rolled lip, compressed strata and a shadow beneath.
+    for (int i = 0; i < 7; i++) {
         float k = float(i);
-        float v = q.y + 1.1 - 0.68 * k + 0.21 * sin(2.7 * q.x + k + 0.6 * drive * cos(t));
-        float f = q.x - 0.63 * cos(5.2 * k) + 0.094 * sin(9.0 * v + k) + 0.49 * drive * sin(t + 2.4 * k) + 0.27 * n;
-        float r = 0.086 + 0.19 * shape + 0.047 * sin(8.3 * v + k);
-        float curl = sqrt(max(0.0, r * r - f * f));
-        float edge = 0.39 - abs(v) + 0.11 * (n - 0.5);
-        float w = smoothstep(-0.011, 0.011, smin(edge, f + r, 0.032));
-        float z = 0.42 + 0.045 * k + curl * 1.21 + 0.031 * cos(9.3 * v);
+        float v = q.y + 0.45 * k;
+        float bending = sin(t - 1.73 * k + 2.5 * v);
+        float tear = sin(5.6 * v + k) + 0.33 * sin(13.7 * v - 3.21 * k) + 0.31 * jag;
+        float split = smoothstep(0.38, 1.31, tear);
+        float edge = 0.49 * k - 1.94 + 0.119 * sin(3.82 * k) + ridge + 0.22 * split;
+        float x = q.x - edge + 0.138 * drive * bending + 0.086 * jag + grit;
+        float radius = 0.067 + 0.11 * shape + 0.034 * cos(4.2 * v + k - 0.74 * drive * bending);
+        float roll = max(0.016, radius * (1.0 - 0.73 * split));
+        float u = x / roll;
+        float curl = sqrt(max(0.0, 1.0 - (u - 1.0) * (u - 1.0)));
+        float profile = 1.0 - smoothstep(0.0, 1.6, u);
+        float layers = pulse(52.0 * x + 9.4 * profile + 0.61 * sin(18.0 * v) + 1.75 * jag);
+        float deep = 1.0 - smoothstep(-0.23, 0.18, u);
+        float strata = 0.033 * layers + 0.017 * pulse(125.0 * v + 7.0 * dust);
+        float z = 0.324 + 0.068 * k + (0.064 + 0.85 * roll) * curl + 0.033 * tear + strata + grit;
+        float w = smoothstep(-0.018, 0.008, x + 0.029 * layers) * smoothstep(-0.026, 0.035, z - h);
+        float edgeShadow = 1.0 - smoothstep(0.0, 0.127, abs(x));
+        a *= 1.0 - 0.46 * edgeShadow;
         h = mix(h, z, w);
-        dye = mix(dye, 0.48 + 0.22 * (2.0 * smoothstep(-0.10, 0.10, f) - 1.0) - 0.25 * curl, w);
-        a = mix(a, 0.42 + 0.24 * dust + 0.11 * pulse(v * 148.0), w);
+        dye = mix(dye, 0.71 - 0.42 * profile - 0.11 * layers + 0.06 * sin(k), w);
+        a = mix(a, 0.33 + 0.27 * dust + 0.16 * layers + 0.13 * curl - 0.22 * deep, w);
     }
     return vec4(h, a, dye, 0.53);
 }

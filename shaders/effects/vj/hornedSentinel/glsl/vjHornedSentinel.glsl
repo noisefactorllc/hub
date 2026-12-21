@@ -53,12 +53,6 @@ float cell(float x) {
     return fract(x + 0.5) - 0.5;
 }
 
-float segment(vec2 v, vec2 a, vec2 b) {
-    vec2 axis = b - a;
-    float h = clamp(dot(v - a, axis) / max(0.000001, dot(axis, axis)), 0.0, 1.0);
-    return length(v - a - h * axis);
-}
-
 float bell(float x) {
     return 1.0 / (1.0 + x * x);
 }
@@ -76,24 +70,6 @@ float ridge(float x) {
 vec3 pigment(float tint) {
     vec3 dye = vec3(0.5) + 0.5 * cos(TAU * (vec3(hue + tint) + vec3(0.0, 0.67, 0.33)));
     return dye * dye + vec3(0.016, 0.008, 0.028);
-}
-
-// Pixel footprint controls the core. The wider optical halo stays in field units.
-vec3 neon(float d, float width, float tint) {
-    float span = max(width, 0.55 * fwidth(d));
-    float core = bell(d / span) * (width / span);
-    float halo = bell(d / (span + 4.0 * width)) * (width / span);
-    return pigment(tint) * (1.95 * core + 0.55 * glow * halo) + vec3(0.55 * core * core);
-}
-
-// Signed profile of a rounded band with a moving reflection and two cut edges.
-vec3 enamel(float d, float width, float tint, float light) {
-    float v = d / width;
-    float aa = max(fwidth(v), 0.001);
-    float cover = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, abs(v));
-    float sheen = ridge(cos(3.6 * v + light)) + 0.22 * ridge(cos(11.0 * v - light));
-    vec3 metal = pigment(tint + 0.1 * v) * (0.14 + 0.96 * sheen);
-    return cover * (metal + vec3(0.34 * sheen * sheen)) + 0.64 * neon(abs(d) - width, width * 0.065, tint + 0.14);
 }
 
 // Smooth lattice field. Integer corner products stay inside exact float range.
@@ -116,39 +92,30 @@ float relief(vec2 p) {
     return 0.56 * grit(p) + 0.29 * grit(q) + 0.15 * grit(5.17 * p);
 }
 
+// A rift lifts a pair of striated basalt ridges. The strata share a
+// displacement field so the bright seams follow the rising rock.
+vec3 strata(vec3 pos, float t) {
+    float thrust = sin(2.0 * t - 1.43 * pos.y + 2.37 * pos.x + 0.68 * pos.z);
+    float drift = 0.11 * pos.y + 0.059 * thrust;
+    float bend = 0.19 * sin(2.37 * pos.y + t) - 0.13 * pos.y;
+    float x = abs(pos.x + drift) - bend;
+    return vec3(x, pos.y - 0.096 * thrust, pos.z + 0.147 * sin(x * 2.36 - t));
+}
+
 vec2 sculpture(vec3 pos, float t) {
-    vec3 q = vec3(abs(pos.x), pos.yz);
-    float beat = 0.37 * sin(3.0 * t) + 0.18;
-    vec3 v = q - vec3(0.0, 0.017, 0.0);
-    float shell = (length(v * vec3(1.29, 1.46, 1.71)) - 1.0) * 0.573;
-    float cheek = max(v.x + 0.37 * v.z - 0.747, -v.y + 0.72 * v.x - 0.708);
-    shell = max(shell, cheek);
-    vec2 orbit = rot(vec2(q.x - 0.311, q.y - 0.06), -0.37);
-    float socket = length(vec3(orbit.x, orbit.y * 1.53, q.z - 0.578)) - 0.251;
-    shell = max(shell, -0.681 * socket);
-    float eye = length(vec3(orbit.x, orbit.y * 1.29, q.z - 0.397)) - 0.143;
-    float brow = length(vec3(orbit.x, (orbit.y - 0.17) * 3.7, (q.z - 0.438) * 1.89)) - 0.276;
-    shell = min(shell, brow * 0.269);
-    float crest = max(abs(q.y + 0.03) - 0.59, length(vec2(q.x, q.z - 0.493 + 0.41 * q.y * q.y)) - 0.111);
-    shell = min(shell, 0.82 * crest);
-    float hinge = 0.178 * beat + 0.124 * sin(2.0 * t - 1.16 * q.y + 0.77 * sin(t - q.y));
-    vec2 axis = rot(q.xy - vec2(0.58, 0.37), -hinge) - vec2(0.217, 0.549);
-    float arc = length(axis) - 0.531;
-    float radius = max(0.025, 0.159 - 0.137 * (axis.x + 0.173));
-    float horn = length(vec2(arc, q.z + 0.142 * axis.x)) - radius;
-    horn = max(horn, max(-axis.x - 0.361, axis.y - 0.122 - 0.083 * beat));
-    vec3 plate = q - vec3(0.638, -1.037 + 0.051 * beat, -0.196);
-    float mantle = (length(plate * vec3(1.023, 1.86, 1.53)) - 0.853) * 0.51;
-    // The inset neck continues behind the lower edge of the mask.
-    vec3 joint = q - vec3(0.0, -0.71, -0.114);
-    float band = cos(39.0 * joint.y + 0.55 * beat);
-    float collar = length(joint.xz) - 0.391 + 0.102 * joint.y + 0.013 * band;
-    mantle = min(mantle, 0.83 * max(collar, abs(joint.y) - 0.321));
-    float distanceToSkin = min(shell, mantle);
-    float part = 2.0 * step(mantle, shell);
-    if (horn < distanceToSkin) { part = 1.0; distanceToSkin = horn; }
-    if (eye < distanceToSkin) { part = 3.0; distanceToSkin = eye; }
-    return vec2(distanceToSkin, part);
+    vec3 rock = strata(pos, t);
+    float rise = 0.114 * sin(4.57 * rock.x + 2.0 * rock.z - t);
+    float flute = abs(cell(4.61 * rock.x + 0.61 * rock.z));
+    float cut = abs(cell(3.87 * rock.z - 1.39 * rock.x));
+    float slot = max(flute, cut);
+    float peak = 1.179 - 2.12 * abs(rock.x - 0.866) - 0.64 * abs(rock.z) + rise;
+    float top = rock.y - peak + 0.61 * slot;
+    float chamfer = 0.178 * flute + 0.074 * cut;
+    float front = abs(rock.z) - 0.47 + 0.168 * rock.y + chamfer;
+    float cleft = 0.22 + 0.15 * rock.y - rock.x + 0.21 * chamfer;
+    float outer = rock.x - 1.29 + 0.23 * rock.y + 0.24 * chamfer;
+    float cliff = max(max(0.68 * front, cleft), max(outer, 0.35 * top));
+    return vec2(0.61 * cliff, slot);
 }
 
 void main() {
@@ -221,33 +188,22 @@ void main() {
         float rim = 1.0 - clamp(dot(n, -ray), 0.0, 1.0);
         float shine = ridge(dot(mirror, lamp));
         float strip = bell(13.8 * (mirror.x + 0.31 * mirror.y + 0.19 * cos(t)));
-        float specular = (2.61 * shine * shine + 0.54 * strip) * (0.18 + 0.82 * occlusion);
+        float specular = (1.38 * shine * shine + 0.54 * strip) * (0.18 + 0.82 * occlusion);
         float diffuse = 0.11 + 1.17 * max(0.0, dot(n, lamp)) * occlusion;
-        vec3 q = vec3(abs(hit.x), hit.yz);
-        float grain = relief(18.2 * (q.xy + 0.61 * q.zz));
-        float crestLine = bell(82.0 * (q.x - 0.074));
-        float mark = cell(7.31 * q.y - 4.5 * q.x + 0.251 * cos(7.1 * q.x + 1.63 * q.z));
-        float engraving = bell(13.0 * mark) * smoothstep(0.073, 0.361, q.x);
-        vec3 body = indigo * (0.076 + 0.16 * grain) + bronze * 0.37 * engraving;
-        vec3 internal = bronze * (0.371 + 1.348 * ridge(cos(7.32 * q.y - 3.0 * t))) * crestLine;
-        if (result.y == 1.0) {
-            float curl = angleOf(q.xy - vec2(0.797, 0.919));
-            float groove = bell(5.27 * sin(17.0 * curl + 0.17 * grain));
-            body = bronze * (0.176 + 0.73 * groove + 0.16 * grain);
-            internal = pigment(0.47) * groove * (0.29 + 0.16) * ridge(cos(3.0 * curl - 4.0 * t));
-        }
-        if (result.y == 2.0) {
-            float plates = bell(7.0 * sin(31.0 * q.y + 4.9 * q.x + 2.3 * q.z));
-            body = bronze * (0.091 + 0.63 * plates);
-            internal = indigo * (0.02 + plates * 0.131);
-        }
-        if (result.y == 3.0) {
-            vec2 iris = hit.xy - vec2(sign(hit.x) * 0.311 + 0.057 * sin(t + 1.37 * 0.24), 0.065 + 0.039 * cos(2.0 * t));
-            float pupil = length(iris * vec2(1.82, 0.89));
-            float blink = 0.951 - 0.37 * smoothstep(0.36, 1.0, -cos(4.0 * t + 1.23 * sin(t)));
-            internal = pigment(0.33) * smoothstep(0.028, 0.052, pupil) * blink * (1.36 + 0.16);
-            internal += vec3(2.41 * bell(116.0 * (pupil - 0.071)));
-        }
+        vec3 q = strata(hit, t);
+        float grain = relief(15.2 * (q.xy + 0.61 * q.zz));
+        float join = cell(4.61 * q.x + 0.61 * q.z);
+        float channel = bell(13.7 * (0.5 - abs(join)));
+        float detail = cell(17.6 * q.x + 2.33 * q.z + 0.13 * grain);
+        float lamina = bell(9.2 * detail) * (1.0 - smoothstep(0.011, 0.037, w));
+        float stratum = 3.3 * q.y - 1.34 * q.x + 0.42 * q.z + 0.37 * grain;
+        float crack = bell(11.7 * cell(stratum));
+        float surge = ridge(cos(3.1 * q.y - 2.0 * t + 2.87 * q.x + 1.27 * q.z));
+        float edge = bell(17.0 * (0.48 - result.y));
+        vec3 body = indigo * (0.063 + 0.17 * grain + 0.19 * lamina);
+        body += bronze * (0.13 * grain + 0.74 * crack * lamina + 0.47 * edge);
+        vec3 internal = bronze * (0.062 + 1.48 * surge) * (channel + 0.47 * crack + 0.17 * lamina);
+        internal += pigment(0.41) * (0.04 + 0.39 * surge) * edge;
         vec3 polished = body * diffuse + (bronze + vec3(0.329)) * specular + indigo * (0.36 + 0.48 * grain) * rim * rim;
         col = mix(col, polished * (0.31 + 0.69 * ao) + internal, 1.0 - smoothstep(0.53, 1.43, result.x / w));
     }

@@ -102,62 +102,20 @@ vec3 turn(vec3 q, float yaw, float pitch) {
     return vec3(v.x, rot(vec2(q.y, v.y), pitch));
 }
 
-// A local orthonormal frame gives the same ray parameter for every shell.
-// Intersect the scaled sphere and transform its normal by the inverse radii.
-vec4 jewel(vec4 under, vec3 origin, vec3 ray, vec3 centre, vec3 axis, vec3 across, vec3 radii, float tint, float t, float marking) {
-    vec3 w = cross(axis, across);
-    vec3 p = origin - centre;
-    vec3 miss = cross(p, ray);
-    float bound = max(radii.x, max(radii.y, radii.z));
-    if (dot(miss, miss) > bound * bound) { return under; }
-    vec3 ro = vec3(dot(p, axis), dot(p, across), dot(p, w)) / radii;
-    vec3 rd = vec3(dot(ray, axis), dot(ray, across), dot(ray, w)) / radii;
-    float inv = 1.0 / dot(rd, rd);
-    float along = -dot(rd, ro) * inv;
-    if (along <= 0.0) { return under; }
-    vec3 foot = ro + along * rd;
-    float disc = 1.0 - dot(foot, foot);
-    if (disc <= 0.0) { return under; }
-    float chord = sqrt(disc * inv);
-    float depth = along - chord;
-    if (depth > under.w || depth < 0.0) { return under; }
-    vec3 uv = foot - chord * rd;
-    vec3 local = uv / radii;
-    vec3 n = normalize(local.x * axis + local.y * across + local.z * w);
-    float facing = max(0.0, -dot(n, ray));
-    vec3 r = reflect(ray, n);
-    float view = 1.0 - facing;
-    float bend = dot(uv, vec3(2.73, 6.12, 1.82));
-    float braid = sin(4.0 * uv.x + 2.76 * sin(bend + t)) + 0.53 * cos(11.0 * uv.y - t);
-    float groove = bell(9.2 * braid);
-    float lint = crest(cos(47.0 * uv.x + 4.2 * braid + 11.0 * uv.z));
-    float diffuse = 0.53 + 0.43 * dot(n, normalize(vec3(-0.48, 0.83, -0.41)));
-    float lamp = crest(1.0 - abs(r.y + 0.27 * sin(5.0 * r.x + t) - 0.2));
-    float sparks = crest(1.0 - abs(0.61 * r.x + 0.82 * r.z + 0.37)) * crest(abs(r.y));
-    vec3 metal = pigment(tint + 0.092 * braid + 0.241 * view) * (0.181 + 0.27 * lint + 0.52 * diffuse);
-    metal += pigment(tint + 0.29) * (0.32 * view + (0.48 + 0.16) * groove + 0.87 * lamp);
-    metal += vec3(0.91, 0.88, 1.0) * (0.922 * lamp * lamp + 2.4 * sparks + 0.57 * crest(view));
-    if (marking > 0.0) {
-        vec2 eye = vec2(1.63 * (uv.x - 0.38), uv.y);
-        float ring = length(eye) + 0.025 * sin(12.0 * uv.x + t);
-        float radials = crest(cos(17.0 * atan(eye.y, eye.x + 0.00001) + 23.0 * ring + t));
-        float spokes = bell(12.0 * cell(11.0 * (uv.x + 0.34 * abs(uv.y)) + braid * 0.12));
-        vec3 corona = pigment(tint + 0.31 + 0.17 * ring) * (0.41 + radials + 0.49 * groove);
-        corona += pigment(tint - 0.16) * (bell(28.0 * (ring - 0.36)) + bell(48.0 * (ring - 0.55))) * 1.51;
-        metal += pigment(tint + 0.08) * spokes * (0.31 + 0.49 * 0.16);
-        metal = mix(metal, corona * smoothstep(0.09, 0.21, ring) + vec3(0.92 * lamp), (1.0 - smoothstep(0.45, 0.64, ring)) * marking);
-    }
-    return vec4(metal, depth);
-}
-
-vec4 bead(vec4 under, vec3 o, vec3 d, vec3 centre, vec3 radii, float tint, float t) {
-    return jewel(under, o, d, centre, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), radii, tint, t, 0.0);
-}
-
-
-
-vec3 segment(float k, float t) {
-    return vec3(0.047 * sin(1.34 * k - 3.0 * t), 0.526 - 0.161 * k, -0.126 - 0.128 * cos(0.7 * k - t));
+// A continuous, perforated skin thickens around the advancing wave.
+// Return the material coordinates with the distance for the thin-film layers.
+vec4 shellField(vec3 pos, float t) {
+    float arrival = 2.0 * t - 1.63 * pos.y + 1.27 * pos.x;
+    float bend = 0.22 * sin(arrival) + 0.17 * cos(1.73 * pos.x - t);
+    vec3 q = vec3(pos.x + 0.18 * sin(2.13 * pos.y + t), pos.y, pos.z - bend);
+    vec3 u = q * vec3(3.63, 4.29, 3.27);
+    u.y += 0.53 * cos(2.3 * q.x - t + q.z);
+    float lace = dot(sin(u), cos(u.zxy));
+    float aperture = 0.22 + 0.127 * cos(2.7 * q.x + 2.3 * q.y - t);
+    float hull = abs(q.z + 0.24 * cos(1.84 * q.x + t)) - 0.82;
+    float throat = 0.21 - length(vec2(q.x, 0.81 * q.y));
+    float wall = max(0.53 * hull, 0.63 * throat);
+    return vec4(max(0.095 * (abs(lace) - aperture), wall), u);
 }
 
 void main() {
@@ -191,55 +149,46 @@ void main() {
     float roll = 0.25 * sin(t - 0.19);
     o = vec3(rot(o.xy, roll), o.z);
     d = vec3(rot(d.xy, roll), d.z);
-    // Every extremity lies inside this object-space sphere.
-    vec4 hit = vec4(col, 99.0);
-    if (length(cross(o, d)) <= 2.07) {
-        for (int j = 0; j < 2; j++) {
-            float s = 2.0 * float(j) - 1.0;
-            // The hinge turns through depth. Resolve the far wing against the thorax.
-            for (int i = 0; i < 3; i++) {
-                float k = float(i);
-                float hinge = 0.092 + 0.22 * k + 0.36 * sin(t + k) - 0.61 * 0.18;
-                float fan = -0.811 - 0.263 * k + 0.398 * beat + 0.39 * 0.24;
-                vec3 span = vec3(s * cos(hinge), 0.0, sin(hinge));
-                vec3 up = vec3(0.0, 1.0, 0.0);
-                vec3 axis = span * cos(fan) + up * sin(fan);
-                vec3 rib = up * cos(fan) - span * sin(fan);
-                vec3 root = segment(1.0 + 1.5 * k, t) + vec3(0.057 * s, 0.0, 0.051);
-                vec3 rad = vec3(0.76 - 0.134 * k, 0.291 - 0.048 * k, 0.164 - 0.043 * k);
-                hit = jewel(hit, o, d, root + rad.x * axis * 0.93, axis, rib, rad, 0.342 + 0.144 * k, t, 0.31);
-            }
-            // Three pairs of legs fold under the armour.
-            for (int leg = 0; leg < 3; leg++) {
-                float k = float(leg);
-                float a = 1.061 - 0.977 * k + 0.27 * cos(2.0 * t + 3.14159 * k + 1.5708 * s);
-                vec3 axis = normalize(vec3(s * cos(a), sin(a), 0.35));
-                vec3 root = segment(1.0 + 2.0 * k, t) + vec3(0.046 * s, 0.0, 0.067);
-                vec3 toe = normalize(vec3(s * 0.91, sin(a) - 0.71, 0.18 * sin(2.0 * t + 3.14159 * k + 1.5708 * s)));
-                vec3 knee = root + axis * 0.78;
-                hit = jewel(hit, o, d, root + axis * 0.39, axis, normalize(cross(axis, vec3(0.0, 0.0, 1.0))), vec3(0.42, 0.056, 0.061), 0.316, t, 0.0);
-                hit = jewel(hit, o, d, knee + toe * 0.22, toe, normalize(cross(toe, vec3(0.0, 0.0, 1.0))), vec3(0.256, 0.038, 0.03), 0.13, t, 0.0);
-            }
-            vec3 head = segment(0.0, t);
-            vec3 start = head + vec3(0.091 * s, 0.0, 0.0);
-            for (int i = 0; i < 5; i++) {
-                float k = 0.2 * float(i + 1);
-                float curl = 0.35 + 0.106 * sin(3.0 * t + s);
-                vec3 tip = head + vec3(s * (0.091 + curl * k * k), 0.49 * k, -0.22 * k);
-                vec3 antenna = normalize(tip - start);
-                vec3 normal = normalize(cross(antenna, vec3(0.0, 0.0, 1.0)));
-                hit = jewel(hit, o, d, 0.5 * (start + tip), antenna, normal, vec3(0.57 * length(tip - start), 0.017, 0.019), 0.123, t, 0.0);
-                start = tip;
-            }
-            hit = bead(hit, o, d, start, vec3(0.036), 0.123, t);
-        }
-        for (int i = 0; i < 9; i++) {
-            float k = float(i);
-            float r = 0.141 + 0.094 * sin(0.37 * k + 0.51);
-            vec3 centre = segment(k, t);
-            hit = bead(hit, o, d, centre, vec3(r, 0.146, r), 0.414 + 0.043 * sin(k + t), t);
-        }
+    float pixel = max(0.00069, 1.73 / (resolution.y * zoom));
+    if (rigChanged()) { pixel *= rigFov(); }
+    float middle = -dot(o, d);
+    float along = max(0.001, middle - 2.54);
+    float halo = 0.0;
+    vec4 hit = vec4(1.0);
+    for (int i = 0; i < 58; i++) {
+        hit = shellField(o + along * d, t);
+        if (along > middle + 2.54 || hit.x < pixel * 0.63) { break; }
+        float stepZ = 0.87 * hit.x;
+        halo += stepZ * bell(49.2 * hit.x);
+        along += stepZ;
     }
-    col = hit.rgb + pigment(0.876) * (0.157 + 0.24 * 0.18) * bell(1.63 * length(p));
+    col += pigment(0.58) * (0.43 + glow) * halo;
+    if (along < middle + 2.54 && hit.x < 1.48 * pixel) {
+        vec3 pos = o + along * d;
+        vec2 e = vec2(1.0, -1.0) * max(pixel, 0.0017);
+        vec3 grad = e.xyy * shellField(pos + e.xyy, t).x + e.yyx * shellField(pos + e.yyx, t).x
+            + e.yxy * shellField(pos + e.yxy, t).x + e.xxx * shellField(pos + e.xxx, t).x;
+        vec3 n = grad / max(0.000001, length(grad));
+        vec3 q = hit.yzw;
+        vec3 lamp = normalize(vec3(0.56 + 0.36 * beat, 0.68, -0.73));
+        float exposure = smoothstep(0.0, 0.121, shellField(pos + n * 0.053 + 0.24 * lamp, t).x);
+        float ao = smoothstep(0.0, 0.081, shellField(pos + n * 0.139, t).x);
+        float facing = clamp(dot(n, -d), 0.0, 1.0);
+        vec3 mirror = reflect(d, n);
+        float strip = bell(12.3 * (mirror.y + 0.51 * mirror.x + 0.31 * sin(t + 2.46 * mirror.z)));
+        float spark = crest(dot(mirror, lamp));
+        float ink = 0.51 * sin(q.z - 1.79 * q.x) + 0.38 * sin(1.61 * q.y + q.z);
+        float lamina = 6.71 * q.y + 2.19 * q.x + 0.94 * ink;
+        float groove = bell(10.8 * cell(lamina)) * smoothstep(0.18, 0.72, facing);
+        float interference = 0.19 * cos(7.39 * facing + 1.38 * ink + 1.67 * q.z - t);
+        vec3 nacre = pigment(0.392 + interference + 0.069 * ink);
+        vec3 thinFilm = pigment(0.653 + 0.26 * facing - 0.14 * ink);
+        float diffuse = max(0.0, dot(n, lamp)) * exposure;
+        vec3 coat = nacre * (0.113 + 0.68 * diffuse + 0.37 * groove);
+        coat += thinFilm * (0.17 + 0.64 * (1.0 - facing) + 0.79 * strip);
+        coat += vec3(0.77, 0.88, 1.0) * (0.72 * strip * strip + 1.88 * spark * spark) * (0.27 + 0.73 * exposure);
+        coat *= (0.38 + 0.62 * ao) * (1.0 - 0.44 * smoothstep(-0.52, 0.72, pos.z));
+        col = mix(col, coat + 0.083 * col, 1.0 - smoothstep(0.57, 1.48, hit.x / pixel));
+    }
     fragColor = vec4(clamp(col, vec3(0.0), vec3(128.0)), 1.0);
 }

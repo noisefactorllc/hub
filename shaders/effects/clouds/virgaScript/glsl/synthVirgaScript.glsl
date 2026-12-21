@@ -160,25 +160,31 @@ float climate(vec3 p,vec3 wind) {
     float z=p.z;
     float a=wind.x;
     float b=wind.z;
-    return max(min(filament(p,0.81,-0.078,3.242,0.178),z-1.648),min(wall(p,0.177,2.726,0.781,0.181),0.177-abs(sin(3.28*x+0.884*y+0.741*a+0.674*sin(2.94*y+2.45*x+0.77*b)))*0.544));
+    // Falling streaks shear and evaporate as they leave the cloud deck.
+    float drop = clamp(0.73-y,0.0,2.27);
+    float strand = sin(3.28*x+0.641*a+0.674*sin(1.47*y+2.45*x+0.77*b));
+    float taper = 0.207-0.127*drop-abs(strand)*0.413;
+    float deck = min(filament(p,0.81,-0.078,3.242,0.154),z-1.648);
+    return max(deck,min(wall(p,0.177,2.726,0.781,0.241),taper));
 }
 float vapor(vec3 p,float pulsePhase,bool coarse) {
     float gust = sin(pulsePhase - 1.884 * p.x - 1.334 * p.z);
     float streak = sin(pulsePhase + 5.3 * p.y + 1.87 * p.x - 1.3 * p.z);
     float drift = 1.0 - smoothstep(-0.7, 0.86, p.y);
     vec3 wind = motion * vec3((0.22 + 0.17 * drift) * gust, 0.29 * streak, 0.19 * gust - 0.15 * streak);
-    vec3 q = p + vec3(0.33 * wind.x * drift, 0.19 * wind.y, 0.12 * wind.z);
+    float shear = drift*(0.193+0.39*drift+0.62*wind.x)+0.083*sin(3.1*p.z+2.79*p.x+2.21*p.y);
+    vec3 q = p + vec3(shear,0.15*wind.y,0.22*wind.z-0.13*shear);
     float d=climate(q,wind)+0.585*(form-0.5);
     if (d < -0.57) {return 0.0;}
 
-    vec3 coarsePos=cloudTurn(q*vec3(0.80042,8.66798,3.20189)+wind)+vec3(0.00000,6.00000,1.30000);
+    vec3 coarsePos=cloudTurn(q*mix(vec3(1.743,4.17,2.96),vec3(4.382,1.081,2.96),drift)+wind)+vec3(0.00000,6.00000,1.30000);
     vec3 mid=cloudTurn(coarsePos*2.23+wind*1.76);
     float b=d+0.66000*(0.764*cloudNoise(coarsePos)+0.372*cloudNoise(mid)-0.590);
     if (coarse) {return smoothstep(-0.15,0.36,b);}
     if (b<-0.21) {return 0.0;}
     vec3 small=cloudTurn(2.21*mid-wind*2.3);
     float travelPhase = 4.0 * (pulsePhase / TAU);
-    vec3 current = vec3(16.3 * q.x - 2.35 * q.y + wind.z, 6.7 * q.z, 3.6 * q.y + travelPhase);
+    vec3 current = vec3(16.3 * q.x - 2.35 * q.y + wind.z, 6.7 * q.z, 1.73 * q.y + travelPhase);
     float billow = mix(cloudNoise(small), cloudNoiseZ(current, 3u), motion);
     b+=0.66000*(0.21*(billow-0.46)+(0.04+detail*0.073)*(cloudNoise(2.13*cloudTurn(small)+wind*6.12)-0.53));
     if(detail>0.43){b+=0.058*(cloudNoise(4.37*small-wind*3.3)-0.5);}
@@ -212,10 +218,14 @@ vec4 scene(vec2 p,float t) {
     float stream=smoothstep(0.51,0.921,0.76*highLayer+0.24*highRipple);
     sky=mix(sky,sunColor*0.62+0.61*sky,0.49*stream);
 
-    float rain=cloudNoiseZ(vec3(ray.x*112.0+ray.y*8.4, 2.57+wind.y, ray.y*3.1+4.0*(pulsePhase/TAU)), 3u);
-float shaft=cloudNoise(vec3(ray.x*12.0+ray.y*1.43,0.194*ray.y+wind.x,wind.z*0.52));
-sky*=0.58+0.16*rain+0.35*shaft;
-sky+=sunColor*(0.14*rain*shaft);
+    // Trace the rain back to the upwind cloud. Let breaks stay clear.
+    float ceiling = vapor(eye+3.17*ray+vec3(0.23*wind.x,0.69,0.0),pulsePhase,true);
+    float leeX = ray.x+0.062*ray.y+0.016*highLayer+0.011*highRipple;
+    float rain = cloudNoiseZ(vec3(leeX*137.0,2.57+wind.y+2.68*ray.y,ray.y*6.3+4.0*(pulsePhase/TAU)),3u);
+    float shaft = cloudNoise(vec3(leeX*12.0,1.26*ray.y+wind.x,wind.z*0.52));
+    float veil = (0.17+0.83*ceiling)*rain;
+    sky *= 0.763+0.114*veil+0.218*shaft;
+    sky += sunColor*(0.082*veil*shaft);
     float trans=1.0;
     float depth=0.0;
     vec3 scatter=vec3(0.0);

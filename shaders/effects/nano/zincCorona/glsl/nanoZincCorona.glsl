@@ -85,20 +85,28 @@ vec4 specimen(vec2 p, float t, float drive) {
         float turn = 2.4 * n + 0.594 * cos(phaseN);
         vec2 v = rot(q, turn + 0.15 * sway);
         v += vec2(0.194 - 0.41 * r, 0.311 * cos(n * 2.805) + 0.041 * sway);
-        float reach = (2.47 - f * 1.56) * (0.548 + 0.54 * r + 0.193 * sway);
-        float x = v.x / reach;
-        float width = (0.079 + shape * 0.151 + 0.043 * drive * sin(t + 3.9 * r)) * (0.72 + 0.572 * r);
-        float rib = abs(v.y) + 0.011 * dust;
+        float reach = max(0.21, (2.47 - f * 1.56) * (0.548 + 0.54 * r + 0.156 * sway));
+        float width = max(0.046, (0.091 + shape * 0.159 + 0.039 * drive * sin(t + 3.9 * r)) * (0.72 + 0.572 * r));
+        if (abs(v.y) > width * 1.17 || v.x > reach * 1.13) { continue; }
+        // Stepped prisms grow in bundles with interlocking cleavage faces.
+        float bundle = v.y / width;
+        float facets = bundle * 2.5 + 0.29 * dust;
+        float key = floor(facets + 0.5);
+        float rib = abs(facets - key) * 2.0;
+        float offsetZ = cos(2.09 * key + n);
+        float x = v.x / reach + 0.139 * abs(key) + 0.081 * offsetZ;
         float heel = smoothstep(-0.39, 0.26, x);
-        float bevel = min((0.874 + 0.19 * x) * (0.26 + 0.74 * heel), (1.0 - x) * (1.33 + r * 2.42));
-        float d = smax(rib - width * bevel, -v.x - 0.362 + 0.43 * r, 0.003);
-        float cap = min(bevel, 1.0) - abs(v.y / width - 0.213 * cos(n));
-        float z = 0.15 + 0.091 * heel + 0.389 * f + 0.066 * r + 0.094 * cap + x * (0.166 + 0.062 * sway) + 0.018 * dust;
-        float aa = max(0.004, 0.853 * px());
-        float k = smoothstep(-aa, aa, -d) * smoothstep(-0.006, 0.006, z - h);
+        float tip = min(1.0, (1.0 - x) * (7.6 + 2.66 * r));
+        float d = smax(max(rib - tip, abs(key) - 2.7) * width * 0.19, -v.x - 0.362 + 0.43 * r, 0.005);
+        float cap = min(tip, 1.0 - 0.94 * rib);
+        float striation = fract(13.0 * x + 0.29 * rib + 0.12 * dust);
+        float z = 0.15 + 0.091 * heel + 0.389 * f + 0.066 * r + 0.058 * cap + 0.045 * offsetZ;
+        z += x * (0.126 + 0.051 * sway) + 0.021 * dust + 0.013 * striation;
+        float aa = max(0.003, 0.68 * px());
+        float k = smoothstep(-aa, aa, -d) * smoothstep(-0.007, 0.009, z - h);
         h = mix(h, z, k);
-        a = mix(a, 0.442 + 0.241 * r + 0.166 * cap + 0.13 * v.y / width + 0.074 * sin(115.0 * v.x + 7.8 * dust + n) * (1.0 - smoothstep(0.012, 0.024, px())), k);
-        dye = mix(dye, 0.107 + 0.541 * f + 0.221 * cos(n), k);
+        a = mix(a, 0.386 + 0.19 * r + 0.133 * cap + 0.13 * bundle + 0.128 * striation, k);
+        dye = mix(dye, 0.107 + 0.541 * f + 0.221 * offsetZ, k);
         grain = mix(grain, 0.25 + 0.55 * r, k);
     }
     return vec4(h, a, dye, grain);

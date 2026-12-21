@@ -66,17 +66,6 @@ float travelAmount() {
     return motion;
 }
 
-vec3 inlayEye(vec3 base, vec2 pos, float size, vec3 shell, float w) {
-    float r = length(pos);
-    vec3 ink = vec3(0.042, 0.053, 0.071);
-    vec3 iris = mix(base, ink, aa(r - size * 1.14, w));
-    iris = mix(iris, shell, aa(r - size * 0.94, w));
-    iris = mix(iris, ink, aa(r - size * 0.55, w));
-    float shine = length(pos - size * vec2(-0.19, 0.31));
-    vec3 detail = mix(iris, vec3(1.0), aa(shine - 0.187 * size, w));
-    return mix(base, detail, smoothstep(0.0, w, size));
-}
-
 // Read the transition at the two ends of a half-column. Every row samples
 // the same edge, including the offset rows whose flanks fill the cut.
 float shoalBand(float x, float tide) {
@@ -134,18 +123,14 @@ vec3 pattern(vec2 p, float t) {
     float fillet = mix(bell(9.6 * scale), bell(11.0 * rays), tail);
     col = mix(col, ink, 0.58 * fillet * aa(gill, w) * smoothstep(0.28, 0.62, growth));
     col = mix(col, ink, aa(abs(gill) - 0.014 * gills, w) * gills);
-    float fin = length((q + vec2(0.029, 0.196 + 0.061 * travelAmount() * sin(3.0 * t))) * vec2(0.67, 1.0));
-    col = mix(col, pearl, smoothstep(0.0, w, 0.12 * gills) * aa(fin - 0.12 * gills, w) * (0.58 + 0.27 * cos(46.0 * fin)));
-    float fork = abs(q.y) - 0.671 * (-q.x - 0.241);
-    col = mix(col, ink, aa(fork, w) * (0.63 + 0.31 * pulse(61.4 * q.y + 3.0 * t)) * life);
-    float eyeX = xc + 0.137 + 0.125 * life;
-    float eyeStage = smoothstep(0.32, 0.91, shoalBand(eyeX, tide));
-    eyeX += ((0.055 + 0.104 * shape) * cos(0.08 * TAU) + 0.058 * travelAmount() * sin(3.0 * t + TAU * 0.08)) * eyeStage;
-    float eyeY = row + 0.08 - 0.146 * travelAmount() * sin(2.0 * t + PI * eyeX) * eyeStage;
-    vec2 lens = (water - vec2(eyeX, eyeY)) * vec2(1.0, 0.8660254);
-    col = inlayEye(col, lens, 0.073 * life, pearl, w);
-    float mouth = max(abs(q.y + 0.051 - 0.247 * (q.x - 0.451)) - 0.014, 0.397 - q.x);
-    col = mix(col, ink, aa(mouth, w) * life);
+    float sweep = q.y + 0.41 * q.x * q.x + 0.061 * travelAmount() * sin(3.0 * t - 2.71 * q.x);
+    float wedge = abs(sweep - 0.069) + 0.61 * abs(q.x + 0.111);
+    float rib = cell(11.0 * sweep - 3.7 * q.x);
+    float raysFine = bell(8.4 * rib) * smoothstep(0.013, 0.04, edge);
+    col = mix(col, pearl, aa(wedge - 0.25 * gills, w) * (0.3 + 0.51 * raysFine) * gills);
+    float fluke = abs(q.y) - 0.671 * (-q.x - 0.241);
+    col = mix(col, ink, aa(fluke, w) * (0.63 + 0.31 * pulse(61.4 * q.y + 3.0 * t)) * life);
+    col += pearl * raysFine * life * (0.084 + 0.31 * bell(8.0 * (q.x - 0.25)));
     col *= 1.0 - relief * (0.46 * bell(23.0 * edge) + 0.073 * q.y);
     col += pearl * relief * 0.24 * bell(6.91 * (scale + 0.126)) * pulse(9.41 * q.x - 3.0 * t) * aa(gill, w) * gills;
     return mix(col, ink, aa(edge - 0.015, w));

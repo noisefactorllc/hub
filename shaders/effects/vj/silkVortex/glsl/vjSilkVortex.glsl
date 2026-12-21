@@ -88,36 +88,6 @@ vec3 neon(float d, float width, float tint) {
     return pigment(tint) * (1.95 * core + 0.55 * glow * halo) + vec3(0.55 * core * core);
 }
 
-// Ray parameter and local coordinates on the nearest face of an oriented ellipsoid.
-vec4 ovalHit(vec3 rayDir, vec3 center, vec3 axis, vec3 flank, vec3 radii) {
-    vec3 up = cross(axis,flank);
-    vec3 o = -vec3(dot(center,axis),dot(center,flank),dot(center,up))/radii;
-    vec3 d = vec3(dot(rayDir,axis),dot(rayDir,flank),dot(rayDir,up))/radii;
-    float inv = 1.0/dot(d,d);
-    float closeT = -dot(o,d)*inv;
-    vec3 foot = o+closeT*d;
-    float delta = 1.0-dot(foot,foot);
-    if (delta <= 0.0) {
-        return vec4(0.0,0.0,0.0,99.0);
-    }
-    float nearT = closeT-sqrt(delta*inv);
-    return vec4(o+d*nearT,nearT);
-}
-
-vec3 ovalNormal(vec3 localPos, vec3 axis, vec3 flank, vec3 radii) {
-    vec3 v = localPos/radii;
-    return normalize(axis*v.x+flank*v.y+cross(axis,flank)*v.z);
-}
-
-vec3 glazeSurface(vec3 tint, vec3 n, vec3 rayDir, vec3 key, float grain) {
-    vec3 view = reflect(rayDir,n);
-    float rim = 1.0-clamp(-dot(rayDir,n),0.0,1.0);
-    float lamp = ridge(max(dot(view,key),0.0));
-    float panel = bell(21.0*(view.y+0.29*view.x-0.43));
-    vec3 enamelLight = tint*(0.29+0.97*max(0.0,dot(n,key))+0.37*grain);
-    enamelLight += (vec3(0.22)+tint)*(rim*rim*1.27+0.41*panel);
-    return enamelLight+vec3(1.4*lamp*lamp*lamp+0.181*panel);
-}
 void main() {
     vec2 p = (2.0 * gl_FragCoord.xy - resolution) / (resolution.y * zoom);
     float t = TAU * fract(time + phase);
@@ -158,59 +128,35 @@ void main() {
         col += neon(d - 0.143 - 0.041 * ripple, 0.007, -0.338) * (0.16 + 0.41 * sheen);
     }
 
-    // The two swimmers bank through the cloth, turning the dorsal line away from the lens.
     vec3 rd = normalize(vec3(eye,3.19));
     vec3 rayEye = vec3(0.0);
     if (rigChanged()) {
         rayEye = rigOrigin(rayEye, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0), 3.19);
         rd = rigDirection(normalize(vec3(rd.xy * rigFov(), rd.z)), vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0));
     }
-    vec3 key = normalize(vec3(-0.59,0.61,-0.57));
-    float nearest = 90.0;
-    for (int j = 0; j < 2; j++) {
-        float side = 1.0-2.0*float(j);
-        float beat = 4.0*t+side;
-        vec3 pos = vec3(pole*side,3.18+0.52*side*cos(2.0*t));
-        if (rigChanged()) { pos -= rayEye; }
-        vec3 axis = side*normalize(vec3(-0.37*sin(t),0.51+0.18*sin(3.0*t),-0.46*sin(2.0*t)));
-        vec3 base = normalize(cross(vec3(0.0,0.0,1.0),axis));
-        float roll = 0.61*sin(3.0*t+side)+0.24*0.24;
-        vec3 across = base*cos(roll)+cross(axis,base)*sin(roll);
-        vec3 dorsal = -cross(axis,across);
-        float tint = 0.092+0.128*side;
-        vec3 radii = vec3(0.347,0.145+0.016*0.18,0.161);
-        vec4 body = ovalHit(rd,pos,axis,across,radii);
-        if (body.w<nearest) {
-            nearest = body.w;
-            vec3 n = ovalNormal(body.xyz,axis,across,radii);
-            float a = atan(body.y,-body.z+0.00001);
-            float scales = ridge(cos(49.0*body.x+1.89*cos(12.0*a)));
-            float cloud = sin(7.31*body.x+sin(a*3.0))+0.37*sin(19.0*body.x+2.0*a);
-            vec3 skin = mix(pigment(tint),vec3(0.96,0.74,0.57),smoothstep(-0.18,0.25,cloud));
-            col = glazeSurface(skin*(0.44+0.23*scales),n,rd,key,scales);
-            col += pigment(0.176)*bell(a*12.0)*(0.31+0.16);
-        }
-        for (int k = 0; k < 2; k++) {
-            float signFin = float(k)*2.0-1.0;
-            float swish = 0.47*sin(beat+0.84*sin(t-side))+0.159*sin(7.0*t+side);
-            vec3 heel = pos-0.295*axis;
-            vec3 finAxis = normalize(-axis+across*(swish+0.43*signFin));
-            vec3 rib = normalize(cross(dorsal,finAxis));
-            vec3 finSize = vec3(0.157,0.055,0.035);
-            vec4 fin = ovalHit(rd,heel+finAxis*0.126,finAxis,rib,finSize);
-            if (fin.w<nearest) {
-                nearest = fin.w;
-                vec3 n = ovalNormal(fin.xyz,finAxis,rib,finSize);
-                float vein = ridge(cos(18.7*fin.y+1.7*fin.x));
-                col = glazeSurface(pigment(tint)*(0.43+vein),n,rd,key,vein);
-            }
-            vec3 lens = pos+0.238*axis+0.08*across*signFin+0.073*dorsal;
-            vec4 pearl = ovalHit(rd,lens,axis,across,vec3(0.031));
-            if (pearl.w<nearest) {
-                nearest = pearl.w;
-                col = vec3(0.034,0.017,0.053)+vec3(0.82)*bell(length(pearl.xy-vec2(-0.18,0.31))*6.4);
-            }
-        }
+    // Stretch fine fibres through the counter-flow. Slower strands
+    // under the folded cloth brighten as a wave of tension passes.
+    for (int layer = 0; layer < 5; layer++) {
+        float k = float(layer) * 0.25;
+        float depth = (4.31 - 1.9 * k - rayEye.z) * sign(rd.z) / max(0.023, abs(rd.z));
+        vec2 uv = rayEye.xy + depth * rd.xy;
+        float delay = t - 2.27 * k;
+        vec2 bias = pole + 0.113 * vec2(cos(delay), sin(2.0 * delay));
+        float around = warp * (0.73 + 0.51 * k);
+        uv = rot(uv - bias, around * bell(2.46 * length(uv - bias))) + bias;
+        uv = rot(uv + bias, -around * bell(2.13 * length(uv + bias))) - bias;
+        float turn = 3.06 * uv.x + 2.0 * delay - 1.48 * uv.y;
+        float fibre = uv.y + 0.108 * sin(turn + 0.36 * sin(3.0 * turn)) + 0.41 * (k - 0.5);
+        float strain = sin(2.24 * uv.x - 2.0 * t + 3.17 * k);
+        fibre += 0.18 * strain;
+        float coil = 3.76 * fibre + 0.113 * sin(13.7 * fibre + 1.1 * strain);
+        float threadU = coil * 4.3 + 0.172 * cos(2.0 * turn + 0.44 * fibre + delay);
+        float lint = bell(14.6 * cell(threadU)) * (1.0 - smoothstep(0.15, 0.64, fwidth(threadU)));
+        float crest = ridge(cos(2.76 * uv.x - 2.0 * t + 0.5 * turn + 6.1 * fibre));
+        float span = bell(4.89 * fibre) * smoothstep(0.01, 0.68, depth);
+        vec3 dye = pigment(0.26 * strain - 0.067 - 0.18 * k);
+        col += span * (dye + vec3(0.24, 0.22, 0.32)) * (0.076 + 0.91 * lint + 0.77 * crest * lint);
+        col += span * (0.23 + crest) * neon(cell(coil), 0.024, 0.037 + 0.07 * strain);
     }
 
     // Flecks in the foreground drift at a different speed from the surface.
@@ -218,7 +164,7 @@ void main() {
         float depth = 1.0 + float(j);
         vec2 fleckWindow = eye;
         if (rigChanged()) { fleckWindow = rigLayerUV(eye, 3.19, 1.85 + depth); }
-        vec2 stream = fleckWindow + 0.16 * vec2(sin(2.0 * t + depth), cos(2.0 * t + depth));
+        vec2 stream = fleckWindow + 0.16 * vec2(sin(2.0 * t + depth - eye.y), cos(t + depth + eye.x));
         vec2 grid = stream * (3.17 * depth);
         vec3 tile = vec3(floor(grid), depth);
         vec3 seed = fract(tile * vec3(0.28, 0.51, 0.63) + vec3(0.28, 0.59, 0.13));

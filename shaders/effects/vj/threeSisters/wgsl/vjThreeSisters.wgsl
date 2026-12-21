@@ -84,36 +84,6 @@ fn relief(p: vec2f) -> f32 {
     return 0.56 * grit(p) + 0.29 * grit(q) + 0.15 * grit(5.17 * p);
 }
 
-// Ray parameter and local coordinates on the nearest face of an oriented ellipsoid.
-fn ovalHit(rayDir: vec3f, center: vec3f, axis: vec3f, flank: vec3f, radii: vec3f) -> vec4f {
-    var up: vec3f = cross(axis,flank);
-    var o: vec3f = -vec3f(dot(center,axis),dot(center,flank),dot(center,up))/radii;
-    var d: vec3f = vec3f(dot(rayDir,axis),dot(rayDir,flank),dot(rayDir,up))/radii;
-    var inv: f32 = 1.0/dot(d,d);
-    var closeT: f32 = -dot(o,d)*inv;
-    var foot: vec3f = o+closeT*d;
-    var delta: f32 = 1.0-dot(foot,foot);
-    if (delta <= 0.0) {
-        return vec4f(0.0,0.0,0.0,99.0);
-    }
-    var nearT: f32 = closeT-sqrt(delta*inv);
-    return vec4f(o+d*nearT,nearT);
-}
-
-fn ovalNormal(localPos: vec3f, axis: vec3f, flank: vec3f, radii: vec3f) -> vec3f {
-    var v: vec3f = localPos/radii;
-    return normalize(axis*v.x+flank*v.y+cross(axis,flank)*v.z);
-}
-
-fn glazeSurface(tint: vec3f, n: vec3f, rayDir: vec3f, key: vec3f, grain: f32) -> vec3f {
-    var view: vec3f = reflect(rayDir,n);
-    var rim: f32 = 1.0-clamp(-dot(rayDir,n),0.0,1.0);
-    var lamp: f32 = ridge(max(dot(view,key),0.0));
-    var panel: f32 = bell(21.0*(view.y+0.29*view.x-0.43));
-    var enamelLight: vec3f = tint*(0.29+0.97*max(0.0,dot(n,key))+0.37*grain);
-    enamelLight += (vec3f(0.22)+tint)*(rim*rim*1.27+0.41*panel);
-    return enamelLight+vec3f(1.4*lamp*lamp*lamp+0.181*panel);
-}
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var p: vec2f = (2.0 * position.xy - resolution) / (resolution.y * zoom);
@@ -122,7 +92,6 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
 
     var theta: f32 = angleOf(p);
     var sun: f32 = length(p);
-    var star: f32 = sun - 0.315 - 0.28 * ridge(cos(6.0 * theta + 6.0 * t));
     var dark: f32 = ridge(cos(11.0 * sun - 6.0 * theta - 8.0 * t));
     col = pigment(0.872) * (0.186 + 0.49 * dark) * bell(2.21 * (sun - 1.07));
     // The far vault refracts the central light through successive layers of vapour.
@@ -155,65 +124,37 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         rayEye = rigOrigin(rayEye, vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), vec3f(0.0, 0.0, 1.0), 3.06);
         rd = rigDirection(normalize(vec3f(rd.xy * rigFov(), rd.z)), vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), vec3f(0.0, 0.0, 1.0));
     }
-    var key: vec3f = normalize(vec3f(-0.56,0.72,-0.63));
-    var nearest: f32 = 90.0;
-    for (var j: i32 = 0; j < 3; j++) {
-        var q: f32 = f32(j)*TAU/3.0;
-        var orbit: f32 = q+0.39*sin(t+q)+0.14*sin(2.0*t-q)+0.61*0.24f;
-        var beat: f32 = 6.0*t+q+1.31*cos(t-2.0*q);
-        var reach: f32 = 0.45+0.23*divide+0.139*sin(2.0*t-q)+0.086*0.18f;
-        var pos: vec3f = vec3f(reach*cos(orbit),0.81*reach*sin(orbit),3.12+0.56*sin(orbit)+0.21*sin(t-q)+0.096*cos(beat));
-        if (rigChanged()) { pos -= rayEye; }
-        var axis: vec3f = normalize(vec3f(-sin(orbit),0.81*cos(orbit),0.59*cos(orbit)));
-        var radialDir: vec3f = normalize(cross(axis,vec3f(0.0,0.0,1.0)));
-        var bank: f32 = 0.55*sin(3.0*t+q);
-        var wingDir: vec3f = radialDir*cos(bank)+cross(axis,radialDir)*sin(bank);
-        var face: vec3f = cross(axis,wingDir);
-        var shell: vec3f = vec3f(0.269,0.212+0.04*0.18f,0.205);
-        var body: vec4f = ovalHit(rd,pos,axis,wingDir,shell);
-        if (body.w<nearest) {
-            nearest = body.w;
-            var n: vec3f = ovalNormal(body.xyz,axis,wingDir,shell);
-            var meridian: f32 = atan2(body.y,body.x+0.00001);
-            var patternD: f32 = 16.0*body.z+4.0*meridian+1.41*cos(7.0*meridian+t);
-            var etch: f32 = bell(6.3*sin(patternD));
-            var pearl: f32 = ridge(cos(24.0*body.x+0.84*sin(9.3*body.y)));
-            var surface: vec3f = pigment(0.04*f32(j))*(0.26+0.34*pearl)+bronze*(0.251+0.63*etch);
-            // The shell folds in toward an iridescent seam on either flank.
-            var offset: f32 = abs(body.y)-0.44;
-            var slit: f32 = body.x-0.43+0.53*offset+0.31*offset*offset;
-            var seam: f32 = abs(slit)+0.49*abs(offset);
-            var recess: f32 = (1.0-smoothstep(0.071,0.166,seam))*smoothstep(0.12,0.36,body.z);
-            var slope: vec3f = axis+wingDir*sign(body.y)*(0.53+0.62*offset);
-            var facet: vec3f = normalize(n-0.46*slope*recess*clamp(19.0*slit,-1.0,1.0));
-            col = glazeSurface(surface,facet,rd,key,etch)*(1.0-0.89*recess);
-            col += indigo*bell(16.0*body.y)*(0.74+0.16f);
-            var gleam: f32 = bell(39.0*(slit-0.012))*bell(5.3*offset);
-            var grain: f32 = 0.29+0.68*ridge(cos(11.0*offset-beat));
-            col += (indigo+vec3f(0.21))*gleam*recess*(0.69+grain+0.46*0.16f);
-            col += bronze*recess*bell(49.0*(seam-0.126))*(0.11+0.41*etch);
-        }
-        for (var k: i32 = 0; k < 2; k++) {
-            var side: f32 = f32(k)*2.0-1.0;
-            var root: vec3f = pos+wingDir*side*0.153;
-            for (var kFeather: i32 = 0; kFeather < 4; kFeather++) {
-                var f: f32 = f32(kFeather);
-                var angle: f32 = 0.861*sin(beat-0.29*f);
-                var stem: vec3f = normalize(side*wingDir*cos(angle)+face*sin(angle)-axis*(0.91-0.38*f));
-                var tangent: vec3f = normalize(cross(axis,stem));
-                var span: f32 = 0.167+0.085*divide-0.023*f;
-                var radii: vec3f = vec3f(span,0.025,0.071);
-                var wing: vec4f = ovalHit(rd,root+stem*span*0.821,stem,tangent,radii);
-                if (wing.w<nearest) {
-                    nearest = wing.w;
-                    var n: vec3f = ovalNormal(wing.xyz,stem,tangent,radii);
-                    var vein: f32 = ridge(cos(34.0*wing.x+7.0*abs(wing.z)));
-                    var plume: vec3f = mix(indigo,bronze,0.37+0.28*sin(q+f))*(0.41+0.64*vein);
-                    col = glazeSurface(plume,n,rd,key,vein)+vec3f(0.27*bell(21.0*wing.z));
-                }
-            }
-        }
+    // Three pressure fronts converge through a stratified luminous cloud.
+    // Integrate extinction toward the core and let gas in front veil the rear arms.
+    var mist: vec3f = vec3f(0.0);
+    var transmittance: f32 = 1.0;
+    var entry: f32 = max(0.01, dot(vec3f(0.0, 0.0, 3.08) - rayEye, rd) - 1.28);
+    for (var i: i32 = 0; i < 17; i++) {
+        var z: f32 = entry + f32(i) * 0.16;
+        var q: vec3f = rayEye + z * rd - vec3f(0.0, 0.0, 3.08);
+        var r: f32 = length(q.xy);
+        var angle: f32 = angleOf(q.xy);
+        var expansion: f32 = t - 3.47 * r + 0.87 * q.z + 0.47 * sin(2.0 * angle - t);
+        var curl: f32 = 3.0 * angle - 4.16 * r - 1.76 * q.z + 0.89 * sin(expansion) - 1.43 * sin(t);
+        var altitude: f32 = q.z + 0.19 * sin(curl - expansion) + 0.34 * q.x - 0.21 * q.y;
+        var cluster: f32 = grit(q.xy * (6.23 + 0.61 * divide) + vec2f(q.z + sin(expansion), 0.57 * cos(curl)));
+        var sediment: f32 = 0.36 * sin(9.27 * r - 2.0 * t + 2.13 * cluster);
+        var spiral: f32 = curl + sediment + 1.78 * (cluster - 0.5);
+        var plume: f32 = ridge(cos(spiral));
+        var disc: f32 = bell(4.37 * altitude) * bell(2.31 * (r - 0.57));
+        var lobe: f32 = 0.59 + 0.41 * sin(2.0 * expansion + curl + 1.37 * q.z);
+        var ridgeGlow: f32 = bell(8.32 * sin(2.0 * spiral + 3.28 * cluster));
+        var ring: f32 = 10.34 * r + 1.73 * cluster - 3.0 * t / TAU;
+        var dust: f32 = bell(13.4 * cell(ring)) * (1.0 - smoothstep(0.24, 0.67, fwidth(ring)));
+        var knot: f32 = smoothstep(0.63, 0.93, cluster) * (0.41 + 0.59 * pulse(1.36 * q.x + 3.0 * t));
+        var ions: vec3f = mix(indigo, bronze, lobe);
+        var energy: f32 = disc * (0.13 + 0.86 * cluster) * (0.08 + 0.52 * plume + 0.27 * ridgeGlow);
+        var flare: vec3f = vec3f(1.04, 0.73, 0.57) * (2.41 * knot + 1.63 * dust + ridgeGlow * plume);
+        mist += transmittance * energy * (ions * (0.59 + 1.27 * lobe) + flare);
+        transmittance *= 1.0 - 0.38 * energy;
     }
+    col = col * transmittance + mist;
+
     // Carry linear light and coverage separately until the final resolve.
     col *= 0.86 + 0.26 * glow;
     return vec4f(clamp(col, vec3f(0.0), vec3f(128.0)), 1.0);

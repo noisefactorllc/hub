@@ -40,12 +40,13 @@ float ridge(float x) {
 }
 
 vec3 pathPoint(float a, float t, float side) {
-    float crest = ridge(cos(7.0 * a - 4.0 * t + 0.91 * sin(2.0 * a + t)));
-    float arch = 0.5 + 0.5 * cos(3.0 * a + 3.0 * t);
-    float r = mix(0.809 + 0.086 * sin(2.0 * t - 3.0 * a), 0.956 + 0.117 * crest, side);
-    float y = mix(-0.31 + 0.041 * arch, 0.047 + (0.29 + 0.193 * arch + 0.111 * 0.18) * crest, side);
-    vec3 q = vec3(r * cos(a), y, r * sin(a) * 0.666);
-    q = vec3(q.x, rot(q.yz, 0.14 + 0.23 * sin(2.0 * t) + 0.316 * 0.24));
+    float lag = t - 0.61 * cos(a) + 0.19 * side;
+    float roller = 0.42 * sin(2.0 * a - t) + 0.16 * sin(3.0 * a + lag);
+    float flex = 0.21 * cos(5.0 * a - 3.0 * lag) + 0.12 * sin(4.0 * a + lag);
+    float ribbon = 2.0 * side - 1.0;
+    vec3 q = vec3(1.21 * cos(a) + 0.46 * flex, roller, 0.72 * sin(a));
+    q += ribbon * vec3(0.18 * cos(a) * cos(3.0 * a + lag), 0.19 + 0.59 * flex, 0.23 * sin(3.0 * a + lag));
+    q = vec3(q.x, rot(q.yz, 0.32 + 0.19 * sin(t + 1.24 * q.x)));
     if (rigChanged()) {
         vec3 projected = rigProject(q, 3.3);
         float magnification = 3.3 / max(0.05, 3.3 - projected.z);

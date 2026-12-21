@@ -80,36 +80,44 @@ fn specimen(p: vec2f, t: f32, drive: f32) -> vec4f {
     var u: vec2f = rot(p * 0.773, -0.373);
     var ground: f32 = fbm(u * vec2f(13.0, 3.2));
     var grain: f32 = noise2(26.0 * u);
-    var high: f32 = 0.075 + 0.19 * ground;
+    // The small stalks behind the calyx follow the same wind at a lower height.
+    var tufts: vec2f = vec2f(8.2 * u.x + 0.62 * sin(4.1 * u.y + drive * sin(t - u.x)), 1.7 * u.y);
+    var spire: f32 = cell(tufts.x);
+    var tuftTip: f32 = tufts.y + 1.03 - hash21(latticeCell(vec2f(tufts.x + 0.5, 17.0)));
+    var velvet: f32 = bell(6.6 * spire) * (1.0 - smoothstep(-0.18, 0.09, tuftTip));
+    var high: f32 = 0.075 + 0.19 * ground + 0.12 * velvet;
     var dye: f32 = 0.12 + ground * 0.19;
-    var albedo: f32 = 0.24 + 0.21 * ground;
+    var albedo: f32 = 0.24 + 0.21 * ground + 0.16 * velvet;
     for (var i: i32 = 0; i < 17; i++) {
         var k: f32 = f32(i);
         var rng: f32 = hash21(latticeCell(vec2f(k, 31.0)));
         var root: f32 = cell(k * 0.618034 + 0.32) * 4.9;
         var crown: f32 = 0.91 - 1.6 * rng;
-        var size: f32 = 0.062 + 0.0094 * k + 0.123 * shape + 0.034 * drive * sin(t - k + 2.1 * rng);
-        var slope: f32 = 0.153 + 0.249 * drive * sin(t + 2.0 * rng + k) - 0.38 * sin(2.12 * k);
-        var y: f32 = min(1.0, max(0.0, (u.y + 1.6) / (1.6 + crown)));
+        var size: f32 = max(0.051, 0.062 + 0.0094 * k + 0.123 * shape + 0.029 * drive * sin(t - k + 2.1 * rng));
+        var slope: f32 = 0.153 + 0.197 * drive * sin(t + 2.0 * rng + k) - 0.38 * sin(2.12 * k);
+        var y: f32 = clamp((u.y + 1.6) / (1.6 + crown), 0.0, 1.0);
         var x: f32 = u.x - root - slope * y * y - 0.072 * sin(y * 5.0 + k);
-        var side: f32 = smax(abs(x) - size * (0.19 + 0.15 * (1.0 - y)), u.y - crown, 0.026);
-        var q: vec2f = (u - vec2f(root + slope + 0.072 * sin(5.0 + k), crown)) / size;
-        q.y *= 1.0 + 0.37 * rng;
-        var a: f32 = atan2(q.y + 0.245 * sin(k), q.x + 0.431 * cos(k) + 0.00001);
-        var lobes: f32 = pulse(a * 5.0 + 0.82 * q.y);
-        var bulb: f32 = length(q) - 0.963 - 0.038 * lobes;
-        var head: f32 = smoothstep(-0.11, 0.14, -bulb);
-        var d: f32 = smin(side, size * bulb, 0.043);
-        var ring: f32 = bell(12.0 * cell(y * 5.0));
-        var dome: f32 = sqrt(max(0.0, 1.0 - dot(q, q)));
-        var bead: f32 = bell(4.12 * length(q + vec2f(0.248, -0.301)));
-        var roll: f32 = bell(5.94 * x / size);
-        var ribs: f32 = pulse(83.0 * x + 0.14 * grain);
-        var z: f32 = 0.206 + 0.028 * k + 0.035 * y + (0.031 * ring + 0.047 * roll + 0.016 * ribs) * (1.0 - head) + 0.169 * dome + 0.016 * head * lobes + 0.022 * grain;
-        var mask: f32 = smoothstep(-0.004 - 0.58 * px(), 0.015 + 0.5 * px(), -d);
+        var qy: f32 = (u.y - crown) / size;
+        var qx: f32 = x / size - clamp(qy, -1.1, 1.5) * (0.29 * sin(k) + 0.15 * drive * sin(t + k));
+        if (abs(qx) > 1.7 || qy > 1.65) { continue; }
+        // The fluted neck opens into a folded cup. Ridges continue around its rim.
+        var throat: f32 = smoothstep(-1.36, 0.53, qy);
+        var aperture: f32 = 0.76 + 0.32 * rng + 0.18 * drive * sin(t - k + qy);
+        var width: f32 = 0.134 + 0.11 * (1.0 - y) + aperture * throat * throat;
+        var s: f32 = qx / max(0.08, width);
+        var ribs: f32 = pulse(16.4 * s + 2.3 * rng + 0.77 * sin(6.5 * s - qy));
+        var lip: f32 = 0.56 + 0.22 * s * s + 0.16 * sin(4.4 * s + 7.1 * k) + 0.18 * ribs + 0.11 * (grain - 0.5);
+        var rimDist: f32 = qy - lip;
+        var d: f32 = smax(abs(qx) - width * (0.91 + 0.07 * ribs), rimDist, 0.14);
+        var roll: f32 = sqrt(max(0.0, 1.0 - s * s));
+        var rim: f32 = bell(5.9 * (rimDist + 0.115));
+        var throatShade: f32 = bell(2.9 * (rimDist + 0.32)) * roll;
+        var relief: f32 = roll * (0.049 + 0.066 * throat) + 0.025 * ribs * throat + 0.047 * rim - 0.056 * throatShade;
+        var z: f32 = 0.213 + 0.028 * k + 0.035 * y + relief + 0.019 * grain + 0.013 * bell(12.0 * cell(y * 6.0));
+        var mask: f32 = smoothstep(-0.66 * px(), 0.66 * px(), -size * d) * smoothstep(-0.015, 0.018, z - high);
         high = mix(high, z, mask);
-        albedo = mix(albedo, 0.377 + 0.123 * roll * (1.0 - head) + 0.31 * dome + 0.198 * bead + 0.1 * grain, mask);
-        dye = mix(dye, 0.37 + 0.51 * head - 0.15 * lobes, mask);
+        albedo = mix(albedo, 0.36 + 0.17 * roll + 0.19 * rim + 0.09 * grain + 0.14 * throat * ribs - 0.19 * throatShade, mask);
+        dye = mix(dye, 0.27 + 0.63 * throat - 0.058 * ribs + 0.08 * rng, mask);
     }
     return vec4f(high, albedo, dye, 0.66 - 0.46 * dye);
 }

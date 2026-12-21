@@ -122,36 +122,6 @@ fn vaporAt(p: vec2f) -> f32 {
     return density;
 }
 
-// Ray parameter and local coordinates on the nearest face of an oriented ellipsoid.
-fn ovalHit(rayDir: vec3f, center: vec3f, axis: vec3f, flank: vec3f, radii: vec3f) -> vec4f {
-    var up: vec3f = cross(axis,flank);
-    var o: vec3f = -vec3f(dot(center,axis),dot(center,flank),dot(center,up))/radii;
-    var d: vec3f = vec3f(dot(rayDir,axis),dot(rayDir,flank),dot(rayDir,up))/radii;
-    var inv: f32 = 1.0/dot(d,d);
-    var closeT: f32 = -dot(o,d)*inv;
-    var foot: vec3f = o+closeT*d;
-    var delta: f32 = 1.0-dot(foot,foot);
-    if (delta <= 0.0) {
-        return vec4f(0.0,0.0,0.0,99.0);
-    }
-    var nearT: f32 = closeT-sqrt(delta*inv);
-    return vec4f(o+d*nearT,nearT);
-}
-
-fn ovalNormal(localPos: vec3f, axis: vec3f, flank: vec3f, radii: vec3f) -> vec3f {
-    var v: vec3f = localPos/radii;
-    return normalize(axis*v.x+flank*v.y+cross(axis,flank)*v.z);
-}
-
-fn glazeSurface(tint: vec3f, n: vec3f, rayDir: vec3f, key: vec3f, grain: f32) -> vec3f {
-    var view: vec3f = reflect(rayDir,n);
-    var rim: f32 = 1.0-clamp(-dot(rayDir,n),0.0,1.0);
-    var lamp: f32 = ridge(max(dot(view,key),0.0));
-    var panel: f32 = bell(21.0*(view.y+0.29*view.x-0.43));
-    var enamelLight: vec3f = tint*(0.29+0.97*max(0.0,dot(n,key))+0.37*grain);
-    enamelLight += (vec3f(0.22)+tint)*(rim*rim*1.27+0.41*panel);
-    return enamelLight+vec3f(1.4*lamp*lamp*lamp+0.181*panel);
-}
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var p: vec2f = (2.0 * position.xy - resolution) / (resolution.y * zoom);
@@ -191,43 +161,23 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         }
         var q: vec2f = sight.xy*(center.z/max(0.063,sight.z))-center.xy;
         var ray: f32 = angleOf(q);
-        var az: f32 = floor(12.0*ray/TAU+0.5)*TAU/12.0;
-        var rake: f32 = az+side*(0.24+0.13*sin(3.0*t+7.0*z));
-        var tilt: f32 = 0.32*sin(2.0*t+6.0*z+1.25*cos(t-5.8*z));
-        var axis: vec3f = vec3f(cos(rake)*cos(tilt),sin(rake)*cos(tilt),sin(tilt));
-        var flank: vec3f = vec3f(-sin(rake),cos(rake),0.0);
-        var anchor: vec3f = center+vec3f(0.736*cos(az),0.736*sin(az),0.0);
-        var size: vec3f = vec3f(0.29+0.084*0.18f,0.097+0.021*0.24f,0.086);
-        var tooth: vec4f = ovalHit(sight,anchor,axis,flank,size);
-        // A sweeping tip can overhang the neighboring sector.
-        var adjacent: f32 = az+side*(TAU/12.0);
-        var axisB: vec3f = vec3f(rot(axis.xy,side*TAU/12.0),axis.z);
-        var flankB: vec3f = vec3f(rot(flank.xy,side*TAU/12.0),0.0);
-        var anchorB: vec3f = center+vec3f(0.736*cos(adjacent),0.736*sin(adjacent),0.0);
-        var nextHit: vec4f = ovalHit(sight,anchorB,axisB,flankB,size);
-        if (nextHit.w<tooth.w) {
-            tooth = nextHit;
-            axis = axisB;
-            flank = flankB;
-        }
-        var hoopD: f32 = (length(q)-0.946)/0.041;
-        var roundRail: f32 = sqrt(max(0.0,1.0-hoopD*hoopD));
-        var tick: f32 = bell(8.0*sin(36.0*ray));
-        var glint: f32 = ridge(cos(4.0*ray-2.0*t+6.0*z));
-        var rail: vec3f = pigment(-0.116)*(0.31+0.83*roundRail+0.57*tick);
-        rail += vec3f(0.91,0.52,0.16)*bell(9.0*(hoopD-0.42))*(0.52+glint);
-        col = mix(col,rail,gate*smoothstep(0.0,0.42,roundRail));
-        col += gate*neon(hoopD,0.146,-0.09)*0.41;
-        if (tooth.w<90.0) {
-            var n: vec3f = ovalNormal(tooth.xyz,axis,flank,size);
-            var groove: f32 = bell(8.0*sin(21.0*tooth.x+2.31*tooth.z));
-            var slot: f32 = bell(11.0*tooth.y);
-            var tint: vec3f = pigment(-0.096+0.12*tooth.x)*(0.61+0.31*groove);
-            var blade: vec3f = glazeSurface(tint,n,sight,normalize(vec3f(-0.44,0.66,-0.56)),groove);
-            blade += pigment(-0.39)*slot*(0.46+1.68*glint);
-            blade += (vec3f(0.81)+pigment(0.081))*bell(13.0*(tooth.x+0.82))*(1.41+0.16f);
-            col = mix(col,(1.2-z)*blade,gate);
-        }
+        // Resolve separate sheets of the solar wind at the depth
+        // of each eclipse. Fine threads emerge where the folds pinch.
+        var radial: f32 = length(q);
+        var burn: f32 = 3.0 * ray + side * 4.9 * radial + 2.0 * t - 7.0 * z;
+        var arc: f32 = ray + 0.12 * sin(burn) - 0.48 * side * radial;
+        var flare: f32 = ridge(cos(7.0 * arc + t + sin(burn)));
+        var heat: f32 = vaporAt(1.71 * vec2f(cos(arc), sin(arc)) + vec2f(0.47 * radial, 0.43 * sin(t - radial)));
+        var gust: f32 = cos(19.0 * arc + 0.8 * sin(6.0 * ray + t));
+        var ridgeR: f32 = 0.64 + 0.25 * heat + 0.083 * sin(burn) + 0.056 * gust;
+        var d: f32 = radial - ridgeR;
+        var drape: f32 = bell(8.0 * d) + 0.43 * bell(11.0 * (d - 0.286 * flare));
+        var ribbon: f32 = bell(47.0 * (d - 0.031 * sin(burn) - 0.021 * gust));
+        var split: f32 = ridge(cos(71.0 * arc + 13.1 * d + 2.0 * t));
+        var threads: f32 = split * (0.19 + 1.26 * flare) * bell(6.0 * (d - 0.14));
+        var scatter: vec3f = pigment(-0.168 + 0.23 * heat) * drape * (0.17 + 0.41 * gust * gust);
+        scatter += (pigment(0.058 - 0.11 * gust) + vec3f(0.33)) * (ribbon * (0.25 + flare) + threads);
+        col = col * (1.0 - 0.42 * gate * drape) + gate * scatter * (1.39 - z) * (0.72 + glow);
         // Keep the same glint on each passing layer when the stack recycles.
         var layerNo: f32 = floor(fract((7.0 * z + advance + 0.25) / 8.0) * 8.0);
         var dustGrid: vec2f = q * 4.7 + 0.18 * vec2f(cos(t + layerNo), sin(2.0 * t - layerNo));

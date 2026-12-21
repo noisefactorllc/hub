@@ -36,12 +36,13 @@ fn ridge(x: f32) -> f32 {
 }
 
 fn pathPoint(a: f32, t: f32, side: f32) -> vec3f {
-    var crest: f32 = ridge(cos(7.0 * a - 4.0 * t + 0.91 * sin(2.0 * a + t)));
-    var arch: f32 = 0.5 + 0.5 * cos(3.0 * a + 3.0 * t);
-    var r: f32 = mix(0.809 + 0.086 * sin(2.0 * t - 3.0 * a), 0.956 + 0.117 * crest, side);
-    var y: f32 = mix(-0.31 + 0.041 * arch, 0.047 + (0.29 + 0.193 * arch + 0.111 * 0.18f) * crest, side);
-    var q: vec3f = vec3f(r * cos(a), y, r * sin(a) * 0.666);
-    q = vec3f(q.x, rot(q.yz, 0.14 + 0.23 * sin(2.0 * t) + 0.316 * 0.24f));
+    var lag: f32 = t - 0.61 * cos(a) + 0.19 * side;
+    var roller: f32 = 0.42 * sin(2.0 * a - t) + 0.16 * sin(3.0 * a + lag);
+    var flex: f32 = 0.21 * cos(5.0 * a - 3.0 * lag) + 0.12 * sin(4.0 * a + lag);
+    var ribbon: f32 = 2.0 * side - 1.0;
+    var q: vec3f = vec3f(1.21 * cos(a) + 0.46 * flex, roller, 0.72 * sin(a));
+    q += ribbon * vec3f(0.18 * cos(a) * cos(3.0 * a + lag), 0.19 + 0.59 * flex, 0.23 * sin(3.0 * a + lag));
+    q = vec3f(q.x, rot(q.yz, 0.32 + 0.19 * sin(t + 1.24 * q.x)));
     if (rigChanged()) {
         var projected: vec3f = rigProject(q, 3.3);
         var magnification: f32 = 3.3 / max(0.05, 3.3 - projected.z);

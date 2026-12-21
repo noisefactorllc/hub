@@ -86,17 +86,6 @@ float hexRadius(vec2 point) {
     return max(v.x, dot(v, vec2(0.5, 0.8660254)));
 }
 
-vec3 inlayEye(vec3 base, vec2 pos, float size, vec3 shell, float w) {
-    float r = length(pos);
-    vec3 ink = vec3(0.042, 0.053, 0.071);
-    vec3 iris = mix(base, ink, aa(r - size * 1.14, w));
-    iris = mix(iris, shell, aa(r - size * 0.94, w));
-    iris = mix(iris, ink, aa(r - size * 0.55, w));
-    float shine = length(pos - size * vec2(-0.19, 0.31));
-    vec3 detail = mix(iris, vec3(1.0), aa(shine - 0.187 * size, w));
-    return mix(base, detail, smoothstep(0.0, w, size));
-}
-
 float hareIsland(vec2 anchor, vec2 focus, vec2 spread, float lean) {
     // The Gaussian falls below the crystal threshold before the lattice repeats.
     vec2 period = vec2(12.0, 10.39230485);
@@ -182,11 +171,12 @@ vec3 pattern(vec2 p, float t) {
     float diamond = abs(cheek.x - 0.031) + abs(cheek.y - 0.101) - 0.089 * rosette;
     col = mix(col, ink, aa(diamond + 0.019, w));
     col = mix(col, honey, aa(diamond + 0.036, w));
-    col = inlayEye(col, cheek - vec2(0.031, 0.109), 0.061 * mask, honey, w);
-    float nose = abs(cheek.x - 0.167) + cheek.y * 0.763 - 0.039 * tips;
-    col = mix(col, ink, aa(nose + 0.011 * (1.0 - tips), w));
-    float muzzle = length(cheek - vec2(0.113, 0.039)) - 0.039;
-    col = mix(col, ink, aa(abs(muzzle) + 0.012 - 0.021 * mask, w) * aa(cheek.y - 0.04, w));
+    float hook = 0.071 * sin(3.0 * tilt - 9.2 * radius + 0.21 * travelAmount() * sin(t));
+    float curl = abs(cell(9.1 * (radius + hook) - 3.0 * tilt / TAU));
+    float braid = bell(7.4 * curl) * smoothstep(0.0, 0.051, rim) * mask;
+    float crosscut = bell(11.0 * cell(10.2 * cheek.x + 1.68 * cheek.y - 1.72 * cheek.x * cheek.x));
+    col = mix(col, ink, 0.64 * braid);
+    col += honey * mask * crosscut * (0.21 + 0.62 * braid) * smoothstep(0.0, 0.09, rim);
     float corolla = radius - 0.141 * wreath - 0.027 * wreath * cos(6.0 * a - 3.0 * t);
     col = mix(col, ivory, aa(abs(corolla) + 0.023 - 0.043 * wreath, w));
     float seed = radius - blossom * (0.049 + 0.014 * cos(6.0 * a - 3.0 * t));

@@ -32,7 +32,6 @@ uniform float phase;
 uniform float width;
 uniform float swirl;
 uniform float jitter;
-uniform float life;
 uniform float sourceMix;
 uniform float inertia;
 uniform float coupling;
@@ -67,13 +66,20 @@ vec4 textureColor(vec2 p) {
 }
 
 vec3 spawnSite(vec3 r,float t) {
-    float a=TAU*r.x;
-    float b=TAU*r.y;
-    float h=r.y-0.5;
-    float k=r.z-0.5;
-    float side=sign(k);
-    float radius=0.014+0.09*width;
-    float y=0.728*h;float d=0.066+0.257*smoothstep(0.01,0.36,y)+radius*k;float phi=a+y*11.0;return vec3(d*cos(phi),y-0.09*cos(phi*3.0+t)*smoothstep(0.0,0.27,y),d*sin(phi));
+    // Thread a turbulent core through a more diffuse, overturning outer plume.
+    float y = 0.792*(r.y-0.49);
+    float strand = floor(23.0*r.x);
+    float lane = unitHash(uint(strand)+32u);
+    float phaseS = 2.399963*strand+0.41*sin(t-13.0*y);
+    float cap = smoothstep(-0.161,0.35,y);
+    float rise = 0.14*sin(16.0*y+phaseS);
+    float phi = phaseS+(4.1+5.7*lane)*y+rise+1.92*cap;
+    float arm = 0.037+0.126*lane+cap*(0.079+0.088*cos(phaseS-t));
+    float spread = (0.036+0.139*width)*(fract(r.x*23.0)-0.5);
+    float haze = r.z-0.5;
+    float rad = arm+spread+0.056*sin(19.0*y+phaseS)+0.27*haze*haze*haze;
+    float fall = cap*rad*(0.46+0.39*sin(3.0*phi+t));
+    return vec3(rad*cos(phi)+0.05*sin(8.0*y+t),y-fall+0.061*haze,rad*sin(phi));
 }
 vec3 wind(vec3 p,float t,float key) {
     float arm=max(length(p.xz),0.0001);
@@ -117,8 +123,7 @@ void main() {
     if (xyz.w<0.5){sendOut(xyz,vel,rgba,vec4(0.0)); return;}
     bool newborn=xyz.w>1.5;
     bool clear=particleReset!=0;
-    // A negative age marks a temporary diffuse override. Keep birth
-    // pigment independent of the map, including while motion is frozen.
+    // Keep birth pigment through diffuse overrides. The sign of the fade marks an active map.
     bool frozen=!clear && !newborn && motion<=0.0 && abs(prev.w)>0.0;
     if(frozen && diffuseActive>0.5){
         sendOut(xyz,vel,textureColor(xyz.xy),vec4(prev.rgb,-abs(prev.w))); return;
@@ -136,17 +141,16 @@ void main() {
     vec3 origin=vec3(0.5,0.5,0.0);
     vec3 p=xyz.xyz-origin;
     vec3 oldV=vel.xyz;
-    float relativeAge=abs(prev.w);
+    float fadeIn=abs(prev.w);
     vec3 birth=prev.rgb;
     float zScale=max(0.001,particleDepth);
-    if(newborn || clear || relativeAge<=0.0){
-        float startAge=unitHash(h+217u);
+    if(newborn || clear || fadeIn<=0.0){
         vec3 nozzle=spawnSite(r,t);
         nozzle.z*=particleDepth;
         if(particleAdvanced==0){p=mix(p,nozzle,sourceMix);}
         if(particleAdvanced==0){oldV=vec3(0.0);}
-        relativeAge=0.002;
-        if(prev.w==0.0 || clear){relativeAge=0.075+0.79*startAge;}
+        fadeIn=0.05;
+        if(prev.w==0.0 || clear || motion<=0.0){fadeIn=1.0;}
         birth=rgba.rgb;
     }
     if(particleAdvanced!=0 && !frozen){p-=oldV/60.0;}
@@ -161,10 +165,10 @@ void main() {
     v.z*=particleDepth;
     vec3 stepVec=dt*v;
     vec3 moved=p+stepVec;
-    relativeAge+=dt/(life*(1.0+0.64*key));
+    fadeIn=min(1.0,fadeIn+dt/(0.112*(1.0+0.64*key)));
     float box=max(abs(moved.x),max(abs(moved.y),abs(moved.z)/zScale));
     float alive=xyz.w;
-    if(relativeAge>=1.0 || box>0.498){alive=0.0;}
+    if(box>0.498){alive=0.0;}
     float speed=length(v);
     float energy=clamp(speed*1.6,0.0,1.0);
     float tintTime=t;
@@ -189,14 +193,14 @@ void main() {
 
     vec3 color=clamp(tone*scatter+glint*crystal*sqrt(max(tone,vec3(0.0))),vec3(0.0),vec3(1.0));
     if (nmExtendedColor) { color = tone*scatter+glint*crystal*sqrt(max(tone,vec3(0.0))); }
-    float opacity=(1.0-smoothstep(0.926,1.0,relativeAge))*(1.0-smoothstep(0.449,0.498,box));
-    opacity*=smoothstep(0.0,0.04,relativeAge)*clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
+    float opacity=1.0-smoothstep(0.449,0.498,box);
+    opacity*=smoothstep(0.0,1.0,fadeIn)*clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
     vec4 pigment=vec4(color*opacity,opacity);
-    if(frozen){sendOut(xyz,vel,pigment,vec4(birth,relativeAge)); return;}
+    if(frozen){sendOut(xyz,vel,pigment,vec4(birth,fadeIn)); return;}
     if(diffuseActive>0.5){
         pigment=textureColor(moved.xy+origin.xy);
-        relativeAge=-relativeAge;
+        fadeIn=-fadeIn;
     }
-    sendOut(vec4(moved+origin,alive),vec4(stepVec*60.0,vel.w),pigment,vec4(birth,relativeAge)); return;
+    sendOut(vec4(moved+origin,alive),vec4(stepVec*60.0,vel.w),pigment,vec4(birth,fadeIn)); return;
 
 }

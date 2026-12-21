@@ -80,71 +80,22 @@ float relief(vec2 p) {
     return 0.56 * grit(p) + 0.29 * grit(q) + 0.15 * grit(5.17 * p);
 }
 
-// Ray parameter and local coordinates on the nearest face of an oriented ellipsoid.
-vec4 ovalHit(vec3 rayDir, vec3 center, vec3 axis, vec3 flank, vec3 radii) {
-    vec3 up = cross(axis,flank);
-    vec3 o = -vec3(dot(center,axis),dot(center,flank),dot(center,up))/radii;
-    vec3 d = vec3(dot(rayDir,axis),dot(rayDir,flank),dot(rayDir,up))/radii;
-    float inv = 1.0/dot(d,d);
-    float closeT = -dot(o,d)*inv;
-    vec3 foot = o+closeT*d;
-    float delta = 1.0-dot(foot,foot);
-    if (delta <= 0.0) {
-        return vec4(0.0,0.0,0.0,99.0);
-    }
-    float nearT = closeT-sqrt(delta*inv);
-    return vec4(o+d*nearT,nearT);
-}
-
-vec3 ovalNormal(vec3 localPos, vec3 axis, vec3 flank, vec3 radii) {
-    vec3 v = localPos/radii;
-    return normalize(axis*v.x+flank*v.y+cross(axis,flank)*v.z);
-}
-
-vec3 glazeSurface(vec3 tint, vec3 n, vec3 rayDir, vec3 key, float grain) {
-    vec3 view = reflect(rayDir,n);
-    float rim = 1.0-clamp(-dot(rayDir,n),0.0,1.0);
-    float lamp = ridge(max(dot(view,key),0.0));
-    float panel = bell(21.0*(view.y+0.29*view.x-0.43));
-    vec3 enamelLight = tint*(0.29+0.97*max(0.0,dot(n,key))+0.37*grain);
-    enamelLight += (vec3(0.22)+tint)*(rim*rim*1.27+0.41*panel);
-    return enamelLight+vec3(1.4*lamp*lamp*lamp+0.181*panel);
-}
-
-// Clip the ray to the finite cylinder, then resolve its rounded caps.
-vec4 spineHit(vec3 rayDir, vec3 a, vec3 b, float radius) {
-    vec3 path = b - a;
-    float axial = dot(rayDir, path);
-    vec3 screen = path - rayDir * axial;
-    float screen2 = dot(screen, screen);
-    float u = -dot(screen, a) / max(0.0000001, screen2);
-    vec3 centre = a + path * clamp(u, 0.0, 1.0);
-    vec3 miss = cross(centre, rayDir);
-    vec4 emptyHit = vec4(0.0, 0.0, 0.0, 99.0);
-    if (dot(miss, miss) >= radius * radius) { return emptyHit; }
-
-    float end = 0.0;
-    if (screen2 > 0.0000001) {
-        float path2 = dot(path, path);
-        vec3 foot = a + path * u;
-        vec3 offset = rayDir * dot(rayDir, foot) - foot;
-        float halfChord = sqrt(max(0.0, radius * radius - dot(offset, offset)) * path2 / screen2);
-        float joint = u - halfChord * axial / path2;
-        if (joint >= 0.0 && joint <= 1.0) {
-            float z = dot(rayDir, foot) - halfChord;
-            return vec4((z * rayDir - a - joint * path) / radius, z);
-        }
-        end = step(1.0, joint);
-    } else if (axial < 0.0) {
-        end = 1.0;
-    }
-    centre = a + end * path;
-    float depth = dot(centre, rayDir);
-    vec3 offset = depth * rayDir - centre;
-    float h = radius * radius - dot(offset, offset);
-    if (h <= 0.0) { return emptyHit; }
-    float z = sqrt(h);
-    return vec4((offset - rayDir * z) / radius, depth - z);
+// Continuous strips wrap around the current. Store the unfolded position
+// alongside the distance so every ridge travels with the moving fold.
+vec4 ribbon(vec3 pos, float t) {
+    float v = pos.y;
+    float curl = 2.0 * t - 2.21 * v;
+    vec2 q = pos.xz - vec2(0.21 * sin(2.68 * v - t), 3.12 + 0.11 * cos(curl));
+    float twist = 1.89 * v + 0.48 * sin(t - 0.86 * v) + 0.29 * cos(curl);
+    vec2 u = cos(twist) * q + sin(twist) * vec2(-q.y, q.x);
+    float centre = 0.62 + 0.093 * cos(2.67 * v + t);
+    float across = abs(u.x) - centre;
+    float width = 0.343 + 0.083 * sin(2.37 * v + 3.0 * t);
+    float arc = u.y + u.x * (0.26 * sin(curl) + across * (0.71 + 0.44 * cos(curl)));
+    float reliefZ = 0.025 * cos(24.0 * across - 2.94 * v);
+    float edge = abs(across) - width;
+    float band = abs(arc + reliefZ) - 0.037;
+    return vec4(max(edge, band), across, v, edge);
 }
 
 void main() {
@@ -170,83 +121,54 @@ void main() {
     vec3 vault = indigo * (0.073 + 0.312 * soot + 0.293 * fume * patina);
     vault += bronze * (0.17 * fume + 0.21 * beam) * (soot + patina * 0.39);
     col = (0.74 + 0.61 * patina) * col + vault * descent;
-    // Opposite phases turn the two spines through the same opening.
     vec3 rd = normalize(vec3(p,3.12));
     vec3 rayEye = vec3(0.0);
     if (rigChanged()) {
         rayEye = rigOrigin(rayEye, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0), 3.12);
         rd = rigDirection(normalize(vec3(rd.xy * rigFov(), rd.z)), vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0));
     }
-    vec3 key = normalize(vec3(-0.48+0.44*cos(2.0*t),0.75,-0.42));
-    float nearT = 90.0;
-    for (int j = 0; j < 2; j++) {
-        float side = 1.0-2.0*float(j);
-        float cycle = 3.0*t+side*0.73;
-        vec3 neck = vec3(0.0,-1.42,3.27);
-        if (rigChanged()) { neck -= rayEye; }
-        vec3 last = neck;
-        float tint = 0.053*side;
-        for (int k = 0; k < 16; k++) {
-            float f = float(k+1)/16.0;
-            float a = 12.1*f-4.0*t+1.01*sin(5.61*f-t+side);
-            float spread = smoothstep(0.53,0.94,f);
-            float lateral = mix(0.347*sin(a),0.61+(0.206+0.24*0.156)*sin(cycle+2.7*f),spread);
-            float deep = mix(0.46*cos(a),0.59*cos(2.0*t+0.91*f+0.54*sin(a)),spread);
-            last = neck;
-            neck = vec3(side*lateral+0.16*sin(6.0*f+t),-1.42+1.86*f+0.123*f*sin(cycle-3.1*f+0.76*cos(t+side)),3.23+side*deep);
-            if (rigChanged()) { neck -= rayEye; }
-            float girth = 0.059+f*0.068+0.024*0.18;
-            vec4 h = spineHit(rd,last,neck,girth);
-            if (h.w<nearT) {
-                nearT = h.w;
-                vec3 hit = rd*h.w;
-                float longitude = atan(h.x,h.z+0.00001);
-                float tileY = hit.y*17.0+0.18*cos(8.0*longitude);
-                float scales = bell(13.0*(abs(cell(tileY))+0.54*abs(cell(6.0*longitude/TAU))-0.411));
-                float charge = ridge(cos(hit.y*12.1-5.0*t+side));
-                vec3 jade = pigment(tint+0.051*sin(longitude))*0.46+bronze*scales*0.79;
-                col = glazeSurface(jade,h.xyz,rd,key,charge)*0.69+indigo*charge*(0.24+0.16);
-            }
-        }
-        vec3 rise = normalize(vec3(0.31*cos(cycle),1.0,-0.31));
-        vec3 widthAxis = normalize(cross(rise,vec3(0.53*sin(cycle)+0.42*side,0.0,1.0)));
-        vec3 face = cross(rise,widthAxis);
-        vec3 radii = vec3(0.357,0.263+0.064*0.18+0.038*cos(4.0*t),0.136);
-        vec4 hood = ovalHit(rd,neck,rise,widthAxis,radii);
-        if (hood.w<nearT) {
-            nearT = hood.w;
-            vec3 n = ovalNormal(hood.xyz,rise,widthAxis,radii);
-            float ribs = ridge(cos(45.0*hood.x+8.0*abs(hood.y)));
-            float lace = bell(22.0*(abs(hood.y)+0.39*abs(hood.x)-0.74));
-            vec3 skin = pigment(tint)*(0.33+0.25*ribs)+bronze*(0.21+0.87*lace);
-            col = glazeSurface(skin,n,rd,key,ribs);
-            col += indigo*bell(91.0*(abs(hood.y)-0.676))*0.16;
-        }
-        vec3 skull = neck+rise*0.119+face*0.166;
-        vec3 size = vec3(0.198,0.161,0.212);
-        vec4 head = ovalHit(rd,skull,rise,widthAxis,size);
-        if (head.w<nearT) {
-            nearT = head.w;
-            vec3 n = ovalNormal(head.xyz,rise,widthAxis,size);
-            float gem = ridge(cos(16.0*head.x+3.0*cos(9.0*head.y)));
-            // Slender recesses in the scales catch light along one lip.
-            float lateral = abs(head.y)-0.548;
-            float furrow = head.x-0.193-0.46*lateral+0.62*lateral*lateral;
-            float bevel = abs(furrow)+0.39*abs(lateral);
-            float hollow = (1.0-smoothstep(0.066,0.164,bevel))*smoothstep(0.17,0.46,head.z);
-            vec3 slope = rise*(1.0-0.28*abs(lateral))-widthAxis*sign(head.y)*(0.46-1.24*lateral);
-            vec3 facet = normalize(n-0.62*hollow*clamp(furrow*19.0,-1.0,1.0)*slope);
-            float ripple = ridge(cos(34.0*head.x-4.0*cos(9.0*head.y)));
-            vec3 scales = pigment(tint-0.153)*(0.41+0.34*gem+0.17*ripple)+bronze*0.21*gem;
-            col = glazeSurface(scales,facet,rd,key,gem)*(1.0-0.86*hollow);
-            float incision = bell(44.0*(furrow+0.011))*bell(6.4*lateral);
-            float iridescence = 0.26+0.51*ridge(cos(7.0*lateral-2.0*t+side));
-            col += (pigment(tint+0.038)+vec3(0.17))*incision*hollow*(0.67+iridescence+0.42*0.16);
-            float jaw = head.x + 0.39 - 0.17 * head.z + 0.19 * head.y * head.y;
-            col *= 1.0 - 0.83 * bell(34.0 * jaw) * smoothstep(-0.36, 0.54, head.z);
-            col += bronze * (0.36 + 0.16) * bell(46.0 * (jaw + 0.071));
-            col += bronze * bell(42.0 * (bevel - 0.112)) * hollow * (0.29 + 0.38 * gem);
-        }
+    float pixel = max(0.00086, 1.81 / (resolution.y * zoom));
+    if (rigChanged()) { pixel *= rigFov(); }
+    vec3 aim = vec3(0.0, 0.0, 3.12) - rayEye;
+    float midpoint = dot(aim, rd);
+    float depth = max(0.002, midpoint - 2.41);
+    float aura = 0.0;
+    float speed = 0.61 / (1.0 + 2.21 * abs(rd.y));
+    vec4 hit = vec4(1.0);
+    for (int i = 0; i < 58; i++) {
+        hit = ribbon(rayEye + depth * rd, t);
+        if (hit.x < pixel || depth > midpoint + 2.41) { break; }
+        float stride = speed * hit.x;
+        aura += bell(27.4 * hit.x) * stride;
+        depth += stride;
+    }
+    col += indigo * aura * (1.1 + 1.34 * glow);
+    if (depth < midpoint + 2.41 && hit.x < 1.93 * pixel) {
+        vec3 pos = rayEye + depth * rd;
+        vec2 e = vec2(1.0, -1.0) * max(pixel, 0.0021);
+        vec3 grad = e.xyy * ribbon(pos + e.xyy, t).x + e.yyx * ribbon(pos + e.yyx, t).x
+            + e.yxy * ribbon(pos + e.yxy, t).x + e.xxx * ribbon(pos + e.xxx, t).x;
+        vec3 n = grad / max(0.000001, length(grad));
+        vec3 key = normalize(vec3(-0.48 + 0.44 * cos(2.0 * t), 0.75, -0.42));
+        float light = 0.23 + 0.84 * max(0.0, dot(n, key));
+        float rim = 1.0 - clamp(dot(n, -rd), 0.0, 1.0);
+        vec3 reflected = reflect(rd, n);
+        float flash = ridge(dot(reflected, key));
+        float film = relief(6.31 * vec2(hit.y, hit.z) + 1.71 * vec2(hit.z, hit.y));
+        float along = 10.3 * hit.z - 1.34 * hit.y + 0.36 * film;
+        float slant = cell(9.27 * hit.y + 0.44 * cos(3.18 * hit.z));
+        float serration = cell(along + 0.87 * slant * slant);
+        float lap = bell(10.3 * serration) * (1.0 - smoothstep(0.35, 0.81, rim));
+        float glint = ridge(cos(3.91 * hit.z - 2.0 * t + 1.32 * hit.y));
+        float fringe = bell(77.4 * (hit.w + 0.018));
+        float interference = 0.12 * cos(24.0 * hit.y + 2.83 * hit.z - t + 2.34 * rim + 1.7 * film);
+        float gleam = bell(8.4 * (reflected.x + 0.38 * sin(4.2 * reflected.z + 2.1 * reflected.y - t)));
+        vec3 coat = pigment(0.117 + interference - 0.139 * rim);
+        vec3 foil = coat * (0.073 + 0.33 * light + 0.33 * glint) * (0.39 + film + 0.13 * sin(TAU * serration));
+        foil += bronze * (0.21 + 0.92 * glint) * (fringe + 0.54 * lap + 0.79 * gleam);
+        foil += vec3(0.84, 0.94, 1.0) * (0.93 * flash * flash + 0.24 * rim * rim + 0.62 * glint * fringe);
+        foil += col * (0.119 + rim * 0.53);
+        col = mix(col, foil, 1.0 - smoothstep(0.81, 1.93, hit.x / pixel));
     }
     // Carry linear light and coverage separately until the final resolve.
     col *= 0.86 + 0.26 * glow;

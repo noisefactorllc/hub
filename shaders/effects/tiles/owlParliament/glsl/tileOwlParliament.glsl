@@ -66,17 +66,6 @@ float travelAmount() {
     return motion;
 }
 
-vec3 inlayEye(vec3 base, vec2 pos, float size, vec3 shell, float w) {
-    float r = length(pos);
-    vec3 ink = vec3(0.042, 0.053, 0.071);
-    vec3 iris = mix(base, ink, aa(r - size * 1.14, w));
-    iris = mix(iris, shell, aa(r - size * 0.94, w));
-    iris = mix(iris, ink, aa(r - size * 0.55, w));
-    float shine = length(pos - size * vec2(-0.19, 0.31));
-    vec3 detail = mix(iris, vec3(1.0), aa(shine - 0.187 * size, w));
-    return mix(base, detail, smoothstep(0.0, w, size));
-}
-
 float owlVertex(float id, float t) {
     return 0.5 * id + 0.076 * travelAmount() * cos(PI * id / 3.0 - 2.0 * t);
 }
@@ -121,7 +110,7 @@ vec3 pattern(vec2 p, float t) {
     float growth = smoothstep(0.029, 0.416, stage);
     float late = stage - 0.047 * inverted;
     float twin = smoothstep(0.263, 0.719, late);
-    float eye = smoothstep(0.457, 0.849, late);
+    float opening = smoothstep(0.457, 0.849, late);
     float plume = smoothstep(0.593, 0.904, late);
     float cycle = 2.0 * t - PI * (row + center) + 1.31 * cos(t - 1.82 * row + 0.83 * center);
     float lift = 0.027 * plume * travelAmount() * sin(cycle);
@@ -141,21 +130,19 @@ vec3 pattern(vec2 p, float t) {
     col = mix(col, ink, aa(abs(wing) + 0.013 - 0.027 * plume, w));
     col = mix(col, ochre, aa(abs(wing - 0.071) + 0.017 - 0.031 * plume, w));
 
-    // A lozenge splits into paired lenses, then an iris grows inside each.
-    vec2 lens = q - vec2(0.156 * twin, 0.159);
-    float corner = 0.864 * (abs(lens.x) + abs(lens.y));
-    float octagon = max(max(abs(lens.x), abs(lens.y)), 0.818 * corner);
-    float medallion = mix(mix(corner, octagon, twin), length(lens), eye);
-    float radius = (0.121 + shape * 0.047 + 0.027 * travelAmount() * sin(cycle) * (1.0 - eye)) * growth;
-    float fringe = 0.009 * plume * cos(16.0 * angleOf(lens));
-    col = mix(col, bone, aa(medallion - radius + fringe + 0.011 * (1.0 - growth), w));
-    col = mix(col, ink, aa(abs(medallion - radius * 0.749) - 0.021 * twin + 0.013 * (1.0 - twin), w));
-    float beak = max(q.x - 0.046 - q.y * 0.263, q.y - 0.064);
-    col = mix(col, ochre, aa(beak + 0.071 * (1.0 - twin), w));
-    vec2 gaze = lens - vec2(0.028 * sign(local.x) * travelAmount() * sin(cycle), 0.018 * travelAmount() * cos(t));
-    col = inlayEye(col, gaze, 0.077 * eye, ochre, w);
-    float brow = abs(q.y - 0.257 + 0.024 * travelAmount() * cos(cycle) - q.x * 0.251) + q.x * 0.093 - 0.053 * plume;
-    col = mix(col, ink, aa(brow + 0.014 * (1.0 - plume), w));
+    // A lozenge opens into a fan of alternating engraved vanes.
+    float span = 0.116 + shape * 0.066 + 0.026 * travelAmount() * sin(cycle);
+    float arch = abs(q.y - 0.103 + 0.86 * q.x * q.x);
+    float facet = mix(0.87 * q.x + arch, max(0.51 * q.x + arch, q.x * 0.74), twin);
+    float quill = q.x * (3.7 + 8.1 * plume) + 2.13 * arch + 0.27 * sin(cycle + q.x * 5.1) * travelAmount();
+    float notch = abs(cell(quill));
+    float incision = facet - span * growth * (1.0 + 0.63 * twin) + 0.057 * opening * notch;
+    float band = aa(incision + 0.014, w) * growth;
+    float glint = bell(21.0 * (arch - 0.23 * q.x)) * (1.0 - notch);
+    vec3 foil = mix(ink, ochre, 0.22 + 0.62 * bell(7.1 * notch));
+    foil += bone * (0.43 * glint + 0.33 * bell(9.5 * cell(8.7 * facet)));
+    col = mix(col, foil, band);
+    col = mix(col, bone, aa(abs(incision) - 0.009, w) * growth);
     col += bone * relief * 0.247 * bell((edge - 0.034) * 67.1);
     col *= 1.0 - relief * 0.613 * bell(21.7 * edge);
     return mix(col, ink, aa(edge - 0.011, w));

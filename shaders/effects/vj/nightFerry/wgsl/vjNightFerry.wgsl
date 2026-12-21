@@ -89,50 +89,47 @@ fn drift(d: vec3f, t: f32, tint: f32) -> vec3f {
     return light;
 }
 
-// A local orthonormal frame gives the same ray parameter for every shell.
-// Intersect the scaled sphere and transform its normal by the inverse radii.
-fn jewel(under: vec4f, origin: vec3f, ray: vec3f, centre: vec3f, axis: vec3f, across: vec3f, radii: vec3f, tint: f32, t: f32) -> vec4f {
-    var w: vec3f = cross(axis, across);
-    var p: vec3f = origin - centre;
-    // The longest semi-axis bounds the whole surface. Reject rays
-    // outside that sphere before entering the ellipsoid frame.
-    var miss: vec3f = cross(p, ray);
-    var bound: f32 = max(radii.x, max(radii.y, radii.z));
-    if (dot(miss, miss) > bound * bound) { return under; }
-    var ro: vec3f = vec3f(dot(p, axis), dot(p, across), dot(p, w)) / radii;
-    var rd: vec3f = vec3f(dot(ray, axis), dot(ray, across), dot(ray, w)) / radii;
-    var inv: f32 = 1.0 / dot(rd, rd);
-    var along: f32 = -dot(rd, ro) * inv;
-    if (along <= 0.0) { return under; }
-    var foot: vec3f = ro + along * rd;
-    var disc: f32 = 1.0 - dot(foot, foot);
-    if (disc <= 0.0) { return under; }
-    var chord: f32 = sqrt(disc * inv);
-    var depth: f32 = along - chord;
-    if (depth > under.w || depth < 0.0) { return under; }
-    var uv: vec3f = foot - chord * rd;
-    var local: vec3f = uv / radii;
-    var n: vec3f = normalize(local.x * axis + local.y * across + local.z * w);
-    var facing: f32 = max(0.0, -dot(n, ray));
-    var r: vec3f = reflect(ray, n);
-    var view: f32 = 1.0 - facing;
-    var bend: f32 = dot(uv, vec3f(2.73, 6.12, 1.82));
-    var braid: f32 = sin(2.0 * uv.x + 2.76 * sin(bend + t)) + 0.53 * cos(3.0 * uv.y - t);
-    var groove: f32 = bell(9.2 * braid);
-    var lint: f32 = crest(cos(13.0 * uv.x + 4.2 * braid + 11.0 * uv.z));
-    var diffuse: f32 = 0.53 + 0.43 * dot(n, normalize(vec3f(-0.48, 0.83, -0.41)));
-    var lamp: f32 = crest(1.0 - abs(r.y + 0.27 * sin(5.0 * r.x + t) - 0.2));
-    var sparks: f32 = crest(1.0 - abs(0.61 * r.x + 0.82 * r.z + 0.37)) * crest(abs(r.y));
-    var metal: vec3f = pigment(tint + 0.092 * braid + 0.241 * view) * (0.181 + 0.27 * lint + 0.52 * diffuse);
-    metal += pigment(tint + 0.29) * (0.32 * view + (0.48 + 0.16f) * groove + 0.87 * lamp);
-    metal += vec3f(0.91, 0.88, 1.0) * (0.558 * lamp * lamp + 2.4 * sparks + 0.57 * crest(view));
-    return vec4f(metal, depth);
-}
-
 fn wave(q: vec2f, t: f32) -> f32 {
     var a: f32 = sin(2.6 * q.x + 4.8 * q.y - 3.0 * t + sin(2.36 * q.x + t));
     var b: f32 = cos(1.4 * q.y - 1.3 * q.x + t + 0.4 * sin(4.1 * q.y + t));
     return (0.13 + 0.11 * 0.18f) * b + 0.062 * a + 0.019 * sin(16.0 * q.y + 4.3 * q.x - 6.0 * t + a);
+}
+
+// Trace both the view and the reflected ray through the same standing waves.
+// Adjacent columns share the crest, with delayed light trailing into the spray.
+fn wake(source: vec3f, ray: vec3f, limit: f32, t: f32, under: vec3f) -> vec3f {
+    var radiance: vec3f = under;
+    if (abs(ray.z) < 0.004) { return radiance; }
+    for (var i: i32 = 0; i < 7; i++) {
+        var k: f32 = f32(i) / 6.0;
+        if (ray.z < 0.0) { k = 1.0 - k; }
+        var z: f32 = 5.6 - k * 6.21;
+        var along: f32 = (z - source.z) / ray.z;
+        if (along <= 0.0 || along >= limit) { continue; }
+        var pos: vec3f = source + ray * along;
+        if (pos.y < -0.27 || pos.y > 4.7) { continue; }
+        var x: f32 = pos.x + 0.39 * sin(z * 0.82 + t);
+        var front: f32 = 1.41 * x - 2.0 * t + 0.94 * sin(x - t + z * 0.82) + 0.46 * z;
+        var wind: f32 = 0.77 * sin(front) + 0.41 * cos(3.07 * x + 1.86 * z - t);
+        var h: f32 = pos.y - wave(pos.xz, t);
+        var rise: f32 = 0.61 + 1.91 * crest(0.5 + 0.5 * sin(front)) + 0.42 * wind;
+        var swell: f32 = h / max(0.18, rise);
+        var u: f32 = x - 0.31 * swell * wind + 0.12 * sin(3.0 * h - front + 0.7 * z);
+        var line: f32 = u * (5.7 + k * 3.4) + 0.127 * cos(3.43 * x - 1.76 * h + t);
+        var beam: f32 = bell(9.8 * cell(line));
+        var localHeight: f32 = swell + 0.124 * sin(2.83 * line + t) + 0.13 * cos(0.91 * line - front);
+        var rim: f32 = bell(21.0 * (localHeight - 0.9));
+        var flame: f32 = crest(cos(1.43 * line - front + 5.0 * swell - 3.0 * t));
+        var veil: f32 = smoothstep(-0.05, 0.24, h) * (1.0 - smoothstep(0.59, 1.32, localHeight));
+        var span: f32 = bell(0.24 * x) * (0.26 + 0.54 * k) * smoothstep(0.0, 0.56, along);
+        var shimmer: f32 = (0.31 + 0.69 * flame) * (0.13 + beam) * veil;
+        var light: vec3f = pigment(0.39 - 0.32 * k + 0.08 * wind);
+        var sparks: vec3f = pigment(0.048 + 0.06 * wind) + vec3f(0.49, 0.38, 0.32);
+        var foam: f32 = bell(12.7 * (h - 0.093)) * (0.16 + 0.84 * beam);
+        radiance *= 1.0 - span * 0.36 * veil;
+        radiance += span * (light * (0.081 * veil + 1.87 * shimmer + 0.46 * rim) + sparks * (1.51 * shimmer * rim + 0.91 * foam));
+    }
+    return radiance;
 }
 
 fn glint(d: vec3f, t: f32) -> vec3f {
@@ -177,36 +174,11 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         col = mix(col, deep, smoothstep(0.0, 0.13, -rd.y));
         limit = a;
     }
-    // The current is a braid of silver and blue glass, crossing above the waves.
-    var hit: vec4f = vec4f(col, limit);
-    var reflection: vec4f = vec4f(col, 100.0);
-    // A ray that clears the highest crest before reaching the nearest
-    // segment cannot see the braid.
-    var nearZ: f32 = 2.71 - 3.99 - 0.36 - ro.z;
-    var direct: bool = (!rigChanged() || rd.z > 0.001) && ro.y + (rd.y / rd.z) * nearZ < 2.33 && limit * rd.z > nearZ;
-    var bounced: bool = limit < 13.0 && bounceRay.y > 0.0;
-    for (var i: i32 = 0; i < 40; i++) {
-        if (!direct && !bounced) { break; }
-        var k: f32 = f32(i);
-        var a: f32 = k * TAU / 40.0 + 0.17 * sin(t - k * TAU / 20.0);
-        var b: f32 = 3.0 * a + 2.0 * t + 0.96 * sin(t - 2.0 * a) + 0.53 * 0.24f;
-        var centre: vec3f = vec3f(3.22 * sin(a), 1.17 + 0.79 * cos(b), 2.71 + 3.99 * cos(a));
-        var axis: vec3f = normalize(vec3f(3.22 * cos(a), -2.37 * sin(b), -3.99 * sin(a)));
-        var side: vec3f = normalize(cross(axis, vec3f(0.0, 1.0, 0.0)));
-        var r: f32 = 0.174 + 0.071 * sin(2.0 * b) + 0.086 * 0.18f;
-        var radii: vec3f = vec3f(0.36, r, 1.13 * r);
-        var tint: f32 = 0.142 + 0.147 * cos(b);
-        if (direct) { hit = jewel(hit, ro, rd, centre, axis, side, radii, tint, t); }
-        // Reuse the same segment on the reflected ray from the displaced water.
-        if (bounced && hit.w >= limit) {
-            reflection = jewel(reflection, contact, bounceRay, centre, axis, side, radii, tint, t);
-        }
-    }
-    col = hit.rgb;
-    if (hit.w >= limit && reflection.w < 100.0) {
+    if (limit < 13.0 && bounceRay.y > 0.0) {
         var fresnel: f32 = 0.51 + 0.42 * crest(1.0 + rd.y);
-        var fade: f32 = (1.0 - smoothstep(8.0, 13.0, limit)) * exp(-0.091 * reflection.w);
-        col = mix(col, reflection.rgb, fresnel * fade);
+        var fade: f32 = 1.0 - smoothstep(8.0, 13.0, limit);
+        col = mix(col, wake(contact, bounceRay, 24.0, t, col), fresnel * fade);
     }
+    col = wake(ro, rd, limit, t, col);
     return vec4f(clamp(col, vec3f(0.0), vec3f(128.0)), 1.0);
 }

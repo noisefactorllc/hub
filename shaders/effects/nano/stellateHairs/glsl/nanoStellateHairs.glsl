@@ -84,33 +84,45 @@ vec4 specimen(vec2 p, float t, float drive) {
     float high = 0.09 + 0.08 * veins + 0.19 * fine;
     float dye = 0.19 + 0.1 * veins;
     float albedo = 0.29 + 0.21 * fine;
-    for (int i = 0; i < 4; i++) {
-        float k = float(i);
+    for (int i = 0; i < 8; i++) {
+        float layer = floor(float(i) / 4.0);
+        float k = float(i) - 4.0 * layer;
         vec2 c = vec2(-1.39 + 1.05 * k, sin(k * 3.7 + 1.45) * 0.58);
-        vec2 q = p * 0.82 - c;
+        vec2 q = p * (0.89 - 0.22 * layer) - c;
+        if (i < 4) { q = rot(q + vec2(0.43, -1.27 * c.y), 1.9); }
         q.y *= 1.108 + 0.194 * cos(k);
         float r = length(q);
-        float arms = 8.0 + 2.0 * k;
+        if (r > 1.45) { continue; }
+        float arms = 4.0 + k + 2.0 * (1.0 - layer);
         float a = atan(q.y, q.x + 0.00001) + 0.45 * k;
-        float torsion = 0.173 * sin(3.3 * r + k + 0.721 * drive * sin(t)) + 0.085 * sin(2.0 * a);
+        float torsion = 0.36 * sin(2.3 * r + k + 0.56 * drive * sin(t)) + 0.13 * sin(2.0 * a - k) + 0.091 * sin(3.0 * a + k);
         float ray = cell((a + torsion) * arms / TAU) * TAU / arms;
         float b = a + torsion - ray;
-        float span = 0.834 + 0.223 * sin(3.0 * b + k) + 0.151 * drive * cos(2.0 * b + t);
-        float x = r / span;
-        float v = r * ray;
-        float band = bell(7.4 * cell(12.0 * r + 0.33 * sin(3.0 * b)));
-        float width = 0.0091 + (0.033 + 0.04 * shape + 0.006 * band) * (1.0 - clamp(x, 0.0, 1.0));
-        float d = smin(smax(abs(v) - width, r - span, 0.021), r - 0.181, 0.053);
-        float falloff = 1.0 - smoothstep(0.06, 0.22, r);
-        float arbor = 0.393 + 0.079 * k + 0.093 * sin(3.1 * x) + 0.077 * cos(2.0 * b) * (1.0 - falloff);
-        float chord = sqrt(max(0.0, 1.0 - v * v / (width * width)));
-        float boss = bell((r - 0.136) * 25.0);
-        float knob = bell(r * 12.0);
-        float z = arbor + (0.087 * chord + 0.018 * band) * (1.0 - falloff) + 0.183 * falloff + 0.048 * boss + 0.056 * knob + 0.024 * fine;
-        float mask = smoothstep(-0.005 - 0.56 * px(), 0.013 + 0.77 * px(), -d) * smoothstep(-0.011, 0.021, z - high);
+        float span = 0.83 + 0.251 * sin(3.0 * b + k) + 0.209 * sin(2.0 * b - k) + 0.104 * drive * cos(2.0 * b + t);
+        float x = r / max(0.24, span);
+        float v = r * ray + 0.039 * r * sin(6.1 * r + b + 0.57 * drive * sin(t));
+        float taper = 1.0 - smoothstep(0.0, 1.0, x);
+        float width = 0.0036 + (0.013 + 0.03 * shape) * taper;
+        // Lateral barbs lean away from the rachis and divide as they approach the tip.
+        float wing = min(0.86 * r * PI / arms, 0.019 + (0.21 + 0.17 * shape) * taper);
+        float side = abs(v) / max(0.004, wing);
+        float barb = r * (11.6 + 2.7 * sin(b)) - 1.51 * side - 0.93 * side * side;
+        barb += 0.37 * sin(5.0 * b + 2.0 * r) + 0.23 * smoothstep(-0.012, 0.01, v);
+        float spine = abs(cell(barb)) * 0.083 - 0.0114 * (1.0 - 0.56 * side);
+        float tine = abs(cell(3.0 * barb + 2.6 * side)) * 0.029 - 0.0045;
+        float tuft = smin(spine, max(tine, spine - 0.013), 0.003);
+        float edge = abs(v) - wing * (0.83 + 0.17 * sin(15.5 * r + k));
+        float d = smin(abs(v) - width, max(tuft, edge), 0.01);
+        d = smin(max(d, r - span), r - 0.079, 0.037);
+        float bed = bell(8.8 * r);
+        float chord = bell(v / width);
+        float barbTip = 1.0 - smoothstep(0.08, 1.03, side);
+        float z = 0.278 + 0.258 * layer + 0.04 * k + 0.079 * sin(3.2 * r - k) + 0.018 * fine + 0.129 * bed;
+        z += (0.081 * chord + 0.036 * barbTip + 0.057 * cos(2.0 * b) - 0.04 * x) * (1.0 - bed);
+        float mask = smoothstep(-0.82 * px(), 0.82 * px(), -d) * smoothstep(-0.008, 0.023, z - high);
         high = mix(high, z, mask);
-        dye = mix(dye, 0.72 + 0.17 * falloff - 0.08 * k, mask);
-        albedo = mix(albedo, 0.324 + 0.134 * fine + 0.236 * chord + 0.049 * band + 0.071 * boss + 0.121 * knob, mask);
+        dye = mix(dye, 0.77 + 0.16 * bed - 0.075 * k - 0.17 * barbTip, mask);
+        albedo = mix(albedo, 0.21 + 0.16 * layer + 0.12 * fine + 0.23 * chord + 0.077 * barbTip + 0.11 * bed, mask);
     }
     return vec4(high, albedo, dye, 0.42 + 0.33 * fine);
 }

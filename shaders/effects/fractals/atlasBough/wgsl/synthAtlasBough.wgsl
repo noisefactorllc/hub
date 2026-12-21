@@ -60,7 +60,11 @@ fn ridge(a: vec2f) -> f32 {
 
 fn tree(p: vec3f, radius: f32, fork: f32, pulse: f32) -> f32 {
     var shrink: f32 = radius;
+    // The load bends the entire fork. Carry that warp into every smaller branch.
+    var height: f32 = clamp(p.y/radius,0.0,2.7);
     var a: vec3f = p/radius;
+    a.x += 0.089*sin(3.47*height+0.731*pulse)-0.056*height;
+    a.z += 0.064*sin(5.7*height+0.61);
     var c: f32 = cos(fork);
     var s: f32 = sin(fork);
     var tw: f32 = 1.183+0.155*pulse;
@@ -68,8 +72,12 @@ fn tree(p: vec3f, radius: f32, fork: f32, pulse: f32) -> f32 {
     var distanceToTree: f32 = 35.0;
     for (var j: i32 =0; j<7; j++) {
         var h: f32 = clamp(a.y,0.0,1.0);
-        var twig: f32 = length(a-vec3f(0.0,h,0.0))-0.176+0.099*h;
-        distanceToTree = min(distanceToTree,twig*shrink);
+        var flutes: vec2f = abs(a.xz+vec2f(0.26,-0.14)*h*(1.0-h));
+        var valley: f32 = min(min(flutes.x,flutes.y),0.72*abs(flutes.x-flutes.y));
+        var taper: f32 = 0.094+(0.157-0.058*h)*(1.0-h);
+        var twig: f32 = length(vec3f(flutes,a.y-h))-taper+0.31*valley;
+        var joint: f32 = max(0.074*shrink-abs(distanceToTree-twig*shrink),0.0);
+        distanceToTree = min(distanceToTree,twig*shrink)-joint*joint/(0.296*shrink);
         a.y -= 0.963;
         a.x = abs(a.x);
         a = vec3f(a.x*c-a.y*s,a.x*s+a.y*c,a.z);
@@ -91,8 +99,11 @@ fn land(w: vec3f, t: f32) -> vec3f {
     var carrier: f32 = sin(arrival);
     var strain: f32 = motion*(carrier*(0.78+0.22*carrier*carrier));
     var wood: f32 = tree(vec3f(x-0.871,y+2.307,z-1.314),3.49,0.749+0.27*s+0.057*strain,strain);
-    var cliff: f32 = max(4.713-y+0.31*strain+0.713*ridge(w.xz),-1.463-z-0.451*x);
-    var mass: f32 = min(cliff,y+2.021-1.631*ridge(w.xz));
+    var stratum: f32 = ridge(w.xz);
+    var ledge: vec2f = abs(fract(0.317*w.xz+vec2f(0.113*z,0.169*x)+vec2f(0.22*stratum))-vec2f(0.5));
+    var tooth: f32 = max(0.0,0.562-length(ledge));
+    var cliff: f32 = max(5.013-y+0.28*strain+1.04*stratum-2.17*tooth,-1.463-z-0.451*x);
+    var mass: f32 = min(cliff,y+2.021-1.631*stratum);
     baseD = wood;
 
     var d: f32 = mass;
@@ -244,7 +255,8 @@ fn scene(p: vec2f, t: f32) -> vec4f {
         var coarse: f32 = dot(sin(etch),cos(etch.yzx*0.613));
         var fineK: f32 = dot(sin(4.13*etch.zxy+vec3f(coarse)),cos(etch*3.21));
         var tint: f32 = clamp(0.31+0.139*coarse+0.089*fineK*detail+0.23*oc3+0.27*h.y,0.0,1.0);
-        var densityK: f32 = mix(0.421,tint,0.86000);
+        var fibre: f32 = abs(sin(w.x*28.0+w.z*25.0+1.34*coarse+0.76*fineK));
+        var densityK: f32 = mix(0.421,tint,0.86)*(1.0-h.z*0.51*fibre);
         var albedo: vec3f = mix(vec3f(0.06491, 0.01751, 0.02738),vec3f(0.52866, 0.15472, 0.08923),densityK);
         var facing: f32 = clamp(dot(n,-ray),0.0,1.0);
         var fresnel: f32 = pow(1.0-facing,3.17);
@@ -259,7 +271,7 @@ fn scene(p: vec2f, t: f32) -> vec4f {
         var caustic: vec3f = vec3f(1.00000, 0.45956, 0.16726)*attenuation*lightGain;
         col = albedo*(bounceK+direct*keyK)*cavity;
         col += caustic*(albedo*(0.547+3.633*side)+vec3f(0.021+0.126*side))*cavity;
-        col += 0.31000*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3f(0.38553, 0.27989, 0.38081)*0.338+caustic*0.825));
+        col += (0.31-0.175*h.z)*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3f(0.38553, 0.27989, 0.38081)*0.338+caustic*0.825));
         var flash: f32 = 0.53+0.46*cos(2.13*w.y+0.791*w.x-1.26*w.z+1.17*coarse+3.11*b.x+1.648*b.y);
         var crack: f32 = 1.0-smoothstep(0.003,0.024+0.024*detail,h.y);
         col += vec3f(1.00000, 0.45956, 0.16726)*(0.02300*crack*flash*lightGain)*(0.256+1.221*attenuation);

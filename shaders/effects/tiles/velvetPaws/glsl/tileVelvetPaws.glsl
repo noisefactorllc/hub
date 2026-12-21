@@ -99,7 +99,6 @@ vec3 pattern(vec2 p, float t) {
     float dx = abs(x);
     float roof = smoothstep(0.0, 0.269, stage) * (1.0 - smoothstep(0.281, 0.618, stage));
     float teeth = smoothstep(0.193, 0.728, stage);
-    float eyes = smoothstep(0.377, 0.817, stage);
     float mask = smoothstep(0.539, 0.939, stage);
     float beat = 2.0 * t + PI * colID;
     float height = 0.151 + 0.173 * shape + 0.063 * travelAmount() * sin(beat);
@@ -129,27 +128,21 @@ vec3 pattern(vec2 p, float t) {
     float angular = abs(dx + 0.73 * abs(y - 0.041) - 0.294) - 0.011;
     col = mix(col, pearl, aa(angular + 0.079 * (1.0 - split), w));
 
-    // The corners of the lozenge separate and grow into the two eyes.
-    vec2 lid = q - vec2(0.203 * eyes, 0.052);
-    float blink = travelAmount() * pow(pulse(3.0 * t + odd * 2.47 + row * PI + 1.38 * colID), 15.0);
-    float almond = mix(0.733 * abs(lid.x), 4.172 * lid.x * lid.x, mask);
-    float iris = abs(lid.y) + almond - 0.098 * eyes * (1.0 - 0.891 * blink);
-    float pupil = abs(lid.x - 0.03 * sign(x) * dir * travelAmount() * sin(beat)) + 1.17 * lid.y * lid.y;
-    col = mix(col, ink, aa(iris + 0.024 - 0.039 * eyes, w));
-    col = mix(col, vec3(0.376, 0.921, 0.699), aa(iris + 0.008, w) * smoothstep(0.011, 0.029, pupil + 0.051 * (1.0 - mask)));
-    float inner = abs(q.x - 0.318) * 1.43 + abs(q.y - 0.492 - 0.239 * height) - 0.16 * teeth;
-    col = mix(col, blush, aa(inner + 0.012, w) * smoothstep(0.011, 0.054, seam));
-    float jaw = length((q - vec2(0.089, -0.234)) * vec2(0.813, 1.0)) + 0.021 - 0.244 * mask;
-    col = mix(col, pearl, aa(jaw + 0.007, w));
-    float nose = max(dx - y - 0.131, y + 0.061);
-    float muzzle = abs(length(q - vec2(0.061, -0.139)) - 0.061);
-    col = mix(col, ink, aa(nose + 0.061 * (1.0 - mask), w));
-    col = mix(col, ink, aa(muzzle + 0.014 - 0.028 * mask, w) * aa(y + 0.139, w));
-    float whisker = abs(cell(14.0 * (y + 0.207 - (0.117 + 0.059 * travelAmount() * sin(3.0 * t)) * dx))) / 14.0;
-    float reach = max(dx - 0.431 * mask, max(0.151 - dx, abs(y + 0.181) - 0.09));
-    col = mix(col, ink, aa(max(reach, whisker - 0.009), w));
-    float marking = abs(cell(q.x * 6.83 + 0.51 * q.y * q.y + 0.081 * travelAmount() * cos(beat + 4.31 * y)));
-    col = mix(col, ink, 0.51 * aa(marking - mask * 0.243, 6.83 * w) * smoothstep(0.471 - 0.29 * mask, 0.47 + 0.021, y));
+    // The split lozenge grows a woven chevron. Maintain the same
+    // shared outline while the slanted threads reverse between rows.
+    float incline = 1.07 * dx - 1.41 * dx * dx;
+    float tuft = y - incline * mask + 0.061 * sin(beat - 4.1 * y + row * 1.73) * travelAmount();
+    float dart = abs(tuft + 0.051) + 0.47 * dx;
+    float pleat = cell(7.3 * tuft - 2.41 * dx + 1.04 * q.y * q.y);
+    float pile = bell(7.4 * pleat);
+    float nap = pulse(29.3 * dx + 7.1 * abs(pleat) - 1.7 * y + 0.71 * sin(beat + row));
+    float insertEdge = dart - 0.41 * mask;
+    float velvet = smoothstep(0.016, 0.042, seam);
+    vec3 thread = mix(back, pearl, (0.07 + 0.56 * pile) * (0.41 + 0.59 * nap));
+    col = mix(col, thread, velvet * aa(insertEdge, w) * mask);
+    col = mix(col, blush, velvet * aa(abs(insertEdge + 0.039) - 0.011, w) * mask);
+    col *= 1.0 - velvet * relief * 0.44 * bell(21.0 * (insertEdge - 0.031));
+    col += pearl * velvet * (0.097 + 0.33 * pile) * nap * teeth;
     col += pearl * relief * (0.34 * bell(71.0 * (seam - 0.038)) + 0.153 * bell(7.0 * (x - 0.211 * travelAmount() * cos(beat))));
     return mix(col, ink, aa(seam - 0.013, w));
 }

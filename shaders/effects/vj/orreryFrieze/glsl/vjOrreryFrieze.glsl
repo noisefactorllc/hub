@@ -102,47 +102,6 @@ vec3 turn(vec3 q, float yaw, float pitch) {
     return vec3(v.x, rot(vec2(q.y, v.y), pitch));
 }
 
-// A local orthonormal frame gives the same ray parameter for every shell.
-// Intersect the scaled sphere and transform its normal by the inverse radii.
-vec4 jewel(vec4 under, vec3 origin, vec3 ray, vec3 centre, vec3 axis, vec3 across, vec3 radii, float tint, float t) {
-    vec3 w = cross(axis, across);
-    vec3 p = origin - centre;
-    vec3 ro = vec3(dot(p, axis), dot(p, across), dot(p, w)) / radii;
-    vec3 rd = vec3(dot(ray, axis), dot(ray, across), dot(ray, w)) / radii;
-    float inv = 1.0 / dot(rd, rd);
-    float along = -dot(rd, ro) * inv;
-    if (along <= 0.0) { return under; }
-    vec3 foot = ro + along * rd;
-    float disc = 1.0 - dot(foot, foot);
-    if (disc <= 0.0) { return under; }
-    float chord = sqrt(disc * inv);
-    float depth = along - chord;
-    if (depth > under.w || depth < 0.0) { return under; }
-    vec3 uv = foot - chord * rd;
-    vec3 local = uv / radii;
-    vec3 n = normalize(local.x * axis + local.y * across + local.z * w);
-    float facing = max(0.0, -dot(n, ray));
-    vec3 r = reflect(ray, n);
-    float view = 1.0 - facing;
-    float bend = dot(uv, vec3(2.73, 6.12, 1.82));
-    float braid = sin(27.0 * uv.x + 2.76 * sin(bend + t)) + 0.53 * cos(39.0 * uv.y - t);
-    float groove = bell(9.2 * braid);
-    float lint = crest(cos(43.0 * uv.x + 4.2 * braid + 11.0 * uv.z));
-    float diffuse = 0.53 + 0.43 * dot(n, normalize(vec3(-0.48, 0.83, -0.41)));
-    float lamp = crest(1.0 - abs(r.y + 0.27 * sin(5.0 * r.x + t) - 0.2));
-    float sparks = crest(1.0 - abs(0.61 * r.x + 0.82 * r.z + 0.37)) * crest(abs(r.y));
-    vec3 metal = pigment(tint + 0.092 * braid + 0.241 * view) * (0.181 + 0.27 * lint + 0.52 * diffuse);
-    metal += pigment(tint + 0.29) * (0.32 * view + (0.48 + 0.16) * groove + 0.87 * lamp);
-    metal += vec3(0.91, 0.88, 1.0) * (0.388 * lamp * lamp + 2.4 * sparks + 0.57 * crest(view));
-    return vec4(metal, depth);
-}
-
-vec4 bead(vec4 under, vec3 o, vec3 d, vec3 centre, vec3 radii, float tint, float t) {
-    return jewel(under, o, d, centre, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), radii, tint, t);
-}
-
-
-
 void main() {
     vec2 p = (2.0 * gl_FragCoord.xy - resolution) / (resolution.y * zoom);
     float t = TAU * fract(time + phase);
@@ -153,38 +112,46 @@ void main() {
         ray = rigDirection(normalize(vec3(ray.xy * rigFov(), ray.z)), vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0));
     }
     vec3 col = drift(ray, t, 0.622) * 0.67;
-    vec4 hit = vec4(col, 100.0);
+    // The centres of the orbital planes exchange sheets of
+    // luminous dust. Their changing inclinations shear each other's wakes.
+    vec3 radiance = vec3(0.0);
+    float density = 0.0;
     for (int i = 0; i < 5; i++) {
         float k = float(i) - 2.0;
         float wave = t - 1.14 * k + 0.62 * sin(2.0 * t - 1.71 * k);
         vec3 centre = vec3(k * 1.723, 0.348 * sin(wave), 0.713 * cos(wave));
         vec3 o = turn(ro - centre, 0.651 * sin(t + k), 0.517 * cos(wave));
         vec3 d = turn(ray, 0.651 * sin(t + k), 0.517 * cos(wave));
-        hit = bead(hit, o, d, vec3(0.0), vec3(0.326 + 0.137 * 0.18), 0.579 + 0.213 * k, t);
+        float crossing = -dot(o, d);
         for (int j = 0; j < 3; j++) {
             float f = float(j);
             float a = wave + f * 2.09;
-            vec3 eye = turn(o, 0.617 * f + 0.28 * cos(a + 0.24), 0.823 * sin(a));
-            vec3 dir = turn(d, 0.617 * f + 0.28 * cos(a + 0.24), 0.823 * sin(a));
-            float radius = 0.57 + 0.243 * f + 0.1 * sin(2.0 * wave - 1.21 * f);
-            vec2 spin = rot(vec2(radius, 0.0), a * (f + 1.0));
-            hit = bead(hit, eye, dir, vec3(spin, 0.0), vec3(0.129 + 0.043 * 0.16), 0.158 + f * 0.166, t);
-            // Intersect each inclined brass track from both sides.
-            if (abs(dir.z) < 0.003) { continue; }
-            float z = -eye.z / dir.z;
-            if (z < 0.0 || z >= hit.a) { continue; }
-            vec2 uv = eye.xy + z * dir.xy;
-            float groove = length(uv) - radius;
-            float theta = atan(uv.y, uv.x + 0.00001);
-            float stud = crest(cos(23.0 * theta - t));
-            float h = 0.021 + 0.021 * stud;
-            if (abs(groove) < h) {
-                float glint = crest(cos(2.36 * groove / h + 2.0 * theta + t));
-                vec3 band = pigment(0.143 + f * 0.061) * (0.47 + 0.616 * stud + 0.72 * glint);
-                hit = vec4(band + vec3(0.81 * glint), z);
-            }
+            float delay = 0.63 * sin(a) - 0.3 * f;
+            float depth = crossing + delay;
+            vec3 q = turn(o + depth * d, 0.617 * f + 0.28 * cos(a + 0.24), 0.823 * sin(a));
+            vec2 field = vec2(q.x * 0.52, q.y + 0.21 * sin(3.7 * q.x + a));
+            float r = length(field);
+            float angle = atan(field.y, field.x + 0.00001);
+            float pitch = 2.0 * angle + 5.41 * r + 0.83 * sin(3.0 * angle + t + 1.7 * q.z);
+            float swell = 0.28 * sin(4.83 * r - 2.0 * a) + 0.31 * cos(pitch + a);
+            float stream = r - 0.42 - 0.17 * f - swell + 0.26 * q.z;
+            float focus = crest(cos(2.0 * a - 3.41 * stream + angle));
+            float ring = bell(5.86 * stream);
+            float tide = 5.81 * stream + 0.71 * sin(3.0 * angle + 1.23 * q.z - t);
+            float fineness = 1.0 - smoothstep(0.24, 0.74, fwidth(tide));
+            float fibre = mix(0.14, bell(16.2 * cell(tide)), fineness);
+            float wake = crest(cos(pitch - a + 2.19 * q.z));
+            float flare = crest(cos(23.0 * angle - t + 7.3 * stream));
+            float gate = smoothstep(0.0, 0.26, depth) * smoothstep(0.013, 0.18, r) * bell(0.21 * depth);
+            float weight = ring * gate * (0.13 + 0.79 * focus + 0.63 * wake) * (0.41 + 0.86 * ring);
+            float diffuse = (0.073 + 0.048 * glow) * bell(2.83 * stream) * wake;
+            vec3 dust = pigment(0.579 + 0.173 * k + 0.23 * swell + 0.058 * f);
+            vec3 light = pigment(0.138 + 0.16 * f) + vec3(0.24, 0.18, 0.11);
+            radiance += weight * (dust * (0.21 + 1.64 * fibre) + light * (0.91 * flare * wake + 0.65 * focus * fibre));
+            radiance += dust * diffuse * gate + vec3(1.11, 0.89, 0.84) * weight * flare * focus * fibre * (1.03 + 1.61 * glow);
+            density += weight * 0.27;
         }
     }
-    col = hit.rgb;
+    col = col * exp(-density) + radiance;
     fragColor = vec4(clamp(col, vec3(0.0), vec3(128.0)), 1.0);
 }

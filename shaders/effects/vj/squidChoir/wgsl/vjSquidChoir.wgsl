@@ -88,71 +88,8 @@ fn relief(p: vec2f) -> f32 {
     return 0.56 * grit(p) + 0.29 * grit(q) + 0.15 * grit(5.17 * p);
 }
 
-// Ray parameter and local coordinates on the nearest face of an oriented ellipsoid.
-fn ovalHit(rayDir: vec3f, center: vec3f, axis: vec3f, flank: vec3f, radii: vec3f) -> vec4f {
-    var up: vec3f = cross(axis,flank);
-    var o: vec3f = -vec3f(dot(center,axis),dot(center,flank),dot(center,up))/radii;
-    var d: vec3f = vec3f(dot(rayDir,axis),dot(rayDir,flank),dot(rayDir,up))/radii;
-    var inv: f32 = 1.0/dot(d,d);
-    var closeT: f32 = -dot(o,d)*inv;
-    var foot: vec3f = o+closeT*d;
-    var delta: f32 = 1.0-dot(foot,foot);
-    if (delta <= 0.0) {
-        return vec4f(0.0,0.0,0.0,99.0);
-    }
-    var nearT: f32 = closeT-sqrt(delta*inv);
-    return vec4f(o+d*nearT,nearT);
-}
-
-fn ovalNormal(localPos: vec3f, axis: vec3f, flank: vec3f, radii: vec3f) -> vec3f {
-    var v: vec3f = localPos/radii;
-    return normalize(axis*v.x+flank*v.y+cross(axis,flank)*v.z);
-}
-
-fn glazeSurface(tint: vec3f, n: vec3f, rayDir: vec3f, key: vec3f, grain: f32) -> vec3f {
-    var view: vec3f = reflect(rayDir,n);
-    var rim: f32 = 1.0-clamp(-dot(rayDir,n),0.0,1.0);
-    var lamp: f32 = ridge(max(dot(view,key),0.0));
-    var panel: f32 = bell(21.0*(view.y+0.29*view.x-0.43));
-    var enamelLight: vec3f = tint*(0.29+0.97*max(0.0,dot(n,key))+0.37*grain);
-    enamelLight += (vec3f(0.22)+tint)*(rim*rim*1.27+0.41*panel);
-    return enamelLight+vec3f(1.4*lamp*lamp*lamp+0.181*panel);
-}
-
-// Clip the ray to the finite cylinder, then resolve its rounded caps.
-fn spineHit(rayDir: vec3f, a: vec3f, b: vec3f, radius: f32) -> vec4f {
-    var path: vec3f = b - a;
-    var axial: f32 = dot(rayDir, path);
-    var screen: vec3f = path - rayDir * axial;
-    var screen2: f32 = dot(screen, screen);
-    var u: f32 = -dot(screen, a) / max(0.0000001, screen2);
-    var centre: vec3f = a + path * clamp(u, 0.0, 1.0);
-    var miss: vec3f = cross(centre, rayDir);
-    var emptyHit: vec4f = vec4f(0.0, 0.0, 0.0, 99.0);
-    if (dot(miss, miss) >= radius * radius) { return emptyHit; }
-
-    var end: f32 = 0.0;
-    if (screen2 > 0.0000001) {
-        var path2: f32 = dot(path, path);
-        var foot: vec3f = a + path * u;
-        var offset: vec3f = rayDir * dot(rayDir, foot) - foot;
-        var halfChord: f32 = sqrt(max(0.0, radius * radius - dot(offset, offset)) * path2 / screen2);
-        var joint: f32 = u - halfChord * axial / path2;
-        if (joint >= 0.0 && joint <= 1.0) {
-            var z: f32 = dot(rayDir, foot) - halfChord;
-            return vec4f((z * rayDir - a - joint * path) / radius, z);
-        }
-        end = step(1.0, joint);
-    } else if (axial < 0.0) {
-        end = 1.0;
-    }
-    centre = a + end * path;
-    var depth: f32 = dot(centre, rayDir);
-    var offset: vec3f = depth * rayDir - centre;
-    var h: f32 = radius * radius - dot(offset, offset);
-    if (h <= 0.0) { return emptyHit; }
-    var z: f32 = sqrt(h);
-    return vec4f((offset - rayDir * z) / radius, depth - z);
+fn cell(x: f32) -> f32 {
+    return fract(x + 0.5) - 0.5;
 }
 
 @fragment
@@ -194,144 +131,61 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     col += sunlight * (0.26 + 1.42 * lensLight) * laceLight * smoothstep(0.31, 1.16, waterUV.y);
     col += pigment(0.935) * (0.26 + lensLight) * bell((mist - 0.58) * 9.2) * bell(1.8 * waterUV.y);
 
-    // Build a reef of standing corals with a staggered shoal moving between them.
+    // Trace suspended filaments in the same water volume as the light shafts.
     var rd: vec3f = normalize(vec3f(p,2.83));
     var rayEye: vec3f = vec3f(0.0);
     if (rigChanged()) {
         rayEye = rigOrigin(rayEye, vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), vec3f(0.0, 0.0, 1.0), 2.83);
         rd = rigDirection(normalize(vec3f(rd.xy * rigFov(), rd.z)), vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), vec3f(0.0, 0.0, 1.0));
     }
-    var key: vec3f = normalize(vec3f(-0.48+0.31*sin(t),0.89,-0.38));
-    var nearest: f32 = 90.0;
-    for (var j: i32 = 0; j < 3; j++) {
-        var layer: f32 = f32(j);
-        var z: f32 = 2.18+layer*1.35;
-        var offset: f32 = 0.19*sin(t)+0.16*layer;
-        // Leaning tips can cross a cell edge. Compare depths even where
-        // adjacent stems overlap, including the oblique rays near the edges.
-        if (rigChanged() && (abs(rd.z) < 0.08 || (z - rayEye.z) * rd.z <= 0.0)) { continue; }
-        var nearestId: f32 = floor((p.x*z/2.83-offset)*5.13+0.5);
-        if (rigChanged()) { nearestId = floor((rayEye.x + rd.x * (z - rayEye.z) / rd.z - offset) * 5.13 + 0.5); }
-        var reach: f32 = 0.247 + 0.145 * abs(rd.x / rd.z);
-        var count: i32 = i32(floor(reach * 5.13 + 0.5));
-        for (var k: i32 = -count; k <= count; k++) {
-            var id: f32 = nearestId + f32(k);
-            var seed: f32 = grit(vec2f(id,7.3*layer));
-            var axis: vec3f = normalize(vec3f(0.09*sin(t*2.0+id),1.0,0.038));
-            var foot: vec3f = vec3f(id/5.13+offset+0.072*(seed-0.5),-1.11*z/2.83,z);
-            if (rigChanged()) { foot -= rayEye; }
-            var tip: vec3f = foot+axis*(0.085+0.51*seed*seed+0.28*layer);
-            var coral: vec4f = spineHit(rd,foot,tip,0.058+seed*0.033);
-            if (coral.w<nearest) {
-                nearest = coral.w;
-                var ridgeLine: f32 = cos(61.0*dot(rd*nearest-foot,axis)+0.83*coral.x);
-                var openTop: f32 = max(0.0,dot(axis,coral.xyz));
-                var skin: vec3f = pigment(0.852+0.04*seed)*(0.275+0.171*ridgeLine);
-                col = glazeSurface(skin,coral.xyz,rd,key,seed)*(1.0-0.83*openTop);
-                col += sunlight*bell(17.0*(openTop-0.56))*(0.62+0.16f);
-                col *= 0.29+0.33*seed;
-            }
+    // Each depth intersects a different section of the current.
+    // A contraction travels down the filaments and opens the trailing fans.
+    var waterLight: vec3f = col;
+    col = vec3f(0.0);
+    var transmit: f32 = 1.0;
+    var slope: vec2f = rd.xy / max(0.025, abs(rd.z));
+    var footprint: f32 = length(fwidth(slope));
+    if (abs(rd.z) > 0.025) {
+        for (var i: i32 = 0; i < 11; i++) {
+            var k: f32 = f32(i);
+            if (rd.z < 0.0) { k = 10.0 - k; }
+            var z: f32 = 1.69 + 0.34 * k + 0.073 * k * k;
+            var distanceAlong: f32 = (z - rayEye.z) / rd.z;
+            if (distanceAlong <= 0.0) { continue; }
+            var v: vec2f = rayEye.xy + rd.xy * distanceAlong;
+            var s: f32 = 0.72 * z + 0.43 * sin(1.69 * z);
+            var beat: f32 = 2.0 * t - 2.38 * v.y + s;
+            var flow: f32 = 0.32 * sin(1.89 * v.y - t + s) + 0.126 * sin(3.7 * v.y + t + s);
+            var x: f32 = v.x - flow - 0.31 * sin(beat + 1.38 * v.x) + 1.68 * s;
+            var band: f32 = floor(x / 2.37 + 0.5);
+            var seed: f32 = grit(vec2f(band, z));
+            var y: f32 = v.y - 1.85 * (seed - 0.5) - 0.48 * sin(2.0 * t - 1.2 * band + z);
+            var head: f32 = 0.25 * cos(beat + seed);
+            var fan: f32 = smoothstep(-0.37, 0.42, head - y);
+            var flex: f32 = 0.51 + 0.39 * sin(beat - y * 2.0 + seed * TAU);
+            var width: f32 = 0.092 + 0.48 * fan + 0.125 * flex;
+            var u: f32 = (x - band * 2.37) / width;
+            var curl: f32 = 1.82 * y + 0.68 * sin(3.1 * u - beat);
+            var thread: f32 = u * (7.9 + 3.7 * seed) + 0.51 * sin(curl + beat) + 0.23 * sin(4.17 * curl + u);
+            var lengthwise: f32 = head - y + 0.095 * cos(4.1 * u + s);
+            var wave: f32 = ridge(cos(10.1 * lengthwise - 3.0 * t + s + 2.8 * u));
+            // Fade unresolved threads to the area under a single period.
+            var cycles: f32 = footprint * abs(z - rayEye.z) * (7.9 + 3.7 * seed) / width;
+            var line: f32 = mix(bell(cell(thread) * 12.0), 0.2343, smoothstep(0.08, 0.63, cycles));
+            var net: f32 = mix(bell(cell(0.46 * thread + 1.62 * curl) * 7.1), 0.3652, smoothstep(0.12, 1.22, cycles));
+            var endFade: f32 = smoothstep(-0.27, 0.0, lengthwise) * (1.0 - smoothstep(0.41, 1.91, lengthwise));
+            var envelope: f32 = endFade * (1.0 - smoothstep(0.3, 1.0, abs(u)));
+            var points: f32 = ridge(cos(48.7 * lengthwise + 2.4 * thread + 2.0 * t));
+            var density: f32 = envelope * (0.091 + 0.54 * line + 0.28 * net);
+            var fiber: vec3f = pigment(0.014 + 0.19 * seed + 0.13 * wave) * (0.67 + 1.33 * flex);
+            fiber += sunlight * (0.23 + 2.36 * wave * line + 2.18 * points * net);
+            col += transmit * density * fiber * (1.31 + glow) * bell(0.24 * distanceAlong);
+            transmit *= 1.0 - density * 0.71;
         }
     }
-    for (var j: i32 = 0; j < 2; j++) {
-        var layer: f32 = f32(j);
-        var z: f32 = 2.56+1.66*layer;
-        var drift: f32 = 0.19*sin(t+1.41*layer);
-        var stepX: f32 = 1.06-0.27*layer;
-        var across: f32 = p.x * z / 2.83 - drift;
-        if (rigChanged()) {
-            if (abs(rd.z) < 0.08 || (z - rayEye.z) * rd.z <= 0.0) { continue; }
-            across = rayEye.x + rd.x * (z - rayEye.z) / rd.z - drift;
-        }
-        var nearestId: f32 = floor(across / stepX + 0.5);
-        var span: f32 = 0.65 + 0.81 * abs(rd.x / rd.z);
-        var neighbours: i32 = i32(floor(span / stepX + 0.5));
-        for (var neighbour: i32 = -neighbours; neighbour <= neighbours; neighbour++) {
-            var id: f32 = nearestId + f32(neighbour);
-            if (abs(across - id * stepX) > span) { continue; }
-            var beat: f32 = 4.0*t+id*2.14+1.6*layer+1.11*sin(t-1.57*id);
-            var kick: f32 = pulse(beat);
-            var spin: f32 = 0.65*id+0.58*sin(t+layer-1.27*id)+0.31*sin(beat);
-            var pos: vec3f = vec3f(id*stepX+drift,0.16+0.39*sin(2.0*t+id-0.91*layer+0.41*sin(t-id))+0.118*kick,z+0.137*cos(spin));
-            if (rigChanged()) { pos -= rayEye; }
-            var rayGap: vec3f = cross(pos, rd);
-            if (dot(rayGap, rayGap) > 0.95) { continue; }
-            var axis: vec3f = normalize(vec3f(0.29*cos(spin),1.0,0.423*sin(spin*2.0)));
-            var finAxis: vec3f = normalize(cross(axis,vec3f(sin(spin)*0.67,0.0,1.0)));
-            var muzzle: vec3f = cross(axis,finAxis);
-            var tint: f32 = 0.094+0.092*cos(id);
-            var radii: vec3f = vec3f(0.303+0.062*kick,0.177-0.039*kick+0.036*0.18f,0.161);
-            var mantle: vec4f = ovalHit(rd,pos,axis,finAxis,radii);
-            var fog: f32 = 1.0-0.63*layer;
-            if (mantle.w<nearest) {
-                nearest = mantle.w;
-                var n: vec3f = ovalNormal(mantle.xyz,axis,finAxis,radii);
-                var meridian: f32 = atan2(mantle.y,mantle.z+0.00001);
-                var patches: f32 = relief(mantle.xy*7.8+vec2f(1.71*mantle.z));
-                var fleck: f32 = smoothstep(0.63,0.81,patches);
-                var line: f32 = ridge(cos(11.0*meridian+1.63*sin(mantle.x*4.0-beat)));
-                var skin: vec3f = pigment(tint)*(0.23+0.63*line+0.33*patches);
-                skin += pigment(-0.071)*(0.36+0.79*fleck)*pulse(19.0*mantle.x-beat);
-                // A chevron of photophores sits under the translucent mantle.
-                var lateral: f32 = abs(mantle.y)-0.43;
-                var fold: f32 = mantle.x+0.51-0.28*lateral-0.28*lateral*lateral;
-                var socket: f32 = abs(fold)+0.31*abs(lateral);
-                var inset: f32 = (1.0-smoothstep(0.053,0.139,socket))*smoothstep(0.18,0.41,mantle.z);
-                var slope: vec3f = axis-finAxis*sign(mantle.y)*(0.28+0.56*lateral);
-                var facet: vec3f = normalize(n-0.56*slope*inset*clamp(fold*22.0,-1.0,1.0));
-                var strand: f32 = bell(48.0*(fold-0.013))*bell(5.1*lateral);
-                var twinkle: f32 = pulse(9.0*meridian-beat);
-                var pearls: f32 = bell(4.8*sin(28.0*lateral))*bell(33.0*(fold+0.053));
-                var gleam: vec3f = (sunlight+vec3f(0.21))*(strand+0.49*pearls)*(0.56+0.71*twinkle+0.27*0.16f);
-                var coat: vec3f = glazeSurface(skin,facet,rd,key,patches)+sunlight*fleck*(0.73+0.16f);
-                col = fog*(coat*(1.0-0.83*inset)+gleam*inset);
-            }
-            for (var k: i32 = 0; k < 2; k++) {
-                var side: f32 = f32(k)*2.0-1.0;
-                var sail: vec3f = normalize(axis+side*(0.34+0.34*kick)*finAxis);
-                var edge: vec3f = cross(muzzle,sail);
-                var gill: vec3f = pos+side*0.162*finAxis+0.124*axis;
-                var size: vec3f = vec3f(0.183,0.054+0.036*0.18f,0.044);
-                var wing: vec4f = ovalHit(rd,gill,sail,edge,size);
-                if (wing.w<nearest) {
-                    nearest = wing.w;
-                    var n: vec3f = ovalNormal(wing.xyz,sail,edge,size);
-                    var ribs: f32 = ridge(cos(23.0*wing.x-beat));
-                    col = glazeSurface(pigment(0.216)*(0.21+ribs),n,rd,key,ribs)*fog;
-                }
-            }
-            // Only rays near the trailing cone need the articulated arms.
-            var hub: vec3f = pos - axis * 0.48;
-            var delta: vec3f = cross(hub, rd);
-            if (dot(delta, delta) < 0.48) {
-                for (var k: i32 = 0; k < 6; k++) {
-                    var strand: f32 = TAU*f32(k)/6.0+spin;
-                    var radial: vec3f = finAxis*cos(strand)+muzzle*sin(strand);
-                    var end: vec3f = pos-0.186*axis+0.084*radial;
-                    // Bound the swept strand around the projected axis.
-                    var perpendicular: vec3f = cross(rd, axis);
-                    var gap: f32 = dot(perpendicular, end);
-                    if (gap * gap > 0.069 * dot(perpendicular, perpendicular)) { continue; }
-                    for (var m: i32 = 0; m < 5; m++) {
-                        var f: f32 = f32(m+1)*0.2;
-                        var start: vec3f = end;
-                        end = pos-axis*(0.18+0.615*f)+radial*(0.092+0.079*f*sin(4.1*f-beat+strand));
-                        end += finAxis*(0.097+0.055*0.24f)*f*sin(4.93*f-beat+0.81*sin(strand)+1.31*layer);
-                        var arm: vec4f = spineHit(rd,start,end,0.021-0.012*f);
-                        if (arm.w<nearest) {
-                            nearest = arm.w;
-                            var distanceAlong: f32 = dot(rd * arm.w - start, end - start) / dot(end - start, end - start);
-                            var lengthwise: f32 = f - 0.2 * (1.0 - clamp(distanceAlong, 0.0, 1.0));
-                            var glint: f32 = ridge(cos(lengthwise * 5.3 - beat + strand));
-                            var armSkin: vec3f = pigment(tint + 0.036 * f32(k)) * (0.33 + 0.33 * glint);
-                            col = fog * (glazeSurface(armSkin, arm.xyz, rd, key, glint) + sunlight * glint * (0.38 + 0.16f));
-                            col *= smoothstep(-0.037, 0.31, lengthwise);
-                        }
-                    }
-                }
-            }
-        }
-    }
+
+    col += waterLight * transmit;
+
     // Carry linear light and coverage separately until the final resolve.
     col *= 0.86 + 0.26 * glow;
     return vec4f(clamp(col, vec3f(0.0), vec3f(128.0)), 1.0);

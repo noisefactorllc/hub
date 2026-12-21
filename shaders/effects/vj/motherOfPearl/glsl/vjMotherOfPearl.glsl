@@ -102,52 +102,29 @@ vec3 turn(vec3 q, float yaw, float pitch) {
     return vec3(v.x, rot(vec2(q.y, v.y), pitch));
 }
 
-// A local orthonormal frame gives the same ray parameter for every shell.
-// Intersect the scaled sphere and transform its normal by the inverse radii.
-vec4 jewel(vec4 under, vec3 origin, vec3 ray, vec3 centre, vec3 axis, vec3 across, vec3 radii, float tint, float t) {
-    vec3 w = cross(axis, across);
-    vec3 p = origin - centre;
-    // The longest semi-axis bounds the whole surface. Reject rays
-    // outside that sphere before entering the ellipsoid frame.
-    vec3 miss = cross(p, ray);
-    float bound = max(radii.x, max(radii.y, radii.z));
-    if (dot(miss, miss) > bound * bound) { return under; }
-    vec3 perpendicular = cross(ray, axis);
-    float gap = dot(p, perpendicular);
-    float minor = max(radii.y, radii.z);
-    if (gap * gap > dot(perpendicular, perpendicular) * minor * minor) { return under; }
-    vec3 ro = vec3(dot(p, axis), dot(p, across), dot(p, w)) / radii;
-    vec3 rd = vec3(dot(ray, axis), dot(ray, across), dot(ray, w)) / radii;
-    float inv = 1.0 / dot(rd, rd);
-    float along = -dot(rd, ro) * inv;
-    if (along <= 0.0) { return under; }
-    vec3 foot = ro + along * rd;
-    float disc = 1.0 - dot(foot, foot);
-    if (disc <= 0.0) { return under; }
-    float chord = sqrt(disc * inv);
-    float depth = along - chord;
-    if (depth > under.w || depth < 0.0) { return under; }
-    vec3 uv = foot - chord * rd;
-    vec3 local = uv / radii;
-    vec3 n = normalize(local.x * axis + local.y * across + local.z * w);
-    float facing = max(0.0, -dot(n, ray));
-    vec3 r = reflect(ray, n);
-    float view = 1.0 - facing;
-    float bend = dot(uv, vec3(2.73, 6.12, 1.82));
-    float braid = sin(3.0 * uv.x + 2.76 * sin(bend + t)) + 0.53 * cos(8.0 * uv.y - t);
-    float groove = bell(9.2 * braid);
-    float lint = crest(cos(19.0 * uv.x + 4.2 * braid + 11.0 * uv.z));
-    float diffuse = 0.53 + 0.43 * dot(n, normalize(vec3(-0.48, 0.83, -0.41)));
-    float lamp = crest(1.0 - abs(r.y + 0.27 * sin(5.0 * r.x + t) - 0.2));
-    float sparks = crest(1.0 - abs(0.61 * r.x + 0.82 * r.z + 0.37)) * crest(abs(r.y));
-    vec3 metal = pigment(tint + 0.092 * braid + 0.241 * view) * (0.181 + 0.27 * lint + 0.52 * diffuse);
-    metal += pigment(tint + 0.29) * (0.32 * view + (0.48 + 0.16) * groove + 0.87 * lamp);
-    metal += vec3(0.91, 0.88, 1.0) * (1.206 * lamp * lamp + 2.4 * sparks + 0.57 * crest(view));
-    return vec4(metal, depth);
-}
-
-vec4 bead(vec4 under, vec3 o, vec3 d, vec3 centre, vec3 radii, float tint, float t) {
-    return jewel(under, o, d, centre, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), radii, tint, t);
+// The mantle turns inside out along a fluted lip. Growth bands wrap
+// continuously around the bore and diffuse into the submerged back wall.
+vec4 mantle(vec3 w, float t) {
+    vec3 p = w * 1.117 - vec3(0.0, 0.06552, 0.0);
+    float swell = 2.0 * t - 1.47 * p.x + 2.23 * p.z;
+    vec2 q = p.xy - vec2(0.16 * sin(t + 1.43 * p.z), 0.56 + 0.14 * sin(swell));
+    q.y *= 1.21;
+    float r = length(q);
+    float a = atan(q.y, q.x + 0.00001);
+    float flare = p.z + 0.18 * sin(3.0 * a + t) + 0.093 * cos(5.0 * a - 2.0 * t);
+    float rib = sin(13.0 * a + 1.31 * flare + 0.77 * sin(5.0 * a - t));
+    float margin = 0.94 + 0.131 * sin(4.0 * a + 2.0 * t) + 0.076 * rib;
+    float lip = r - margin;
+    float wall = flare + 0.42 - 0.69 * lip * lip - 0.23 * cos(2.0 * a - t);
+    float arc = length(vec2(lip, wall * 0.91));
+    float pore = arc - (0.37 + 0.058 * rib + 0.047 * cos(2.0 * swell));
+    float slit = -wall + 0.21 * lip - 0.089 - 0.147 * rib;
+    float seam = atan(wall, lip + 0.00001);
+    float striation = cos(17.0 * seam + 2.7 * rib - swell);
+    float nacre = abs(pore + 0.009 * striation) - 0.026;
+    float roll = max(0.046 - abs(nacre - slit), 0.0);
+    float distanceToLip = max(nacre, slit) + roll * roll / 0.184;
+    return vec4(max((0.27 - r) * 0.69, 0.332 * distanceToLip), seam, rib, a);
 }
 
 void main() {
@@ -170,48 +147,46 @@ void main() {
     float caustic = crest(cos(37.0 * u + 3.23 * shaft + 3.7 * noise + t));
     vec3 sky = drift(ray * vec3(1.12, 2.13, 0.71), t, 0.621) * 0.61;
     sky += (pigment(0.843) + vec3(0.16)) * (0.068 + 0.064 * shaft + 0.37 * caustic * bell(noise * 2.1)) / (depth * depth + 0.31);
-    vec4 hit = vec4(sky, 99.0);
-    if (length(cross(o - vec3(0.0, 0.911, 0.37), d)) < 2.43) {
-        for (int i = 0; i < 31; i++) {
-            float k = float(i) - 15.0;
-            float a = 0.087 * k;
-            float fan = 0.636 * cos(a) + 0.139 * sin(2.0 * t - 2.61 * a + 0.71 * cos(t - 3.7 * a));
-            vec3 axis = vec3(sin(a) * cos(fan), cos(a) * cos(fan), sin(fan));
-            vec3 side = vec3(cos(a), -sin(a), 0.0);
-            float size = 1.092 - 0.00217 * k * k + 0.077 * 0.18;
-            vec3 centre = axis * size + vec3(0.0, 0.0, 0.33 * cos(2.0 * a));
-            hit = jewel(hit, o, d, centre, axis, side, vec3(size, 0.128, 0.106), 0.895 + 0.112 * cos(4.0 * a - t), t);
-        }
+    vec3 col = sky;
+    float axial = dot(vec3(0.0, 0.56, 0.0) - o, d);
+    float z = max(0.001, axial - 1.96);
+    float farZ = axial + 2.0;
+    float pixel = max(0.00054, 1.84 / (resolution.y * zoom));
+    if (rigChanged()) { pixel *= rigFov(); }
+    float closest = 2.0;
+    vec4 hit = vec4(1.0);
+    for (int i = 0; i < 65; i++) {
+        vec4 surface = mantle(o + z * d, t);
+        if (surface.x < hit.x) { hit = surface; closest = z; }
+        if (surface.x < pixel * 0.28 || z > farZ) { break; }
+        z += surface.x * 0.81;
     }
-    // The mantle folds up in front of the lower rim of the pearl.
-    if (length(cross(o - vec3(0.0, 0.19, -0.61), d)) < 1.57) {
-        for (int i = 0; i < 24; i++) {
-            float k = float(i) - 11.5;
-            float a = k * 0.111;
-            float rise = 0.24 + 0.21 * sin(t + 2.11 * a + 0.63 * sin(2.0 * t - 4.7 * a));
-            vec3 axis = vec3(sin(a) * cos(rise), sin(rise), -cos(a) * cos(rise));
-            vec3 side = vec3(cos(a), 0.0, sin(a));
-            hit = jewel(hit, o, d, 0.63 * axis, axis, side, vec3(0.68, 0.124, 0.087), 0.781 + 0.12 * cos(7.0 * a + t), t);
-        }
-    }
-    vec3 centre = vec3(0.177 * sin(2.0 * t), 0.821 + 0.119 * cos(3.0 * t), -0.287 - 0.21 * 0.24);
-    vec4 pearl = bead(hit, o, d, centre, vec3(0.447 + 0.1 * 0.18), 0.918, t);
-    vec3 col = hit.rgb;
-    if (hit.w < 99.0) {
-        vec3 offset = centre - (o + d * hit.w);
-        float distanceSquared = dot(offset, offset);
-        float radius = 0.447 + 0.1 * 0.18;
-        float contact = clamp(radius * radius / max(0.001, distanceSquared), 0.0, 1.0);
-        col *= 1.0 - 0.81 * contact;
-        col += pigment(0.138) * (0.17 + 0.34 * 0.16) * contact * (1.0 - contact);
-    }
-    if (pearl.w < hit.w) {
-        vec3 n = normalize(o + d * pearl.w - centre);
-        vec3 refl = reflect(d, n);
-        float lobe = crest(dot(refl, normalize(vec3(-0.437, 0.661, -0.42))));
-        float light = 0.46 + 0.28 * n.y - 0.21 * n.x;
-        col = light * (vec3(0.89) + 0.32 * pigment(0.87 + 0.42 * refl.y)) + vec3(1.9 * lobe);
-        col += pearl.rgb * 0.17 + 0.23 * drift(refl, t, 0.83);
+    float scattered = bell(18.6 * hit.x);
+    col += (pigment(0.793) + vec3(0.18)) * scattered * (0.14 + 0.21 * glow);
+    if (hit.x < 1.21 * pixel && closest < farZ) {
+        vec3 pos = o + d * closest;
+        vec2 e = vec2(1.0, -1.0) * max(0.0019, pixel * 1.18);
+        vec3 grad = e.xyy * mantle(pos + e.xyy, t).x + e.yyx * mantle(pos + e.yyx, t).x
+            + e.yxy * mantle(pos + e.yxy, t).x + e.xxx * mantle(pos + e.xxx, t).x;
+        vec3 n = grad / max(0.000001, length(grad));
+        vec3 reflected = reflect(d, n);
+        float ao = smoothstep(0.0, 0.059, mantle(pos + 0.173 * n, t).x);
+        vec3 key = normalize(vec3(-0.44 + 0.32 * sin(2.0 * t), 0.71, -0.52));
+        float light = 0.19 + 0.81 * max(0.0, dot(key, n));
+        float silver = crest(dot(key, reflected));
+        float facing = clamp(-dot(d, n), 0.0, 1.0);
+        float fresnel = 1.0 - facing;
+        float grain = cascade(pos * vec3(6.7, 4.1, 3.6), t);
+        float growth = 11.0 * hit.y + 2.36 * hit.z + 0.87 * grain - 2.0 * t;
+        float strata = bell(17.0 * cell(3.0 * growth / TAU)) * smoothstep(0.21, 0.92, facing);
+        float caustics = bell(5.61 * (reflected.x + 0.16 * sin(9.81 * reflected.z + t)));
+        float thickness = 0.171 * cos(growth) + 0.177 * fresnel + 0.064 * grain;
+        vec3 enamel = mix(pigment(0.886 + thickness), vec3(0.91, 0.87, 1.0), 0.33 + 0.18 * strata);
+        vec3 interior = pigment(0.687 + 0.09 * sin(hit.w + 2.0 * t)) * (0.28 + caustics);
+        vec3 film = enamel * (light + 0.36 * strata) * (0.36 + 0.67 * ao) + interior * fresnel;
+        film += vec3(0.89, 0.94, 1.0) * (1.21 * silver * silver + 0.43 * caustics + 0.16 * caustic);
+        film += drift(reflected, t, 0.821) * (0.11 + 0.31 * fresnel);
+        col = mix(col, film, 1.0 - smoothstep(0.27, 1.21, hit.x / pixel));
     }
     fragColor = vec4(clamp(col, vec3(0.0), vec3(128.0)), 1.0);
 }

@@ -76,13 +76,18 @@ fn land(w: vec3f, t: f32) -> vec3f {
     var inhale: f32 = motion*(carrier*(0.51+0.49*carrier*carrier));
     var breathe: f32 = 0.431*inhale;
     var cell: vec3f = vec3f(abs(x)-2.341-0.811*s,y*0.612+0.347-0.21*inhale,z-1.718+0.691*x);
-    var dome: f32 = length(cell)-1.931-breathe;
+    // The ridges shift through inclined strata, exposing younger layers in the cut.
+    var tilt: f32 = cell.y+0.47*cell.x-0.23*cell.z;
+    var layer: f32 = abs(fract(1.98*tilt+0.164*sin(1.91*z+x))-0.5);
+    var spine: f32 = abs(cell.x+0.34*cell.y+0.19*sin(1.51*cell.z+1.45*cell.y));
+    var ridgeD: f32 = max(0.86*spine+0.39*abs(cell.z),0.87*abs(cell.z)+0.41*spine);
+    var dome: f32 = length(vec2f(ridgeD,cell.y))-1.893-breathe+0.203*(layer-0.31);
     var mass: f32 = soft(dome,y-0.363*ridge(w.xz),0.431);
-    q = vec3f(x,y-breathe,z);
+    q = vec3f(x+0.54*y,y-breathe,z-0.33*x);
 
     var d: f32 = mass;
     var sc: f32 = 2.83100;
-    var trap: f32 = 0.99;
+    var trap: f32 = abs(layer-0.038);
     if (mass < sc*0.762) {
         var u: vec3f = q/sc;
         // Advance the delayed response through the folds without another sine per level.
@@ -225,7 +230,7 @@ fn scene(p: vec2f, t: f32) -> vec4f {
         var coarse: f32 = dot(sin(etch),cos(etch.yzx*0.613));
         var fineK: f32 = dot(sin(4.13*etch.zxy+vec3f(coarse)),cos(etch*3.21));
         var tint: f32 = clamp(0.31+0.139*coarse+0.089*fineK*detail+0.23*oc3+0.27*h.y,0.0,1.0);
-        var densityK: f32 = mix(0.421,tint,0.47000);
+        var densityK: f32 = mix(0.421,tint,0.82)*(0.71+0.29*smoothstep(0.029,0.21,h.y));
         var albedo: vec3f = mix(vec3f(0.02472, 0.00599, 0.05319),vec3f(0.28809, 0.15781, 0.32197),densityK);
         var facing: f32 = clamp(dot(n,-ray),0.0,1.0);
         var fresnel: f32 = pow(1.0-facing,3.17);
@@ -240,10 +245,10 @@ fn scene(p: vec2f, t: f32) -> vec4f {
         var caustic: vec3f = vec3f(0.98523, 0.15165, 0.28398)*attenuation*lightGain;
         col = albedo*(bounceK+direct*keyK)*cavity;
         col += caustic*(albedo*(0.547+3.633*side)+vec3f(0.021+0.126*side))*cavity;
-        col += 0.32000*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3f(0.32633, 0.33072, 0.73073)*0.338+caustic*0.825));
+        col += 0.182*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3f(0.32633, 0.33072, 0.73073)*0.338+caustic*0.825));
         var flash: f32 = 0.53+0.46*cos(2.13*w.y+0.791*w.x-1.26*w.z+1.17*coarse+3.11*b.x+1.648*b.y);
         var crack: f32 = 1.0-smoothstep(0.003,0.024+0.024*detail,h.y);
-        col += vec3f(0.98523, 0.15165, 0.28398)*(0.64000*crack*flash*lightGain)*(0.256+1.221*attenuation);
+        col += vec3f(0.98523, 0.15165, 0.28398)*(0.427*crack*flash*lightGain)*(0.256+1.221*attenuation);
         focusZ = clamp(0.061+0.871*travel/(travel+6.34200),0.04,0.961);
     } else {
         fogAmount *= 0.312;

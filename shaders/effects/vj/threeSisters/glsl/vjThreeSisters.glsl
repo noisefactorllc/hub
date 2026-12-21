@@ -88,36 +88,6 @@ float relief(vec2 p) {
     return 0.56 * grit(p) + 0.29 * grit(q) + 0.15 * grit(5.17 * p);
 }
 
-// Ray parameter and local coordinates on the nearest face of an oriented ellipsoid.
-vec4 ovalHit(vec3 rayDir, vec3 center, vec3 axis, vec3 flank, vec3 radii) {
-    vec3 up = cross(axis,flank);
-    vec3 o = -vec3(dot(center,axis),dot(center,flank),dot(center,up))/radii;
-    vec3 d = vec3(dot(rayDir,axis),dot(rayDir,flank),dot(rayDir,up))/radii;
-    float inv = 1.0/dot(d,d);
-    float closeT = -dot(o,d)*inv;
-    vec3 foot = o+closeT*d;
-    float delta = 1.0-dot(foot,foot);
-    if (delta <= 0.0) {
-        return vec4(0.0,0.0,0.0,99.0);
-    }
-    float nearT = closeT-sqrt(delta*inv);
-    return vec4(o+d*nearT,nearT);
-}
-
-vec3 ovalNormal(vec3 localPos, vec3 axis, vec3 flank, vec3 radii) {
-    vec3 v = localPos/radii;
-    return normalize(axis*v.x+flank*v.y+cross(axis,flank)*v.z);
-}
-
-vec3 glazeSurface(vec3 tint, vec3 n, vec3 rayDir, vec3 key, float grain) {
-    vec3 view = reflect(rayDir,n);
-    float rim = 1.0-clamp(-dot(rayDir,n),0.0,1.0);
-    float lamp = ridge(max(dot(view,key),0.0));
-    float panel = bell(21.0*(view.y+0.29*view.x-0.43));
-    vec3 enamelLight = tint*(0.29+0.97*max(0.0,dot(n,key))+0.37*grain);
-    enamelLight += (vec3(0.22)+tint)*(rim*rim*1.27+0.41*panel);
-    return enamelLight+vec3(1.4*lamp*lamp*lamp+0.181*panel);
-}
 void main() {
     vec2 p = (2.0 * gl_FragCoord.xy - resolution) / (resolution.y * zoom);
     float t = TAU * fract(time + phase);
@@ -125,7 +95,6 @@ void main() {
 
     float theta = angleOf(p);
     float sun = length(p);
-    float star = sun - 0.315 - 0.28 * ridge(cos(6.0 * theta + 6.0 * t));
     float dark = ridge(cos(11.0 * sun - 6.0 * theta - 8.0 * t));
     col = pigment(0.872) * (0.186 + 0.49 * dark) * bell(2.21 * (sun - 1.07));
     // The far vault refracts the central light through successive layers of vapour.
@@ -158,65 +127,37 @@ void main() {
         rayEye = rigOrigin(rayEye, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0), 3.06);
         rd = rigDirection(normalize(vec3(rd.xy * rigFov(), rd.z)), vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0));
     }
-    vec3 key = normalize(vec3(-0.56,0.72,-0.63));
-    float nearest = 90.0;
-    for (int j = 0; j < 3; j++) {
-        float q = float(j)*TAU/3.0;
-        float orbit = q+0.39*sin(t+q)+0.14*sin(2.0*t-q)+0.61*0.24;
-        float beat = 6.0*t+q+1.31*cos(t-2.0*q);
-        float reach = 0.45+0.23*divide+0.139*sin(2.0*t-q)+0.086*0.18;
-        vec3 pos = vec3(reach*cos(orbit),0.81*reach*sin(orbit),3.12+0.56*sin(orbit)+0.21*sin(t-q)+0.096*cos(beat));
-        if (rigChanged()) { pos -= rayEye; }
-        vec3 axis = normalize(vec3(-sin(orbit),0.81*cos(orbit),0.59*cos(orbit)));
-        vec3 radialDir = normalize(cross(axis,vec3(0.0,0.0,1.0)));
-        float bank = 0.55*sin(3.0*t+q);
-        vec3 wingDir = radialDir*cos(bank)+cross(axis,radialDir)*sin(bank);
-        vec3 face = cross(axis,wingDir);
-        vec3 shell = vec3(0.269,0.212+0.04*0.18,0.205);
-        vec4 body = ovalHit(rd,pos,axis,wingDir,shell);
-        if (body.w<nearest) {
-            nearest = body.w;
-            vec3 n = ovalNormal(body.xyz,axis,wingDir,shell);
-            float meridian = atan(body.y,body.x+0.00001);
-            float patternD = 16.0*body.z+4.0*meridian+1.41*cos(7.0*meridian+t);
-            float etch = bell(6.3*sin(patternD));
-            float pearl = ridge(cos(24.0*body.x+0.84*sin(9.3*body.y)));
-            vec3 surface = pigment(0.04*float(j))*(0.26+0.34*pearl)+bronze*(0.251+0.63*etch);
-            // The shell folds in toward an iridescent seam on either flank.
-            float offset = abs(body.y)-0.44;
-            float slit = body.x-0.43+0.53*offset+0.31*offset*offset;
-            float seam = abs(slit)+0.49*abs(offset);
-            float recess = (1.0-smoothstep(0.071,0.166,seam))*smoothstep(0.12,0.36,body.z);
-            vec3 slope = axis+wingDir*sign(body.y)*(0.53+0.62*offset);
-            vec3 facet = normalize(n-0.46*slope*recess*clamp(19.0*slit,-1.0,1.0));
-            col = glazeSurface(surface,facet,rd,key,etch)*(1.0-0.89*recess);
-            col += indigo*bell(16.0*body.y)*(0.74+0.16);
-            float gleam = bell(39.0*(slit-0.012))*bell(5.3*offset);
-            float grain = 0.29+0.68*ridge(cos(11.0*offset-beat));
-            col += (indigo+vec3(0.21))*gleam*recess*(0.69+grain+0.46*0.16);
-            col += bronze*recess*bell(49.0*(seam-0.126))*(0.11+0.41*etch);
-        }
-        for (int k = 0; k < 2; k++) {
-            float side = float(k)*2.0-1.0;
-            vec3 root = pos+wingDir*side*0.153;
-            for (int kFeather = 0; kFeather < 4; kFeather++) {
-                float f = float(kFeather);
-                float angle = 0.861*sin(beat-0.29*f);
-                vec3 stem = normalize(side*wingDir*cos(angle)+face*sin(angle)-axis*(0.91-0.38*f));
-                vec3 tangent = normalize(cross(axis,stem));
-                float span = 0.167+0.085*divide-0.023*f;
-                vec3 radii = vec3(span,0.025,0.071);
-                vec4 wing = ovalHit(rd,root+stem*span*0.821,stem,tangent,radii);
-                if (wing.w<nearest) {
-                    nearest = wing.w;
-                    vec3 n = ovalNormal(wing.xyz,stem,tangent,radii);
-                    float vein = ridge(cos(34.0*wing.x+7.0*abs(wing.z)));
-                    vec3 plume = mix(indigo,bronze,0.37+0.28*sin(q+f))*(0.41+0.64*vein);
-                    col = glazeSurface(plume,n,rd,key,vein)+vec3(0.27*bell(21.0*wing.z));
-                }
-            }
-        }
+    // Three pressure fronts converge through a stratified luminous cloud.
+    // Integrate extinction toward the core and let gas in front veil the rear arms.
+    vec3 mist = vec3(0.0);
+    float transmittance = 1.0;
+    float entry = max(0.01, dot(vec3(0.0, 0.0, 3.08) - rayEye, rd) - 1.28);
+    for (int i = 0; i < 17; i++) {
+        float z = entry + float(i) * 0.16;
+        vec3 q = rayEye + z * rd - vec3(0.0, 0.0, 3.08);
+        float r = length(q.xy);
+        float angle = angleOf(q.xy);
+        float expansion = t - 3.47 * r + 0.87 * q.z + 0.47 * sin(2.0 * angle - t);
+        float curl = 3.0 * angle - 4.16 * r - 1.76 * q.z + 0.89 * sin(expansion) - 1.43 * sin(t);
+        float altitude = q.z + 0.19 * sin(curl - expansion) + 0.34 * q.x - 0.21 * q.y;
+        float cluster = grit(q.xy * (6.23 + 0.61 * divide) + vec2(q.z + sin(expansion), 0.57 * cos(curl)));
+        float sediment = 0.36 * sin(9.27 * r - 2.0 * t + 2.13 * cluster);
+        float spiral = curl + sediment + 1.78 * (cluster - 0.5);
+        float plume = ridge(cos(spiral));
+        float disc = bell(4.37 * altitude) * bell(2.31 * (r - 0.57));
+        float lobe = 0.59 + 0.41 * sin(2.0 * expansion + curl + 1.37 * q.z);
+        float ridgeGlow = bell(8.32 * sin(2.0 * spiral + 3.28 * cluster));
+        float ring = 10.34 * r + 1.73 * cluster - 3.0 * t / TAU;
+        float dust = bell(13.4 * cell(ring)) * (1.0 - smoothstep(0.24, 0.67, fwidth(ring)));
+        float knot = smoothstep(0.63, 0.93, cluster) * (0.41 + 0.59 * pulse(1.36 * q.x + 3.0 * t));
+        vec3 ions = mix(indigo, bronze, lobe);
+        float energy = disc * (0.13 + 0.86 * cluster) * (0.08 + 0.52 * plume + 0.27 * ridgeGlow);
+        vec3 flare = vec3(1.04, 0.73, 0.57) * (2.41 * knot + 1.63 * dust + ridgeGlow * plume);
+        mist += transmittance * energy * (ions * (0.59 + 1.27 * lobe) + flare);
+        transmittance *= 1.0 - 0.38 * energy;
     }
+    col = col * transmittance + mist;
+
     // Carry linear light and coverage separately until the final resolve.
     col *= 0.86 + 0.26 * glow;
     fragColor = vec4(clamp(col, vec3(0.0), vec3(128.0)), 1.0);

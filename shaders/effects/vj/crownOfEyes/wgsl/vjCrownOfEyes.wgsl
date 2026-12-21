@@ -175,35 +175,27 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     col = mix(col,gearSide,1.0 - smoothstep(-0.007,0.004,sideD));
     gear += bronze * 0.81 * bell(51.0 * length(gearUV - vec2f(0.016,0.026)));
     col = mix(col, gear, 1.0 - smoothstep(-0.011, 0.004, gearEdge));
-    var sector: f32 = floor(angleOf(orbit) * 12.0 / TAU + 0.5);
-    var walk: f32 = sector * TAU / 12.0;
-    var phasePod: f32 = 3.0 * walk - 4.0 * t + 1.61 * sin(t - walk);
-    var localAxis: vec2f = rot(axis,turn - walk);
-    var v: vec2f = rot(orbit,-walk) - vec2f(0.674 + 0.078 * cos(phasePod) + breath * 0.45, 0.0);
-    var pod: vec2f = v / vec2f(0.218,0.139);
-    var reliefZ: f32 = sqrt(max(0.0,1.0 - dot(pod,pod)));
-    var shellNormal: vec3f = normalize(vec3f(pod + localAxis * 0.66 * reliefZ,reliefZ + 0.0001));
-    var keyDir: vec2f = rot(vec2f(-0.41,0.52),turn - walk);
-    var lamp: vec3f = normalize(vec3f(keyDir,0.76));
-    var blink: f32 = 1.0 - 0.946 * ridge(cos(walk - 3.0 * t));
-    var shell: f32 = length(vec2f(v.x * 0.848, 1.23 * v.y)) + 0.092 * abs(v.y) - 0.182 - 0.076 * breath;
-    var a: f32 = angleOf(v);
-    var r: f32 = length(v) + 0.046 * (1.0 - reliefZ);
-    var texturePhase: f32 = 4.0 * a - 6.0 * r + 0.9 * sin(6.0 * a + t);
-    var lace: f32 = cell(4.0 * r + 0.36 * cos(texturePhase) + 0.21 * sin(t));
-    var lit: f32 = pulse(9.0 * a + t + 3.0 * r);
-    var skin: vec3f = pigment(0.09 * cos(texturePhase)) * (0.15 + 0.33 * lit);
-    skin += neon(lace, 0.028 + 0.16f * 0.041, 0.17 + 0.16 * lit) * (0.26 + 0.53 * lit);
-    var jewel: f32 = relief(23.2 * v);
-    var rimLight: f32 = smoothstep(0.18, 0.93, jewel) * ridge(cos(3.0 * a - 2.0 * t + 8.3 * r));
-    skin += bronze * (0.123 + 1.39 * rimLight) * (0.41 + jewel);
-    skin += indigo * (0.083 + 0.53 * jewel) * bell(43.0 * (shell + 0.066));
-    var highlight: f32 = ridge(dot(shellNormal,lamp));
-    skin *= 0.21 + 0.73 * reliefZ + 0.21 * highlight;
-    skin += (bronze + vec3f(0.21)) * 1.86 * highlight * highlight;
-    col *= smoothstep(-0.013, 0.0, shell);
-    col += skin * (1.0 - smoothstep(-0.043, 0.0, shell));
-    col += enamel(shell, 0.014 + 0.013 * 0.18f, 0.071, texturePhase);
+    // Fan a pleated aperture through the clockwork. The curved
+    // seams are shared by the enamel and the fibre caustics.
+    var radius: f32 = length(orbit);
+    var bearingRing: f32 = angleOf(orbit);
+    var torsion: f32 = 0.42 * sin(2.0 * t - 3.8 * radius) + 0.18 * cos(bearingRing * 3.0 - t);
+    var arc: f32 = 12.0 * (bearingRing + torsion + 1.14 * radius);
+    var rib: f32 = abs(cell(arc / TAU));
+    var depth: f32 = 0.17 * sin(arc) + 0.031 * cos(3.0 * arc + 1.2);
+    var outerLip: f32 = 0.823 + 0.09 * sin(5.0 * bearingRing + t) + 0.083 * depth + 0.11 * breath;
+    var innerLip: f32 = 0.419 + 0.112 * rib + 0.052 * cos(3.0 * bearingRing - t);
+    var shell: f32 = max(radius - outerLip, innerLip - radius);
+    var split: f32 = 0.041 * (1.0 + cos(2.0 * t - 6.7 * radius));
+    var cut: f32 = max(shell, (split - rib) * 0.21);
+    var flute: f32 = ridge(cos(6.0 * arc + 18.0 * radius));
+    var light: f32 = 0.5 + 0.5 * cos(arc - 0.86 + depth);
+    var fire: f32 = ridge(cos(33.0 * radius + 2.1 * depth - 2.0 * t + 2.0 * bearingRing));
+    var skin: vec3f = bronze * (0.081 + 0.67 * light + 0.31 * flute) * (0.37 + patina);
+    skin += pigment(0.23 + depth) * (0.071 + 0.82 * fire + 1.31 * flute * light);
+    skin *= 0.41 + 0.59 * smoothstep(0.0, 0.13, -shell);
+    col = mix(col, skin, 1.0 - smoothstep(-0.005, 0.003, cut));
+    col += enamel(cut, 0.006, 0.091, arc + 2.0 * t);
     var thorn: vec2f = fold(rot(plate,beat),24.0);
     var bud: f32 = length(thorn - vec2f(0.482 + 0.038 * sin(12.0 * outer + 5.0 * t), 0.0));
     col += neon(bud - 0.038, 0.005, 0.09);
@@ -224,26 +216,6 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     gem *= smoothstep(0.041 + 0.043 * 0.18f, 0.091 + 0.043 * 0.18f, pupilCore);
     gem += vec3f(2.46 * bell(44.6 * length(p - vec2f(-0.047, 0.083))));
     col += gem * (1.0 - smoothstep(0.961, 1.0, globeR));
-    // Sliding lids occlude a turning cornea without stretching the pupil.
-    var lens: vec2f = v * vec2f(0.847,1.09) - localAxis * 0.013;
-    var eyeUV: vec2f = lens / 0.119;
-    var eyeZ: f32 = sqrt(max(0.0,1.0 - dot(eyeUV,eyeUV)));
-    var pupilNormal: vec3f = normalize(vec3f(eyeUV + localAxis * 0.31 * eyeZ,eyeZ + 0.0001));
-    var gaze: vec2f = vec2f(0.025 * cos(phasePod),0.018 * sin(phasePod + walk));
-    var eye: vec2f = lens - gaze * eyeZ;
-    var iris: f32 = length(eye);
-    var spoke: f32 = ridge(cos(19.0 * angleOf(eye) + 8.8 * eyeZ + t));
-    var pupil: f32 = 0.029 + 0.013 * cos(phasePod) + 0.025 * 0.18f;
-    var lid: f32 = abs(lens.y) + 5.3 * lens.x * lens.x - 0.098 * blink;
-    var openEye: f32 = max(lid,length(lens) - 0.117);
-    var glint: f32 = ridge(dot(pupilNormal,lamp));
-    var eyeLight: vec3f = pigment(0.37) * (0.18 + 1.31 * spoke) * smoothstep(pupil,pupil + 0.006,iris);
-    eyeLight *= (0.43 + 0.78 * eyeZ) * (1.0 - 0.87 * bell(67.0 * lid));
-    eyeLight += neon(iris - 0.099,0.005,0.42) + neon(iris - pupil,0.004 + 0.004 * 0.16f,0.21);
-    eyeLight += vec3f(1.94 * glint * glint * glint);
-    col = mix(eyeLight,col,smoothstep(-0.003,0.003,openEye));
-    col += neon(lid,0.005,0.18) * bell(v.x * 7.3);
-
     // Carry linear light and coverage separately until the final resolve.
     return vec4f(clamp(col, vec3f(0.0), vec3f(128.0)), 1.0);
 }

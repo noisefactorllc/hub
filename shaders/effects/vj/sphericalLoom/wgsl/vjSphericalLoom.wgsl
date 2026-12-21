@@ -216,6 +216,11 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
 
     var drift: vec2f = vec2f(0.39 * sin(2.0 * t), 0.061 * cos(3.0 * t));
     p = rot(p - drift, 0.38 * sin(2.0 * t));
+    var pathFilm: vec2f = p;
+    if (rigChanged()) {
+        p = rigLayerUV(pathFilm, 3.3, 5.0);
+        vista = rigLayerUV(vista, 3.3, 5.0);
+    }
     var sky: vec2f = p + 0.62 * drift;
     var tide: f32 = sky.y - 0.33 * sky.x + 0.14 * cos(4.0 * sky.x - 2.0 * t);
     var ring: f32 = length(p);
@@ -251,8 +256,9 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     galleryLight = tessellate(galleryLight, vista + vec2f(0.0, 0.54), t, 0.061, drift.x);
     col = mix(galleryLight, earth, gate) + col * 0.58;
 
+    p = pathFilm;
     if (rigChanged() || length(p) < 1.26) {
-        // Resolve the projected tube once per pixel. Depth breaks ties at crossings.
+        // Resolve the projected current once per pixel. Depth breaks ties at crossings.
         var aura: f32 = 0.0;
         var nearest: f32 = 1000.0;
         var radial: f32 = 10.0;
@@ -268,7 +274,13 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
             var axis: vec2f = next.xy - prev.xy;
             // Skip spans outside the support of the widest halo.
             var gapToBox: vec2f = abs(p - 0.5 * (next.xy + prev.xy)) - 0.5 * abs(axis);
-            if (max(gapToBox.x, gapToBox.y) < 0.313) {
+            var support: f32 = 0.313;
+            if (rigChanged()) {
+                if (max(prev.z, next.z) >= 3.25) { prev = next; continue; }
+                var widest: f32 = 1.25 * (0.036 + 0.014 * 0.18f) * (1.0 + 0.36 * max(prev.z, next.z));
+                support = max(support, 2.53 * widest / rigFov());
+            }
+            if (max(gapToBox.x, gapToBox.y) < support) {
                 var along: f32 = clamp(dot(p - prev.xy, axis) / max(dot(axis, axis), 0.000001), 0.0, 1.0);
                 var samplePos: vec3f = mix(prev, next, along);
                 var offset: vec2f = p - samplePos.xy;
@@ -295,37 +307,31 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         }
         var pixel: f32 = 2.0 / (resolution.y * zoom);
         var aa: f32 = max(0.018, 0.68 * pixel / span);
-        var cover: f32 = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, radial);
-        var front: f32 = sqrt(max(0.0, 1.0 - radial * radial));
-        var key: f32 = max(0.0, 0.76 * front + dot(local, vec2f(-0.35 + 0.146 * sin(3.0 * t), 0.51)));
-        var specular: f32 = ridge(min(1.0, key));
         var pulseLight: f32 = ridge(cos(TAU * flow * 5.0 - 6.0 * t));
         var tint: f32 = 0.102 * sin(TAU * flow * 2.0 + 2.0 * t) + 0.073 * z;
         var weight: f32 = 0.21 + 0.83 * smoothstep(-0.62, 0.46, z);
-        var grain: f32 = ridge(cos(TAU * flow * 27.0 + 4.0 * t - front));
-        var edge: f32 = bell((radial - 0.9) / max(aa, 0.086));
-        var tube: vec3f = pigment(tint) * (0.31 + 0.73 * front + 1.07 * specular);
-        tube += pigment(tint + 0.19) * (0.47 + 1.4 * 0.16f) * pulseLight;
-        tube += vec3f(1.38 * specular * specular + 0.74 * pulseLight * front);
-        tube += pigment(0.546) * (0.42 + 1.87 * grain) * (0.27 + front);
-        tube += vec3f(0.49 * pulseLight * grain);
         var bank: f32 = dot(local, vec2f(-tangent.y, tangent.x)) / max(length(tangent), 0.0001);
-        var polish: f32 = max(0.058, 0.74 * pixel / span);
-        var ribbon: f32 = bell((bank + 0.46 + 0.18 * sin(4.0 * t + 3.0 * z)) / polish);
-        var lip: f32 = bell((bank - 0.71) / (0.67 * polish));
-        tube *= 0.33 + 0.36 * front + 0.16 * specular;
-        tube += vec3f(1.45 * ribbon * (0.27 + 0.94 * specular) + 0.46 * lip);
-        tube += pigment(tint + 0.147) * (0.77 * lip + 0.37 * edge);
-        var loopThread: f32 = bell((bank - 0.55 * sin(TAU * flow * 20.0 + 3.0 * t)) / polish);
-        tube += pigment(0.49) * (0.49 + 1.17 * pulseLight) * loopThread;
-        tube += vec3f(0.49 * loopThread * lip);
-        tube *= 0.31 + 0.47 * grain;
-        tube += pigment(-0.211) * (0.43 + 1.12 * pulseLight) * loopThread;
-        col = mix(col, weight * tube, cover);
-        col += weight * pigment(tint + 0.061) * (0.35 + 0.68 * glow) * edge * (1.0 - smoothstep(1.0, 1.92, radial));
+        var arcPhase: f32 = TAU * flow;
+        // Warp and weft exchange prominence as they pass the terminator.
+        var warp: f32 = 7.0 * arcPhase + 1.47 * cos(3.0 * t - 3.1 * z);
+        var weft: f32 = 4.0 * arcPhase - 2.0 * t + 0.84 * sin(2.0 * warp);
+        var sweep: f32 = bank - 0.81 * sin(weft);
+        var fibres: f32 = sin(6.71 * sweep + 1.87 * cos(warp + 2.0 * sweep));
+        var accent: f32 = bell((bank + 0.81 * sin(weft)) / (aa + 0.076));
+        var energy: f32 = 0.27 + 0.52 * (1.0 + sin(warp)) + 0.97 * pulseLight;
+        var prism: f32 = 0.14 * sin(warp) - 0.19 * sweep;
+        var veil: f32 = (1.0 - smoothstep(1.13, 2.46, radial)) * bell(0.94 * sweep);
+        var threads: f32 = bell(fibres / (0.19 + 2.64 * aa)) / (1.0 + 6.4 * aa);
+        var foldLight: f32 = (0.32 + 0.68 * veil) * accent / (1.0 + 3.1 * aa);
+        var emission: vec3f = pigment(tint + prism) * veil * (0.17 + 1.81 * threads);
+        emission += (pigment(tint + 0.093 - 0.42 * prism) + vec3f(0.57)) * (1.73 * foldLight);
+        emission += vec3f(0.81 * threads * veil * pulseLight);
+        var fade: f32 = 1.0 - smoothstep(1.39, 2.53, radial);
+        col *= 1.0 - 0.42 * veil * weight;
+        col += emission * weight * (0.34 + energy) * fade;
         // The halo integrates over arc length, so it remains continuous across joints.
         col += pigment(0.14 + 0.086 * sin(3.0 * t + 3.0 * p.x)) * (0.13 + 0.69 * glow) * aura;
-        col += pigment(tint) * (0.12 + 0.29 * glow) * (0.17 + 0.89 * pulseLight) * (1.0 - smoothstep(0.93, 1.84, radial));
+        col += pigment(tint) * (0.12 + 0.29 * glow) * (0.07 + 0.43 * pulseLight) * (1.0 - smoothstep(0.93, 1.84, radial));
     }
 
     // The lower meridian passes in front of the globe.

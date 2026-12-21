@@ -61,11 +61,6 @@ fn cell(x: f32) -> f32 {
     return fract(x + 0.5) - 0.5;
 }
 
-fn fold(v: vec2f, count: f32) -> vec2f {
-    var a: f32 = cell(angleOf(v) * count / TAU) * TAU / count;
-    return length(v) * vec2f(cos(a), abs(sin(a)));
-}
-
 fn bell(x: f32) -> f32 {
     return 1.0 / (1.0 + x * x);
 }
@@ -89,15 +84,29 @@ fn pigment(tint: f32) -> vec3f {
 fn field(point: vec3f, t: f32) -> vec2f {
     var q: vec3f = vec3f(rot(point.xy, 0.19 * sin(t) + 0.83 * 0.24f), point.z);
     q = vec3f(q.x, rot(q.yz, 0.27 + 0.89 * sin(3.0 * t)));
-    var s: vec2f = fold(q.xy, 13.0);
-    var spiral: f32 = dot(q.xy, vec2f(cos(2.0 * t), sin(3.0 * t)) * 0.79);
-    var crest: f32 = 2.0 * spiral * spiral - dot(q.xy, q.xy);
-    var globe: f32 = length(vec3f(s - vec2f(0.76 + 0.09 * crest, 0.0), q.z - 0.24 * spiral)) - 0.121 - 0.043 * 0.18f - 0.068 * spiral;
-    var tube: f32 = length(vec2f(length(q.xy) - 0.55 - 0.046 * sin(4.0 * t - 1.74 * q.x + 2.27 * q.y), q.z + 0.11 * crest)) - 0.048;
-    var pearl: f32 = length(q) - 0.26 - 0.09 * 0.18f - 0.056 * sin(5.0 * t);
-    var d: f32 = min(globe * 0.86, min(tube, pearl));
-    var stripe: f32 = q.z - 0.76 * q.y + 0.42 * q.x;
-    return vec2f(d, stripe);
+    // Follow a logarithmic spiral across the angular seam. Both the
+    // channel and the vaulted partitions narrow towards the same pole.
+    var r: f32 = max(0.039, length(q.xy));
+    var a: f32 = angleOf(q.xy);
+    var shift: f32 = 0.037 * sin(2.0 * t - 3.26 * r);
+    var u: f32 = cell(1.04 * log(r) - a / TAU + shift);
+    var chamber: f32 = 14.0 * a + 3.67 * log(r) + 5.84 * u * u + 0.71 * sin(3.0 * a - t);
+    var w: f32 = r * (0.267 + 0.043 * cos(chamber));
+    var v: f32 = q.z + 0.096 * q.x - 0.089 * q.y * sin(2.0 * t);
+    var wall: f32 = length(vec2f(r * u, v)) - w;
+    var septum: f32 = (abs(cell(chamber / TAU)) - 0.071) * r * 0.32;
+    var shell: f32 = abs(wall) - (0.012 + 0.027 * r);
+    var windowCut: f32 = v + 0.14 * q.x + 0.084 * sin(3.0 * a + t);
+    var cutaway: f32 = max(shell, windowCut);
+    var septalWall: f32 = max(wall, septum);
+    // End on a full chamber wall using the unwrapped spiral angle.
+    // A radial slice can cut a corrugation twice and detach the very tip.
+    var mouth: f32 = r * 2.71 * (log(r) + (shift - u) / 1.04 + 0.183 - 0.014 * cos(2.0 * t));
+    var edge: f32 = max(r - 1.247, min(mouth, (0.56 + u) * r * 0.72));
+    var bulkhead: f32 = max(wall, abs(mouth) - 0.014 * r);
+    var d: f32 = max(max(edge, 0.044 - r), min(cutaway, min(septalWall, bulkhead)));
+    var stripe: f32 = 3.58 * u + 0.77 * cos(chamber) + 0.41 * v;
+    return vec2f(0.48 * d, stripe);
 }
 
 // Integer cell IDs keep the same lights in view when the camera reverses.
@@ -308,21 +317,20 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         var stripFlash: f32 = bell((v.x + 0.37 * v.z - 0.18) / aperture) * smoothstep(-0.39, 0.11, v.y);
         col *= 0.590 + 0.22 * diffuse;
         col += 0.820 * (0.47 + 1.9 * fresnel) * (skylight + pigment(tint + 0.125) * (2.81 * stripFlash + 0.25 * sheen));
-        var pearl: f32 = 1.0 - smoothstep(0.41, 0.5, radius);
-        var iris: f32 = bell(16.0 * (length(pos.xy) - 0.16 - 0.04 * cos(5.0 * t)));
-        col += pigment(0.47) * (2.53 * pearl * iris + 0.68 * rim);
-        col += pigment(0.046) * 1.29 * ridge(cos(11.0 * hit.y + 5.0 * t)) * (0.46 + diffuse);
-        // Layered nacre around the black iris.
+        var innerGlow: f32 = 1.0 - smoothstep(0.09, 0.84, radius);
+        var vein: f32 = bell(9.6 * sin(1.47 * hit.y + 4.0 * t));
+        col += pigment(0.47) * (0.9 * innerGlow * vein + 0.49 * rim);
+        col += pigment(0.046) * 0.69 * ridge(cos(3.0 * hit.y + 5.0 * t)) * (0.46 + diffuse);
+        // A second optical path runs through the ribbed chamber wall.
         var inner: vec3f = refract(ray, n, 0.686);
         var depth: f32 = dot(inner, vec3f(0.57, 0.61, -0.31));
-        var band: f32 = hit.y * 9.0 + 1.81 * depth + 0.124 * sin(23.0 * pos.x + 2.0 * t);
+        var band: f32 = hit.y * 2.73 + 1.81 * depth + 0.124 * sin(23.0 * pos.x + 2.0 * t);
         var nacre: f32 = bell(cell(band) / (0.102 + 11.0 * pixel));
         var film: vec3f = vec3f(0.47) + 0.53 * cos(vec3f(14.0, 18.0, 22.0) * (0.11 + rim + 0.19 * depth));
         col += film * nacre * (0.45 + 1.69 * sheen);
-        col *= 1.0 - 0.87 * pearl * (1.0 - smoothstep(0.062, 0.114, length(pos.xy))) * (1.0 - specular);
-        col *= (0.21 + 0.91 * shade) * (0.32 + 0.92 * contact) * (0.8 + 0.62 * glow);
-        col *= 0.48 + 0.21 * nacre + 0.41 * pearl;
-        col += pigment(0.39) * beams * (0.49 + 1.31 * rim + 0.59 * iris);
+        col *= (0.25 + 0.91 * shade) * (0.41 + 1.16 * contact) * (0.8 + 0.62 * glow);
+        col *= 0.54 + 0.19 * nacre + 0.25 * innerGlow;
+        col += pigment(0.39) * beams * (0.42 + 0.91 * rim + 0.41 * vein);
         col = mix(haze, col * 0.72, coverage);
     }
 

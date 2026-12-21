@@ -226,12 +226,19 @@ void main() {
         vec3 root = texelFetch(pathTex, ivec2(85 + j, 0), 0).xyz;
         vec3 tip = texelFetch(pathTex, ivec2(85 + j, 1), 0).xyz;
         float flare = ridge(cos(3.0 * post + 3.0 * t));
-        vec2 jewel = mix(root.xy, tip.xy, 0.49 + 0.39 * cos(4.0 * t + post));
-        col += (0.51 + 0.43 * tip.z) * neon(segment(p, root.xy, tip.xy), 0.026, -0.181);
-        col += (0.6 + 0.41 * tip.z) * neon(length(p - jewel), 0.032, -0.51);
-        col += (0.82 + 0.48 * tip.z + flare) * neon(length(p - tip.xy) - 0.042, 0.01, -0.078);
+        if (max(root.z, tip.z) >= 3.25) { continue; }
+        vec2 chord = tip.xy - root.xy;
+        float u = clamp(dot(p - root.xy, chord) / max(0.00001, dot(chord, chord)), 0.0, 1.0);
+        vec2 wing = vec2(-chord.y, chord.x) / max(0.0001, length(chord));
+        float along = dot(wing, p - root.xy);
+        float flex = 0.21 * sin(3.14159265 * u) * sin(post * 3.0 + 2.0 * t - 3.6 * u);
+        float stripe = 0.063 * sin(3.14159265 * u);
+        float wave = ridge(cos(12.0 * u + 5.0 * post - 3.0 * t));
+        float gate = u * (1.0 - u) * 4.0;
+        col += pigment(0.061 + 0.11 * u) * gate * bell(9.1 * (along - flex)) * (0.13 + 0.47 * wave);
+        col += gate * (0.28 + 0.61 * flare + 0.36 * wave) * neon(abs(along - flex) - stripe, 0.005, -0.08);
     }
-    // A flooded throne room catches the reflected light of the jewels.
+    // Mirror the vaulted space below the crossing strands.
     vec2 temple = vista + vec2(0.071 * sin(t),0.37);
     float reflectionY = abs(temple.y);
     float distortion = smoothstep(0.0,0.18,-temple.y);
@@ -244,18 +251,19 @@ void main() {
     col = 0.94 * col + throne;
 
     if (rigChanged() || abs(p.x) < 1.67) {
-        // Resolve the projected tube once per pixel. Depth breaks ties at crossings.
-        float aura = 0.0;
-        float nearest = 1000.0;
-        float radial = 10.0;
-        float span = 1.0;
-        float z = 0.0;
-        float flow = 0.0;
-        vec2 local = vec2(0.0);
-        vec2 tangent = vec2(1.0, 0.0);
-        float strand = 0.0;
+        // Keep both emissive strands visible through the crossing.
+        float transmission = 1.0;
+        vec3 radiance = vec3(0.0);
         for (int j = 0; j < 2; j++) {
-            float side = float(j);
+            float aura = 0.0;
+            float nearest = 1000.0;
+            float radial = 10.0;
+            float span = 1.0;
+            float z = 0.0;
+            float flow = 0.0;
+            vec2 local = vec2(0.0);
+            vec2 tangent = vec2(1.0, 0.0);
+            float strand = float(j);
             vec3 prev = texelFetch(pathTex, ivec2(0, j), 0).xyz;
             int steps = 46 + 38 * j;
             for (int i = 1; i <= steps; i++) {
@@ -264,13 +272,19 @@ void main() {
                 vec2 axis = next.xy - prev.xy;
                 // Skip spans outside the support of the widest halo.
                 vec2 gapToBox = abs(p - 0.5 * (next.xy + prev.xy)) - 0.5 * abs(axis);
-                if (max(gapToBox.x, gapToBox.y) < 0.313) {
+                float support = 0.313;
+                if (rigChanged()) {
+                    if (max(prev.z, next.z) >= 3.25) { prev = next; continue; }
+                    float widest = 1.67 * (0.038 + 0.011 * 0.18) * (1.0 + 0.38 * max(prev.z, next.z)) * (1.27 - strand * 0.44);
+                    support = max(support, 2.53 * widest / rigFov());
+                }
+                if (max(gapToBox.x, gapToBox.y) < support) {
                     float along = clamp(dot(p - prev.xy, axis) / max(dot(axis, axis), 0.000001), 0.0, 1.0);
                     vec3 samplePos = mix(prev, next, along);
                     vec2 offset = p - samplePos.xy;
                     float d = length(offset);
                     float f = (float(i - 1) + along) / float(steps);
-                    float width = 1.67 * (0.038 + 0.011 * 0.18) * (1.0 + 0.38 * samplePos.z) * (1.27 - side * 0.44);
+                    float width = 1.67 * (0.038 + 0.011 * 0.18) * (1.0 + 0.38 * samplePos.z) * (1.27 - strand * 0.44);
                     if (rigChanged()) { width = max(0.0001, width / rigFov()); }
                     float gap = d - width;
                     float falloff = 1.0 / (1.0 + 75.0 * dot(offset, offset));
@@ -285,47 +299,39 @@ void main() {
                         flow = f;
                         local = offset / width;
                         tangent = axis;
-                        strand = side;
                     }
                 }
                 prev = next;
             }
+            float pixel = 2.0 / (resolution.y * zoom);
+            float aa = max(0.018, 0.68 * pixel / span);
+            float pulseLight = ridge(cos(TAU * flow * 7.0 - 4.0 * t + 0.5 * TAU * strand));
+            float tint = -0.046 + 0.074 * strand + 0.044 * sin(TAU * flow + t) + 0.052 * z;
+            float weight = 0.21 + 0.83 * smoothstep(-0.62, 0.46, z);
+            float bank = dot(local, vec2(-tangent.y, tangent.x)) / max(length(tangent), 0.0001);
+            float arcPhase = TAU * flow;
+            // Rippling folds refract the vault into branching caustic ridges.
+            float causticPhase = 6.0 * arcPhase + 0.93 * sin(11.2 * p.y - t) + 2.0 * t;
+            float sweep = bank + 0.72 * sin(causticPhase + 0.63 * cos(17.0 * p.x + t));
+            float causticRay = 4.61 * sweep + 1.84 * sin(3.1 * bank - causticPhase + t);
+            float fibres = sin(causticRay + 0.83 * sin(4.2 * sweep - 3.0 * t));
+            float accent = bell((abs(sweep) - 0.39 - 0.32 * cos(causticPhase)) / (0.093 + aa));
+            float energy = 0.64 + 0.69 * pulseLight + 0.57 * ridge(sin(causticRay * 0.47 + t));
+            float prism = -0.18 + 0.21 * sin(2.73 * sweep + t);
+            float veil = (1.0 - smoothstep(1.13, 2.46, radial)) * bell(0.94 * sweep);
+            float threads = bell(fibres / (0.19 + 2.64 * aa)) / (1.0 + 6.4 * aa);
+            float foldLight = (0.32 + 0.68 * veil) * accent / (1.0 + 3.1 * aa);
+            vec3 emission = pigment(tint + prism) * veil * (0.17 + 1.81 * threads);
+            emission += (pigment(tint + 0.093 - 0.42 * prism) + vec3(0.57)) * (1.73 * foldLight);
+            emission += vec3(0.81 * threads * veil * pulseLight);
+            float fade = 1.0 - smoothstep(1.39, 2.53, radial);
+            transmission *= 1.0 - 0.42 * veil * weight;
+            radiance += emission * (0.82 * weight) * (0.34 + energy) * fade;
+            // The halo integrates over arc length, so it remains continuous across joints.
+            radiance += pigment(0.14 + 0.086 * sin(3.0 * t + 3.0 * p.x)) * (0.13 + 0.69 * glow) * aura;
+            radiance += pigment(tint) * (0.12 + 0.29 * glow) * (0.07 + 0.43 * pulseLight) * (1.0 - smoothstep(0.93, 1.84, radial));
         }
-        float pixel = 2.0 / (resolution.y * zoom);
-        float aa = max(0.018, 0.68 * pixel / span);
-        float cover = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, radial);
-        float front = sqrt(max(0.0, 1.0 - radial * radial));
-        float key = max(0.0, 0.76 * front + dot(local, vec2(-0.35 + 0.146 * sin(3.0 * t), 0.51)));
-        float specular = ridge(min(1.0, key));
-        float pulseLight = ridge(cos(TAU * flow * 7.0 - 4.0 * t + 0.5 * TAU * strand));
-        float tint = -0.046 + 0.074 * strand + 0.044 * sin(TAU * flow + t) + 0.052 * z;
-        float weight = 0.21 + 0.83 * smoothstep(-0.62, 0.46, z);
-        float grain = ridge(cos(TAU * flow * 14.0 - 8.0 * t + 1.08 * front));
-        float edge = bell((radial - 0.9) / max(aa, 0.086));
-        vec3 tube = pigment(tint) * (0.31 + 0.73 * front + 1.07 * specular);
-        tube += pigment(tint + 0.066) * (0.47 + 1.4 * 0.16) * pulseLight;
-        tube += vec3(1.38 * specular * specular + 0.74 * pulseLight * front);
-        tube += pigment(0.53) * (0.18 + 1.11 * grain) * (1.0 - strand);
-        tube += vec3(1.46 * grain * specular);
-        float bank = dot(local, vec2(-tangent.y, tangent.x)) / max(length(tangent), 0.0001);
-        float polish = max(0.058, 0.74 * pixel / span);
-        float ribbon = bell((bank + 0.46 + 0.18 * sin(4.0 * t + 3.0 * z)) / polish);
-        float lip = bell((bank - 0.71) / (0.67 * polish));
-        tube *= 0.33 + 0.36 * front + 0.16 * specular;
-        tube += vec3(1.45 * ribbon * (0.27 + 0.94 * specular) + 0.46 * lip);
-        tube += pigment(tint + 0.147) * (0.77 * lip + 0.37 * edge);
-        float jewels = ridge(cos(TAU * flow * 7.0 - 4.0 * t));
-        float gold = bell((bank + 0.33 * cos(TAU * flow * 14.0 - 8.0 * t)) / polish);
-        tube += pigment(0.044) * gold * (0.41 + 1.47 * jewels);
-        tube += vec3(1.63 * jewels * front * strand);
-        tube *= 0.37 + 0.41 * jewels + 0.26 * gold;
-        tube += pigment(-0.084) * (0.42 + 0.83 * jewels) * lip;
-        tube += pigment(-0.046) * (0.25 + 0.63 * ribbon) * front;
-        col = mix(col, weight * tube, cover);
-        col += weight * pigment(tint + 0.061) * (0.35 + 0.68 * glow) * edge * (1.0 - smoothstep(1.0, 1.92, radial));
-        // The halo integrates over arc length, so it remains continuous across joints.
-        col += pigment(0.14 + 0.086 * sin(3.0 * t + 3.0 * p.x)) * (0.13 + 0.69 * glow) * aura;
-        col += pigment(tint) * (0.12 + 0.29 * glow) * (0.17 + 0.89 * pulseLight) * (1.0 - smoothstep(0.93, 1.84, radial));
+        col = col * transmission + radiance;
     }
 
     float rail = abs(vista.y + 0.96 - 0.24 * abs(vista.x));

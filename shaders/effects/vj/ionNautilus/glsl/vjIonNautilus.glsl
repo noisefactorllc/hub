@@ -65,11 +65,6 @@ float cell(float x) {
     return fract(x + 0.5) - 0.5;
 }
 
-vec2 fold(vec2 v, float count) {
-    float a = cell(angleOf(v) * count / TAU) * TAU / count;
-    return length(v) * vec2(cos(a), abs(sin(a)));
-}
-
 float bell(float x) {
     return 1.0 / (1.0 + x * x);
 }
@@ -93,15 +88,29 @@ vec3 pigment(float tint) {
 vec2 field(vec3 point, float t) {
     vec3 q = vec3(rot(point.xy, 0.19 * sin(t) + 0.83 * 0.24), point.z);
     q = vec3(q.x, rot(q.yz, 0.27 + 0.89 * sin(3.0 * t)));
-    vec2 s = fold(q.xy, 13.0);
-    float spiral = dot(q.xy, vec2(cos(2.0 * t), sin(3.0 * t)) * 0.79);
-    float crest = 2.0 * spiral * spiral - dot(q.xy, q.xy);
-    float globe = length(vec3(s - vec2(0.76 + 0.09 * crest, 0.0), q.z - 0.24 * spiral)) - 0.121 - 0.043 * 0.18 - 0.068 * spiral;
-    float tube = length(vec2(length(q.xy) - 0.55 - 0.046 * sin(4.0 * t - 1.74 * q.x + 2.27 * q.y), q.z + 0.11 * crest)) - 0.048;
-    float pearl = length(q) - 0.26 - 0.09 * 0.18 - 0.056 * sin(5.0 * t);
-    float d = min(globe * 0.86, min(tube, pearl));
-    float stripe = q.z - 0.76 * q.y + 0.42 * q.x;
-    return vec2(d, stripe);
+    // Follow a logarithmic spiral across the angular seam. Both the
+    // channel and the vaulted partitions narrow towards the same pole.
+    float r = max(0.039, length(q.xy));
+    float a = angleOf(q.xy);
+    float shift = 0.037 * sin(2.0 * t - 3.26 * r);
+    float u = cell(1.04 * log(r) - a / TAU + shift);
+    float chamber = 14.0 * a + 3.67 * log(r) + 5.84 * u * u + 0.71 * sin(3.0 * a - t);
+    float w = r * (0.267 + 0.043 * cos(chamber));
+    float v = q.z + 0.096 * q.x - 0.089 * q.y * sin(2.0 * t);
+    float wall = length(vec2(r * u, v)) - w;
+    float septum = (abs(cell(chamber / TAU)) - 0.071) * r * 0.32;
+    float shell = abs(wall) - (0.012 + 0.027 * r);
+    float windowCut = v + 0.14 * q.x + 0.084 * sin(3.0 * a + t);
+    float cutaway = max(shell, windowCut);
+    float septalWall = max(wall, septum);
+    // End on a full chamber wall using the unwrapped spiral angle.
+    // A radial slice can cut a corrugation twice and detach the very tip.
+    float mouth = r * 2.71 * (log(r) + (shift - u) / 1.04 + 0.183 - 0.014 * cos(2.0 * t));
+    float edge = max(r - 1.247, min(mouth, (0.56 + u) * r * 0.72));
+    float bulkhead = max(wall, abs(mouth) - 0.014 * r);
+    float d = max(max(edge, 0.044 - r), min(cutaway, min(septalWall, bulkhead)));
+    float stripe = 3.58 * u + 0.77 * cos(chamber) + 0.41 * v;
+    return vec2(0.48 * d, stripe);
 }
 
 // Integer cell IDs keep the same lights in view when the camera reverses.
@@ -311,21 +320,20 @@ void main() {
         float stripFlash = bell((v.x + 0.37 * v.z - 0.18) / aperture) * smoothstep(-0.39, 0.11, v.y);
         col *= 0.590 + 0.22 * diffuse;
         col += 0.820 * (0.47 + 1.9 * fresnel) * (skylight + pigment(tint + 0.125) * (2.81 * stripFlash + 0.25 * sheen));
-        float pearl = 1.0 - smoothstep(0.41, 0.5, radius);
-        float iris = bell(16.0 * (length(pos.xy) - 0.16 - 0.04 * cos(5.0 * t)));
-        col += pigment(0.47) * (2.53 * pearl * iris + 0.68 * rim);
-        col += pigment(0.046) * 1.29 * ridge(cos(11.0 * hit.y + 5.0 * t)) * (0.46 + diffuse);
-        // Layered nacre around the black iris.
+        float innerGlow = 1.0 - smoothstep(0.09, 0.84, radius);
+        float vein = bell(9.6 * sin(1.47 * hit.y + 4.0 * t));
+        col += pigment(0.47) * (0.9 * innerGlow * vein + 0.49 * rim);
+        col += pigment(0.046) * 0.69 * ridge(cos(3.0 * hit.y + 5.0 * t)) * (0.46 + diffuse);
+        // A second optical path runs through the ribbed chamber wall.
         vec3 inner = refract(ray, n, 0.686);
         float depth = dot(inner, vec3(0.57, 0.61, -0.31));
-        float band = hit.y * 9.0 + 1.81 * depth + 0.124 * sin(23.0 * pos.x + 2.0 * t);
+        float band = hit.y * 2.73 + 1.81 * depth + 0.124 * sin(23.0 * pos.x + 2.0 * t);
         float nacre = bell(cell(band) / (0.102 + 11.0 * pixel));
         vec3 film = vec3(0.47) + 0.53 * cos(vec3(14.0, 18.0, 22.0) * (0.11 + rim + 0.19 * depth));
         col += film * nacre * (0.45 + 1.69 * sheen);
-        col *= 1.0 - 0.87 * pearl * (1.0 - smoothstep(0.062, 0.114, length(pos.xy))) * (1.0 - specular);
-        col *= (0.21 + 0.91 * shade) * (0.32 + 0.92 * contact) * (0.8 + 0.62 * glow);
-        col *= 0.48 + 0.21 * nacre + 0.41 * pearl;
-        col += pigment(0.39) * beams * (0.49 + 1.31 * rim + 0.59 * iris);
+        col *= (0.25 + 0.91 * shade) * (0.41 + 1.16 * contact) * (0.8 + 0.62 * glow);
+        col *= 0.54 + 0.19 * nacre + 0.25 * innerGlow;
+        col += pigment(0.39) * beams * (0.42 + 0.91 * rim + 0.41 * vein);
         col = mix(haze, col * 0.72, coverage);
     }
 

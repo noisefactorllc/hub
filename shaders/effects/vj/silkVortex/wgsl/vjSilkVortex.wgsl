@@ -84,36 +84,6 @@ fn neon(d: f32, width: f32, tint: f32) -> vec3f {
     return pigment(tint) * (1.95 * core + 0.55 * glow * halo) + vec3f(0.55 * core * core);
 }
 
-// Ray parameter and local coordinates on the nearest face of an oriented ellipsoid.
-fn ovalHit(rayDir: vec3f, center: vec3f, axis: vec3f, flank: vec3f, radii: vec3f) -> vec4f {
-    var up: vec3f = cross(axis,flank);
-    var o: vec3f = -vec3f(dot(center,axis),dot(center,flank),dot(center,up))/radii;
-    var d: vec3f = vec3f(dot(rayDir,axis),dot(rayDir,flank),dot(rayDir,up))/radii;
-    var inv: f32 = 1.0/dot(d,d);
-    var closeT: f32 = -dot(o,d)*inv;
-    var foot: vec3f = o+closeT*d;
-    var delta: f32 = 1.0-dot(foot,foot);
-    if (delta <= 0.0) {
-        return vec4f(0.0,0.0,0.0,99.0);
-    }
-    var nearT: f32 = closeT-sqrt(delta*inv);
-    return vec4f(o+d*nearT,nearT);
-}
-
-fn ovalNormal(localPos: vec3f, axis: vec3f, flank: vec3f, radii: vec3f) -> vec3f {
-    var v: vec3f = localPos/radii;
-    return normalize(axis*v.x+flank*v.y+cross(axis,flank)*v.z);
-}
-
-fn glazeSurface(tint: vec3f, n: vec3f, rayDir: vec3f, key: vec3f, grain: f32) -> vec3f {
-    var view: vec3f = reflect(rayDir,n);
-    var rim: f32 = 1.0-clamp(-dot(rayDir,n),0.0,1.0);
-    var lamp: f32 = ridge(max(dot(view,key),0.0));
-    var panel: f32 = bell(21.0*(view.y+0.29*view.x-0.43));
-    var enamelLight: vec3f = tint*(0.29+0.97*max(0.0,dot(n,key))+0.37*grain);
-    enamelLight += (vec3f(0.22)+tint)*(rim*rim*1.27+0.41*panel);
-    return enamelLight+vec3f(1.4*lamp*lamp*lamp+0.181*panel);
-}
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var p: vec2f = (2.0 * position.xy - resolution) / (resolution.y * zoom);
@@ -155,59 +125,35 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         col += neon(d - 0.143 - 0.041 * ripple, 0.007, -0.338) * (0.16 + 0.41 * sheen);
     }
 
-    // The two swimmers bank through the cloth, turning the dorsal line away from the lens.
     var rd: vec3f = normalize(vec3f(eye,3.19));
     var rayEye: vec3f = vec3f(0.0);
     if (rigChanged()) {
         rayEye = rigOrigin(rayEye, vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), vec3f(0.0, 0.0, 1.0), 3.19);
         rd = rigDirection(normalize(vec3f(rd.xy * rigFov(), rd.z)), vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), vec3f(0.0, 0.0, 1.0));
     }
-    var key: vec3f = normalize(vec3f(-0.59,0.61,-0.57));
-    var nearest: f32 = 90.0;
-    for (var j: i32 = 0; j < 2; j++) {
-        var side: f32 = 1.0-2.0*f32(j);
-        var beat: f32 = 4.0*t+side;
-        var pos: vec3f = vec3f(pole*side,3.18+0.52*side*cos(2.0*t));
-        if (rigChanged()) { pos -= rayEye; }
-        var axis: vec3f = side*normalize(vec3f(-0.37*sin(t),0.51+0.18*sin(3.0*t),-0.46*sin(2.0*t)));
-        var base: vec3f = normalize(cross(vec3f(0.0,0.0,1.0),axis));
-        var roll: f32 = 0.61*sin(3.0*t+side)+0.24*0.24f;
-        var across: vec3f = base*cos(roll)+cross(axis,base)*sin(roll);
-        var dorsal: vec3f = -cross(axis,across);
-        var tint: f32 = 0.092+0.128*side;
-        var radii: vec3f = vec3f(0.347,0.145+0.016*0.18f,0.161);
-        var body: vec4f = ovalHit(rd,pos,axis,across,radii);
-        if (body.w<nearest) {
-            nearest = body.w;
-            var n: vec3f = ovalNormal(body.xyz,axis,across,radii);
-            var a: f32 = atan2(body.y,-body.z+0.00001);
-            var scales: f32 = ridge(cos(49.0*body.x+1.89*cos(12.0*a)));
-            var cloud: f32 = sin(7.31*body.x+sin(a*3.0))+0.37*sin(19.0*body.x+2.0*a);
-            var skin: vec3f = mix(pigment(tint),vec3f(0.96,0.74,0.57),smoothstep(-0.18,0.25,cloud));
-            col = glazeSurface(skin*(0.44+0.23*scales),n,rd,key,scales);
-            col += pigment(0.176)*bell(a*12.0)*(0.31+0.16f);
-        }
-        for (var k: i32 = 0; k < 2; k++) {
-            var signFin: f32 = f32(k)*2.0-1.0;
-            var swish: f32 = 0.47*sin(beat+0.84*sin(t-side))+0.159*sin(7.0*t+side);
-            var heel: vec3f = pos-0.295*axis;
-            var finAxis: vec3f = normalize(-axis+across*(swish+0.43*signFin));
-            var rib: vec3f = normalize(cross(dorsal,finAxis));
-            var finSize: vec3f = vec3f(0.157,0.055,0.035);
-            var fin: vec4f = ovalHit(rd,heel+finAxis*0.126,finAxis,rib,finSize);
-            if (fin.w<nearest) {
-                nearest = fin.w;
-                var n: vec3f = ovalNormal(fin.xyz,finAxis,rib,finSize);
-                var vein: f32 = ridge(cos(18.7*fin.y+1.7*fin.x));
-                col = glazeSurface(pigment(tint)*(0.43+vein),n,rd,key,vein);
-            }
-            var lens: vec3f = pos+0.238*axis+0.08*across*signFin+0.073*dorsal;
-            var pearl: vec4f = ovalHit(rd,lens,axis,across,vec3f(0.031));
-            if (pearl.w<nearest) {
-                nearest = pearl.w;
-                col = vec3f(0.034,0.017,0.053)+vec3f(0.82)*bell(length(pearl.xy-vec2f(-0.18,0.31))*6.4);
-            }
-        }
+    // Stretch fine fibres through the counter-flow. Slower strands
+    // under the folded cloth brighten as a wave of tension passes.
+    for (var layer: i32 = 0; layer < 5; layer++) {
+        var k: f32 = f32(layer) * 0.25;
+        var depth: f32 = (4.31 - 1.9 * k - rayEye.z) * sign(rd.z) / max(0.023, abs(rd.z));
+        var uv: vec2f = rayEye.xy + depth * rd.xy;
+        var delay: f32 = t - 2.27 * k;
+        var bias: vec2f = pole + 0.113 * vec2f(cos(delay), sin(2.0 * delay));
+        var around: f32 = warp * (0.73 + 0.51 * k);
+        uv = rot(uv - bias, around * bell(2.46 * length(uv - bias))) + bias;
+        uv = rot(uv + bias, -around * bell(2.13 * length(uv + bias))) - bias;
+        var turn: f32 = 3.06 * uv.x + 2.0 * delay - 1.48 * uv.y;
+        var fibre: f32 = uv.y + 0.108 * sin(turn + 0.36 * sin(3.0 * turn)) + 0.41 * (k - 0.5);
+        var strain: f32 = sin(2.24 * uv.x - 2.0 * t + 3.17 * k);
+        fibre += 0.18 * strain;
+        var coil: f32 = 3.76 * fibre + 0.113 * sin(13.7 * fibre + 1.1 * strain);
+        var threadU: f32 = coil * 4.3 + 0.172 * cos(2.0 * turn + 0.44 * fibre + delay);
+        var lint: f32 = bell(14.6 * cell(threadU)) * (1.0 - smoothstep(0.15, 0.64, fwidth(threadU)));
+        var crest: f32 = ridge(cos(2.76 * uv.x - 2.0 * t + 0.5 * turn + 6.1 * fibre));
+        var span: f32 = bell(4.89 * fibre) * smoothstep(0.01, 0.68, depth);
+        var dye: vec3f = pigment(0.26 * strain - 0.067 - 0.18 * k);
+        col += span * (dye + vec3f(0.24, 0.22, 0.32)) * (0.076 + 0.91 * lint + 0.77 * crest * lint);
+        col += span * (0.23 + crest) * neon(cell(coil), 0.024, 0.037 + 0.07 * strain);
     }
 
     // Flecks in the foreground drift at a different speed from the surface.
@@ -215,7 +161,7 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         var depth: f32 = 1.0 + f32(j);
         var fleckWindow: vec2f = eye;
         if (rigChanged()) { fleckWindow = rigLayerUV(eye, 3.19, 1.85 + depth); }
-        var stream: vec2f = fleckWindow + 0.16 * vec2f(sin(2.0 * t + depth), cos(2.0 * t + depth));
+        var stream: vec2f = fleckWindow + 0.16 * vec2f(sin(2.0 * t + depth - eye.y), cos(t + depth + eye.x));
         var grid: vec2f = stream * (3.17 * depth);
         var tile: vec3f = vec3f(floor(grid), depth);
         var seed: vec3f = fract(tile * vec3f(0.28, 0.51, 0.63) + vec3f(0.28, 0.59, 0.13));

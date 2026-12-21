@@ -192,10 +192,14 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var surge: f32 = pulse(stroke);
     var tilt: f32 = 0.471 * cos(t) + 0.17 * sin(3.0 * t);
     var centre: vec2f = vec2f(0.179 * sin(t) - 0.106 * cos(3.0 * t), 0.091 + 0.113 * sin(stroke));
-    var lens: vec2f = rot(p - centre, -0.29 * cos(t));
+    var bellUV: vec2f = p;
+    if (rigChanged()) { bellUV = rigLayerUV(p, 1.38, 5.0); }
+    var lens: vec2f = rot(bellUV - centre, -0.29 * cos(t));
     var span: f32 = 0.537 + 0.171 * surge + 0.113 * 0.18f;
     var crest: f32 = 0.574 - 0.236 * surge;
-    var radii: vec3f = vec3f(span, crest, span);
+    var fringe: f32 = lens.x / max(span, 0.01);
+    var pleat: f32 = 0.026 * cos(17.0 * fringe - stroke) + 0.009 * sin(43.0 * fringe + t);
+    var radii: vec3f = vec3f(span, crest + pleat, span);
     var rayBell: vec3f = vec3f(0.0, sin(tilt), cos(tilt));
     var point: vec3f = vec3f(lens.x, lens.y * cos(tilt), -lens.y * sin(tilt));
     var scaled: vec3f = point / radii;
@@ -204,7 +208,6 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var disc: f32 = proj * proj + dot(dir, dir) * (1.0 - dot(scaled,scaled));
     var nearRoot: f32 = (-proj + sqrt(max(0.0, disc))) / dot(dir,dir);
     var farRoot: f32 = (-proj - sqrt(max(0.0, disc))) / dot(dir,dir);
-    var closest: f32 = -2.0;
     var tentacles: vec3f = vec3f(0.0);
     for (var i: i32 = 0; i < 19; i++) {
         var a: f32 = TAU * f32(i) / 19.0 + 0.21 * sin(2.0 * t);
@@ -218,16 +221,16 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         var z: f32 = span * sin(roll) - height * sin(tilt);
         var radial: f32 = lens.x - x;
         var width: f32 = (0.011 + 0.007 * sin(4.0 * a)) * (1.0 - 0.73 * reach);
-        var roundZ: f32 = sqrt(max(0.0, 1.0 - radial * radial / max(0.000004, width * width)));
-        var gate: f32 = smoothstep(-0.082, 0.0, height) * (1.0 - smoothstep(0.69, 1.0, reach));
-        var pulseArm: f32 = ridge(cos(wave * 2.0 + a));
-        var fiber: vec3f = pigment(0.231 + 0.18 * sin(a)) * (0.281 + 1.041 * roundZ + 0.379 * z);
-        fiber += vec3f(0.74 + 0.16f) * pulseArm * roundZ;
-        if (z > closest && roundZ * gate > 0.12) {
-            closest = z;
-            tentacles *= 0.41;
-        }
-        tentacles += fiber * gate * (0.41 * bell(39.0 * radial) + roundZ * 0.74);
+        var waist: f32 = max(0.001, width) * (0.71 + 0.29 * cos(11.0 * height + 3.0 * a));
+        var gate: f32 = smoothstep(-0.043, 0.0, height) * (1.0 - smoothstep(0.46, 0.97, reach));
+        var filament: f32 = bell(radial / (0.003 + 0.48 * waist));
+        var branch: f32 = 0.049 * gate * sin(2.0 * wave + 0.58 * sin(7.0 * a));
+        var lace: f32 = bell((radial - branch) / (0.0026 + waist * 0.22));
+        var scatter: f32 = bell(23.0 * radial) + 0.61 * bell(21.0 * (radial - branch));
+        var wavefront: f32 = ridge(cos(1.8 * wave + a));
+        var fade: f32 = gate * bell((z - 0.33) * 1.44) * bell(0.93 * height);
+        var fiber: vec3f = pigment(0.191 + 0.17 * sin(a)) * (0.33 + 1.1 * wavefront);
+        tentacles += fade * (fiber * (filament + 0.47 * lace + 0.161 * scatter) + vec3f(0.57 * lace * wavefront));
     }
     col += tentacles;
     for (var shell: i32 = 0; shell < 2; shell++) {

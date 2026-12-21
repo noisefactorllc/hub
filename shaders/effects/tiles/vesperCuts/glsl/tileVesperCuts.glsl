@@ -131,16 +131,10 @@ vec3 pattern(vec2 p, float t) {
     bird = mix(bird, mix(teal, coral, birdStage), aa(plumeCut + 0.012 * (1.0 - feathers), w));
     float mantle = max(0.076 - x, abs(distanceToTip - 0.041) - 0.013);
     bird = mix(bird, coral, aa(mantle + 0.036 * (1.0 - feathers), w));
-    float body = length(vec2(3.17 * x, avian - 0.035)) - 0.258;
-    float crown = length(vec2(x, 0.84 * (avian - 0.195))) - 0.069;
-    body = min(body, crown);
-    bird = mix(bird, teal, aa(body + 0.29 * (1.0 - feathers), w));
-    float beak = max(x - 0.047, 0.285 - avian);
-    bird = mix(bird, coral, aa(beak + 0.078 * (1.0 - feathers), w));
-    float eye = length(vec2(x - 0.035, avian - 0.206));
-    bird = mix(bird, ivory, aa(eye - 0.022 + 0.045 * (1.0 - feathers), w));
-    float spine = max(0.007 - x, abs(avian + 0.062) - 0.11);
-    bird = mix(bird, ivory, aa(max(spine, x - 0.024) + 0.027 * (1.0 - feathers), w));
+    float keel = x - 0.12 * (0.47 - avian);
+    float feather = abs(cell(9.0 * avian - 2.7 * x)) * 0.111;
+    bird = mix(bird, teal, aa(keel - 0.026 * feathers, w) * feathers);
+    bird += gold * feathers * aa(abs(keel) - 0.009, w) * (0.16 + 0.51 * bell(71.0 * feather));
     bird += ivory * 0.21 * relief * feathers * bell((edge - 0.038) * 47.0);
     vec3 bat = ink + vec3(0.156, 0.048, 0.136) * membrane;
     float stretch = 1.0 - hi + lo;
@@ -155,12 +149,8 @@ vec3 pattern(vec2 p, float t) {
     float vein = max(max(0.091 - b, ray - 0.018), 0.093 - (nocturne - hi));
     bat += filigree * 0.46 * relief * bell(ray * 31.0) * smoothstep(0.078, 0.139, b);
     bat = mix(bat, filigree, aa(vein + 0.009 * (1.0 - membrane), w));
-    float muzzle = length(vec2(2.23 * b, nocturne - 0.43)) - 0.261;
-    bat = mix(bat, ink, aa(muzzle + 0.282 * (1.0 - membrane), w));
-    float glare = length(vec2(b - 0.043, nocturne - 0.282 - 0.61 * b));
-    bat = mix(bat, gold, aa(glare - 0.028 + 0.05 * (1.0 - membrane), w));
-    float fang = max(b - 0.028, abs(nocturne - 0.229) - 0.021 + 0.41 * b);
-    bat = mix(bat, coral, aa(fang + 0.059 * (1.0 - membrane), w));
+    float fanRib = abs(cell(6.0 * wingV + 2.1 * b)) * stretch / 6.0;
+    bat += gold * membrane * bell(b * 7.3) * aa(fanRib - 0.009, w);
     bat += gold * relief * membrane * 0.41 * bell((edge + 0.034) * 64.0);
     // The same contour encloses both flocks, even at the steep wing tips.
     float localWidth = max(w, 0.5 * fwidth(edge));

@@ -86,17 +86,6 @@ float hexRadius(vec2 point) {
     return max(v.x, dot(v, vec2(0.5, 0.8660254)));
 }
 
-vec3 inlayEye(vec3 base, vec2 pos, float size, vec3 shell, float w) {
-    float r = length(pos);
-    vec3 ink = vec3(0.042, 0.053, 0.071);
-    vec3 iris = mix(base, ink, aa(r - size * 1.14, w));
-    iris = mix(iris, shell, aa(r - size * 0.94, w));
-    iris = mix(iris, ink, aa(r - size * 0.55, w));
-    float shine = length(pos - size * vec2(-0.19, 0.31));
-    return mix(iris, vec3(1.0), aa(shine - 0.187 * size, w));
-}
-
-
 float sectionAt(float x) {
     float v = clamp(x / 6.24 + 0.5, 0.0, 1.0);
     return mix(v, smoothstep(0.0, 1.0, v), 0.146);
@@ -137,9 +126,7 @@ vec3 pattern(vec2 p, float t) {
     float cycle = 2.0 * t - 0.94 * axis + 1.16 * sin(t - 2.45 * owner.y);
     float openAngle = (0.048 + 0.302 * shape + 0.299 * travelAmount() * pulse(cycle)) * hatch;
     float size = max(0.12, min(1.0, 1.278 * growth));
-    vec2 insect = localUV / size;
-    float x = insect.x - growth * 0.029 * sin(8.0 * insect.y);
-    vec2 q = vec2(abs(x), insect.y);
+    vec2 facetUV = rot(localUV / size, openAngle);
     float stroke = w / size;
     float field = hexRadius(localUV);
     float tone = fract(axis / 3.0 + 0.05);
@@ -153,32 +140,22 @@ vec3 pattern(vec2 p, float t) {
     wax *= 1.0 - 0.29 * relief * smoothstep(0.349, 0.47, field);
     float growR = 0.616 * growth;
     float reach = field - growR - 0.07 * growth * growth * cos(3.0 * angleOf(localUV));
-    float knee = q.y + q.x * (0.577 + 0.09 * sin(cycle) * travelAmount());
-    float legs = cell(4.61 * knee);
-    float joint = max(abs(legs) - 0.163, abs(q.y) - 0.379);
-    vec3 col = mix(ink, mix(gold, blue, tone), aa(joint, stroke * 4.61));
-    float shell = max(q.x - 0.224, abs(q.y + 0.084) + 0.57735 * q.x - 0.405);
-    float plate = cell(5.19 * (q.y + 0.57735 * q.x) + 0.18 * travelAmount() * sin(cycle + 1.57));
-    col = mix(col, blue * (0.68 + 0.42 * cos(TAU * plate)), aa(shell, stroke));
-    col = mix(col, ink, aa(abs(shell) - 0.011, stroke));
-    vec2 wing = rot(q - vec2(0.017, 0.211), -openAngle);
-    float tear = length((wing + vec2(-0.145, 0.234)) * vec2(1.619, 0.876));
-    float oval = max(tear - 0.241 * sqrt(hatch), 0.042 - rim);
-    float stripe = cell(12.09 * wing.x + 0.229 * sin(11.0 * wing.y));
-    vec3 amber = mix(gold, vec3(0.878, 0.174, 0.036), smoothstep(-0.52, 0.0, wing.y));
-    amber *= 1.0 - 0.37 * bell(9.43 * stripe);
-    float spot = length(wing - vec2(0.169, -0.232)) - 0.047 * hatch;
-    amber = mix(amber, ink, aa(spot, stroke));
-    amber = mix(amber, cream, aa(abs(spot) - 0.009, stroke));
-    amber += relief * vec3(0.53, 0.47, 0.371) * bell(32.0 * (wing.x - 0.065 + 0.038 * sin(cycle)));
-    col *= 1.0 - 0.83 * relief * bell(19.7 * oval) * hatch;
-    col = mix(col, amber, aa(oval, stroke));
-    col = mix(col, ink, aa(abs(oval) - 0.009, stroke));
-    float head = length((q - vec2(0.0, 0.311)) * vec2(0.851, 1.132));
-    float horn = abs(q.x - 0.069 - 1.87 * (q.y - 0.343) * (q.y - 0.343));
-    col = mix(col, gold, aa(horn - 0.016, stroke) * smoothstep(0.316, 0.371, q.y));
-    col = mix(col, blue, aa(head - 0.143, stroke));
-    col = inlayEye(col, q - vec2(0.088, 0.329), 0.044, gold, stroke);
+    // Staggered courses of enamel fold across the facets of the wax.
+    float r = length(facetUV);
+    float a = angleOf(facetUV);
+    float ridge = hexRadius(facetUV);
+    float flute = 0.046 * sin(6.0 * a + 3.41 * ridge + 2.1 * openAngle) * hatch;
+    float seam = 8.7 * (ridge + flute * smoothstep(0.0, 0.27, r));
+    float course = floor(seam);
+    float lip = fract(seam);
+    float slot = cell(12.0 * a / TAU + 0.5 * course + 0.27 * lip);
+    float gap = min(min(lip, 1.0 - lip), abs(slot) * 1.62);
+    float polish = (0.5 + 0.5 * cos(6.0 * a - 5.13 * ridge - 4.0 * openAngle)) * lip;
+    vec3 enamel = mix(blue * 0.42, mix(gold, cream, polish), smoothstep(0.31, 0.76, polish + 0.27 * cos(course * 1.41)));
+    enamel += relief * cream * (0.37 + polish) * bell(9.8 * (lip - 0.72));
+    vec3 col = mix(ink, enamel, aa(0.094 - gap, stroke * 6.7));
+    col = mix(col, gold, aa(ridge - 0.092, stroke));
+    col = mix(col, ink, aa(abs(ridge - 0.071) - 0.011, stroke));
     col = mix(wax, col, aa(reach, w) * smoothstep(0.0, 0.02, growR));
     col *= 1.0 - 0.53 * relief * bell(32.0 * rim);
     col = mix(col, cream, aa(abs(rim - 0.043) - 0.008, w));

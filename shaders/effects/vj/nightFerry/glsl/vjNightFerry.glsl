@@ -93,50 +93,47 @@ vec3 drift(vec3 d, float t, float tint) {
     return light;
 }
 
-// A local orthonormal frame gives the same ray parameter for every shell.
-// Intersect the scaled sphere and transform its normal by the inverse radii.
-vec4 jewel(vec4 under, vec3 origin, vec3 ray, vec3 centre, vec3 axis, vec3 across, vec3 radii, float tint, float t) {
-    vec3 w = cross(axis, across);
-    vec3 p = origin - centre;
-    // The longest semi-axis bounds the whole surface. Reject rays
-    // outside that sphere before entering the ellipsoid frame.
-    vec3 miss = cross(p, ray);
-    float bound = max(radii.x, max(radii.y, radii.z));
-    if (dot(miss, miss) > bound * bound) { return under; }
-    vec3 ro = vec3(dot(p, axis), dot(p, across), dot(p, w)) / radii;
-    vec3 rd = vec3(dot(ray, axis), dot(ray, across), dot(ray, w)) / radii;
-    float inv = 1.0 / dot(rd, rd);
-    float along = -dot(rd, ro) * inv;
-    if (along <= 0.0) { return under; }
-    vec3 foot = ro + along * rd;
-    float disc = 1.0 - dot(foot, foot);
-    if (disc <= 0.0) { return under; }
-    float chord = sqrt(disc * inv);
-    float depth = along - chord;
-    if (depth > under.w || depth < 0.0) { return under; }
-    vec3 uv = foot - chord * rd;
-    vec3 local = uv / radii;
-    vec3 n = normalize(local.x * axis + local.y * across + local.z * w);
-    float facing = max(0.0, -dot(n, ray));
-    vec3 r = reflect(ray, n);
-    float view = 1.0 - facing;
-    float bend = dot(uv, vec3(2.73, 6.12, 1.82));
-    float braid = sin(2.0 * uv.x + 2.76 * sin(bend + t)) + 0.53 * cos(3.0 * uv.y - t);
-    float groove = bell(9.2 * braid);
-    float lint = crest(cos(13.0 * uv.x + 4.2 * braid + 11.0 * uv.z));
-    float diffuse = 0.53 + 0.43 * dot(n, normalize(vec3(-0.48, 0.83, -0.41)));
-    float lamp = crest(1.0 - abs(r.y + 0.27 * sin(5.0 * r.x + t) - 0.2));
-    float sparks = crest(1.0 - abs(0.61 * r.x + 0.82 * r.z + 0.37)) * crest(abs(r.y));
-    vec3 metal = pigment(tint + 0.092 * braid + 0.241 * view) * (0.181 + 0.27 * lint + 0.52 * diffuse);
-    metal += pigment(tint + 0.29) * (0.32 * view + (0.48 + 0.16) * groove + 0.87 * lamp);
-    metal += vec3(0.91, 0.88, 1.0) * (0.558 * lamp * lamp + 2.4 * sparks + 0.57 * crest(view));
-    return vec4(metal, depth);
-}
-
 float wave(vec2 q, float t) {
     float a = sin(2.6 * q.x + 4.8 * q.y - 3.0 * t + sin(2.36 * q.x + t));
     float b = cos(1.4 * q.y - 1.3 * q.x + t + 0.4 * sin(4.1 * q.y + t));
     return (0.13 + 0.11 * 0.18) * b + 0.062 * a + 0.019 * sin(16.0 * q.y + 4.3 * q.x - 6.0 * t + a);
+}
+
+// Trace both the view and the reflected ray through the same standing waves.
+// Adjacent columns share the crest, with delayed light trailing into the spray.
+vec3 wake(vec3 source, vec3 ray, float limit, float t, vec3 under) {
+    vec3 radiance = under;
+    if (abs(ray.z) < 0.004) { return radiance; }
+    for (int i = 0; i < 7; i++) {
+        float k = float(i) / 6.0;
+        if (ray.z < 0.0) { k = 1.0 - k; }
+        float z = 5.6 - k * 6.21;
+        float along = (z - source.z) / ray.z;
+        if (along <= 0.0 || along >= limit) { continue; }
+        vec3 pos = source + ray * along;
+        if (pos.y < -0.27 || pos.y > 4.7) { continue; }
+        float x = pos.x + 0.39 * sin(z * 0.82 + t);
+        float front = 1.41 * x - 2.0 * t + 0.94 * sin(x - t + z * 0.82) + 0.46 * z;
+        float wind = 0.77 * sin(front) + 0.41 * cos(3.07 * x + 1.86 * z - t);
+        float h = pos.y - wave(pos.xz, t);
+        float rise = 0.61 + 1.91 * crest(0.5 + 0.5 * sin(front)) + 0.42 * wind;
+        float swell = h / max(0.18, rise);
+        float u = x - 0.31 * swell * wind + 0.12 * sin(3.0 * h - front + 0.7 * z);
+        float line = u * (5.7 + k * 3.4) + 0.127 * cos(3.43 * x - 1.76 * h + t);
+        float beam = bell(9.8 * cell(line));
+        float localHeight = swell + 0.124 * sin(2.83 * line + t) + 0.13 * cos(0.91 * line - front);
+        float rim = bell(21.0 * (localHeight - 0.9));
+        float flame = crest(cos(1.43 * line - front + 5.0 * swell - 3.0 * t));
+        float veil = smoothstep(-0.05, 0.24, h) * (1.0 - smoothstep(0.59, 1.32, localHeight));
+        float span = bell(0.24 * x) * (0.26 + 0.54 * k) * smoothstep(0.0, 0.56, along);
+        float shimmer = (0.31 + 0.69 * flame) * (0.13 + beam) * veil;
+        vec3 light = pigment(0.39 - 0.32 * k + 0.08 * wind);
+        vec3 sparks = pigment(0.048 + 0.06 * wind) + vec3(0.49, 0.38, 0.32);
+        float foam = bell(12.7 * (h - 0.093)) * (0.16 + 0.84 * beam);
+        radiance *= 1.0 - span * 0.36 * veil;
+        radiance += span * (light * (0.081 * veil + 1.87 * shimmer + 0.46 * rim) + sparks * (1.51 * shimmer * rim + 0.91 * foam));
+    }
+    return radiance;
 }
 
 vec3 glint(vec3 d, float t) {
@@ -180,36 +177,11 @@ void main() {
         col = mix(col, deep, smoothstep(0.0, 0.13, -rd.y));
         limit = a;
     }
-    // The current is a braid of silver and blue glass, crossing above the waves.
-    vec4 hit = vec4(col, limit);
-    vec4 reflection = vec4(col, 100.0);
-    // A ray that clears the highest crest before reaching the nearest
-    // segment cannot see the braid.
-    float nearZ = 2.71 - 3.99 - 0.36 - ro.z;
-    bool direct = (!rigChanged() || rd.z > 0.001) && ro.y + (rd.y / rd.z) * nearZ < 2.33 && limit * rd.z > nearZ;
-    bool bounced = limit < 13.0 && bounceRay.y > 0.0;
-    for (int i = 0; i < 40; i++) {
-        if (!direct && !bounced) { break; }
-        float k = float(i);
-        float a = k * TAU / 40.0 + 0.17 * sin(t - k * TAU / 20.0);
-        float b = 3.0 * a + 2.0 * t + 0.96 * sin(t - 2.0 * a) + 0.53 * 0.24;
-        vec3 centre = vec3(3.22 * sin(a), 1.17 + 0.79 * cos(b), 2.71 + 3.99 * cos(a));
-        vec3 axis = normalize(vec3(3.22 * cos(a), -2.37 * sin(b), -3.99 * sin(a)));
-        vec3 side = normalize(cross(axis, vec3(0.0, 1.0, 0.0)));
-        float r = 0.174 + 0.071 * sin(2.0 * b) + 0.086 * 0.18;
-        vec3 radii = vec3(0.36, r, 1.13 * r);
-        float tint = 0.142 + 0.147 * cos(b);
-        if (direct) { hit = jewel(hit, ro, rd, centre, axis, side, radii, tint, t); }
-        // Reuse the same segment on the reflected ray from the displaced water.
-        if (bounced && hit.w >= limit) {
-            reflection = jewel(reflection, contact, bounceRay, centre, axis, side, radii, tint, t);
-        }
-    }
-    col = hit.rgb;
-    if (hit.w >= limit && reflection.w < 100.0) {
+    if (limit < 13.0 && bounceRay.y > 0.0) {
         float fresnel = 0.51 + 0.42 * crest(1.0 + rd.y);
-        float fade = (1.0 - smoothstep(8.0, 13.0, limit)) * exp(-0.091 * reflection.w);
-        col = mix(col, reflection.rgb, fresnel * fade);
+        float fade = 1.0 - smoothstep(8.0, 13.0, limit);
+        col = mix(col, wake(contact, bounceRay, 24.0, t, col), fresnel * fade);
     }
+    col = wake(ro, rd, limit, t, col);
     fragColor = vec4(clamp(col, vec3(0.0), vec3(128.0)), 1.0);
 }

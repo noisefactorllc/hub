@@ -81,17 +81,6 @@ fn hexRadius(point: vec2f) -> f32 {
     return max(v.x, dot(v, vec2f(0.5, 0.8660254)));
 }
 
-fn inlayEye(base: vec3f, pos: vec2f, size: f32, shell: vec3f, w: f32) -> vec3f {
-    var r: f32 = length(pos);
-    var ink: vec3f = vec3f(0.042, 0.053, 0.071);
-    var iris: vec3f = mix(base, ink, aa(r - size * 1.14, w));
-    iris = mix(iris, shell, aa(r - size * 0.94, w));
-    iris = mix(iris, ink, aa(r - size * 0.55, w));
-    var shine: f32 = length(pos - size * vec2f(-0.19, 0.31));
-    return mix(iris, vec3f(1.0), aa(shine - 0.187 * size, w));
-}
-
-
 fn sectionAt(x: f32) -> f32 {
     var v: f32 = clamp(x / 6.24 + 0.5, 0.0, 1.0);
     return mix(v, smoothstep(0.0, 1.0, v), 0.146);
@@ -132,9 +121,7 @@ fn pattern(p: vec2f, t: f32) -> vec3f {
     var cycle: f32 = 2.0 * t - 0.94 * axis + 1.16 * sin(t - 2.45 * owner.y);
     var openAngle: f32 = (0.048 + 0.302 * shape + 0.299 * travelAmount() * pulse(cycle)) * hatch;
     var size: f32 = max(0.12, min(1.0, 1.278 * growth));
-    var insect: vec2f = localUV / size;
-    var x: f32 = insect.x - growth * 0.029 * sin(8.0 * insect.y);
-    var q: vec2f = vec2f(abs(x), insect.y);
+    var facetUV: vec2f = rot(localUV / size, openAngle);
     var stroke: f32 = w / size;
     var field: f32 = hexRadius(localUV);
     var tone: f32 = fract(axis / 3.0 + 0.05);
@@ -148,32 +135,22 @@ fn pattern(p: vec2f, t: f32) -> vec3f {
     wax *= 1.0 - 0.29 * relief * smoothstep(0.349, 0.47, field);
     var growR: f32 = 0.616 * growth;
     var reach: f32 = field - growR - 0.07 * growth * growth * cos(3.0 * angleOf(localUV));
-    var knee: f32 = q.y + q.x * (0.577 + 0.09 * sin(cycle) * travelAmount());
-    var legs: f32 = cell(4.61 * knee);
-    var joint: f32 = max(abs(legs) - 0.163, abs(q.y) - 0.379);
-    var col: vec3f = mix(ink, mix(gold, blue, tone), aa(joint, stroke * 4.61));
-    var shell: f32 = max(q.x - 0.224, abs(q.y + 0.084) + 0.57735 * q.x - 0.405);
-    var plate: f32 = cell(5.19 * (q.y + 0.57735 * q.x) + 0.18 * travelAmount() * sin(cycle + 1.57));
-    col = mix(col, blue * (0.68 + 0.42 * cos(TAU * plate)), aa(shell, stroke));
-    col = mix(col, ink, aa(abs(shell) - 0.011, stroke));
-    var wing: vec2f = rot(q - vec2f(0.017, 0.211), -openAngle);
-    var tear: f32 = length((wing + vec2f(-0.145, 0.234)) * vec2f(1.619, 0.876));
-    var oval: f32 = max(tear - 0.241 * sqrt(hatch), 0.042 - rim);
-    var stripe: f32 = cell(12.09 * wing.x + 0.229 * sin(11.0 * wing.y));
-    var amber: vec3f = mix(gold, vec3f(0.878, 0.174, 0.036), smoothstep(-0.52, 0.0, wing.y));
-    amber *= 1.0 - 0.37 * bell(9.43 * stripe);
-    var spot: f32 = length(wing - vec2f(0.169, -0.232)) - 0.047 * hatch;
-    amber = mix(amber, ink, aa(spot, stroke));
-    amber = mix(amber, cream, aa(abs(spot) - 0.009, stroke));
-    amber += relief * vec3f(0.53, 0.47, 0.371) * bell(32.0 * (wing.x - 0.065 + 0.038 * sin(cycle)));
-    col *= 1.0 - 0.83 * relief * bell(19.7 * oval) * hatch;
-    col = mix(col, amber, aa(oval, stroke));
-    col = mix(col, ink, aa(abs(oval) - 0.009, stroke));
-    var head: f32 = length((q - vec2f(0.0, 0.311)) * vec2f(0.851, 1.132));
-    var horn: f32 = abs(q.x - 0.069 - 1.87 * (q.y - 0.343) * (q.y - 0.343));
-    col = mix(col, gold, aa(horn - 0.016, stroke) * smoothstep(0.316, 0.371, q.y));
-    col = mix(col, blue, aa(head - 0.143, stroke));
-    col = inlayEye(col, q - vec2f(0.088, 0.329), 0.044, gold, stroke);
+    // Staggered courses of enamel fold across the facets of the wax.
+    var r: f32 = length(facetUV);
+    var a: f32 = angleOf(facetUV);
+    var ridge: f32 = hexRadius(facetUV);
+    var flute: f32 = 0.046 * sin(6.0 * a + 3.41 * ridge + 2.1 * openAngle) * hatch;
+    var seam: f32 = 8.7 * (ridge + flute * smoothstep(0.0, 0.27, r));
+    var course: f32 = floor(seam);
+    var lip: f32 = fract(seam);
+    var slot: f32 = cell(12.0 * a / TAU + 0.5 * course + 0.27 * lip);
+    var gap: f32 = min(min(lip, 1.0 - lip), abs(slot) * 1.62);
+    var polish: f32 = (0.5 + 0.5 * cos(6.0 * a - 5.13 * ridge - 4.0 * openAngle)) * lip;
+    var enamel: vec3f = mix(blue * 0.42, mix(gold, cream, polish), smoothstep(0.31, 0.76, polish + 0.27 * cos(course * 1.41)));
+    enamel += relief * cream * (0.37 + polish) * bell(9.8 * (lip - 0.72));
+    var col: vec3f = mix(ink, enamel, aa(0.094 - gap, stroke * 6.7));
+    col = mix(col, gold, aa(ridge - 0.092, stroke));
+    col = mix(col, ink, aa(abs(ridge - 0.071) - 0.011, stroke));
     col = mix(wax, col, aa(reach, w) * smoothstep(0.0, 0.02, growR));
     col *= 1.0 - 0.53 * relief * bell(32.0 * rim);
     col = mix(col, cream, aa(abs(rim - 0.043) - 0.008, w));

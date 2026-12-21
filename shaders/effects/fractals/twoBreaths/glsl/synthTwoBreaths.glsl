@@ -81,13 +81,18 @@ vec3 land(vec3 w, float t) {
     float inhale = motion*(carrier*(0.51+0.49*carrier*carrier));
     float breathe = 0.431*inhale;
     vec3 cell = vec3(abs(x)-2.341-0.811*s,y*0.612+0.347-0.21*inhale,z-1.718+0.691*x);
-    float dome = length(cell)-1.931-breathe;
+    // The ridges shift through inclined strata, exposing younger layers in the cut.
+    float tilt = cell.y+0.47*cell.x-0.23*cell.z;
+    float layer = abs(fract(1.98*tilt+0.164*sin(1.91*z+x))-0.5);
+    float spine = abs(cell.x+0.34*cell.y+0.19*sin(1.51*cell.z+1.45*cell.y));
+    float ridgeD = max(0.86*spine+0.39*abs(cell.z),0.87*abs(cell.z)+0.41*spine);
+    float dome = length(vec2(ridgeD,cell.y))-1.893-breathe+0.203*(layer-0.31);
     float mass = soft(dome,y-0.363*ridge(w.xz),0.431);
-    q = vec3(x,y-breathe,z);
+    q = vec3(x+0.54*y,y-breathe,z-0.33*x);
 
     float d = mass;
     float sc = 2.83100;
-    float trap = 0.99;
+    float trap = abs(layer-0.038);
     if (mass < sc*0.762) {
         vec3 u = q/sc;
         // Advance the delayed response through the folds without another sine per level.
@@ -230,7 +235,7 @@ vec4 scene(vec2 p, float t) {
         float coarse = dot(sin(etch),cos(etch.yzx*0.613));
         float fineK = dot(sin(4.13*etch.zxy+vec3(coarse)),cos(etch*3.21));
         float tint = clamp(0.31+0.139*coarse+0.089*fineK*detail+0.23*oc3+0.27*h.y,0.0,1.0);
-        float densityK = mix(0.421,tint,0.47000);
+        float densityK = mix(0.421,tint,0.82)*(0.71+0.29*smoothstep(0.029,0.21,h.y));
         vec3 albedo = mix(vec3(0.02472, 0.00599, 0.05319),vec3(0.28809, 0.15781, 0.32197),densityK);
         float facing = clamp(dot(n,-ray),0.0,1.0);
         float fresnel = pow(1.0-facing,3.17);
@@ -245,10 +250,10 @@ vec4 scene(vec2 p, float t) {
         vec3 caustic = vec3(0.98523, 0.15165, 0.28398)*attenuation*lightGain;
         col = albedo*(bounceK+direct*keyK)*cavity;
         col += caustic*(albedo*(0.547+3.633*side)+vec3(0.021+0.126*side))*cavity;
-        col += 0.32000*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3(0.32633, 0.33072, 0.73073)*0.338+caustic*0.825));
+        col += 0.182*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3(0.32633, 0.33072, 0.73073)*0.338+caustic*0.825));
         float flash = 0.53+0.46*cos(2.13*w.y+0.791*w.x-1.26*w.z+1.17*coarse+3.11*b.x+1.648*b.y);
         float crack = 1.0-smoothstep(0.003,0.024+0.024*detail,h.y);
-        col += vec3(0.98523, 0.15165, 0.28398)*(0.64000*crack*flash*lightGain)*(0.256+1.221*attenuation);
+        col += vec3(0.98523, 0.15165, 0.28398)*(0.427*crack*flash*lightGain)*(0.256+1.221*attenuation);
         focusZ = clamp(0.061+0.871*travel/(travel+6.34200),0.04,0.961);
     } else {
         fogAmount *= 0.312;

@@ -82,17 +82,6 @@ float travelAmount() {
     return motion;
 }
 
-vec3 inlayEye(vec3 base, vec2 pos, float size, vec3 shell, float w) {
-    float r = length(pos);
-    vec3 ink = vec3(0.042, 0.053, 0.071);
-    vec3 iris = mix(base, ink, aa(r - size * 1.14, w));
-    iris = mix(iris, shell, aa(r - size * 0.94, w));
-    iris = mix(iris, ink, aa(r - size * 0.55, w));
-    float shine = length(pos - size * vec2(-0.19, 0.31));
-    vec3 detail = mix(iris, vec3(1.0), aa(shine - 0.187 * size, w));
-    return mix(base, detail, smoothstep(0.0, w, size));
-}
-
 float flockStage(float column, float tide) {
     return clamp(0.5 + (column - tide) / 6.8, 0.0, 1.0);
 }
@@ -185,8 +174,10 @@ vec3 pattern(vec2 p, float t) {
         col = mix(col, foil, engraving * aa(abs(gill) - 0.029, w));
         col = mix(col, ink, aa(abs(q.y + 0.087) - 0.013, w) * smoothstep(0.39, 0.47, q.x) * engraving);
     }
-    vec2 eye = vec2(q.x - 0.257 - 0.04 * bird, 0.69 * (q.y - 0.114));
-    col = inlayEye(col, eye, 0.073 * engraving, foil, w);
+    float rake = q.x + 0.43 * q.y + 0.64 * q.y * q.y;
+    float vane = abs(cell(9.4 * rake - 0.24 * barbs)) / 9.4;
+    float filigree = smoothstep(0.11, 0.31, q.x) * smoothstep(0.014, 0.043, edge) * engraving;
+    col = mix(col, foil, filigree * aa(vane - 0.008, w) * (0.47 + 0.49 * barbs));
     col *= 1.0 - relief * 0.39 * bell(24.0 * edge) * cutout;
     col += trim * 0.31 * relief * bell(41.0 * (edge - 0.034)) * cutout;
     col = mix(col, trim, aa(vertical - 0.013, w) * cutout);

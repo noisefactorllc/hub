@@ -61,17 +61,6 @@ fn travelAmount() -> f32 {
     return motion;
 }
 
-fn inlayEye(base: vec3f, pos: vec2f, size: f32, shell: vec3f, w: f32) -> vec3f {
-    var r: f32 = length(pos);
-    var ink: vec3f = vec3f(0.042, 0.053, 0.071);
-    var iris: vec3f = mix(base, ink, aa(r - size * 1.14, w));
-    iris = mix(iris, shell, aa(r - size * 0.94, w));
-    iris = mix(iris, ink, aa(r - size * 0.55, w));
-    var shine: f32 = length(pos - size * vec2f(-0.19, 0.31));
-    var detail: vec3f = mix(iris, vec3f(1.0), aa(shine - 0.187 * size, w));
-    return mix(base, detail, smoothstep(0.0, w, size));
-}
-
 // Read the transition at the two ends of a half-column. Every row samples
 // the same edge, including the offset rows whose flanks fill the cut.
 fn shoalBand(x: f32, tide: f32) -> f32 {
@@ -129,18 +118,14 @@ fn pattern(p: vec2f, t: f32) -> vec3f {
     var fillet: f32 = mix(bell(9.6 * scale), bell(11.0 * rays), tail);
     col = mix(col, ink, 0.58 * fillet * aa(gill, w) * smoothstep(0.28, 0.62, growth));
     col = mix(col, ink, aa(abs(gill) - 0.014 * gills, w) * gills);
-    var fin: f32 = length((q + vec2f(0.029, 0.196 + 0.061 * travelAmount() * sin(3.0 * t))) * vec2f(0.67, 1.0));
-    col = mix(col, pearl, smoothstep(0.0, w, 0.12 * gills) * aa(fin - 0.12 * gills, w) * (0.58 + 0.27 * cos(46.0 * fin)));
-    var fork: f32 = abs(q.y) - 0.671 * (-q.x - 0.241);
-    col = mix(col, ink, aa(fork, w) * (0.63 + 0.31 * pulse(61.4 * q.y + 3.0 * t)) * life);
-    var eyeX: f32 = xc + 0.137 + 0.125 * life;
-    var eyeStage: f32 = smoothstep(0.32, 0.91, shoalBand(eyeX, tide));
-    eyeX += ((0.055 + 0.104 * shape) * cos(0.08 * TAU) + 0.058 * travelAmount() * sin(3.0 * t + TAU * 0.08)) * eyeStage;
-    var eyeY: f32 = row + 0.08 - 0.146 * travelAmount() * sin(2.0 * t + PI * eyeX) * eyeStage;
-    var lens: vec2f = (water - vec2f(eyeX, eyeY)) * vec2f(1.0, 0.8660254);
-    col = inlayEye(col, lens, 0.073 * life, pearl, w);
-    var mouth: f32 = max(abs(q.y + 0.051 - 0.247 * (q.x - 0.451)) - 0.014, 0.397 - q.x);
-    col = mix(col, ink, aa(mouth, w) * life);
+    var sweep: f32 = q.y + 0.41 * q.x * q.x + 0.061 * travelAmount() * sin(3.0 * t - 2.71 * q.x);
+    var wedge: f32 = abs(sweep - 0.069) + 0.61 * abs(q.x + 0.111);
+    var rib: f32 = cell(11.0 * sweep - 3.7 * q.x);
+    var raysFine: f32 = bell(8.4 * rib) * smoothstep(0.013, 0.04, edge);
+    col = mix(col, pearl, aa(wedge - 0.25 * gills, w) * (0.3 + 0.51 * raysFine) * gills);
+    var fluke: f32 = abs(q.y) - 0.671 * (-q.x - 0.241);
+    col = mix(col, ink, aa(fluke, w) * (0.63 + 0.31 * pulse(61.4 * q.y + 3.0 * t)) * life);
+    col += pearl * raysFine * life * (0.084 + 0.31 * bell(8.0 * (q.x - 0.25)));
     col *= 1.0 - relief * (0.46 * bell(23.0 * edge) + 0.073 * q.y);
     col += pearl * relief * 0.24 * bell(6.91 * (scale + 0.126)) * pulse(9.41 * q.x - 3.0 * t) * aa(gill, w) * gills;
     return mix(col, ink, aa(edge - 0.015, w));

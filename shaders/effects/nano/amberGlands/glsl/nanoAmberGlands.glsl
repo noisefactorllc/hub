@@ -85,36 +85,44 @@ vec4 specimen(vec2 p, float t, float drive) {
     vec2 u = rot(p * 0.773, -0.373);
     float ground = fbm(u * vec2(13.0, 3.2));
     float grain = noise2(26.0 * u);
-    float high = 0.075 + 0.19 * ground;
+    // The small stalks behind the calyx follow the same wind at a lower height.
+    vec2 tufts = vec2(8.2 * u.x + 0.62 * sin(4.1 * u.y + drive * sin(t - u.x)), 1.7 * u.y);
+    float spire = cell(tufts.x);
+    float tuftTip = tufts.y + 1.03 - hash21(latticeCell(vec2(tufts.x + 0.5, 17.0)));
+    float velvet = bell(6.6 * spire) * (1.0 - smoothstep(-0.18, 0.09, tuftTip));
+    float high = 0.075 + 0.19 * ground + 0.12 * velvet;
     float dye = 0.12 + ground * 0.19;
-    float albedo = 0.24 + 0.21 * ground;
+    float albedo = 0.24 + 0.21 * ground + 0.16 * velvet;
     for (int i = 0; i < 17; i++) {
         float k = float(i);
         float rng = hash21(latticeCell(vec2(k, 31.0)));
         float root = cell(k * 0.618034 + 0.32) * 4.9;
         float crown = 0.91 - 1.6 * rng;
-        float size = 0.062 + 0.0094 * k + 0.123 * shape + 0.034 * drive * sin(t - k + 2.1 * rng);
-        float slope = 0.153 + 0.249 * drive * sin(t + 2.0 * rng + k) - 0.38 * sin(2.12 * k);
-        float y = min(1.0, max(0.0, (u.y + 1.6) / (1.6 + crown)));
+        float size = max(0.051, 0.062 + 0.0094 * k + 0.123 * shape + 0.029 * drive * sin(t - k + 2.1 * rng));
+        float slope = 0.153 + 0.197 * drive * sin(t + 2.0 * rng + k) - 0.38 * sin(2.12 * k);
+        float y = clamp((u.y + 1.6) / (1.6 + crown), 0.0, 1.0);
         float x = u.x - root - slope * y * y - 0.072 * sin(y * 5.0 + k);
-        float side = smax(abs(x) - size * (0.19 + 0.15 * (1.0 - y)), u.y - crown, 0.026);
-        vec2 q = (u - vec2(root + slope + 0.072 * sin(5.0 + k), crown)) / size;
-        q.y *= 1.0 + 0.37 * rng;
-        float a = atan(q.y + 0.245 * sin(k), q.x + 0.431 * cos(k) + 0.00001);
-        float lobes = pulse(a * 5.0 + 0.82 * q.y);
-        float bulb = length(q) - 0.963 - 0.038 * lobes;
-        float head = smoothstep(-0.11, 0.14, -bulb);
-        float d = smin(side, size * bulb, 0.043);
-        float ring = bell(12.0 * cell(y * 5.0));
-        float dome = sqrt(max(0.0, 1.0 - dot(q, q)));
-        float bead = bell(4.12 * length(q + vec2(0.248, -0.301)));
-        float roll = bell(5.94 * x / size);
-        float ribs = pulse(83.0 * x + 0.14 * grain);
-        float z = 0.206 + 0.028 * k + 0.035 * y + (0.031 * ring + 0.047 * roll + 0.016 * ribs) * (1.0 - head) + 0.169 * dome + 0.016 * head * lobes + 0.022 * grain;
-        float mask = smoothstep(-0.004 - 0.58 * px(), 0.015 + 0.5 * px(), -d);
+        float qy = (u.y - crown) / size;
+        float qx = x / size - clamp(qy, -1.1, 1.5) * (0.29 * sin(k) + 0.15 * drive * sin(t + k));
+        if (abs(qx) > 1.7 || qy > 1.65) { continue; }
+        // The fluted neck opens into a folded cup. Ridges continue around its rim.
+        float throat = smoothstep(-1.36, 0.53, qy);
+        float aperture = 0.76 + 0.32 * rng + 0.18 * drive * sin(t - k + qy);
+        float width = 0.134 + 0.11 * (1.0 - y) + aperture * throat * throat;
+        float s = qx / max(0.08, width);
+        float ribs = pulse(16.4 * s + 2.3 * rng + 0.77 * sin(6.5 * s - qy));
+        float lip = 0.56 + 0.22 * s * s + 0.16 * sin(4.4 * s + 7.1 * k) + 0.18 * ribs + 0.11 * (grain - 0.5);
+        float rimDist = qy - lip;
+        float d = smax(abs(qx) - width * (0.91 + 0.07 * ribs), rimDist, 0.14);
+        float roll = sqrt(max(0.0, 1.0 - s * s));
+        float rim = bell(5.9 * (rimDist + 0.115));
+        float throatShade = bell(2.9 * (rimDist + 0.32)) * roll;
+        float relief = roll * (0.049 + 0.066 * throat) + 0.025 * ribs * throat + 0.047 * rim - 0.056 * throatShade;
+        float z = 0.213 + 0.028 * k + 0.035 * y + relief + 0.019 * grain + 0.013 * bell(12.0 * cell(y * 6.0));
+        float mask = smoothstep(-0.66 * px(), 0.66 * px(), -size * d) * smoothstep(-0.015, 0.018, z - high);
         high = mix(high, z, mask);
-        albedo = mix(albedo, 0.377 + 0.123 * roll * (1.0 - head) + 0.31 * dome + 0.198 * bead + 0.1 * grain, mask);
-        dye = mix(dye, 0.37 + 0.51 * head - 0.15 * lobes, mask);
+        albedo = mix(albedo, 0.36 + 0.17 * roll + 0.19 * rim + 0.09 * grain + 0.14 * throat * ribs - 0.19 * throatShade, mask);
+        dye = mix(dye, 0.27 + 0.63 * throat - 0.058 * ribs + 0.08 * rng, mask);
     }
     return vec4(high, albedo, dye, 0.66 - 0.46 * dye);
 }

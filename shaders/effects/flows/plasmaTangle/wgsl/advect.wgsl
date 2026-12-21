@@ -29,7 +29,6 @@ struct Uniforms {
     width: f32,
     swirl: f32,
     jitter: f32,
-    life: f32,
     sourceMix: f32,
     inertia: f32,
     coupling: f32,
@@ -68,22 +67,38 @@ fn textureColor(p: vec2f) -> vec4f {
 }
 
 fn spawnSite(r: vec3f, t: f32) -> vec3f {
-    var a: f32 =TAU*r.x;
-    var b: f32 =TAU*r.y;
-    var h: f32 =r.y-0.5;
-    var k: f32 =r.z-0.5;
-    var side: f32 =sign(k);
-    var radius: f32 =0.014+0.09*u.width;
-    var d: f32 =0.231+0.099*cos(3.0*a)+radius*h;return vec3f(d*cos(2.0*a),0.155*sin(3.0*a)+k*radius,d*sin(2.0*a));
+    var strand: f32 = floor(17.0*r.y);
+    var key: f32 = unitHash(u32(strand)+305u);
+    var theta: f32 = 2.0*TAU*r.x+0.28*sin(4.0*TAU*r.x+key);
+    var curl: f32 = TAU*key+4.0*theta+0.63*sin(t-1.5*theta);
+    var k: f32 = r.z-0.5;
+    var spread: f32 = (0.051+0.141*u.width)*k*(0.26+4.0*k*k);
+    var reach: f32 = (0.037+0.078*key)*sin(curl)+spread;
+    var radius: f32 = 0.231+0.106*cos(1.5*theta)+reach;
+    var y: f32 = 0.155*sin(1.5*theta)+0.092*cos(curl)+0.048*(fract(17.0*r.y)-0.5);
+    return vec3f(radius*cos(theta),y,radius*sin(theta));
 }
 fn wind(p: vec3f, t: f32, key: f32) -> vec3f {
-    var arm: f32 =max(length(p.xz),0.0001);
-    var along: vec2f =p.xz/arm;
-    var tangent: vec2f =vec2f(-along.y,along.x);
-    var theta: f32 =atan2(p.z,p.x+0.0001);var branch: f32 =sign((arm-0.231)*cos(theta*1.5)+p.y*sin(theta*1.5));
-    var d: f32 =branch*0.106*cos(1.5*theta);var y: f32 =branch*0.155*sin(1.5*theta);
-    var s: f32 =0.43+0.44*u.swirl;var v: vec2f =tangent*arm*s+along*((0.231+d-arm)*1.8-0.978*y*s);
-    return vec3f(v.x,2.18*s*d+2.2*(y-p.y),v.y);
+    var arm: f32 = max(0.0001,length(p.xz));
+    var along: vec2f = p.xz/arm;
+    var tangent: vec2f = vec2f(-along.y,along.x);
+    var theta: f32 = atan2(p.z,p.x+0.0001);
+    var bend: f32 = 2.0*theta-0.7*sin(t)+4.7*p.y;
+    var braid: f32 = 1.5*theta+0.51*sin(bend)+0.26*sin(11.0*p.z-t);
+    var ca: f32 = cos(braid);
+    var sa: f32 = sin(braid);
+    var axis: f32 = 0.212+0.051*cos(3.0*theta-t)+0.037*sin(bend+7.0*key);
+    var cord: f32 = (arm-axis)*ca+p.y*sa;
+    var side: f32 = cord/sqrt(0.0009+cord*cord);
+    // Offset the winding in depth. The secondary circulation turns
+    // the material over as it approaches either side of the braid.
+    var radius: f32 = axis+0.107*side*ca;
+    var elevation: f32 = 0.159*side*sa+0.047*cos(4.0*theta+t);
+    var travel: f32 = 0.42+0.41*u.swirl;
+    var roll: f32 = 0.92+0.61*sin(bend-2.0*t+5.0*key);
+    var radial: f32 = (radius-arm)*0.93-(p.y-elevation)*roll-0.61*elevation*travel;
+    var v: vec2f = tangent*arm*travel+along*radial;
+    return vec3f(v.x,(arm-radius)*roll+1.16*(elevation-p.y)+0.19*side*ca*travel,v.y);
 }
 // Each component is independent nm_of its own coordinate.
 fn curlWaves(q: vec3f, t: f32) -> vec3f {
@@ -114,8 +129,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     if (xyz.w<0.5){return AgentOutputs(xyz,vel,rgba,vec4f(0.0));}
     var newborn: bool =xyz.w>1.5;
     var clear: bool =u.particleReset!=0;
-    // A negative age marks a temporary diffuse nm_override. Keep birth
-    // pigment independent nm_of the map, including while u.motion is frozen.
+    // Keep birth pigment through diffuse overrides. The sign of the fade marks an active map.
     var frozen: bool =!clear && !newborn && u.motion<=0.0 && abs(prev.w)>0.0;
     if(frozen && u.diffuseActive>0.5){
         return AgentOutputs(xyz,vel,textureColor(xyz.xy),vec4f(prev.rgb,-abs(prev.w)));
@@ -133,17 +147,16 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     var origin: vec3f =vec3f(0.5,0.5,0.0);
     var p: vec3f =xyz.xyz-origin;
     var oldV: vec3f =vel.xyz;
-    var relativeAge: f32 =abs(prev.w);
+    var fadeIn: f32 =abs(prev.w);
     var birth: vec3f =prev.rgb;
     var zScale: f32 =max(0.001,u.particleDepth);
-    if(newborn || clear || relativeAge<=0.0){
-        var startAge: f32 =unitHash(h+217u);
+    if(newborn || clear || fadeIn<=0.0){
         var nozzle: vec3f =spawnSite(r,t);
         nozzle.z*=u.particleDepth;
         if(u.particleAdvanced==0){p=mix(p,nozzle,u.sourceMix);}
         if(u.particleAdvanced==0){oldV=vec3f(0.0);}
-        relativeAge=0.002;
-        if(prev.w==0.0 || clear){relativeAge=0.075+0.79*startAge;}
+        fadeIn=0.05;
+        if(prev.w==0.0 || clear || u.motion<=0.0){fadeIn=1.0;}
         birth=rgba.rgb;
     }
     if(u.particleAdvanced!=0 && !frozen){p-=oldV/60.0;}
@@ -158,10 +171,10 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     v.z*=u.particleDepth;
     var stepVec: vec3f =dt*v;
     var moved: vec3f =p+stepVec;
-    relativeAge+=dt/(u.life*(1.0+0.64*key));
+    fadeIn=min(1.0,fadeIn+dt/(0.152*(1.0+0.64*key)));
     var box: f32 =max(abs(moved.x),max(abs(moved.y),abs(moved.z)/zScale));
     var alive: f32 =xyz.w;
-    if(relativeAge>=1.0 || box>0.498){alive=0.0;}
+    if(box>0.498){alive=0.0;}
     var speed: f32 =length(v);
     var energy: f32 =clamp(speed*1.6,0.0,1.0);
     var tintTime: f32 =t;
@@ -186,14 +199,14 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
 
     var color: vec3f =clamp(tone*scatter+u.glint*crystal*sqrt(max(tone,vec3f(0.0))),vec3f(0.0),vec3f(1.0));
     if (nmExtendedColor) { color = tone*scatter+u.glint*crystal*sqrt(max(tone,vec3f(0.0))); }
-    var opacity: f32 =(1.0-smoothstep(0.926,1.0,relativeAge))*(1.0-smoothstep(0.449,0.498,box));
-    opacity*=smoothstep(0.0,0.04,relativeAge)*clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
+    var opacity: f32 =1.0-smoothstep(0.449,0.498,box);
+    opacity*=smoothstep(0.0,1.0,fadeIn)*clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
     var pigment: vec4f =vec4f(color*opacity,opacity);
-    if(frozen){return AgentOutputs(xyz,vel,pigment,vec4f(birth,relativeAge));}
+    if(frozen){return AgentOutputs(xyz,vel,pigment,vec4f(birth,fadeIn));}
     if(u.diffuseActive>0.5){
         pigment=textureColor(moved.xy+origin.xy);
-        relativeAge=-relativeAge;
+        fadeIn=-fadeIn;
     }
-    return AgentOutputs(vec4f(moved+origin,alive),vec4f(stepVec*60.0,vel.w),pigment,vec4f(birth,relativeAge));
+    return AgentOutputs(vec4f(moved+origin,alive),vec4f(stepVec*60.0,vel.w),pigment,vec4f(birth,fadeIn));
 
 }

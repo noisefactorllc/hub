@@ -27,7 +27,6 @@ struct Uniforms {
     width: f32,
     swirl: f32,
     jitter: f32,
-    life: f32,
     sourceMix: f32,
     inertia: f32,
     coupling: f32,
@@ -111,12 +110,25 @@ fn velocityAt(p: vec3f) -> vec3f {
 }
 fn inkAt(p: vec3f) -> vec3f {return sampleMaterial(p*64.0+vec3f(31.5));}
 fn spawnSite(r: vec3f, t: f32) -> vec3f {
-    var a: f32 =TAU*r.x;
-    var h: f32 =r.y-0.5;
-    var s: f32 =sign(r.z-0.5);
-    var k: f32 =fract(2.0*r.z)-0.5;
-    var w: f32 =(0.016+0.10*u.width);
-    var x: f32 =(floor(3.0*r.x)-1.0-0.23*s)*0.158+0.64*w*cos(3.0*a);var z: f32 =0.158*(floor(3.0*r.y)-1.0)+0.64*w*sin(3.0*a);return vec3f(x,-0.201+1.73*(x*x+z*z)+w*k,z);
+    // Local vents branch and curl as the current lifts the dye.
+    var jet: f32 = floor(r.y*8.0);
+    var slot: f32 = fract(r.y*8.0);
+    var branch: f32 = floor(slot*3.0)-1.0;
+    var opening: f32 = fract(slot*3.0)-0.5;
+    var growth: f32 = unitHash(u32(jet)+67u);
+    var az: f32 = jet*2.399963+0.6*(growth-0.5);
+    var depth: f32 = 0.091+0.176*growth;
+    var x: f32 = depth*cos(az);
+    var z: f32 = depth*sin(az);
+    var rise: f32 = 0.53*r.x+0.47*r.x*r.x;
+    var split: f32 = smoothstep(0.17,0.94,rise);
+    var bend: f32 = 0.075*sin(5.3*rise+az+0.61*sin(t))+0.074*split*branch;
+    var y: f32 = -0.201+1.73*depth*depth+rise*(0.23+0.181*growth);
+    var k: f32 = r.z-0.5;
+    var plume: f32 = (0.023+0.102*u.width)*(0.38+3.2*k*k+0.71*split);
+    var phi: f32 = 1.9*az+4.7*rise+0.69*sin(9.1*rise+az+t);
+    var radial: f32 = bend+plume*k;
+    return vec3f(x+radial*cos(phi),y+opening*plume,z+radial*sin(phi));
 }
 fn wind(p: vec3f, t: f32, key: f32) -> vec3f {
     return velocityAt(p);
@@ -147,8 +159,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     if (xyz.w<0.5){return AgentOutputs(xyz,vel,rgba,vec4f(0.0));}
     var newborn: bool =xyz.w>1.5;
     var clear: bool =u.particleReset!=0 || u.resetState!=0;
-    // A negative age marks a temporary diffuse nm_override. Keep birth
-    // pigment independent nm_of the map, including while u.motion is frozen.
+    // Keep birth pigment through diffuse overrides. The sign of the fade marks an active map.
     var frozen: bool =!clear && !newborn && u.motion<=0.0 && abs(prev.w)>0.0;
     if(frozen && u.diffuseActive>0.5){
         return AgentOutputs(xyz,vel,textureColor(xyz.xy),vec4f(prev.rgb,-abs(prev.w)));
@@ -164,17 +175,16 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     var origin: vec3f =vec3f(0.5,0.5,0.0);
     var p: vec3f =xyz.xyz-origin;
     var oldV: vec3f =vel.xyz;
-    var relativeAge: f32 =abs(prev.w);
+    var fadeIn: f32 =abs(prev.w);
     var birth: vec3f =prev.rgb;
     var zScale: f32 =max(0.001,u.particleDepth);
-    if(newborn || clear || relativeAge<=0.0){
-        var startAge: f32 =unitHash(h+217u);
+    if(newborn || clear || fadeIn<=0.0){
         var nozzle: vec3f =spawnSite(r,t);
         nozzle.z*=u.particleDepth;
         if(u.particleAdvanced==0){p=mix(p,nozzle,u.sourceMix);}
         if(u.particleAdvanced==0){oldV=vec3f(0.0);}
-        relativeAge=0.002;
-        if(prev.w==0.0 || clear){relativeAge=0.075+0.79*startAge;}
+        fadeIn=0.05;
+        if(prev.w==0.0 || clear || u.motion<=0.0){fadeIn=1.0;}
         birth=rgba.rgb;
     }
     if(u.particleAdvanced!=0 && !frozen){p-=oldV/60.0;}
@@ -189,10 +199,10 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     v.z*=u.particleDepth;
     var stepVec: vec3f =dt*v;
     var moved: vec3f =p+stepVec;
-    relativeAge+=dt/(u.life*(1.0+0.64*key));
+    fadeIn=min(1.0,fadeIn+dt/(0.0764*(1.0+0.64*key)));
     var box: f32 =max(abs(moved.x),max(abs(moved.y),abs(moved.z)/zScale));
     var alive: f32 =xyz.w;
-    if(relativeAge>=1.0 || box>0.498){alive=0.0;}
+    if(box>0.498){alive=0.0;}
     var speed: f32 =length(v);
     var energy: f32 =clamp(speed*1.6,0.0,1.0);
     var tintTime: f32 =sin(t);
@@ -223,14 +233,14 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     scatter*=visibility;
     var color: vec3f =clamp(tone*scatter+u.glint*crystal*sqrt(max(tone,vec3f(0.0))),vec3f(0.0),vec3f(1.0));
     if (nmExtendedColor) { color = tone*scatter+u.glint*crystal*sqrt(max(tone,vec3f(0.0))); }
-    var opacity: f32 =(1.0-smoothstep(0.926,1.0,relativeAge))*(1.0-smoothstep(0.449,0.498,box));
-    opacity*=smoothstep(0.0,0.04,relativeAge)*clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
+    var opacity: f32 =1.0-smoothstep(0.449,0.498,box);
+    opacity*=smoothstep(0.0,1.0,fadeIn)*clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
     var pigment: vec4f =vec4f(color*opacity,opacity);
-    if(frozen){return AgentOutputs(xyz,vel,pigment,vec4f(birth,relativeAge));}
+    if(frozen){return AgentOutputs(xyz,vel,pigment,vec4f(birth,fadeIn));}
     if(u.diffuseActive>0.5){
         pigment=textureColor(moved.xy+origin.xy);
-        relativeAge=-relativeAge;
+        fadeIn=-fadeIn;
     }
-    return AgentOutputs(vec4f(moved+origin,alive),vec4f(stepVec*60.0,vel.w),pigment,vec4f(birth,relativeAge));
+    return AgentOutputs(vec4f(moved+origin,alive),vec4f(stepVec*60.0,vel.w),pigment,vec4f(birth,fadeIn));
 
 }

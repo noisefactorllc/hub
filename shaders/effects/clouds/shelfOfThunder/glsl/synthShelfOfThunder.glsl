@@ -212,10 +212,14 @@ vec4 scene(vec2 p,float t) {
     float stream=smoothstep(0.51,0.921,0.76*highLayer+0.24*highRipple);
     sky=mix(sky,sunColor*0.62+0.61*sky,0.49*stream);
 
-    float rain=cloudNoiseZ(vec3(ray.x*112.0+ray.y*8.4, 2.57+wind.y, ray.y*3.1+4.0*(pulsePhase/TAU)), 3u);
-float shaft=cloudNoise(vec3(ray.x*12.0+ray.y*1.43,0.194*ray.y+wind.x,wind.z*0.52));
-sky*=0.58+0.16*rain+0.35*shaft;
-sky+=sunColor*(0.14*rain*shaft);
+    // Trace the rain back to the upwind cloud. Let breaks stay clear.
+    float ceiling = vapor(eye+3.17*ray+vec3(0.23*wind.x,0.69,0.0),pulsePhase,true);
+    float leeX = ray.x+0.062*ray.y+0.016*highLayer+0.011*highRipple;
+    float rain = cloudNoiseZ(vec3(leeX*137.0,2.57+wind.y+2.68*ray.y,ray.y*6.3+4.0*(pulsePhase/TAU)),3u);
+    float shaft = cloudNoise(vec3(leeX*12.0,1.26*ray.y+wind.x,wind.z*0.52));
+    float veil = (0.17+0.83*ceiling)*rain;
+    sky *= 0.763+0.114*veil+0.218*shaft;
+    sky += sunColor*(0.082*veil*shaft);
     float trans=1.0;
     float depth=0.0;
     vec3 scatter=vec3(0.0);

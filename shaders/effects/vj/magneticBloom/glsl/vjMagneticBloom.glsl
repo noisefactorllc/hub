@@ -85,19 +85,27 @@ vec3 pigment(float tint) {
     return dye * dye + vec3(0.016, 0.008, 0.028);
 }
 
-// Return the conservative step and the surface coordinate used by the moving inlay.
+// A standing wave buckles a thin annulus. Higher modes sharpen
+// the crests while the return surface folds back underneath.
 vec2 field(vec3 point, float t) {
-    vec3 q = vec3(rot(point.xy, 0.12 * sin(t) + 0.61 * 0.24), point.z);
-    q = vec3(q.x, rot(q.yz, 0.29 + 0.52 * sin(3.0 * t)));
-    float bud = 0.5 + 0.5 * cos(3.0 * t - 2.01 * q.x + 0.92 * sin(t + 1.76 * q.y));
-    vec2 v = fold(rot(q.xy, (0.25 + 0.51 * bud) * length(q.xy)), 8.0);
-    float lift = 0.28 * bud + 0.15 * sin(4.1 * v.x + 3.0 * t);
-    vec3 a = vec3((v.x - 0.476 + 0.077 * bud) * (0.31 + 0.14 * bud), v.y, q.z - lift * v.x);
-    float petal = (length(a) - 0.137 - 0.022 * 0.18) * 0.52;
-    float pearl = length(q - vec3(0.0, 0.0, 0.146 + 0.088 * sin(4.0 * t))) - 0.189;
-    float d = min(pearl, petal);
-    float stripe = 1.27 * v.x + q.z + 0.4 * v.y;
-    return vec2(d, stripe);
+    vec3 q = vec3(point.x, rot(point.yz, 0.54 + 0.23 * sin(t - 1.4 * point.x)));
+    float a = angleOf(q.xy);
+    float radial = length(q.xy);
+    float surge = 3.0 * a - 2.0 * t + 0.61 * sin(4.0 * a + t);
+    float dist = radial - 0.61 - 0.104 * cos(surge);
+    float roll = 0.195 * sin(surge) + 0.071 * sin(7.0 * a + t);
+    vec2 section = rot(vec2(dist, q.z - roll), 0.79 * sin(2.0 * a + t) + 0.38 * cos(surge));
+    float flux = 19.0 * a + 5.6 * section.x - t + 0.78 * sin(surge);
+    float fan = ridge(cos(flux));
+    float rise = (0.071 + 0.161 * ridge(cos(surge + t))) * fan;
+    float x = section.x - rise;
+    float wall = 0.031 + 0.041 * bell(13.0 * x);
+    float curl = 0.065 * sin(12.4 * x + 1.11 * cos(surge));
+    float sheet = max(abs(x) - 0.222 - 0.042 * cos(2.0 * flux), abs(section.y - curl) - wall);
+    float turn = max(abs(section.x + 0.061) - 0.15, abs(section.y + 0.138 + 0.89 * curl) - 0.024);
+    float bound = max(radial - 1.27, abs(q.z) - 0.72);
+    float stamp = (16.0 * x + 0.47 * sin(flux) + 2.0 * section.y) / TAU;
+    return vec2(max(bound, 0.38 * min(sheet, turn)), stamp);
 }
 
 // Integer cell IDs keep the same lights in view when the camera reverses.
@@ -178,7 +186,7 @@ vec3 inlet(vec3 sky, vec2 view, float t, float tint, float lamp) {
     vec3 surface = pigment(tint - 0.16) * (0.045 + 0.126 * caustic + 0.17 * bounce);
     surface += pigment(tint) * (0.09 + 1.62 * lampPath + 0.87 * bounce) * (0.14 + foil + 1.14 * caustic);
     surface += vec3(0.67 * lampPath * caustic);
-    return mix(sky, surface, smoothstep(0.0, 0.077, sea)) + pigment(tint) * 0.31 * bell(26.0 * view.y);
+    return mix(sky, 0.47 * surface, smoothstep(0.0, 0.164, sea)) + pigment(tint) * 0.079 * bell(26.0 * view.y);
 }
 
 void main() {
@@ -239,28 +247,30 @@ void main() {
     float pixel = max(0.0005, cone * travel);
     float radius = length(pos);
     float coverage = 1.0 - smoothstep(0.34, 1.55, gapPixels);
-    // Two overlapping whorls unfurl behind the moving corolla.
-    vec2 wall = p + 0.41 * drift;
+    // Light from the rippling field disperses into a dimmer outer wake.
+    vec2 wall = p;
+    if (rigChanged()) {
+        wall = rigLayerUV(p, lens, 5.0);
+        vista = wall + drift;
+    }
+    wall += 0.41 * drift;
     float r = length(wall);
     float a = angleOf(wall);
-    float frond = cos(8.0 * a - 3.0 * r - 3.0 * t);
-    float corona = r - 0.95 - 0.22 * frond - 0.12 * sin(4.0 * t);
-    float petal = 0.5 + 0.5 * cos(16.0 * a + 4.0 * r + 2.0 * t);
-    float edge = bell(23.0 * corona) + 0.63 * bell(38.0 * (corona - 0.089));
-    float light = 0.27 + 0.73 * petal;
-    col = pigment(-0.26 + 0.084 * frond) * (0.068 + 0.31 * light * bell(3.82 * corona));
-    col += pigment(0.21) * (0.43 + 0.31 * glow) * light * edge;
-    col += pigment(0.064) * 0.48 * light * bell(3.1 * (r - 0.39));
+    float frond = cos(3.0 * a - 2.0 * t + 0.61 * sin(4.0 * a + t));
+    float curl = sin(8.0 * a - 5.1 * r + t + 2.14 * frond);
+    float corona = r - 0.82 - 0.18 * frond - 0.081 * sin(17.0 * a + 6.1 * r + t + 1.41 * curl);
+    float edge = bell(3.1 * corona) * ridge(cos(43.0 * corona - 3.0 * t + 4.0 * a));
+    col = pigment(-0.091 + 0.049 * frond) * (0.046 + (0.103 + glow * 0.18) * edge);
     col += pigment(0.06) * (0.023 + 0.29 * glow) * bell(closest * 15.0) * smoothstep(0.0, 0.24, entry);
-    col = 0.79 * col + 0.69 * pollenCloud(normalize(vec3(weatherUV, 1.69)), t, 0.384);
+    col = 0.79 * col + 0.31 * pollenCloud(normalize(vec3(weatherUV, 1.69)), t, 0.384);
     col += pigment(0.25) * 0.67 * bell(2.93 * length(vista + vec2(0.97, -0.39)));
-    col = inlet(col, vista + vec2(0.0, 0.44), t, 0.57, -0.97);
-    // Reflect the corolla in the swell directly beneath its centre.
+    col = inlet(col, vista + vec2(0.0, 0.44), t, 0.14, -0.97);
+    // Reflect the field in the swell directly beneath its centre.
     float below = -vista.y - 0.44;
     vec2 reflected = vec2(vista.x - drift.x, below - 0.27 - 0.37 * drift.y);
     float chop = sin(47.0 * below + 3.2 * sin(8.0 * reflected.x + t) - 3.0 * t);
     float flicker = ridge(cos(64.0 * below + 2.6 * chop));
-    float caustic = bell(3.0 * reflected.x + 0.38 * chop) * bell(3.4 * reflected.y);
+    float caustic = bell(4.7 * reflected.x + 0.38 * chop) * bell(3.4 * reflected.y);
     col += pigment(0.137 + 0.084 * chop) * caustic * (0.19 + 0.94 * flicker) * smoothstep(0.02, 0.121, below);
     vec3 haze = col;
     if (coverage > 0.0) {
@@ -300,16 +310,10 @@ void main() {
         float heart = 1.0 - smoothstep(0.27, 0.45, radius);
         col += pigment(0.276) * (0.23 + 1.42 * 0.16) * (0.34 * pollen + 1.83 * heart);
         col += vec3(0.61 * pollen * sheen + 0.79 * heart * diffuse);
-        // Fine side veins converge on a raised central rib.
-        vec3 petalPos = vec3(rot(pos.xy, 0.12 * sin(t) + 0.61 * 0.24), pos.z);
-        petalPos = vec3(petalPos.x, rot(petalPos.yz, 0.29 + 0.52 * sin(3.0 * t)));
-        vec2 leaf = fold(rot(petalPos.xy, (0.25 + 0.255 * (1.0 + cos(3.0 * t - 2.01 * petalPos.x + 0.92 * sin(t + 1.76 * petalPos.y)))) * length(petalPos.xy)), 8.0);
-        float vein = cell(10.0 * leaf.x - 6.5 * leaf.y - 8.0 * leaf.y * leaf.y);
-        float silk = bell(vein / (0.047 + 12.0 * pixel));
-        float rib = bell(leaf.y / (0.007 + pixel));
-        float honey = ridge(cos(12.0 * leaf.x - 5.0 * t));
-        col += pigment(0.223) * (0.42 * silk + 0.63 * rib) * (1.0 - heart) * (0.67 + 2.11 * honey);
-        col += vec3(0.37 * silk * honey + 1.09 * specular * heart);
+        float striation = 0.5 + 0.5 * cos(79.0 * hit.y + 3.0 * t);
+        float filament = ridge(cos(23.0 * angleOf(pos.xy) + 5.1 * hit.y + t));
+        col *= 0.53 + 0.32 * striation + 0.23 * filament;
+        col += pigment(0.228 + 0.11 * striation) * (1.1 + glow) * filament * (pollen + 0.21);
         col *= (0.21 + 0.91 * shade) * (0.32 + 0.92 * contact) * (0.8 + 0.62 * glow);
         col += pigment(0.231) * rim * ridge(cos(36.0 * pos.y + 9.0 * sin(7.0 * pos.x + t)));
         col = mix(haze, col * 0.72, coverage);

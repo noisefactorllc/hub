@@ -84,91 +84,33 @@ void main() {
         col += neon(bank, 0.005 + 0.003 * 0.16, 0.149) * (0.22 + 0.47 * flare + 0.38 * fleck);
     }
 
-    // Unproject each membrane onto its own banked spar. The rear pair lags the forewings.
-    vec2 center = vec2(0.17 + 0.12 * cos(t),0.061 + 0.089 * sin(2.0 * t));
-    vec2 local = (p - center) * (0.94 + 0.19 * sin(t - 0.48));
-    float roll = 0.391 * cos(2.0 * t) + 0.21 * 0.24;
-    vec2 bug = local * cos(roll) + vec2(-local.y, local.x) * sin(roll);
-    float bank = 0.38 * cos(t + 0.1);
-    float pitch = 0.47 * sin(t - 0.66);
-    float wingSide = sign(bug.x);
-    float shaft = abs(bug.x);
-    vec3 light = normalize(vec3(-0.63 + 0.43 * sin(t),0.62,0.68));
-    col *= 1.0 - 0.78 * bell(6.4 * length(vec2(bug.x - 0.045,0.38 * bug.y + 0.06)));
-    for (int wing = 0; wing < 2; wing++) {
-        float pairIndex = float(wing);
-        float beat = 4.0 * t - 0.83 * pairIndex;
-        float hinge = bank * wingSide + 0.26 + (0.49 + 0.13 * 0.18) * sin(beat);
-        float along = shaft / max(0.23,cos(hinge) + 0.38 * shaft * sin(hinge));
-        float elevation = along * sin(hinge);
-        float sag = 0.053 * along * along * sin(beat + 2.0 * along);
-        float localY = (bug.y * (1.0 - 0.38 * elevation) + sin(pitch) * (elevation + sag)) / cos(pitch);
-        float span = 0.337 + 0.052 * pairIndex;
-        float slope = mix(-0.18,0.26,pairIndex) + 0.073 * sin(beat + 1.94);
-        float chord = localY - slope * along + 0.077 - 0.139 * pairIndex;
-        vec2 wingUV = vec2((along - span) / span,chord / 0.117);
-        float outline = length(wingUV) - 1.0;
-        float arch = sqrt(max(0.0,1.0 - dot(wingUV,wingUV)));
-        float tissue = chord + 0.023 * arch;
-        float veinU = cell(10.2 * along - 3.8 * tissue + 0.43 * sin(7.8 * along));
-        float veinV = cell(19.0 * tissue - 0.47 * abs(veinU) + 0.17 * sin(14.1 * along));
-        float lattice = bell(21.0 * veinU) + 0.52 * bell(19.0 * veinV);
-        float corrugation = 0.09 * sin(veinU * TAU);
-        vec3 normal = normalize(vec3(wingSide * (-sin(hinge) + 0.14 * wingUV.x + corrugation),-sin(pitch) + 0.42 * wingUV.y,cos(hinge) * cos(pitch)));
-        float shine = ridge(clamp(dot(normal, light),0.0,1.0));
-        float membrane = 1.0 - smoothstep(-0.034,0.038,outline);
-        float film = pulse(24.0 * tissue + 9.3 * elevation - 3.9 * normal.z - beat);
-        float lead = bell(14.0 * (outline + 0.114));
-        vec3 resin = pigment(0.079 + 0.16 * film) * (0.12 + 0.19 * arch + 0.53 * film + 0.38 * lead);
-        resin += (pigment(0.157) + vec3(0.3)) * (1.84 + 0.16) * shine * shine;
-        float shadow = bell(18.0 * (outline - 0.32 - elevation));
-        col *= 1.0 - 0.34 * shadow;
-        col = mix(col,(0.41 * col + resin) * (1.0 - 0.58 * lattice),membrane);
-        col += vec3(0.82,0.57,0.33) * (0.19 + 0.75 * shine) * bell(21.0 * outline);
+    // Strain travels through translucent seams. Where they separate, a comb
+    // of angular cleavage planes catches the light from the molten bed.
+    float strain = 3.83 * eye.x - 2.0 * t + 1.12 * sin(2.04 * eye.x + t);
+    float opening = 0.37 + 0.63 * pulse(strain);
+    float plume = bell(3.75 * y) * (0.17 + opening);
+    col += pigment(0.102) * 0.29 * plume * bell(7.0 * fault);
+    for (int layer = 0; layer < 4; layer++) {
+        float depth = float(layer) / 3.0;
+        float split = strain - 1.27 * depth;
+        float tip = y + (depth - 0.5) * (0.23 + 0.34 * opening) + 0.042 * sin(2.0 * split + y * 5.9);
+        float facetU = (eye.x + tip * (0.65 - 1.52 * depth)) * (6.8 + 4.0 * depth) + 0.36 * sin(split + 1.93 * y);
+        float flank = cell(facetU);
+        float seam = tip + 0.047 * abs(flank) + 0.053 * abs(cell(facetU * 0.47 + 0.15 * sin(split)));
+        float light = ridge(cos(split + 3.3 * seam));
+        float reach = (0.101 + 0.278 * opening) * (0.74 + 0.26 * sin(1.71 * facetU + 1.08 * tip));
+        float face = abs(seam) / reach + abs(1.28 * flank);
+        float lip = 1.0 - smoothstep(0.62, 1.1, face);
+        float relief = pulse(5.6 * flank + 1.84 * depth + split);
+        float glint = ridge(cos(4.9 * flank - 4.1 * seam - 1.37 * depth + split));
+        float stair = 8.3 * seam + 0.35 * abs(flank) + 0.27 * sin(1.07 * facetU);
+        float striae = bell(18.0 * cell(stair)) * (1.0 - smoothstep(0.29, 0.72, fwidth(stair)));
+        vec3 mineral = mix(pigment(0.622), pigment(0.099), relief) * (0.09 + 0.61 * relief);
+        mineral += vec3(1.0, 0.69, 0.33) * (0.11 + glint) * (0.41 + striae + light);
+        col = mix(col, mineral + col * 0.34, lip * (0.33 + 0.53 * depth));
+        col += neon(seam, 0.004 + 0.002 * depth, 0.113 + 0.051 * depth) * (0.18 + 0.92 * light);
+        col += vec3(0.98, 0.84, 0.59) * lip * glint * bell(15.0 * flank);
     }
-    // The abdomen flexes from the thorax. The eye facets take the same light as the wings.
-    float v = bug.y / cos(pitch);
-    float u = bug.x + 0.23 * v * v * sin(3.0 * t - 6.0 * v + 0.71 * sin(t + 4.1 * v));
-    float bestZ = -1.0;
-    vec3 lacquer = vec3(0.0);
-    float body = 1.0;
-    for (int part = 0; part < 4; part++) {
-        vec2 uv = vec2(u / 0.049,(v + 0.218) / 0.349);
-        float radius = 0.049;
-        float offset = 0.0;
-        if (part == 1) {
-            uv = vec2(u,v - 0.04) / vec2(0.089,0.126);
-            radius = 0.092;
-        }
-        if (part == 2) {
-            uv = vec2(u,v - 0.181) / 0.073;
-            radius = 0.073;
-        }
-        if (part == 3) {
-            uv = vec2(abs(u) - 0.051,v - 0.209) / 0.043;
-            radius = 0.043;
-            offset = 0.046;
-        }
-        float r2 = dot(uv,uv);
-        float z = sqrt(max(0.0,1.0 - r2));
-        float depth = radius * z + offset;
-        body = min(body,(sqrt(r2) - 1.0) * radius);
-        if (r2 < 1.28 && depth > bestZ) {
-            bestZ = depth;
-            vec3 n = vec3(uv,z);
-            float reflectance = ridge(dot(n,light));
-            float band = bell(12.0 * cell(19.0 * (v + depth * sin(pitch)) + 0.38 * z));
-            lacquer = pigment(0.049) * (0.027 + 0.21 * z + 0.28 * band);
-            if (part == 3) {
-            lacquer = pigment(0.169) * (0.21 + z * 0.62 + 0.16 * cos(19.0 * uv.x) * cos(23.0 * uv.y));
-        }
-            lacquer += vec3(1.61,1.08,0.59) * reflectance * reflectance;
-        }
-    }
-    col = mix(lacquer,col,smoothstep(-0.006,0.002,body));
-    col += neon(body,0.003,0.142) * 0.19;
-    float filmLight = bell(21.0 * (bug.y + 0.57 * shaft * shaft + 0.16 * sin(2.0 * t)));
-    col += vec3(0.54,0.31,0.131) * filmLight * bell(2.58 * length(bug));
 
     // Flecks in the foreground drift at a different speed from the surface.
     for (int j = 0; j < 3; j++) {

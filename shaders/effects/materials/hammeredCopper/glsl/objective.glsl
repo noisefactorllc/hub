@@ -30,6 +30,7 @@ uniform float aperture;
 uniform float tilt;
 uniform float rack;
 uniform float hueRotation;
+uniform int outputMode;
 uniform sampler2D exposureTex;
 out vec4 fragColor;
 
@@ -55,7 +56,9 @@ vec4 renderAt(vec2 coord) {
     float targetZ = focus + 0.23 * motion * rack * sin(sweep);
     vec2 projected = coord;
     vec4 baseSample = loadExposure(projected);
+    if (outputMode >= 2) { return baseSample; }
     float radius = defocus(uv, baseSample.w, targetZ);
+    if (outputMode == 1) { radius = 0.0; }
     vec3 accum = baseSample.rgb;
     float total = 1.0;
     // Limit defocus bleed where the lens crosses a foreground silhouette.
@@ -79,6 +82,7 @@ vec4 renderAt(vec2 coord) {
     float a = TAU * (hueRotation / 360.0);
     vec3 shifted = c * cos(a) + cross(axis, c) * sin(a) + axis * dot(axis, c) * (1.0 - cos(a));
     float vignette = 1.0 / (1.0 + 0.054 * dot(uv, uv));
+    if (outputMode == 1) { vignette = 1.0; }
     if (nmExtendedColor) { return vec4(nmP3ToWorking(shifted * vignette), 1.0); }
     return vec4(clamp(shifted * vignette, vec3(0.0), vec3(1.0)), 1.0);
 }

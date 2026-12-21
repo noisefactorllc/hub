@@ -55,19 +55,6 @@
                 "control": "slider"
             }
         },
-        "life": {
-            "type": "float",
-            "min": 0.34,
-            "max": 18,
-            "step": 0.001,
-            "default": 1.71,
-            "uniform": "life",
-            "ui": {
-                "label": "lifetime",
-                "category": "agents",
-                "control": "slider"
-            }
-        },
         "motion": {
             "type": "float",
             "min": 0,
@@ -200,7 +187,6 @@
             "uniforms": {
                 "sourceMix": "sourceMix",
                 "width": "width",
-                "life": "life",
                 "motion": "motion",
                 "phase": "phase",
                 "swirl": "swirl",
@@ -228,7 +214,7 @@
             }
         }
     },
-    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 140, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0)\n  .moltenRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(26,-8,-11), zoom: 1.37, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.6, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 31, inputIntensity: 100).write(o0)\nrender(o0)",
+    "defaultProgram": "search synth, render, points, flows\ncamera(pos: [0,0,1.98], target: [0,0,0], up: [0,1,0], fov: 46, height: 1.68)\ngradient(type: linear, rotation: 140, colorCount: 4, color1: #010207, color2: #060D18, color3: #100B19, color4: #02050B)\n  .pointsEmit(stateSize: x256, layout: random, seed: 3, depth: 1, attrition: 0.838)\n  .moltenRace()\n  .pointsBillboardRender(viewMode: perspective, rotation: vec3(26,-8,-11), zoom: 1.37, density: 100, sizeVariation: 96, shapeMode: circle, pointSize: 2.6, aperture: 10, focalDistance: 1.98, blendMode: alpha, depositOpacity: 87, intensity: 31, inputIntensity: 100).write(o0)\nrender(o0)",
     "outputXyz": "global_xyz",
     "outputVel": "global_vel",
     "outputRgba": "global_rgba",

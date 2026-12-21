@@ -27,6 +27,7 @@ fn nmP3ToWorking(c: vec3f) -> vec3f {
 @group(0) @binding(8) var<uniform> hueRotation: f32;
 @group(0) @binding(9) var exposureSampler: sampler;
 @group(0) @binding(10) var exposureTex: texture_2d<f32>;
+@group(0) @binding(11) var<uniform> outputMode: i32;
 
 fn loadExposure(p: vec2f) -> vec4f {
     return textureSampleLevel(exposureTex, exposureSampler, clamp(p, vec2f(0.5), fullResolution - vec2f(0.5)) / fullResolution, 0.0);
@@ -50,7 +51,9 @@ fn renderAt(coord: vec2f) -> vec4f {
     var targetZ: f32 = focus + 0.23 * motion * rack * sin(sweep);
     let projected = coord;
     var baseSample: vec4f = loadExposure(projected);
+    if (outputMode >= 2) { return baseSample; }
     var radius: f32 = defocus(uv, baseSample.w, targetZ);
+    if (outputMode == 1) { radius = 0.0; }
     var accum: vec3f = baseSample.rgb;
     var total: f32 = 1.0;
     // Limit defocus bleed where the lens crosses a foreground silhouette.
@@ -74,6 +77,7 @@ fn renderAt(coord: vec2f) -> vec4f {
     var a: f32 = TAU * (hueRotation / 360.0);
     var shifted: vec3f = c * cos(a) + cross(axis, c) * sin(a) + axis * dot(axis, c) * (1.0 - cos(a));
     var vignette: f32 = 1.0 / (1.0 + 0.054 * dot(uv, uv));
+    if (outputMode == 1) { vignette = 1.0; }
     if (nmExtendedColor) { return vec4f(nmP3ToWorking(shifted * vignette), 1.0); }
     return vec4f(clamp(shifted * vignette, vec3f(0.0), vec3f(1.0)), 1.0);
 }

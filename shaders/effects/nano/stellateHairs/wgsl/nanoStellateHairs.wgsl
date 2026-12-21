@@ -79,33 +79,45 @@ fn specimen(p: vec2f, t: f32, drive: f32) -> vec4f {
     var high: f32 = 0.09 + 0.08 * veins + 0.19 * fine;
     var dye: f32 = 0.19 + 0.1 * veins;
     var albedo: f32 = 0.29 + 0.21 * fine;
-    for (var i: i32 = 0; i < 4; i++) {
-        var k: f32 = f32(i);
+    for (var i: i32 = 0; i < 8; i++) {
+        var layer: f32 = floor(f32(i) / 4.0);
+        var k: f32 = f32(i) - 4.0 * layer;
         var c: vec2f = vec2f(-1.39 + 1.05 * k, sin(k * 3.7 + 1.45) * 0.58);
-        var q: vec2f = p * 0.82 - c;
+        var q: vec2f = p * (0.89 - 0.22 * layer) - c;
+        if (i < 4) { q = rot(q + vec2f(0.43, -1.27 * c.y), 1.9); }
         q.y *= 1.108 + 0.194 * cos(k);
         var r: f32 = length(q);
-        var arms: f32 = 8.0 + 2.0 * k;
+        if (r > 1.45) { continue; }
+        var arms: f32 = 4.0 + k + 2.0 * (1.0 - layer);
         var a: f32 = atan2(q.y, q.x + 0.00001) + 0.45 * k;
-        var torsion: f32 = 0.173 * sin(3.3 * r + k + 0.721 * drive * sin(t)) + 0.085 * sin(2.0 * a);
+        var torsion: f32 = 0.36 * sin(2.3 * r + k + 0.56 * drive * sin(t)) + 0.13 * sin(2.0 * a - k) + 0.091 * sin(3.0 * a + k);
         var ray: f32 = cell((a + torsion) * arms / TAU) * TAU / arms;
         var b: f32 = a + torsion - ray;
-        var span: f32 = 0.834 + 0.223 * sin(3.0 * b + k) + 0.151 * drive * cos(2.0 * b + t);
-        var x: f32 = r / span;
-        var v: f32 = r * ray;
-        var band: f32 = bell(7.4 * cell(12.0 * r + 0.33 * sin(3.0 * b)));
-        var width: f32 = 0.0091 + (0.033 + 0.04 * shape + 0.006 * band) * (1.0 - clamp(x, 0.0, 1.0));
-        var d: f32 = smin(smax(abs(v) - width, r - span, 0.021), r - 0.181, 0.053);
-        var falloff: f32 = 1.0 - smoothstep(0.06, 0.22, r);
-        var arbor: f32 = 0.393 + 0.079 * k + 0.093 * sin(3.1 * x) + 0.077 * cos(2.0 * b) * (1.0 - falloff);
-        var chord: f32 = sqrt(max(0.0, 1.0 - v * v / (width * width)));
-        var boss: f32 = bell((r - 0.136) * 25.0);
-        var knob: f32 = bell(r * 12.0);
-        var z: f32 = arbor + (0.087 * chord + 0.018 * band) * (1.0 - falloff) + 0.183 * falloff + 0.048 * boss + 0.056 * knob + 0.024 * fine;
-        var mask: f32 = smoothstep(-0.005 - 0.56 * px(), 0.013 + 0.77 * px(), -d) * smoothstep(-0.011, 0.021, z - high);
+        var span: f32 = 0.83 + 0.251 * sin(3.0 * b + k) + 0.209 * sin(2.0 * b - k) + 0.104 * drive * cos(2.0 * b + t);
+        var x: f32 = r / max(0.24, span);
+        var v: f32 = r * ray + 0.039 * r * sin(6.1 * r + b + 0.57 * drive * sin(t));
+        var taper: f32 = 1.0 - smoothstep(0.0, 1.0, x);
+        var width: f32 = 0.0036 + (0.013 + 0.03 * shape) * taper;
+        // Lateral barbs lean away from the rachis and divide as they approach the tip.
+        var wing: f32 = min(0.86 * r * PI / arms, 0.019 + (0.21 + 0.17 * shape) * taper);
+        var side: f32 = abs(v) / max(0.004, wing);
+        var barb: f32 = r * (11.6 + 2.7 * sin(b)) - 1.51 * side - 0.93 * side * side;
+        barb += 0.37 * sin(5.0 * b + 2.0 * r) + 0.23 * smoothstep(-0.012, 0.01, v);
+        var spine: f32 = abs(cell(barb)) * 0.083 - 0.0114 * (1.0 - 0.56 * side);
+        var tine: f32 = abs(cell(3.0 * barb + 2.6 * side)) * 0.029 - 0.0045;
+        var tuft: f32 = smin(spine, max(tine, spine - 0.013), 0.003);
+        var edge: f32 = abs(v) - wing * (0.83 + 0.17 * sin(15.5 * r + k));
+        var d: f32 = smin(abs(v) - width, max(tuft, edge), 0.01);
+        d = smin(max(d, r - span), r - 0.079, 0.037);
+        var bed: f32 = bell(8.8 * r);
+        var chord: f32 = bell(v / width);
+        var barbTip: f32 = 1.0 - smoothstep(0.08, 1.03, side);
+        var z: f32 = 0.278 + 0.258 * layer + 0.04 * k + 0.079 * sin(3.2 * r - k) + 0.018 * fine + 0.129 * bed;
+        z += (0.081 * chord + 0.036 * barbTip + 0.057 * cos(2.0 * b) - 0.04 * x) * (1.0 - bed);
+        var mask: f32 = smoothstep(-0.82 * px(), 0.82 * px(), -d) * smoothstep(-0.008, 0.023, z - high);
         high = mix(high, z, mask);
-        dye = mix(dye, 0.72 + 0.17 * falloff - 0.08 * k, mask);
-        albedo = mix(albedo, 0.324 + 0.134 * fine + 0.236 * chord + 0.049 * band + 0.071 * boss + 0.121 * knob, mask);
+        dye = mix(dye, 0.77 + 0.16 * bed - 0.075 * k - 0.17 * barbTip, mask);
+        albedo = mix(albedo, 0.21 + 0.16 * layer + 0.12 * fine + 0.23 * chord + 0.077 * barbTip + 0.11 * bed, mask);
     }
     return vec4f(high, albedo, dye, 0.42 + 0.33 * fine);
 }

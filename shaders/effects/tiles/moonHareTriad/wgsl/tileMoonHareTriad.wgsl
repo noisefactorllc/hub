@@ -81,17 +81,6 @@ fn hexRadius(point: vec2f) -> f32 {
     return max(v.x, dot(v, vec2f(0.5, 0.8660254)));
 }
 
-fn inlayEye(base: vec3f, pos: vec2f, size: f32, shell: vec3f, w: f32) -> vec3f {
-    var r: f32 = length(pos);
-    var ink: vec3f = vec3f(0.042, 0.053, 0.071);
-    var iris: vec3f = mix(base, ink, aa(r - size * 1.14, w));
-    iris = mix(iris, shell, aa(r - size * 0.94, w));
-    iris = mix(iris, ink, aa(r - size * 0.55, w));
-    var shine: f32 = length(pos - size * vec2f(-0.19, 0.31));
-    var detail: vec3f = mix(iris, vec3f(1.0), aa(shine - 0.187 * size, w));
-    return mix(base, detail, smoothstep(0.0, w, size));
-}
-
 fn hareIsland(anchor: vec2f, focus: vec2f, spread: vec2f, lean: f32) -> f32 {
     // The Gaussian falls below the crystal threshold before the lattice repeats.
     var period: vec2f = vec2f(12.0, 10.39230485);
@@ -177,11 +166,12 @@ fn pattern(p: vec2f, t: f32) -> vec3f {
     var diamond: f32 = abs(cheek.x - 0.031) + abs(cheek.y - 0.101) - 0.089 * rosette;
     col = mix(col, ink, aa(diamond + 0.019, w));
     col = mix(col, honey, aa(diamond + 0.036, w));
-    col = inlayEye(col, cheek - vec2f(0.031, 0.109), 0.061 * mask, honey, w);
-    var nose: f32 = abs(cheek.x - 0.167) + cheek.y * 0.763 - 0.039 * tips;
-    col = mix(col, ink, aa(nose + 0.011 * (1.0 - tips), w));
-    var muzzle: f32 = length(cheek - vec2f(0.113, 0.039)) - 0.039;
-    col = mix(col, ink, aa(abs(muzzle) + 0.012 - 0.021 * mask, w) * aa(cheek.y - 0.04, w));
+    var hook: f32 = 0.071 * sin(3.0 * tilt - 9.2 * radius + 0.21 * travelAmount() * sin(t));
+    var curl: f32 = abs(cell(9.1 * (radius + hook) - 3.0 * tilt / TAU));
+    var braid: f32 = bell(7.4 * curl) * smoothstep(0.0, 0.051, rim) * mask;
+    var crosscut: f32 = bell(11.0 * cell(10.2 * cheek.x + 1.68 * cheek.y - 1.72 * cheek.x * cheek.x));
+    col = mix(col, ink, 0.64 * braid);
+    col += honey * mask * crosscut * (0.21 + 0.62 * braid) * smoothstep(0.0, 0.09, rim);
     var corolla: f32 = radius - 0.141 * wreath - 0.027 * wreath * cos(6.0 * a - 3.0 * t);
     col = mix(col, ivory, aa(abs(corolla) + 0.023 - 0.043 * wreath, w));
     var seed: f32 = radius - blossom * (0.049 + 0.014 * cos(6.0 * a - 3.0 * t));

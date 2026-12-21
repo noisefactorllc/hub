@@ -40,14 +40,16 @@ float ridge(float x) {
 }
 
 vec3 pathPoint(float a, float t, float side) {
-    float x = sin(a);
-    float heart = 0.538 * cos(a) - 0.193 * cos(2.0 * a) - 0.082 * cos(3.0 * a) - 0.042 * cos(4.0 * a);
+    // Two windings exchange energy along a common current.
     float pair = 2.0 * side - 1.0;
-    float thump = ridge(cos(4.0 * t + 0.75 * pair - 2.18 * heart + 0.61 * cos(t - pair * x)));
-    vec2 lobe = vec2(0.603 * x * x * x, heart + 0.102) * (0.832 + 0.106 * 0.18 + 0.162 * thump);
-    lobe = rot(lobe, pair * (0.11 + 0.37 * cos(3.0 * t))) + vec2(pair * (0.42 + 0.21 * sin(3.0 * t - 1.41 * heart)), 0.082 * pair * sin(4.0 * t));
-    vec3 q = vec3(lobe, pair * (0.23 * cos(3.0 * t + a + 1.38 * thump) + 0.12));
-    q = vec3(q.x, rot(q.yz, 0.49 * sin(2.0 * t) + 0.24 * 0.57));
+    float lag = t - 0.81 * sin(a) + 0.17 * pair;
+    float h = a + 0.103 * sin(3.0 * a - 2.0 * t);
+    float twist = 3.0 * h - 2.0 * t + 0.38 * sin(2.0 * a + lag);
+    float crest = ridge(cos(2.0 * lag + h));
+    float width = 0.219 + 0.078 * crest + 0.066 * sin(2.0 * a + t);
+    vec3 q = vec3(1.23 * sin(h), 0.36 * sin(2.0 * h + 0.57 * sin(t)) + 0.115 * cos(3.0 * h - t), 0.56 * cos(h));
+    q += pair * width * vec3(0.31 * sin(twist + a), cos(twist), sin(twist));
+    q = vec3(q.x, rot(q.yz, 0.31 * sin(t - 0.46 * q.x)));
     if (rigChanged()) {
         vec3 projected = rigProject(q, 3.3);
         float magnification = 3.3 / max(0.05, 3.3 - projected.z);

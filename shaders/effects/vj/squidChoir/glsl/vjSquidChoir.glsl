@@ -92,71 +92,8 @@ float relief(vec2 p) {
     return 0.56 * grit(p) + 0.29 * grit(q) + 0.15 * grit(5.17 * p);
 }
 
-// Ray parameter and local coordinates on the nearest face of an oriented ellipsoid.
-vec4 ovalHit(vec3 rayDir, vec3 center, vec3 axis, vec3 flank, vec3 radii) {
-    vec3 up = cross(axis,flank);
-    vec3 o = -vec3(dot(center,axis),dot(center,flank),dot(center,up))/radii;
-    vec3 d = vec3(dot(rayDir,axis),dot(rayDir,flank),dot(rayDir,up))/radii;
-    float inv = 1.0/dot(d,d);
-    float closeT = -dot(o,d)*inv;
-    vec3 foot = o+closeT*d;
-    float delta = 1.0-dot(foot,foot);
-    if (delta <= 0.0) {
-        return vec4(0.0,0.0,0.0,99.0);
-    }
-    float nearT = closeT-sqrt(delta*inv);
-    return vec4(o+d*nearT,nearT);
-}
-
-vec3 ovalNormal(vec3 localPos, vec3 axis, vec3 flank, vec3 radii) {
-    vec3 v = localPos/radii;
-    return normalize(axis*v.x+flank*v.y+cross(axis,flank)*v.z);
-}
-
-vec3 glazeSurface(vec3 tint, vec3 n, vec3 rayDir, vec3 key, float grain) {
-    vec3 view = reflect(rayDir,n);
-    float rim = 1.0-clamp(-dot(rayDir,n),0.0,1.0);
-    float lamp = ridge(max(dot(view,key),0.0));
-    float panel = bell(21.0*(view.y+0.29*view.x-0.43));
-    vec3 enamelLight = tint*(0.29+0.97*max(0.0,dot(n,key))+0.37*grain);
-    enamelLight += (vec3(0.22)+tint)*(rim*rim*1.27+0.41*panel);
-    return enamelLight+vec3(1.4*lamp*lamp*lamp+0.181*panel);
-}
-
-// Clip the ray to the finite cylinder, then resolve its rounded caps.
-vec4 spineHit(vec3 rayDir, vec3 a, vec3 b, float radius) {
-    vec3 path = b - a;
-    float axial = dot(rayDir, path);
-    vec3 screen = path - rayDir * axial;
-    float screen2 = dot(screen, screen);
-    float u = -dot(screen, a) / max(0.0000001, screen2);
-    vec3 centre = a + path * clamp(u, 0.0, 1.0);
-    vec3 miss = cross(centre, rayDir);
-    vec4 emptyHit = vec4(0.0, 0.0, 0.0, 99.0);
-    if (dot(miss, miss) >= radius * radius) { return emptyHit; }
-
-    float end = 0.0;
-    if (screen2 > 0.0000001) {
-        float path2 = dot(path, path);
-        vec3 foot = a + path * u;
-        vec3 offset = rayDir * dot(rayDir, foot) - foot;
-        float halfChord = sqrt(max(0.0, radius * radius - dot(offset, offset)) * path2 / screen2);
-        float joint = u - halfChord * axial / path2;
-        if (joint >= 0.0 && joint <= 1.0) {
-            float z = dot(rayDir, foot) - halfChord;
-            return vec4((z * rayDir - a - joint * path) / radius, z);
-        }
-        end = step(1.0, joint);
-    } else if (axial < 0.0) {
-        end = 1.0;
-    }
-    centre = a + end * path;
-    float depth = dot(centre, rayDir);
-    vec3 offset = depth * rayDir - centre;
-    float h = radius * radius - dot(offset, offset);
-    if (h <= 0.0) { return emptyHit; }
-    float z = sqrt(h);
-    return vec4((offset - rayDir * z) / radius, depth - z);
+float cell(float x) {
+    return fract(x + 0.5) - 0.5;
 }
 
 void main() {
@@ -197,144 +134,61 @@ void main() {
     col += sunlight * (0.26 + 1.42 * lensLight) * laceLight * smoothstep(0.31, 1.16, waterUV.y);
     col += pigment(0.935) * (0.26 + lensLight) * bell((mist - 0.58) * 9.2) * bell(1.8 * waterUV.y);
 
-    // Build a reef of standing corals with a staggered shoal moving between them.
+    // Trace suspended filaments in the same water volume as the light shafts.
     vec3 rd = normalize(vec3(p,2.83));
     vec3 rayEye = vec3(0.0);
     if (rigChanged()) {
         rayEye = rigOrigin(rayEye, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0), 2.83);
         rd = rigDirection(normalize(vec3(rd.xy * rigFov(), rd.z)), vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0));
     }
-    vec3 key = normalize(vec3(-0.48+0.31*sin(t),0.89,-0.38));
-    float nearest = 90.0;
-    for (int j = 0; j < 3; j++) {
-        float layer = float(j);
-        float z = 2.18+layer*1.35;
-        float offset = 0.19*sin(t)+0.16*layer;
-        // Leaning tips can cross a cell edge. Compare depths even where
-        // adjacent stems overlap, including the oblique rays near the edges.
-        if (rigChanged() && (abs(rd.z) < 0.08 || (z - rayEye.z) * rd.z <= 0.0)) { continue; }
-        float nearestId = floor((p.x*z/2.83-offset)*5.13+0.5);
-        if (rigChanged()) { nearestId = floor((rayEye.x + rd.x * (z - rayEye.z) / rd.z - offset) * 5.13 + 0.5); }
-        float reach = 0.247 + 0.145 * abs(rd.x / rd.z);
-        int count = int(floor(reach * 5.13 + 0.5));
-        for (int k = -count; k <= count; k++) {
-            float id = nearestId + float(k);
-            float seed = grit(vec2(id,7.3*layer));
-            vec3 axis = normalize(vec3(0.09*sin(t*2.0+id),1.0,0.038));
-            vec3 foot = vec3(id/5.13+offset+0.072*(seed-0.5),-1.11*z/2.83,z);
-            if (rigChanged()) { foot -= rayEye; }
-            vec3 tip = foot+axis*(0.085+0.51*seed*seed+0.28*layer);
-            vec4 coral = spineHit(rd,foot,tip,0.058+seed*0.033);
-            if (coral.w<nearest) {
-                nearest = coral.w;
-                float ridgeLine = cos(61.0*dot(rd*nearest-foot,axis)+0.83*coral.x);
-                float openTop = max(0.0,dot(axis,coral.xyz));
-                vec3 skin = pigment(0.852+0.04*seed)*(0.275+0.171*ridgeLine);
-                col = glazeSurface(skin,coral.xyz,rd,key,seed)*(1.0-0.83*openTop);
-                col += sunlight*bell(17.0*(openTop-0.56))*(0.62+0.16);
-                col *= 0.29+0.33*seed;
-            }
+    // Each depth intersects a different section of the current.
+    // A contraction travels down the filaments and opens the trailing fans.
+    vec3 waterLight = col;
+    col = vec3(0.0);
+    float transmit = 1.0;
+    vec2 slope = rd.xy / max(0.025, abs(rd.z));
+    float footprint = length(fwidth(slope));
+    if (abs(rd.z) > 0.025) {
+        for (int i = 0; i < 11; i++) {
+            float k = float(i);
+            if (rd.z < 0.0) { k = 10.0 - k; }
+            float z = 1.69 + 0.34 * k + 0.073 * k * k;
+            float distanceAlong = (z - rayEye.z) / rd.z;
+            if (distanceAlong <= 0.0) { continue; }
+            vec2 v = rayEye.xy + rd.xy * distanceAlong;
+            float s = 0.72 * z + 0.43 * sin(1.69 * z);
+            float beat = 2.0 * t - 2.38 * v.y + s;
+            float flow = 0.32 * sin(1.89 * v.y - t + s) + 0.126 * sin(3.7 * v.y + t + s);
+            float x = v.x - flow - 0.31 * sin(beat + 1.38 * v.x) + 1.68 * s;
+            float band = floor(x / 2.37 + 0.5);
+            float seed = grit(vec2(band, z));
+            float y = v.y - 1.85 * (seed - 0.5) - 0.48 * sin(2.0 * t - 1.2 * band + z);
+            float head = 0.25 * cos(beat + seed);
+            float fan = smoothstep(-0.37, 0.42, head - y);
+            float flex = 0.51 + 0.39 * sin(beat - y * 2.0 + seed * TAU);
+            float width = 0.092 + 0.48 * fan + 0.125 * flex;
+            float u = (x - band * 2.37) / width;
+            float curl = 1.82 * y + 0.68 * sin(3.1 * u - beat);
+            float thread = u * (7.9 + 3.7 * seed) + 0.51 * sin(curl + beat) + 0.23 * sin(4.17 * curl + u);
+            float lengthwise = head - y + 0.095 * cos(4.1 * u + s);
+            float wave = ridge(cos(10.1 * lengthwise - 3.0 * t + s + 2.8 * u));
+            // Fade unresolved threads to the area under a single period.
+            float cycles = footprint * abs(z - rayEye.z) * (7.9 + 3.7 * seed) / width;
+            float line = mix(bell(cell(thread) * 12.0), 0.2343, smoothstep(0.08, 0.63, cycles));
+            float net = mix(bell(cell(0.46 * thread + 1.62 * curl) * 7.1), 0.3652, smoothstep(0.12, 1.22, cycles));
+            float endFade = smoothstep(-0.27, 0.0, lengthwise) * (1.0 - smoothstep(0.41, 1.91, lengthwise));
+            float envelope = endFade * (1.0 - smoothstep(0.3, 1.0, abs(u)));
+            float points = ridge(cos(48.7 * lengthwise + 2.4 * thread + 2.0 * t));
+            float density = envelope * (0.091 + 0.54 * line + 0.28 * net);
+            vec3 fiber = pigment(0.014 + 0.19 * seed + 0.13 * wave) * (0.67 + 1.33 * flex);
+            fiber += sunlight * (0.23 + 2.36 * wave * line + 2.18 * points * net);
+            col += transmit * density * fiber * (1.31 + glow) * bell(0.24 * distanceAlong);
+            transmit *= 1.0 - density * 0.71;
         }
     }
-    for (int j = 0; j < 2; j++) {
-        float layer = float(j);
-        float z = 2.56+1.66*layer;
-        float drift = 0.19*sin(t+1.41*layer);
-        float stepX = 1.06-0.27*layer;
-        float across = p.x * z / 2.83 - drift;
-        if (rigChanged()) {
-            if (abs(rd.z) < 0.08 || (z - rayEye.z) * rd.z <= 0.0) { continue; }
-            across = rayEye.x + rd.x * (z - rayEye.z) / rd.z - drift;
-        }
-        float nearestId = floor(across / stepX + 0.5);
-        float span = 0.65 + 0.81 * abs(rd.x / rd.z);
-        int neighbours = int(floor(span / stepX + 0.5));
-        for (int neighbour = -neighbours; neighbour <= neighbours; neighbour++) {
-            float id = nearestId + float(neighbour);
-            if (abs(across - id * stepX) > span) { continue; }
-            float beat = 4.0*t+id*2.14+1.6*layer+1.11*sin(t-1.57*id);
-            float kick = pulse(beat);
-            float spin = 0.65*id+0.58*sin(t+layer-1.27*id)+0.31*sin(beat);
-            vec3 pos = vec3(id*stepX+drift,0.16+0.39*sin(2.0*t+id-0.91*layer+0.41*sin(t-id))+0.118*kick,z+0.137*cos(spin));
-            if (rigChanged()) { pos -= rayEye; }
-            vec3 rayGap = cross(pos, rd);
-            if (dot(rayGap, rayGap) > 0.95) { continue; }
-            vec3 axis = normalize(vec3(0.29*cos(spin),1.0,0.423*sin(spin*2.0)));
-            vec3 finAxis = normalize(cross(axis,vec3(sin(spin)*0.67,0.0,1.0)));
-            vec3 muzzle = cross(axis,finAxis);
-            float tint = 0.094+0.092*cos(id);
-            vec3 radii = vec3(0.303+0.062*kick,0.177-0.039*kick+0.036*0.18,0.161);
-            vec4 mantle = ovalHit(rd,pos,axis,finAxis,radii);
-            float fog = 1.0-0.63*layer;
-            if (mantle.w<nearest) {
-                nearest = mantle.w;
-                vec3 n = ovalNormal(mantle.xyz,axis,finAxis,radii);
-                float meridian = atan(mantle.y,mantle.z+0.00001);
-                float patches = relief(mantle.xy*7.8+vec2(1.71*mantle.z));
-                float fleck = smoothstep(0.63,0.81,patches);
-                float line = ridge(cos(11.0*meridian+1.63*sin(mantle.x*4.0-beat)));
-                vec3 skin = pigment(tint)*(0.23+0.63*line+0.33*patches);
-                skin += pigment(-0.071)*(0.36+0.79*fleck)*pulse(19.0*mantle.x-beat);
-                // A chevron of photophores sits under the translucent mantle.
-                float lateral = abs(mantle.y)-0.43;
-                float fold = mantle.x+0.51-0.28*lateral-0.28*lateral*lateral;
-                float socket = abs(fold)+0.31*abs(lateral);
-                float inset = (1.0-smoothstep(0.053,0.139,socket))*smoothstep(0.18,0.41,mantle.z);
-                vec3 slope = axis-finAxis*sign(mantle.y)*(0.28+0.56*lateral);
-                vec3 facet = normalize(n-0.56*slope*inset*clamp(fold*22.0,-1.0,1.0));
-                float strand = bell(48.0*(fold-0.013))*bell(5.1*lateral);
-                float twinkle = pulse(9.0*meridian-beat);
-                float pearls = bell(4.8*sin(28.0*lateral))*bell(33.0*(fold+0.053));
-                vec3 gleam = (sunlight+vec3(0.21))*(strand+0.49*pearls)*(0.56+0.71*twinkle+0.27*0.16);
-                vec3 coat = glazeSurface(skin,facet,rd,key,patches)+sunlight*fleck*(0.73+0.16);
-                col = fog*(coat*(1.0-0.83*inset)+gleam*inset);
-            }
-            for (int k = 0; k < 2; k++) {
-                float side = float(k)*2.0-1.0;
-                vec3 sail = normalize(axis+side*(0.34+0.34*kick)*finAxis);
-                vec3 edge = cross(muzzle,sail);
-                vec3 gill = pos+side*0.162*finAxis+0.124*axis;
-                vec3 size = vec3(0.183,0.054+0.036*0.18,0.044);
-                vec4 wing = ovalHit(rd,gill,sail,edge,size);
-                if (wing.w<nearest) {
-                    nearest = wing.w;
-                    vec3 n = ovalNormal(wing.xyz,sail,edge,size);
-                    float ribs = ridge(cos(23.0*wing.x-beat));
-                    col = glazeSurface(pigment(0.216)*(0.21+ribs),n,rd,key,ribs)*fog;
-                }
-            }
-            // Only rays near the trailing cone need the articulated arms.
-            vec3 hub = pos - axis * 0.48;
-            vec3 delta = cross(hub, rd);
-            if (dot(delta, delta) < 0.48) {
-                for (int k = 0; k < 6; k++) {
-                    float strand = TAU*float(k)/6.0+spin;
-                    vec3 radial = finAxis*cos(strand)+muzzle*sin(strand);
-                    vec3 end = pos-0.186*axis+0.084*radial;
-                    // Bound the swept strand around the projected axis.
-                    vec3 perpendicular = cross(rd, axis);
-                    float gap = dot(perpendicular, end);
-                    if (gap * gap > 0.069 * dot(perpendicular, perpendicular)) { continue; }
-                    for (int m = 0; m < 5; m++) {
-                        float f = float(m+1)*0.2;
-                        vec3 start = end;
-                        end = pos-axis*(0.18+0.615*f)+radial*(0.092+0.079*f*sin(4.1*f-beat+strand));
-                        end += finAxis*(0.097+0.055*0.24)*f*sin(4.93*f-beat+0.81*sin(strand)+1.31*layer);
-                        vec4 arm = spineHit(rd,start,end,0.021-0.012*f);
-                        if (arm.w<nearest) {
-                            nearest = arm.w;
-                            float distanceAlong = dot(rd * arm.w - start, end - start) / dot(end - start, end - start);
-                            float lengthwise = f - 0.2 * (1.0 - clamp(distanceAlong, 0.0, 1.0));
-                            float glint = ridge(cos(lengthwise * 5.3 - beat + strand));
-                            vec3 armSkin = pigment(tint + 0.036 * float(k)) * (0.33 + 0.33 * glint);
-                            col = fog * (glazeSurface(armSkin, arm.xyz, rd, key, glint) + sunlight * glint * (0.38 + 0.16));
-                            col *= smoothstep(-0.037, 0.31, lengthwise);
-                        }
-                    }
-                }
-            }
-        }
-    }
+
+    col += waterLight * transmit;
+
     // Carry linear light and coverage separately until the final resolve.
     col *= 0.86 + 0.26 * glow;
     fragColor = vec4(clamp(col, vec3(0.0), vec3(128.0)), 1.0);

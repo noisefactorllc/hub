@@ -155,25 +155,31 @@ fn climate(p: vec3f, wind: vec3f) -> f32 {
     var z: f32 =p.z;
     var a: f32 =wind.x;
     var b: f32 =wind.z;
-    return max(min(filament(p,0.81,-0.078,3.242,0.178),z-1.648),min(wall(p,0.177,2.726,0.781,0.181),0.177-abs(sin(3.28*x+0.884*y+0.741*a+0.674*sin(2.94*y+2.45*x+0.77*b)))*0.544));
+    // Falling streaks shear and evaporate as they leave the cloud deck.
+    var drop: f32 = clamp(0.73-y,0.0,2.27);
+    var strand: f32 = sin(3.28*x+0.641*a+0.674*sin(1.47*y+2.45*x+0.77*b));
+    var taper: f32 = 0.207-0.127*drop-abs(strand)*0.413;
+    var deck: f32 = min(filament(p,0.81,-0.078,3.242,0.154),z-1.648);
+    return max(deck,min(wall(p,0.177,2.726,0.781,0.241),taper));
 }
 fn vapor(p: vec3f, pulsePhase: f32, coarse: bool) -> f32 {
     var gust: f32 = sin(pulsePhase - 1.884 * p.x - 1.334 * p.z);
     var streak: f32 = sin(pulsePhase + 5.3 * p.y + 1.87 * p.x - 1.3 * p.z);
     var drift: f32 = 1.0 - smoothstep(-0.7, 0.86, p.y);
     var wind: vec3f = motion * vec3f((0.22 + 0.17 * drift) * gust, 0.29 * streak, 0.19 * gust - 0.15 * streak);
-    var q: vec3f = p + vec3f(0.33 * wind.x * drift, 0.19 * wind.y, 0.12 * wind.z);
+    var shear: f32 = drift*(0.193+0.39*drift+0.62*wind.x)+0.083*sin(3.1*p.z+2.79*p.x+2.21*p.y);
+    var q: vec3f = p + vec3f(shear,0.15*wind.y,0.22*wind.z-0.13*shear);
     var d: f32 =climate(q,wind)+0.585*(form-0.5);
     if (d < -0.57) {return 0.0;}
 
-    var coarsePos: vec3f =cloudTurn(q*vec3f(0.80042,8.66798,3.20189)+wind)+vec3f(0.00000,6.00000,1.30000);
+    var coarsePos: vec3f =cloudTurn(q*mix(vec3f(1.743,4.17,2.96),vec3f(4.382,1.081,2.96),drift)+wind)+vec3f(0.00000,6.00000,1.30000);
     var mid: vec3f =cloudTurn(coarsePos*2.23+wind*1.76);
     var b: f32 =d+0.66000*(0.764*cloudNoise(coarsePos)+0.372*cloudNoise(mid)-0.590);
     if (coarse) {return smoothstep(-0.15,0.36,b);}
     if (b<-0.21) {return 0.0;}
     var small: vec3f =cloudTurn(2.21*mid-wind*2.3);
     var travelPhase: f32 = 4.0 * (pulsePhase / TAU);
-    var current: vec3f = vec3f(16.3 * q.x - 2.35 * q.y + wind.z, 6.7 * q.z, 3.6 * q.y + travelPhase);
+    var current: vec3f = vec3f(16.3 * q.x - 2.35 * q.y + wind.z, 6.7 * q.z, 1.73 * q.y + travelPhase);
     var billow: f32 = mix(cloudNoise(small), cloudNoiseZ(current, 3u), motion);
     b+=0.66000*(0.21*(billow-0.46)+(0.04+detail*0.073)*(cloudNoise(2.13*cloudTurn(small)+wind*6.12)-0.53));
     if(detail>0.43){b+=0.058*(cloudNoise(4.37*small-wind*3.3)-0.5);}
@@ -207,10 +213,14 @@ fn scene(p: vec2f, t: f32) -> vec4f {
     var stream: f32 =smoothstep(0.51,0.921,0.76*highLayer+0.24*highRipple);
     sky=mix(sky,sunColor*0.62+0.61*sky,0.49*stream);
 
-    var rain: f32 =cloudNoiseZ(vec3f(ray.x*112.0+ray.y*8.4, 2.57+wind.y, ray.y*3.1+4.0*(pulsePhase/TAU)), 3u);
-var shaft: f32 =cloudNoise(vec3f(ray.x*12.0+ray.y*1.43,0.194*ray.y+wind.x,wind.z*0.52));
-sky*=0.58+0.16*rain+0.35*shaft;
-sky+=sunColor*(0.14*rain*shaft);
+    // Trace the rain back to the upwind cloud. Let breaks stay clear.
+    var ceiling: f32 = vapor(eye+3.17*ray+vec3f(0.23*wind.x,0.69,0.0),pulsePhase,true);
+    var leeX: f32 = ray.x+0.062*ray.y+0.016*highLayer+0.011*highRipple;
+    var rain: f32 = cloudNoiseZ(vec3f(leeX*137.0,2.57+wind.y+2.68*ray.y,ray.y*6.3+4.0*(pulsePhase/TAU)),3u);
+    var shaft: f32 = cloudNoise(vec3f(leeX*12.0,1.26*ray.y+wind.x,wind.z*0.52));
+    var veil: f32 = (0.17+0.83*ceiling)*rain;
+    sky *= 0.763+0.114*veil+0.218*shaft;
+    sky += sunColor*(0.082*veil*shaft);
     var trans: f32 =1.0;
     var depth: f32 =0.0;
     var scatter: vec3f =vec3f(0.0);

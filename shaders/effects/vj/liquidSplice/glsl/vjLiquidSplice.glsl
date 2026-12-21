@@ -61,13 +61,22 @@ void main() {
     vec3 col = vec3(0.0);
 
     // Mirror at the source edges before shading in straight color.
-    float seam = p.x - 0.79 * sin(2.9 * p.y + 2.0 * t + 0.81 * cos(t - 4.37 * p.y)) - 0.27 * cos(t) - 0.17 * cos(7.0 * p.y - 3.0 * t);
-    float amount = smoothstep(-0.05, 0.05, seam);
-    vec2 q = mix(p, vec2(-p.x, p.y) * (1.15 + 0.26 * cos(2.0 * t) + 0.41 * 0.18), amount);
-    q += (0.29 + 0.24 * 0.28) * vec2(cos(7.0 * seam + t), sin(2.0 * t - 6.23 * p.y)) * bell(6.0 * seam);
-    float curl = sin(18.0 * p.y + 4.0 * t + 2.1 * sin(7.0 * p.y - t));
-    float veil = abs(seam) - 0.135 - 0.059 * curl;
-    q += vec2(curl, 0.71 * cos(t + 12.0 * p.y)) * bell(21.0 * veil) * (0.071 + 0.064 * 0.24);
+    vec2 sheet = p;
+    float warp = 0.46;
+    for (int i = 0; i < 4; i++) {
+        float k = float(i);
+        float lag = t - 0.51 * sheet.y + k;
+        sheet.x += warp * sin(2.41 * sheet.y + 2.0 * lag + 0.49 * cos(3.31 * sheet.x - t));
+        sheet.y += warp * cos(2.73 * sheet.x - t - k * 1.74);
+        sheet = vec2(1.39 * sheet.x + 0.62 * sheet.y, 1.39 * sheet.y - 0.62 * sheet.x);
+        warp *= 0.631;
+    }
+    float seam = 0.32 * sin(sheet.x + 0.42 * cos(sheet.y)) + 0.112 * p.x;
+    float amount = smoothstep(-0.24, 0.24, seam);
+    float curl = sin(3.2 * sheet.y + 2.0 * t + 2.1 * sin(1.4 * sheet.x - t));
+    float veil = abs(seam) - 0.134 - 0.047 * curl;
+    vec2 q = p + 0.072 * sheet + 0.16 * vec2(sin(4.0 * seam - t), cos(1.09 * sheet.y + t));
+    q += vec2(curl, 0.71 * cos(t + 1.82 * sheet.y)) * bell(21.0 * veil) * 0.041;
     vec2 ratio = vec2(resolution.y / resolution.x, 1.0);
     vec2 sourceUV = vec2(0.5) + q * ratio * 0.5;
     vec2 uv = vec2(1.0) - abs(fract(sourceUV * 0.5) * 2.0 - vec2(1.0));
@@ -80,9 +89,9 @@ void main() {
     col = base * (1.08 + 0.36 * luma);
     col += pigment(tint) * ink * (0.11 + 0.43 * 0.16);
     col *= mix(vec3(1.24, 0.82, 0.66), vec3(0.57, 1.09, 1.27), amount);
-    float hair = abs(seam) - 0.193 - 0.127 * sin(12.0 * q.y - t);
+    float hair = abs(seam) - 0.193 - 0.047 * sin(3.0 * q.y - t);
     col += neon(hair, 0.006, 0.19) * (0.33 + 0.54 * 0.16);
-    col += enamel(boundary, 0.036, 0.016 + 0.463 * amount, t + 4.0 * p.y);
+    col += 0.41 * enamel(boundary, 0.014, 0.016 + 0.463 * amount, t + 4.0 * p.y);
 
     float bead = ridge(cos(11.0 * p.y - 7.0 * t + sin(5.0 * p.y + t)));
     col += pigment(0.44) * (0.32 + 1.83 * bead) * bell(25.0 * hair);

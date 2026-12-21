@@ -81,91 +81,33 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         col += neon(bank, 0.005 + 0.003 * 0.16f, 0.149) * (0.22 + 0.47 * flare + 0.38 * fleck);
     }
 
-    // Unproject each membrane onto its own banked spar. The rear pair lags the forewings.
-    var center: vec2f = vec2f(0.17 + 0.12 * cos(t),0.061 + 0.089 * sin(2.0 * t));
-    var local: vec2f = (p - center) * (0.94 + 0.19 * sin(t - 0.48));
-    var roll: f32 = 0.391 * cos(2.0 * t) + 0.21 * 0.24f;
-    var bug: vec2f = local * cos(roll) + vec2f(-local.y, local.x) * sin(roll);
-    var bank: f32 = 0.38 * cos(t + 0.1);
-    var pitch: f32 = 0.47 * sin(t - 0.66);
-    var wingSide: f32 = sign(bug.x);
-    var shaft: f32 = abs(bug.x);
-    var light: vec3f = normalize(vec3f(-0.63 + 0.43 * sin(t),0.62,0.68));
-    col *= 1.0 - 0.78 * bell(6.4 * length(vec2f(bug.x - 0.045,0.38 * bug.y + 0.06)));
-    for (var wing: i32 = 0; wing < 2; wing++) {
-        var pairIndex: f32 = f32(wing);
-        var beat: f32 = 4.0 * t - 0.83 * pairIndex;
-        var hinge: f32 = bank * wingSide + 0.26 + (0.49 + 0.13 * 0.18f) * sin(beat);
-        var along: f32 = shaft / max(0.23,cos(hinge) + 0.38 * shaft * sin(hinge));
-        var elevation: f32 = along * sin(hinge);
-        var sag: f32 = 0.053 * along * along * sin(beat + 2.0 * along);
-        var localY: f32 = (bug.y * (1.0 - 0.38 * elevation) + sin(pitch) * (elevation + sag)) / cos(pitch);
-        var span: f32 = 0.337 + 0.052 * pairIndex;
-        var slope: f32 = mix(-0.18,0.26,pairIndex) + 0.073 * sin(beat + 1.94);
-        var chord: f32 = localY - slope * along + 0.077 - 0.139 * pairIndex;
-        var wingUV: vec2f = vec2f((along - span) / span,chord / 0.117);
-        var outline: f32 = length(wingUV) - 1.0;
-        var arch: f32 = sqrt(max(0.0,1.0 - dot(wingUV,wingUV)));
-        var tissue: f32 = chord + 0.023 * arch;
-        var veinU: f32 = cell(10.2 * along - 3.8 * tissue + 0.43 * sin(7.8 * along));
-        var veinV: f32 = cell(19.0 * tissue - 0.47 * abs(veinU) + 0.17 * sin(14.1 * along));
-        var lattice: f32 = bell(21.0 * veinU) + 0.52 * bell(19.0 * veinV);
-        var corrugation: f32 = 0.09 * sin(veinU * TAU);
-        var normal: vec3f = normalize(vec3f(wingSide * (-sin(hinge) + 0.14 * wingUV.x + corrugation),-sin(pitch) + 0.42 * wingUV.y,cos(hinge) * cos(pitch)));
-        var shine: f32 = ridge(clamp(dot(normal, light),0.0,1.0));
-        var membrane: f32 = 1.0 - smoothstep(-0.034,0.038,outline);
-        var film: f32 = pulse(24.0 * tissue + 9.3 * elevation - 3.9 * normal.z - beat);
-        var lead: f32 = bell(14.0 * (outline + 0.114));
-        var resin: vec3f = pigment(0.079 + 0.16 * film) * (0.12 + 0.19 * arch + 0.53 * film + 0.38 * lead);
-        resin += (pigment(0.157) + vec3f(0.3)) * (1.84 + 0.16f) * shine * shine;
-        var shadow: f32 = bell(18.0 * (outline - 0.32 - elevation));
-        col *= 1.0 - 0.34 * shadow;
-        col = mix(col,(0.41 * col + resin) * (1.0 - 0.58 * lattice),membrane);
-        col += vec3f(0.82,0.57,0.33) * (0.19 + 0.75 * shine) * bell(21.0 * outline);
+    // Strain travels through translucent seams. Where they separate, a comb
+    // of angular cleavage planes catches the light from the molten bed.
+    var strain: f32 = 3.83 * eye.x - 2.0 * t + 1.12 * sin(2.04 * eye.x + t);
+    var opening: f32 = 0.37 + 0.63 * pulse(strain);
+    var plume: f32 = bell(3.75 * y) * (0.17 + opening);
+    col += pigment(0.102) * 0.29 * plume * bell(7.0 * fault);
+    for (var layer: i32 = 0; layer < 4; layer++) {
+        var depth: f32 = f32(layer) / 3.0;
+        var split: f32 = strain - 1.27 * depth;
+        var tip: f32 = y + (depth - 0.5) * (0.23 + 0.34 * opening) + 0.042 * sin(2.0 * split + y * 5.9);
+        var facetU: f32 = (eye.x + tip * (0.65 - 1.52 * depth)) * (6.8 + 4.0 * depth) + 0.36 * sin(split + 1.93 * y);
+        var flank: f32 = cell(facetU);
+        var seam: f32 = tip + 0.047 * abs(flank) + 0.053 * abs(cell(facetU * 0.47 + 0.15 * sin(split)));
+        var light: f32 = ridge(cos(split + 3.3 * seam));
+        var reach: f32 = (0.101 + 0.278 * opening) * (0.74 + 0.26 * sin(1.71 * facetU + 1.08 * tip));
+        var face: f32 = abs(seam) / reach + abs(1.28 * flank);
+        var lip: f32 = 1.0 - smoothstep(0.62, 1.1, face);
+        var relief: f32 = pulse(5.6 * flank + 1.84 * depth + split);
+        var glint: f32 = ridge(cos(4.9 * flank - 4.1 * seam - 1.37 * depth + split));
+        var stair: f32 = 8.3 * seam + 0.35 * abs(flank) + 0.27 * sin(1.07 * facetU);
+        var striae: f32 = bell(18.0 * cell(stair)) * (1.0 - smoothstep(0.29, 0.72, fwidth(stair)));
+        var mineral: vec3f = mix(pigment(0.622), pigment(0.099), relief) * (0.09 + 0.61 * relief);
+        mineral += vec3f(1.0, 0.69, 0.33) * (0.11 + glint) * (0.41 + striae + light);
+        col = mix(col, mineral + col * 0.34, lip * (0.33 + 0.53 * depth));
+        col += neon(seam, 0.004 + 0.002 * depth, 0.113 + 0.051 * depth) * (0.18 + 0.92 * light);
+        col += vec3f(0.98, 0.84, 0.59) * lip * glint * bell(15.0 * flank);
     }
-    // The abdomen flexes from the thorax. The eye facets take the same light as the wings.
-    var v: f32 = bug.y / cos(pitch);
-    var u: f32 = bug.x + 0.23 * v * v * sin(3.0 * t - 6.0 * v + 0.71 * sin(t + 4.1 * v));
-    var bestZ: f32 = -1.0;
-    var lacquer: vec3f = vec3f(0.0);
-    var body: f32 = 1.0;
-    for (var part: i32 = 0; part < 4; part++) {
-        var uv: vec2f = vec2f(u / 0.049,(v + 0.218) / 0.349);
-        var radius: f32 = 0.049;
-        var offset: f32 = 0.0;
-        if (part == 1) {
-            uv = vec2f(u,v - 0.04) / vec2f(0.089,0.126);
-            radius = 0.092;
-        }
-        if (part == 2) {
-            uv = vec2f(u,v - 0.181) / 0.073;
-            radius = 0.073;
-        }
-        if (part == 3) {
-            uv = vec2f(abs(u) - 0.051,v - 0.209) / 0.043;
-            radius = 0.043;
-            offset = 0.046;
-        }
-        var r2: f32 = dot(uv,uv);
-        var z: f32 = sqrt(max(0.0,1.0 - r2));
-        var depth: f32 = radius * z + offset;
-        body = min(body,(sqrt(r2) - 1.0) * radius);
-        if (r2 < 1.28 && depth > bestZ) {
-            bestZ = depth;
-            var n: vec3f = vec3f(uv,z);
-            var reflectance: f32 = ridge(dot(n,light));
-            var band: f32 = bell(12.0 * cell(19.0 * (v + depth * sin(pitch)) + 0.38 * z));
-            lacquer = pigment(0.049) * (0.027 + 0.21 * z + 0.28 * band);
-            if (part == 3) {
-            lacquer = pigment(0.169) * (0.21 + z * 0.62 + 0.16 * cos(19.0 * uv.x) * cos(23.0 * uv.y));
-        }
-            lacquer += vec3f(1.61,1.08,0.59) * reflectance * reflectance;
-        }
-    }
-    col = mix(lacquer,col,smoothstep(-0.006,0.002,body));
-    col += neon(body,0.003,0.142) * 0.19;
-    var filmLight: f32 = bell(21.0 * (bug.y + 0.57 * shaft * shaft + 0.16 * sin(2.0 * t)));
-    col += vec3f(0.54,0.31,0.131) * filmLight * bell(2.58 * length(bug));
 
     // Flecks in the foreground drift at a different speed from the surface.
     for (var j: i32 = 0; j < 3; j++) {

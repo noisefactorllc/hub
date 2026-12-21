@@ -77,17 +77,6 @@ fn travelAmount() -> f32 {
     return motion;
 }
 
-fn inlayEye(base: vec3f, pos: vec2f, size: f32, shell: vec3f, w: f32) -> vec3f {
-    var r: f32 = length(pos);
-    var ink: vec3f = vec3f(0.042, 0.053, 0.071);
-    var iris: vec3f = mix(base, ink, aa(r - size * 1.14, w));
-    iris = mix(iris, shell, aa(r - size * 0.94, w));
-    iris = mix(iris, ink, aa(r - size * 0.55, w));
-    var shine: f32 = length(pos - size * vec2f(-0.19, 0.31));
-    var detail: vec3f = mix(iris, vec3f(1.0), aa(shine - 0.187 * size, w));
-    return mix(base, detail, smoothstep(0.0, w, size));
-}
-
 fn flockStage(column: f32, tide: f32) -> f32 {
     return clamp(0.5 + (column - tide) / 6.8, 0.0, 1.0);
 }
@@ -180,8 +169,10 @@ fn pattern(p: vec2f, t: f32) -> vec3f {
         col = mix(col, foil, engraving * aa(abs(gill) - 0.029, w));
         col = mix(col, ink, aa(abs(q.y + 0.087) - 0.013, w) * smoothstep(0.39, 0.47, q.x) * engraving);
     }
-    var eye: vec2f = vec2f(q.x - 0.257 - 0.04 * bird, 0.69 * (q.y - 0.114));
-    col = inlayEye(col, eye, 0.073 * engraving, foil, w);
+    var rake: f32 = q.x + 0.43 * q.y + 0.64 * q.y * q.y;
+    var vane: f32 = abs(cell(9.4 * rake - 0.24 * barbs)) / 9.4;
+    var filigree: f32 = smoothstep(0.11, 0.31, q.x) * smoothstep(0.014, 0.043, edge) * engraving;
+    col = mix(col, foil, filigree * aa(vane - 0.008, w) * (0.47 + 0.49 * barbs));
     col *= 1.0 - relief * 0.39 * bell(24.0 * edge) * cutout;
     col += trim * 0.31 * relief * bell(41.0 * (edge - 0.034)) * cutout;
     col = mix(col, trim, aa(vertical - 0.013, w) * cutout);

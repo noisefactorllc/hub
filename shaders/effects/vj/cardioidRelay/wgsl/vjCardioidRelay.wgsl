@@ -210,18 +210,19 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     river = district(river, town, t, 0.098, 26.0, 0.57);
     river = inlet(river, vista + vec2f(0.0, 0.31), t, 0.133, 0.43 * sin(3.0 * t));
     col = 0.55 * col + river;
-    // Resolve the projected tube once per pixel. Depth breaks ties at crossings.
-    var aura: f32 = 0.0;
-    var nearest: f32 = 1000.0;
-    var radial: f32 = 10.0;
-    var span: f32 = 1.0;
-    var z: f32 = 0.0;
-    var flow: f32 = 0.0;
-    var local: vec2f = vec2f(0.0);
-    var tangent: vec2f = vec2f(1.0, 0.0);
-    var strand: f32 = 0.0;
+    // Keep both emissive strands visible through the crossing.
+    var transmission: f32 = 1.0;
+    var radiance: vec3f = vec3f(0.0);
     for (var j: i32 = 0; j < 2; j++) {
-        var side: f32 = f32(j);
+        var aura: f32 = 0.0;
+        var nearest: f32 = 1000.0;
+        var radial: f32 = 10.0;
+        var span: f32 = 1.0;
+        var z: f32 = 0.0;
+        var flow: f32 = 0.0;
+        var local: vec2f = vec2f(0.0);
+        var tangent: vec2f = vec2f(1.0, 0.0);
+        var strand: f32 = f32(j);
         var prev: vec3f = textureLoad(pathTex, vec2i(0, j), 0).xyz;
         for (var i: i32 = 1; i <= 48; i++) {
             var u: f32 = f32(i) / 48.0;
@@ -229,7 +230,13 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
             var axis: vec2f = next.xy - prev.xy;
             // Skip spans outside the support of the widest halo.
             var gapToBox: vec2f = abs(p - 0.5 * (next.xy + prev.xy)) - 0.5 * abs(axis);
-            if (max(gapToBox.x, gapToBox.y) < 0.313) {
+            var support: f32 = 0.313;
+            if (rigChanged()) {
+                if (max(prev.z, next.z) >= 3.25) { prev = next; continue; }
+                var widest: f32 = 1.26 * (0.056 + 0.015 * 0.18f) * (1.0 + 0.31 * max(prev.z, next.z));
+                support = max(support, 2.53 * widest / rigFov());
+            }
+            if (max(gapToBox.x, gapToBox.y) < support) {
                 var along: f32 = clamp(dot(p - prev.xy, axis) / max(dot(axis, axis), 0.000001), 0.0, 1.0);
                 var samplePos: vec3f = mix(prev, next, along);
                 var offset: vec2f = p - samplePos.xy;
@@ -250,46 +257,39 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
                     flow = f;
                     local = offset / width;
                     tangent = axis;
-                    strand = side;
                 }
             }
             prev = next;
         }
+        var pixel: f32 = 2.0 / (resolution.y * zoom);
+        var aa: f32 = max(0.018, 0.68 * pixel / span);
+        var pulseLight: f32 = ridge(cos(TAU * flow * 2.0 - 6.0 * t + 0.5 * TAU * strand));
+        var tint: f32 = strand * 0.247 + 0.069 * sin(TAU * flow + 2.0 * t) - 0.091;
+        var weight: f32 = 0.21 + 0.83 * smoothstep(-0.62, 0.46, z);
+        var bank: f32 = dot(local, vec2f(-tangent.y, tangent.x)) / max(length(tangent), 0.0001);
+        var arcPhase: f32 = TAU * flow;
+        // A pressure front pulls a spray of fine echoes from each beat.
+        var compression: f32 = 3.0 * arcPhase - 4.0 * t + 2.31 * z + 0.88 * sin(2.0 * t - 5.0 * p.y);
+        var wake: f32 = sin(9.0 * arcPhase + 1.61 * cos(3.0 * compression + t));
+        var sweep: f32 = bank * (0.94 + 0.31 * cos(compression)) - 0.67 * sin(compression) + 0.46 * wake;
+        var fibres: f32 = sin(7.2 * sweep + 2.1 * sin(3.7 * sweep + compression - t));
+        var accent: f32 = bell((sweep + 0.38 * sin(5.0 * arcPhase - 4.0 * t)) / (aa + 0.056));
+        var energy: f32 = 0.06 + 0.62 * beat + 1.12 * pulseLight + 0.52 * ridge(wake);
+        var prism: f32 = 0.091 * sweep + 0.19 * beat;
+        var veil: f32 = (1.0 - smoothstep(1.13, 2.46, radial)) * bell(0.94 * sweep);
+        var threads: f32 = bell(fibres / (0.19 + 2.64 * aa)) / (1.0 + 6.4 * aa);
+        var foldLight: f32 = (0.32 + 0.68 * veil) * accent / (1.0 + 3.1 * aa);
+        var emission: vec3f = pigment(tint + prism) * veil * (0.17 + 1.81 * threads);
+        emission += (pigment(tint + 0.093 - 0.42 * prism) + vec3f(0.57)) * (1.73 * foldLight);
+        emission += vec3f(0.81 * threads * veil * pulseLight);
+        var fade: f32 = 1.0 - smoothstep(1.39, 2.53, radial);
+        transmission *= 1.0 - 0.42 * veil * weight;
+        radiance += emission * (0.82 * weight) * (0.34 + energy) * fade;
+        // The halo integrates over arc length, so it remains continuous across joints.
+        radiance += pigment(0.14 + 0.086 * sin(3.0 * t + 3.0 * p.x)) * (0.13 + 0.69 * glow) * aura;
+        radiance += pigment(tint) * (0.12 + 0.29 * glow) * (0.07 + 0.43 * pulseLight) * (1.0 - smoothstep(0.93, 1.84, radial));
     }
-    var pixel: f32 = 2.0 / (resolution.y * zoom);
-    var aa: f32 = max(0.018, 0.68 * pixel / span);
-    var cover: f32 = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, radial);
-    var front: f32 = sqrt(max(0.0, 1.0 - radial * radial));
-    var key: f32 = max(0.0, 0.76 * front + dot(local, vec2f(-0.35 + 0.146 * sin(3.0 * t), 0.51)));
-    var specular: f32 = ridge(min(1.0, key));
-    var pulseLight: f32 = ridge(cos(TAU * flow * 2.0 - 6.0 * t + 0.5 * TAU * strand));
-    var tint: f32 = strand * 0.247 + 0.069 * sin(TAU * flow + 2.0 * t) - 0.091;
-    var weight: f32 = 0.21 + 0.83 * smoothstep(-0.62, 0.46, z);
-    var grain: f32 = bell(6.0 * (radial - 0.46));
-    var edge: f32 = bell((radial - 0.9) / max(aa, 0.086));
-    var tube: vec3f = pigment(tint) * (0.31 + 0.73 * front + 1.07 * specular);
-    tube += pigment(tint + 0.151) * (0.47 + 1.4 * 0.16f) * pulseLight;
-    tube += vec3f(1.38 * specular * specular + 0.74 * pulseLight * front);
-    tube += pigment(tint + 0.11) * (0.36 + beat) * grain;
-    tube += vec3f(0.65 * pulseLight * grain + 0.42 * beat * front);
-    var bank: f32 = dot(local, vec2f(-tangent.y, tangent.x)) / max(length(tangent), 0.0001);
-    var polish: f32 = max(0.058, 0.74 * pixel / span);
-    var ribbon: f32 = bell((bank + 0.46 + 0.18 * sin(4.0 * t + 3.0 * z)) / polish);
-    var lip: f32 = bell((bank - 0.71) / (0.67 * polish));
-    tube *= 0.33 + 0.36 * front + 0.16 * specular;
-    tube += vec3f(1.45 * ribbon * (0.27 + 0.94 * specular) + 0.46 * lip);
-    tube += pigment(tint + 0.147) * (0.77 * lip + 0.37 * edge);
-    var stitch: f32 = sin(TAU * flow * 27.0 + 2.43 * abs(bank));
-    var weave: f32 = bell(stitch / (0.22 + polish));
-    tube += pigment(tint + 0.17) * weave * (0.16 + beat);
-    tube += vec3f(0.74 * beat * lip + 0.59 * pulseLight * ribbon);
-    tube *= 0.37 + 0.51 * grain + 0.18 * weave;
-    tube += pigment(0.23) * 1.47 * ribbon * beat;
-    col = mix(col, weight * tube, cover);
-    col += weight * pigment(tint + 0.061) * (0.35 + 0.68 * glow) * edge * (1.0 - smoothstep(1.0, 1.92, radial));
-    // The halo integrates over arc length, so it remains continuous across joints.
-    col += pigment(0.14 + 0.086 * sin(3.0 * t + 3.0 * p.x)) * (0.13 + 0.69 * glow) * aura;
-    col += pigment(tint) * (0.12 + 0.29 * glow) * (0.17 + 0.89 * pulseLight) * (1.0 - smoothstep(0.93, 1.84, radial));
+    col = col * transmission + radiance;
 
     // Defocus increases as the nearest motes sweep across the focal plane.
     var nearWindow: vec2f = windowUV;

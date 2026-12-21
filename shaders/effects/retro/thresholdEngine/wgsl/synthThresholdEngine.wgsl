@@ -234,7 +234,18 @@ fn rvSurface(q: vec3f, d: vec3f, normV: vec3f, code: f32, t: f32, dist: f32, qua
     if(code==3.0){albedo = 0.22*rock+vec3f(0.027);gloss=0.057;}
     if(code==4.0){albedo = vec3f(0.64,0.71,0.89);gloss=0.87;}
     if(code==5.0){albedo = vec3f(0.019,0.01,0.038);gloss=0.35;}
-    if(code==6.0){albedo = glow;emission = glow*(2.17+0.62*cos(t+q.y*2.3));}
+    if(code==6.0){
+        // Recessed light falls off across the underside of each metal piston.
+        var axisZ: f32 = q.z+2.0;
+        axisZ -= 2.21*clamp(floor(axisZ/2.21+0.5),-3.0,3.0);
+        var radius: f32 = length(vec2f(q.x,axisZ));
+        var face: f32 = max(-normV.y,0.0);
+        var rim: f32 = 1.0-smoothstep(0.023,0.094,abs(radius-0.908));
+        var heat: f32 = face*(0.051+0.568*rim+0.317*exp(-4.12*radius*radius));
+        albedo = mix(rock,glow,0.089+0.284*face);
+        gloss = 0.57-0.22*face;
+        emission = glow*heat*(2.17+0.62*cos(t+q.y*2.3));
+    }
     if(code==7.0){albedo = vec3f(0.81,0.042,0.012);gloss=0.28;}
     if(code==8.0){albedo = vec3f(0.025,0.115,0.47);gloss=0.58;}
     if(code==9.0){

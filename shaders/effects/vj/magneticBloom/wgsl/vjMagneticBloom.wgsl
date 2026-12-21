@@ -81,19 +81,27 @@ fn pigment(tint: f32) -> vec3f {
     return dye * dye + vec3f(0.016, 0.008, 0.028);
 }
 
-// Return the conservative step and the surface coordinate used by the moving inlay.
+// A standing wave buckles a thin annulus. Higher modes sharpen
+// the crests while the return surface folds back underneath.
 fn field(point: vec3f, t: f32) -> vec2f {
-    var q: vec3f = vec3f(rot(point.xy, 0.12 * sin(t) + 0.61 * 0.24f), point.z);
-    q = vec3f(q.x, rot(q.yz, 0.29 + 0.52 * sin(3.0 * t)));
-    var bud: f32 = 0.5 + 0.5 * cos(3.0 * t - 2.01 * q.x + 0.92 * sin(t + 1.76 * q.y));
-    var v: vec2f = fold(rot(q.xy, (0.25 + 0.51 * bud) * length(q.xy)), 8.0);
-    var lift: f32 = 0.28 * bud + 0.15 * sin(4.1 * v.x + 3.0 * t);
-    var a: vec3f = vec3f((v.x - 0.476 + 0.077 * bud) * (0.31 + 0.14 * bud), v.y, q.z - lift * v.x);
-    var petal: f32 = (length(a) - 0.137 - 0.022 * 0.18f) * 0.52;
-    var pearl: f32 = length(q - vec3f(0.0, 0.0, 0.146 + 0.088 * sin(4.0 * t))) - 0.189;
-    var d: f32 = min(pearl, petal);
-    var stripe: f32 = 1.27 * v.x + q.z + 0.4 * v.y;
-    return vec2f(d, stripe);
+    var q: vec3f = vec3f(point.x, rot(point.yz, 0.54 + 0.23 * sin(t - 1.4 * point.x)));
+    var a: f32 = angleOf(q.xy);
+    var radial: f32 = length(q.xy);
+    var surge: f32 = 3.0 * a - 2.0 * t + 0.61 * sin(4.0 * a + t);
+    var dist: f32 = radial - 0.61 - 0.104 * cos(surge);
+    var roll: f32 = 0.195 * sin(surge) + 0.071 * sin(7.0 * a + t);
+    var section: vec2f = rot(vec2f(dist, q.z - roll), 0.79 * sin(2.0 * a + t) + 0.38 * cos(surge));
+    var flux: f32 = 19.0 * a + 5.6 * section.x - t + 0.78 * sin(surge);
+    var fan: f32 = ridge(cos(flux));
+    var rise: f32 = (0.071 + 0.161 * ridge(cos(surge + t))) * fan;
+    var x: f32 = section.x - rise;
+    var wall: f32 = 0.031 + 0.041 * bell(13.0 * x);
+    var curl: f32 = 0.065 * sin(12.4 * x + 1.11 * cos(surge));
+    var sheet: f32 = max(abs(x) - 0.222 - 0.042 * cos(2.0 * flux), abs(section.y - curl) - wall);
+    var turn: f32 = max(abs(section.x + 0.061) - 0.15, abs(section.y + 0.138 + 0.89 * curl) - 0.024);
+    var bound: f32 = max(radial - 1.27, abs(q.z) - 0.72);
+    var stamp: f32 = (16.0 * x + 0.47 * sin(flux) + 2.0 * section.y) / TAU;
+    return vec2f(max(bound, 0.38 * min(sheet, turn)), stamp);
 }
 
 // Integer cell IDs keep the same lights in view when the camera reverses.
@@ -174,7 +182,7 @@ fn inlet(sky: vec3f, view: vec2f, t: f32, tint: f32, lamp: f32) -> vec3f {
     var surface: vec3f = pigment(tint - 0.16) * (0.045 + 0.126 * caustic + 0.17 * bounce);
     surface += pigment(tint) * (0.09 + 1.62 * lampPath + 0.87 * bounce) * (0.14 + foil + 1.14 * caustic);
     surface += vec3f(0.67 * lampPath * caustic);
-    return mix(sky, surface, smoothstep(0.0, 0.077, sea)) + pigment(tint) * 0.31 * bell(26.0 * view.y);
+    return mix(sky, 0.47 * surface, smoothstep(0.0, 0.164, sea)) + pigment(tint) * 0.079 * bell(26.0 * view.y);
 }
 
 @fragment
@@ -236,28 +244,30 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var pixel: f32 = max(0.0005, cone * travel);
     var radius: f32 = length(pos);
     var coverage: f32 = 1.0 - smoothstep(0.34, 1.55, gapPixels);
-    // Two overlapping whorls unfurl behind the moving corolla.
-    var wall: vec2f = p + 0.41 * drift;
+    // Light from the rippling field disperses into a dimmer outer wake.
+    var wall: vec2f = p;
+    if (rigChanged()) {
+        wall = rigLayerUV(p, lens, 5.0);
+        vista = wall + drift;
+    }
+    wall += 0.41 * drift;
     var r: f32 = length(wall);
     var a: f32 = angleOf(wall);
-    var frond: f32 = cos(8.0 * a - 3.0 * r - 3.0 * t);
-    var corona: f32 = r - 0.95 - 0.22 * frond - 0.12 * sin(4.0 * t);
-    var petal: f32 = 0.5 + 0.5 * cos(16.0 * a + 4.0 * r + 2.0 * t);
-    var edge: f32 = bell(23.0 * corona) + 0.63 * bell(38.0 * (corona - 0.089));
-    var light: f32 = 0.27 + 0.73 * petal;
-    col = pigment(-0.26 + 0.084 * frond) * (0.068 + 0.31 * light * bell(3.82 * corona));
-    col += pigment(0.21) * (0.43 + 0.31 * glow) * light * edge;
-    col += pigment(0.064) * 0.48 * light * bell(3.1 * (r - 0.39));
+    var frond: f32 = cos(3.0 * a - 2.0 * t + 0.61 * sin(4.0 * a + t));
+    var curl: f32 = sin(8.0 * a - 5.1 * r + t + 2.14 * frond);
+    var corona: f32 = r - 0.82 - 0.18 * frond - 0.081 * sin(17.0 * a + 6.1 * r + t + 1.41 * curl);
+    var edge: f32 = bell(3.1 * corona) * ridge(cos(43.0 * corona - 3.0 * t + 4.0 * a));
+    col = pigment(-0.091 + 0.049 * frond) * (0.046 + (0.103 + glow * 0.18) * edge);
     col += pigment(0.06) * (0.023 + 0.29 * glow) * bell(closest * 15.0) * smoothstep(0.0, 0.24, entry);
-    col = 0.79 * col + 0.69 * pollenCloud(normalize(vec3f(weatherUV, 1.69)), t, 0.384);
+    col = 0.79 * col + 0.31 * pollenCloud(normalize(vec3f(weatherUV, 1.69)), t, 0.384);
     col += pigment(0.25) * 0.67 * bell(2.93 * length(vista + vec2f(0.97, -0.39)));
-    col = inlet(col, vista + vec2f(0.0, 0.44), t, 0.57, -0.97);
-    // Reflect the corolla in the swell directly beneath its centre.
+    col = inlet(col, vista + vec2f(0.0, 0.44), t, 0.14, -0.97);
+    // Reflect the field in the swell directly beneath its centre.
     var below: f32 = -vista.y - 0.44;
     var reflected: vec2f = vec2f(vista.x - drift.x, below - 0.27 - 0.37 * drift.y);
     var chop: f32 = sin(47.0 * below + 3.2 * sin(8.0 * reflected.x + t) - 3.0 * t);
     var flicker: f32 = ridge(cos(64.0 * below + 2.6 * chop));
-    var caustic: f32 = bell(3.0 * reflected.x + 0.38 * chop) * bell(3.4 * reflected.y);
+    var caustic: f32 = bell(4.7 * reflected.x + 0.38 * chop) * bell(3.4 * reflected.y);
     col += pigment(0.137 + 0.084 * chop) * caustic * (0.19 + 0.94 * flicker) * smoothstep(0.02, 0.121, below);
     var haze: vec3f = col;
     if (coverage > 0.0) {
@@ -297,16 +307,10 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         var heart: f32 = 1.0 - smoothstep(0.27, 0.45, radius);
         col += pigment(0.276) * (0.23 + 1.42 * 0.16f) * (0.34 * pollen + 1.83 * heart);
         col += vec3f(0.61 * pollen * sheen + 0.79 * heart * diffuse);
-        // Fine side veins converge on a raised central rib.
-        var petalPos: vec3f = vec3f(rot(pos.xy, 0.12 * sin(t) + 0.61 * 0.24f), pos.z);
-        petalPos = vec3f(petalPos.x, rot(petalPos.yz, 0.29 + 0.52 * sin(3.0 * t)));
-        var leaf: vec2f = fold(rot(petalPos.xy, (0.25 + 0.255 * (1.0 + cos(3.0 * t - 2.01 * petalPos.x + 0.92 * sin(t + 1.76 * petalPos.y)))) * length(petalPos.xy)), 8.0);
-        var vein: f32 = cell(10.0 * leaf.x - 6.5 * leaf.y - 8.0 * leaf.y * leaf.y);
-        var silk: f32 = bell(vein / (0.047 + 12.0 * pixel));
-        var rib: f32 = bell(leaf.y / (0.007 + pixel));
-        var honey: f32 = ridge(cos(12.0 * leaf.x - 5.0 * t));
-        col += pigment(0.223) * (0.42 * silk + 0.63 * rib) * (1.0 - heart) * (0.67 + 2.11 * honey);
-        col += vec3f(0.37 * silk * honey + 1.09 * specular * heart);
+        var striation: f32 = 0.5 + 0.5 * cos(79.0 * hit.y + 3.0 * t);
+        var filament: f32 = ridge(cos(23.0 * angleOf(pos.xy) + 5.1 * hit.y + t));
+        col *= 0.53 + 0.32 * striation + 0.23 * filament;
+        col += pigment(0.228 + 0.11 * striation) * (1.1 + glow) * filament * (pollen + 0.21);
         col *= (0.21 + 0.91 * shade) * (0.32 + 0.92 * contact) * (0.8 + 0.62 * glow);
         col += pigment(0.231) * rim * ridge(cos(36.0 * pos.y + 9.0 * sin(7.0 * pos.x + t)));
         col = mix(haze, col * 0.72, coverage);

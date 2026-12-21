@@ -29,7 +29,6 @@ struct Uniforms {
     width: f32,
     swirl: f32,
     jitter: f32,
-    life: f32,
     sourceMix: f32,
     inertia: f32,
     coupling: f32,
@@ -69,14 +68,14 @@ fn textureColor(p: vec2f) -> vec4f {
 
 fn spawnSite(r: vec3f, t: f32) -> vec3f {
     var a: f32 =TAU*r.x;
-    var b: f32 =TAU*r.y;
     var h: f32 =r.y-0.5;
     var k: f32 =r.z-0.5;
-    var side: f32 =sign(k);
     var radius: f32 =0.014+0.09*u.width;
-    var y: f32 =0.042*(floor(11.0*r.y)-5.0)+0.009*sin(4.0*a+t);
-    var d: f32 =sqrt(0.0841-y*y)+0.36*k*radius;
-    return vec3f(d*cos(a),y,d*sin(a));
+    // A creased current shell, pinched at its returning fronts.
+    var lat: f32 = 1.71 * h + 0.16 * sin(3.0 * a - t + 4.0 * h);
+    var fold: f32 = sin(17.0 * lat - 4.0 * a + 2.0 * t);
+    var d: f32 = 0.298 + (0.087 + radius) * k + 0.048 * fold + 0.014 * cos(7.0 * a + 8.0 * lat);
+    return d * vec3f(cos(lat) * cos(a), sin(lat), cos(lat) * sin(a));
 }
 fn wind(p: vec3f, t: f32, key: f32) -> vec3f {
     var arm: f32 =max(length(p.xz),0.0001);
@@ -116,8 +115,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     if (xyz.w<0.5){return AgentOutputs(xyz,vel,rgba,vec4f(0.0));}
     var newborn: bool =xyz.w>1.5;
     var clear: bool =u.particleReset!=0;
-    // A negative age marks a temporary diffuse nm_override. Keep birth
-    // pigment independent nm_of the map, including while u.motion is frozen.
+    // Keep birth pigment through diffuse overrides. The sign of the fade marks an active map.
     var frozen: bool =!clear && !newborn && u.motion<=0.0 && abs(prev.w)>0.0;
     if(frozen && u.diffuseActive>0.5){
         return AgentOutputs(xyz,vel,textureColor(xyz.xy),vec4f(prev.rgb,-abs(prev.w)));
@@ -135,17 +133,16 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     var origin: vec3f =vec3f(0.5,0.5,0.0);
     var p: vec3f =xyz.xyz-origin;
     var oldV: vec3f =vel.xyz;
-    var relativeAge: f32 =abs(prev.w);
+    var fadeIn: f32 =abs(prev.w);
     var birth: vec3f =prev.rgb;
     var zScale: f32 =max(0.001,u.particleDepth);
-    if(newborn || clear || relativeAge<=0.0){
-        var startAge: f32 =unitHash(h+217u);
+    if(newborn || clear || fadeIn<=0.0){
         var nozzle: vec3f =spawnSite(r,t);
         nozzle.z*=u.particleDepth;
         if(u.particleAdvanced==0){p=mix(p,nozzle,u.sourceMix);}
         if(u.particleAdvanced==0){oldV=vec3f(0.0);}
-        relativeAge=0.002;
-        if(prev.w==0.0 || clear){relativeAge=0.075+0.79*startAge;}
+        fadeIn=0.05;
+        if(prev.w==0.0 || clear || u.motion<=0.0){fadeIn=1.0;}
         birth=rgba.rgb;
     }
     if(u.particleAdvanced!=0 && !frozen){p-=oldV/60.0;}
@@ -160,10 +157,10 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     v.z*=u.particleDepth;
     var stepVec: vec3f =dt*v;
     var moved: vec3f =p+stepVec;
-    relativeAge+=dt/(u.life*(1.0+0.64*key));
+    fadeIn=min(1.0,fadeIn+dt/(0.192*(1.0+0.64*key)));
     var box: f32 =max(abs(moved.x),max(abs(moved.y),abs(moved.z)/zScale));
     var alive: f32 =xyz.w;
-    if(relativeAge>=1.0 || box>0.498){alive=0.0;}
+    if(box>0.498){alive=0.0;}
     var speed: f32 =length(v);
     var energy: f32 =clamp(speed*1.6,0.0,1.0);
     var tintTime: f32 =t;
@@ -184,18 +181,21 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     var glancing: f32 =pow(max(0.0,1.0-cosine*cosine),5.0);
     var windowX: f32 =4.6*q.x+2.7*q.y+1.8*q.z+0.19*sin(t);
     var band: f32 =cos(1.45*windowX+0.8*sin(6.0*q.z+t));
-    var scatter: f32 =0.23+0.29*beam+0.14*energy+0.29*glancing+0.38*smoothstep(-0.69,0.77,band);
+    var lobe: f32 = smoothstep(-0.41, 0.92, band);
+    var focus: f32 = sin(18.0 * q.x + 13.0 * q.z - 2.0 * t + 1.21 * cos(12.7 * q.y + t));
+    var scatter: f32 = (0.072 + 0.095 * beam + 0.056 * energy + 0.137 * glancing)
+        * (0.24 + 0.73 * lobe + 0.37 * smoothstep(0.64, 1.0, focus));
 
     var color: vec3f =clamp(tone*scatter+u.glint*crystal*sqrt(max(tone,vec3f(0.0))),vec3f(0.0),vec3f(1.0));
     if (nmExtendedColor) { color = tone*scatter+u.glint*crystal*sqrt(max(tone,vec3f(0.0))); }
-    var opacity: f32 =(1.0-smoothstep(0.926,1.0,relativeAge))*(1.0-smoothstep(0.449,0.498,box));
-    opacity*=smoothstep(0.0,0.04,relativeAge)*clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
+    var opacity: f32 =1.0-smoothstep(0.449,0.498,box);
+    opacity*=smoothstep(0.0,1.0,fadeIn)*clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
     var pigment: vec4f =vec4f(color*opacity,opacity);
-    if(frozen){return AgentOutputs(xyz,vel,pigment,vec4f(birth,relativeAge));}
+    if(frozen){return AgentOutputs(xyz,vel,pigment,vec4f(birth,fadeIn));}
     if(u.diffuseActive>0.5){
         pigment=textureColor(moved.xy+origin.xy);
-        relativeAge=-relativeAge;
+        fadeIn=-fadeIn;
     }
-    return AgentOutputs(vec4f(moved+origin,alive),vec4f(stepVec*60.0,vel.w),pigment,vec4f(birth,relativeAge));
+    return AgentOutputs(vec4f(moved+origin,alive),vec4f(stepVec*60.0,vel.w),pigment,vec4f(birth,fadeIn));
 
 }

@@ -61,17 +61,6 @@ fn travelAmount() -> f32 {
     return motion;
 }
 
-fn inlayEye(base: vec3f, pos: vec2f, size: f32, shell: vec3f, w: f32) -> vec3f {
-    var r: f32 = length(pos);
-    var ink: vec3f = vec3f(0.042, 0.053, 0.071);
-    var iris: vec3f = mix(base, ink, aa(r - size * 1.14, w));
-    iris = mix(iris, shell, aa(r - size * 0.94, w));
-    iris = mix(iris, ink, aa(r - size * 0.55, w));
-    var shine: f32 = length(pos - size * vec2f(-0.19, 0.31));
-    var detail: vec3f = mix(iris, vec3f(1.0), aa(shine - 0.187 * size, w));
-    return mix(base, detail, smoothstep(0.0, w, size));
-}
-
 fn owlVertex(id: f32, t: f32) -> f32 {
     return 0.5 * id + 0.076 * travelAmount() * cos(PI * id / 3.0 - 2.0 * t);
 }
@@ -116,7 +105,7 @@ fn pattern(p: vec2f, t: f32) -> vec3f {
     var growth: f32 = smoothstep(0.029, 0.416, stage);
     var late: f32 = stage - 0.047 * inverted;
     var twin: f32 = smoothstep(0.263, 0.719, late);
-    var eye: f32 = smoothstep(0.457, 0.849, late);
+    var opening: f32 = smoothstep(0.457, 0.849, late);
     var plume: f32 = smoothstep(0.593, 0.904, late);
     var cycle: f32 = 2.0 * t - PI * (row + center) + 1.31 * cos(t - 1.82 * row + 0.83 * center);
     var lift: f32 = 0.027 * plume * travelAmount() * sin(cycle);
@@ -136,21 +125,19 @@ fn pattern(p: vec2f, t: f32) -> vec3f {
     col = mix(col, ink, aa(abs(wing) + 0.013 - 0.027 * plume, w));
     col = mix(col, ochre, aa(abs(wing - 0.071) + 0.017 - 0.031 * plume, w));
 
-    // A lozenge splits into paired lenses, then an iris grows inside each.
-    var lens: vec2f = q - vec2f(0.156 * twin, 0.159);
-    var corner: f32 = 0.864 * (abs(lens.x) + abs(lens.y));
-    var octagon: f32 = max(max(abs(lens.x), abs(lens.y)), 0.818 * corner);
-    var medallion: f32 = mix(mix(corner, octagon, twin), length(lens), eye);
-    var radius: f32 = (0.121 + shape * 0.047 + 0.027 * travelAmount() * sin(cycle) * (1.0 - eye)) * growth;
-    var fringe: f32 = 0.009 * plume * cos(16.0 * angleOf(lens));
-    col = mix(col, bone, aa(medallion - radius + fringe + 0.011 * (1.0 - growth), w));
-    col = mix(col, ink, aa(abs(medallion - radius * 0.749) - 0.021 * twin + 0.013 * (1.0 - twin), w));
-    var beak: f32 = max(q.x - 0.046 - q.y * 0.263, q.y - 0.064);
-    col = mix(col, ochre, aa(beak + 0.071 * (1.0 - twin), w));
-    var gaze: vec2f = lens - vec2f(0.028 * sign(local.x) * travelAmount() * sin(cycle), 0.018 * travelAmount() * cos(t));
-    col = inlayEye(col, gaze, 0.077 * eye, ochre, w);
-    var brow: f32 = abs(q.y - 0.257 + 0.024 * travelAmount() * cos(cycle) - q.x * 0.251) + q.x * 0.093 - 0.053 * plume;
-    col = mix(col, ink, aa(brow + 0.014 * (1.0 - plume), w));
+    // A lozenge opens into a fan of alternating engraved vanes.
+    var span: f32 = 0.116 + shape * 0.066 + 0.026 * travelAmount() * sin(cycle);
+    var arch: f32 = abs(q.y - 0.103 + 0.86 * q.x * q.x);
+    var facet: f32 = mix(0.87 * q.x + arch, max(0.51 * q.x + arch, q.x * 0.74), twin);
+    var quill: f32 = q.x * (3.7 + 8.1 * plume) + 2.13 * arch + 0.27 * sin(cycle + q.x * 5.1) * travelAmount();
+    var notch: f32 = abs(cell(quill));
+    var incision: f32 = facet - span * growth * (1.0 + 0.63 * twin) + 0.057 * opening * notch;
+    var band: f32 = aa(incision + 0.014, w) * growth;
+    var glint: f32 = bell(21.0 * (arch - 0.23 * q.x)) * (1.0 - notch);
+    var foil: vec3f = mix(ink, ochre, 0.22 + 0.62 * bell(7.1 * notch));
+    foil += bone * (0.43 * glint + 0.33 * bell(9.5 * cell(8.7 * facet)));
+    col = mix(col, foil, band);
+    col = mix(col, bone, aa(abs(incision) - 0.009, w) * growth);
     col += bone * relief * 0.247 * bell((edge - 0.034) * 67.1);
     col *= 1.0 - relief * 0.613 * bell(21.7 * edge);
     return mix(col, ink, aa(edge - 0.011, w));

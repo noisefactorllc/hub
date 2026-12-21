@@ -1,15 +1,32 @@
 {
     "format": "noisemaker-portable-effect",
     "version": 2,
-    "name": "Repousse Sun",
+    "name": "Chased Gold",
     "func": "repousseSun",
     "namespace": "materials",
-    "description": "A hammered sun rises above chased copper rays and a band of raised studs.",
+    "description": "Crossed ridges of raised gold carry minute chasing marks and burnished edges.",
     "starter": true,
     "tags": [
         "pattern"
     ],
     "globals": {
+        "outputMode": {
+            "type": "int",
+            "default": 0,
+            "uniform": "outputMode",
+            "choices": {
+                "albedo": 1,
+                "full": 0,
+                "height": 2,
+                "metallic": 5,
+                "normalMap": 4,
+                "roughness": 3
+            },
+            "ui": {
+                "label": "output mode",
+                "control": "dropdown"
+            }
+        },
         "zoom": {
             "type": "float",
             "min": 0.35,
@@ -45,7 +62,11 @@
             "ui": {
                 "label": "loop phase",
                 "control": "slider",
-                "category": "view"
+                "category": "view",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "eq": 0
+                }
             }
         },
         "motion": {
@@ -58,7 +79,11 @@
             "ui": {
                 "label": "motion",
                 "control": "slider",
-                "category": "motion"
+                "category": "motion",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "eq": 0
+                }
             }
         },
         "form": {
@@ -69,7 +94,7 @@
             "default": 0.5,
             "uniform": "form",
             "ui": {
-                "label": "relief height",
+                "label": "form",
                 "control": "slider"
             }
         },
@@ -81,9 +106,8 @@
             "default": 0.5,
             "uniform": "spread",
             "ui": {
-                "label": "field of view",
-                "control": "slider",
-                "category": "view"
+                "label": "spread",
+                "control": "slider"
             }
         },
         "detail": {
@@ -98,6 +122,26 @@
                 "control": "slider"
             }
         },
+        "roughness": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "default": 0.38,
+            "uniform": "roughness",
+            "ui": {
+                "label": "roughness",
+                "control": "slider",
+                "category": "lighting",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "in": [
+                        0,
+                        3
+                    ]
+                }
+            }
+        },
         "lighting": {
             "type": "float",
             "min": 0,
@@ -108,7 +152,11 @@
             "ui": {
                 "label": "lighting",
                 "control": "slider",
-                "category": "lighting"
+                "category": "lighting",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "eq": 0
+                }
             }
         },
         "focus": {
@@ -121,7 +169,11 @@
             "ui": {
                 "label": "focus plane",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "eq": 0
+                }
             }
         },
         "aperture": {
@@ -129,12 +181,16 @@
             "min": 0,
             "max": 1,
             "step": 0.001,
-            "default": 0.31,
+            "default": 0.1,
             "uniform": "aperture",
             "ui": {
                 "label": "aperture",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "eq": 0
+                }
             }
         },
         "tilt": {
@@ -147,7 +203,11 @@
             "ui": {
                 "label": "focus tilt",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "eq": 0
+                }
             }
         },
         "rack": {
@@ -160,7 +220,11 @@
             "ui": {
                 "label": "focus travel",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "eq": 0
+                }
             }
         },
         "hueRotation": {
@@ -172,11 +236,23 @@
             "ui": {
                 "label": "hue rotate",
                 "control": "slider",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "in": [
+                        0,
+                        1
+                    ]
+                }
             }
         }
     },
     "textures": {
+        "field": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+        },
         "exposure": {
             "width": "screen",
             "height": "screen",
@@ -184,9 +260,19 @@
         }
     },
     "passes": {
+        "field": {
+            "program": "field",
+            "inputs": {},
+            "outputs": {
+                "fragColor": "field"
+            },
+            "blend": false
+        },
         "scene": {
             "program": "synthRepousseSun",
-            "inputs": {},
+            "inputs": {
+                "fieldTex": "field"
+            },
             "outputs": {
                 "fragColor": "exposure"
             },

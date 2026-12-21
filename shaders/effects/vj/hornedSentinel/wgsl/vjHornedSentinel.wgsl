@@ -49,12 +49,6 @@ fn cell(x: f32) -> f32 {
     return fract(x + 0.5) - 0.5;
 }
 
-fn segment(v: vec2f, a: vec2f, b: vec2f) -> f32 {
-    var axis: vec2f = b - a;
-    var h: f32 = clamp(dot(v - a, axis) / max(0.000001, dot(axis, axis)), 0.0, 1.0);
-    return length(v - a - h * axis);
-}
-
 fn bell(x: f32) -> f32 {
     return 1.0 / (1.0 + x * x);
 }
@@ -72,24 +66,6 @@ fn ridge(x: f32) -> f32 {
 fn pigment(tint: f32) -> vec3f {
     var dye: vec3f = vec3f(0.5) + 0.5 * cos(TAU * (vec3f(hue + tint) + vec3f(0.0, 0.67, 0.33)));
     return dye * dye + vec3f(0.016, 0.008, 0.028);
-}
-
-// Pixel footprint controls the core. The wider optical halo stays in field units.
-fn neon(d: f32, width: f32, tint: f32) -> vec3f {
-    var span: f32 = max(width, 0.55 * fwidth(d));
-    var core: f32 = bell(d / span) * (width / span);
-    var halo: f32 = bell(d / (span + 4.0 * width)) * (width / span);
-    return pigment(tint) * (1.95 * core + 0.55 * glow * halo) + vec3f(0.55 * core * core);
-}
-
-// Signed profile of a rounded band with a moving reflection and two cut edges.
-fn enamel(d: f32, width: f32, tint: f32, light: f32) -> vec3f {
-    var v: f32 = d / width;
-    var aa: f32 = max(fwidth(v), 0.001);
-    var cover: f32 = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, abs(v));
-    var sheen: f32 = ridge(cos(3.6 * v + light)) + 0.22 * ridge(cos(11.0 * v - light));
-    var metal: vec3f = pigment(tint + 0.1 * v) * (0.14 + 0.96 * sheen);
-    return cover * (metal + vec3f(0.34 * sheen * sheen)) + 0.64 * neon(abs(d) - width, width * 0.065, tint + 0.14);
 }
 
 // Smooth lattice field. Integer corner products stay inside exact f32 range.
@@ -112,39 +88,30 @@ fn relief(p: vec2f) -> f32 {
     return 0.56 * grit(p) + 0.29 * grit(q) + 0.15 * grit(5.17 * p);
 }
 
+// A rift lifts a pair of striated basalt ridges. The strata share a
+// displacement field so the bright seams follow the rising rock.
+fn strata(pos: vec3f, t: f32) -> vec3f {
+    var thrust: f32 = sin(2.0 * t - 1.43 * pos.y + 2.37 * pos.x + 0.68 * pos.z);
+    var drift: f32 = 0.11 * pos.y + 0.059 * thrust;
+    var bend: f32 = 0.19 * sin(2.37 * pos.y + t) - 0.13 * pos.y;
+    var x: f32 = abs(pos.x + drift) - bend;
+    return vec3f(x, pos.y - 0.096 * thrust, pos.z + 0.147 * sin(x * 2.36 - t));
+}
+
 fn sculpture(pos: vec3f, t: f32) -> vec2f {
-    var q: vec3f = vec3f(abs(pos.x), pos.yz);
-    var beat: f32 = 0.37 * sin(3.0 * t) + 0.18f;
-    var v: vec3f = q - vec3f(0.0, 0.017, 0.0);
-    var shell: f32 = (length(v * vec3f(1.29, 1.46, 1.71)) - 1.0) * 0.573;
-    var cheek: f32 = max(v.x + 0.37 * v.z - 0.747, -v.y + 0.72 * v.x - 0.708);
-    shell = max(shell, cheek);
-    var orbit: vec2f = rot(vec2f(q.x - 0.311, q.y - 0.06), -0.37);
-    var socket: f32 = length(vec3f(orbit.x, orbit.y * 1.53, q.z - 0.578)) - 0.251;
-    shell = max(shell, -0.681 * socket);
-    var eye: f32 = length(vec3f(orbit.x, orbit.y * 1.29, q.z - 0.397)) - 0.143;
-    var brow: f32 = length(vec3f(orbit.x, (orbit.y - 0.17) * 3.7, (q.z - 0.438) * 1.89)) - 0.276;
-    shell = min(shell, brow * 0.269);
-    var crest: f32 = max(abs(q.y + 0.03) - 0.59, length(vec2f(q.x, q.z - 0.493 + 0.41 * q.y * q.y)) - 0.111);
-    shell = min(shell, 0.82 * crest);
-    var hinge: f32 = 0.178 * beat + 0.124 * sin(2.0 * t - 1.16 * q.y + 0.77 * sin(t - q.y));
-    var axis: vec2f = rot(q.xy - vec2f(0.58, 0.37), -hinge) - vec2f(0.217, 0.549);
-    var arc: f32 = length(axis) - 0.531;
-    var radius: f32 = max(0.025, 0.159 - 0.137 * (axis.x + 0.173));
-    var horn: f32 = length(vec2f(arc, q.z + 0.142 * axis.x)) - radius;
-    horn = max(horn, max(-axis.x - 0.361, axis.y - 0.122 - 0.083 * beat));
-    var plate: vec3f = q - vec3f(0.638, -1.037 + 0.051 * beat, -0.196);
-    var mantle: f32 = (length(plate * vec3f(1.023, 1.86, 1.53)) - 0.853) * 0.51;
-    // The inset neck continues behind the lower edge of the mask.
-    var joint: vec3f = q - vec3f(0.0, -0.71, -0.114);
-    var band: f32 = cos(39.0 * joint.y + 0.55 * beat);
-    var collar: f32 = length(joint.xz) - 0.391 + 0.102 * joint.y + 0.013 * band;
-    mantle = min(mantle, 0.83 * max(collar, abs(joint.y) - 0.321));
-    var distanceToSkin: f32 = min(shell, mantle);
-    var part: f32 = 2.0 * step(mantle, shell);
-    if (horn < distanceToSkin) { part = 1.0; distanceToSkin = horn; }
-    if (eye < distanceToSkin) { part = 3.0; distanceToSkin = eye; }
-    return vec2f(distanceToSkin, part);
+    var rock: vec3f = strata(pos, t);
+    var rise: f32 = 0.114 * sin(4.57 * rock.x + 2.0 * rock.z - t);
+    var flute: f32 = abs(cell(4.61 * rock.x + 0.61 * rock.z));
+    var cut: f32 = abs(cell(3.87 * rock.z - 1.39 * rock.x));
+    var slot: f32 = max(flute, cut);
+    var peak: f32 = 1.179 - 2.12 * abs(rock.x - 0.866) - 0.64 * abs(rock.z) + rise;
+    var top: f32 = rock.y - peak + 0.61 * slot;
+    var chamfer: f32 = 0.178 * flute + 0.074 * cut;
+    var front: f32 = abs(rock.z) - 0.47 + 0.168 * rock.y + chamfer;
+    var cleft: f32 = 0.22 + 0.15 * rock.y - rock.x + 0.21 * chamfer;
+    var outer: f32 = rock.x - 1.29 + 0.23 * rock.y + 0.24 * chamfer;
+    var cliff: f32 = max(max(0.68 * front, cleft), max(outer, 0.35 * top));
+    return vec2f(0.61 * cliff, slot);
 }
 
 @fragment
@@ -218,33 +185,22 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         var rim: f32 = 1.0 - clamp(dot(n, -ray), 0.0, 1.0);
         var shine: f32 = ridge(dot(mirror, lamp));
         var strip: f32 = bell(13.8 * (mirror.x + 0.31 * mirror.y + 0.19 * cos(t)));
-        var specular: f32 = (2.61 * shine * shine + 0.54 * strip) * (0.18 + 0.82 * occlusion);
+        var specular: f32 = (1.38 * shine * shine + 0.54 * strip) * (0.18 + 0.82 * occlusion);
         var diffuse: f32 = 0.11 + 1.17 * max(0.0, dot(n, lamp)) * occlusion;
-        var q: vec3f = vec3f(abs(hit.x), hit.yz);
-        var grain: f32 = relief(18.2 * (q.xy + 0.61 * q.zz));
-        var crestLine: f32 = bell(82.0 * (q.x - 0.074));
-        var mark: f32 = cell(7.31 * q.y - 4.5 * q.x + 0.251 * cos(7.1 * q.x + 1.63 * q.z));
-        var engraving: f32 = bell(13.0 * mark) * smoothstep(0.073, 0.361, q.x);
-        var body: vec3f = indigo * (0.076 + 0.16 * grain) + bronze * 0.37 * engraving;
-        var internal: vec3f = bronze * (0.371 + 1.348 * ridge(cos(7.32 * q.y - 3.0 * t))) * crestLine;
-        if (result.y == 1.0) {
-            var curl: f32 = angleOf(q.xy - vec2f(0.797, 0.919));
-            var groove: f32 = bell(5.27 * sin(17.0 * curl + 0.17 * grain));
-            body = bronze * (0.176 + 0.73 * groove + 0.16 * grain);
-            internal = pigment(0.47) * groove * (0.29 + 0.16f) * ridge(cos(3.0 * curl - 4.0 * t));
-        }
-        if (result.y == 2.0) {
-            var plates: f32 = bell(7.0 * sin(31.0 * q.y + 4.9 * q.x + 2.3 * q.z));
-            body = bronze * (0.091 + 0.63 * plates);
-            internal = indigo * (0.02 + plates * 0.131);
-        }
-        if (result.y == 3.0) {
-            var iris: vec2f = hit.xy - vec2f(sign(hit.x) * 0.311 + 0.057 * sin(t + 1.37 * 0.24f), 0.065 + 0.039 * cos(2.0 * t));
-            var pupil: f32 = length(iris * vec2f(1.82, 0.89));
-            var blink: f32 = 0.951 - 0.37 * smoothstep(0.36, 1.0, -cos(4.0 * t + 1.23 * sin(t)));
-            internal = pigment(0.33) * smoothstep(0.028, 0.052, pupil) * blink * (1.36 + 0.16f);
-            internal += vec3f(2.41 * bell(116.0 * (pupil - 0.071)));
-        }
+        var q: vec3f = strata(hit, t);
+        var grain: f32 = relief(15.2 * (q.xy + 0.61 * q.zz));
+        var join: f32 = cell(4.61 * q.x + 0.61 * q.z);
+        var channel: f32 = bell(13.7 * (0.5 - abs(join)));
+        var detail: f32 = cell(17.6 * q.x + 2.33 * q.z + 0.13 * grain);
+        var lamina: f32 = bell(9.2 * detail) * (1.0 - smoothstep(0.011, 0.037, w));
+        var stratum: f32 = 3.3 * q.y - 1.34 * q.x + 0.42 * q.z + 0.37 * grain;
+        var crack: f32 = bell(11.7 * cell(stratum));
+        var surge: f32 = ridge(cos(3.1 * q.y - 2.0 * t + 2.87 * q.x + 1.27 * q.z));
+        var edge: f32 = bell(17.0 * (0.48 - result.y));
+        var body: vec3f = indigo * (0.063 + 0.17 * grain + 0.19 * lamina);
+        body += bronze * (0.13 * grain + 0.74 * crack * lamina + 0.47 * edge);
+        var internal: vec3f = bronze * (0.062 + 1.48 * surge) * (channel + 0.47 * crack + 0.17 * lamina);
+        internal += pigment(0.41) * (0.04 + 0.39 * surge) * edge;
         var polished: vec3f = body * diffuse + (bronze + vec3f(0.329)) * specular + indigo * (0.36 + 0.48 * grain) * rim * rim;
         col = mix(col, polished * (0.31 + 0.69 * ao) + internal, 1.0 - smoothstep(0.53, 1.43, result.x / w));
     }

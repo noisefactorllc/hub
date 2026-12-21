@@ -160,18 +160,25 @@ float climate(vec3 p,vec3 wind) {
     float z=p.z;
     float a=wind.x;
     float b=wind.z;
-    return max(min(vents(p,1.347,2.04,0.471,0.423*a),z-1.228),min(wall(p,-0.419,3.891,0.997,0.614),-x+0.124));
+    // The cloud heads outrun their bases. Lower wisps peel into the opposite wind.
+    float curl = 0.193*sin(2.37*y-3.14*z+0.89*x+1.4*b);
+    float slide = y*(0.57+0.44*a)+curl;
+    vec3 eddy = vec3(x+slide,1.21*y+0.186*x,z+0.34*y-0.29*curl);
+    float tufts = min(vents(eddy,1.489,1.773,0.514,0.54*a),z-1.228);
+    float gust = wall(p,-0.419,3.891,0.997,0.477);
+    float tail = 0.618-abs(0.271-y+0.29*x+0.367*b-curl);
+    return max(tufts,min(gust,min(tail,0.124-x+0.348*slide)));
 }
 float vapor(vec3 p,float pulsePhase,bool coarse) {
     float rise = sin(2.0 * pulsePhase - 3.479 * p.x - 0.851 * p.z + 0.41 * p.y);
     float cap = 0.5 + 0.5 * rise;
     float downdraft = cos(pulsePhase + 1.9 * p.z - 1.1 * p.y);
     vec3 wind = motion * vec3(0.29 * downdraft, 0.72 * cap * cap - 0.27, 0.22 * rise);
-    vec3 q = p - vec3(0.16 * wind.x * cap, 0.57 * wind.y, 0.07 * wind.z);
+    vec3 q = p - vec3(0.51 * wind.x * cap, 0.44 * wind.y, 0.32 * wind.z);
     float d=climate(q,wind)+0.585*(form-0.5);
     if (d < -0.57) {return 0.0;}
 
-    vec3 coarsePos=cloudTurn(q*vec3(2.52420,2.50370,3.49479)+wind)+vec3(1.00000,2.00000,1.30000);
+    vec3 coarsePos=cloudTurn(q*vec3(2.381,3.784,2.945)+wind)+vec3(1.00000,2.00000,1.30000);
     vec3 mid=cloudTurn(coarsePos*2.23+wind*1.76);
     float b=d+0.65000*(0.764*cloudNoise(coarsePos)+0.372*cloudNoise(mid)-0.590);
     if (coarse) {return smoothstep(-0.15,0.36,b);}
@@ -212,10 +219,14 @@ vec4 scene(vec2 p,float t) {
     float stream=smoothstep(0.51,0.921,0.76*highLayer+0.24*highRipple);
     sky=mix(sky,sunColor*0.62+0.61*sky,0.49*stream);
 
-    float rain=cloudNoiseZ(vec3(ray.x*112.0+ray.y*8.4, 2.57+wind.y, ray.y*3.1+4.0*(pulsePhase/TAU)), 3u);
-float shaft=cloudNoise(vec3(ray.x*12.0+ray.y*1.43,0.194*ray.y+wind.x,wind.z*0.52));
-sky*=0.58+0.16*rain+0.35*shaft;
-sky+=sunColor*(0.14*rain*shaft);
+    // Trace the rain back to the upwind cloud. Let breaks stay clear.
+    float ceiling = vapor(eye+3.17*ray+vec3(0.23*wind.x,0.69,0.0),pulsePhase,true);
+    float leeX = ray.x+0.062*ray.y+0.016*highLayer+0.011*highRipple;
+    float rain = cloudNoiseZ(vec3(leeX*137.0,2.57+wind.y+2.68*ray.y,ray.y*6.3+4.0*(pulsePhase/TAU)),3u);
+    float shaft = cloudNoise(vec3(leeX*12.0,1.26*ray.y+wind.x,wind.z*0.52));
+    float veil = (0.17+0.83*ceiling)*rain;
+    sky *= 0.763+0.114*veil+0.218*shaft;
+    sky += sunColor*(0.082*veil*shaft);
     float trans=1.0;
     float depth=0.0;
     vec3 scatter=vec3(0.0);
