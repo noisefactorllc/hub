@@ -48,6 +48,18 @@ test('a tracked shader tree runs the gates without dispatching a release',t=>{
   assert.throws(guard,/Dirty Hub inputs/)
 })
 
+test('downstream receives just the effect and shared shader push range',()=>{
+  const workflow=readFileSync('.github/workflows/downstream.yml','utf8')
+  assert.match(workflow,/push:\n    branches: \[main\]/)
+  assert.deepEqual([...workflow.matchAll(/^      - '([^']+)'$/gm)].map(match=>match[1]),
+    ['shaders/effects/**','shaders/shared/**','!**.md'])
+  for(const [field,value] of Object.entries({repo:'repository',ref:'ref',before:'event.before',after:'event.after',forced:'event.forced'})) {
+    assert(workflow.includes('client_payload['+field+']=${{ github.'+value+' }}'))
+  }
+  assert.match(workflow,/event_type=push/)
+  assert.doesNotMatch(workflow,/workflow_dispatch|workflow run|release\.json/)
+})
+
 test('release requires the tracked compiler, source tree and exact prerelease identity',t=>{
   const {base,put,guard,effects}=inputs(t)
   const version='2.0.0-pre.28'
