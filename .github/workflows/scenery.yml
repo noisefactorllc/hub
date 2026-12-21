@@ -1,0 +1,45 @@
+name: Validate Scenery submission
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Scenery source commit (full SHA)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - name: Check out Noisemaker packaging tools
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: noisefactorllc/noisemaker
+          ref: 2.x
+          path: engine
+          persist-credentials: false
+      - name: Require a full Scenery revision
+        env:
+          REQUESTED_SHA: ${{ inputs.sha }}
+        run: '[[ "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - name: Read Scenery source
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: noisefactorllc/noisemaker-scenery
+          ref: ${{ inputs.sha }}
+          path: source
+          persist-credentials: false
+      - name: Build and validate candidate packages
+        env:
+          REQUESTED_SHA: ${{ inputs.sha }}
+        run: node tools/intake.mjs engine source "$REQUESTED_SHA"

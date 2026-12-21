@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <meta name="description" content="Explore the Noisemaker 2.x shader library. Run effects in your browser, adjust parameters and copy the DSL, GLSL or WGSL.">
+  <title>Noisemaker Hub</title>
+  <link rel="icon" href="https://noisemaker.graphics/noisemaker.svg">
+  <link rel="stylesheet" href="https://handfish.noisefactor.io/0/styles/tokens.css">
+  <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/"><span class="mark"></span>Noisemaker<span>Hub</span></a>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="query" type="search" aria-label="Search effects" placeholder="Search effects, tags, namespaces…" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <nav>
+        <a id="browse" href="#packages">2.x packages</a>
+        <a href="https://docs.noisemaker.graphics/">Docs <svg><use href="#external"/></svg></a>
+        <a href="https://github.com/noisefactorllc/noisemaker">GitHub <svg><use href="#external"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="status" role="status">Loading the shader library…</p>
+    <noscript>Noisemaker Hub requires JavaScript to browse and render shaders.</noscript>
+    <section id="library" hidden>
+      <section id="feature" class="stage">
+        <div class="intro">
+          <span class="eyebrow"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M11 1Q12 11 22 12Q12 13 11 23Q10 13 0 12Q10 11 11 1M20 0Q20 4 24 4Q20 4 20 8Q20 4 16 4Q20 4 20 0"/></svg> Featured effect</span>
+          <h2 id="headline"></h2>
+          <p id="summary"></p>
+          <a class="action" id="explore">Explore effect <svg><use href="#external"/></svg></a>
+        </div>
+        <div class="arrows">
+          <button class="circle" id="prev" aria-label="Previous effect"><svg><use href="#left"/></svg></button>
+          <button class="circle" id="next" aria-label="Next effect"><svg><use href="#right"/></svg></button>
+        </div>
+      </section>
+      <a href="#" id="packagesBack" hidden><svg><use href="#back"/></svg><span>Effect library</span></a>
+      <div class="heading">
+        <h1 id="libraryTitle">Effect library</h1><span id="version">Noisemaker 2.x</span><span id="series" hidden></span>
+        <label class="sort">
+          <svg viewBox="0 0 24 24"><path d="M3 6h13M3 12h9M3 18h5M19 10v10m-3-3 3 3 3-3"/></svg>
+          <select id="order" aria-label="Sort effects">
+            <option value="featured">Featured</option><option value="alpha">A–Z</option><option value="reverse">Z–A</option>
+          </select>
+        </label>
+      </div>
+      <div class="row" id="packageActions" hidden>
+        <span id="packageCredit"></span>
+        <a id="manifest">Manifest <svg><use href="#external"/></svg></a>
+      </div>
+      <div id="filters" aria-label="Namespaces" role="group"></div>
+      <p id="empty" hidden>No matching effects. <button id="clear">Clear filters</button></p>
+      <div id="gallery"></div>
+    </section>
+    <section id="detail" hidden>
+      <a id="return" href="#"><svg><use href="#back"/></svg><span>Effect library</span></a>
+      <div class="heading"><h1 id="title"></h1><span id="namespace"></span><a id="license">MIT license</a></div>
+      <p id="description"></p>
+      <div class="workspace">
+        <div class="stage" id="display"></div>
+        <section class="panel">
+          <div class="row"><h2>Parameters</h2><button id="defaults">Reset</button></div>
+          <div id="params"></div>
+        </section>
+      </div>
+      <div class="row tools">
+        <label>Renderer <select id="backend"><option value="glsl">WebGL 2</option><option value="wgsl">WebGPU</option></select></label>
+        <span id="sample"></span>
+        <a id="source"><span>Effect ZIP</span> <svg><use href="#external"/></svg></a>
+      </div>
+      <section class="panel snippet">
+        <div class="row">
+          <div id="tabs" role="group" aria-label="Code language"><button>DSL</button><button>GLSL</button><button>WGSL</button></div>
+          <button id="clipboard"><svg><use href="#copy"/></svg><span>Copy</span></button>
+        </div>
+        <pre tabindex="0"><code></code></pre>
+      </section>
+    </section>
+    <div id="player" hidden>
+      <canvas aria-label="Live effect preview"></canvas>
+      <span role="status" id="message"></span>
+      <button class="circle" id="motion" aria-label="Pause preview"><svg><use href="#pause"/></svg></button>
+    </div>
+  </main>
+</body>
+</html>
