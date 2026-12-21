@@ -1,34 +1,64 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
 
-const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:8*2**20}).trim()
+const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{encoding:'utf8',maxBuffer:8*2**20}).trim()
 const allowed=[
-  /^(?:\.github\/workflows\/[\w-]+\.yml|\.gitignore|LICENSE|package\.json|release\.json)$/,
+  /^(?:\.github\/workflows\/[\w-]+\.yml|\.gitignore|LICENSE|package\.json|engine\.json|release\.json)$/,
   /^(?:test|tools)\/[\w.-]+\.(?:mjs|js)$/,
   /^public\/(?:app\.js|library\.js|packages\.js|index\.html|site\.css)$/,
   /^shaders\/shared\/[\w.-]+\.(?:glsl|wgsl)$/,
-  /^shaders\/tests\/fixtures\/portable\/render-cases\.json$/,
+  /^shaders\/tests\/[\w-]+\.(?:js|mjs)$/,
+  /^shaders\/tests\/pin-(?:cases|baselines)\/[\w.-]+\.json$/,
+  /^shaders\/tests\/fixtures\/(?:portable|w25|wide-gamut)\/(?:[\w-]+\/)*[\w.-]+\.json$/,
   /^shaders\/effects\/(?:strings\.\w+\.json|HELP_TEMPLATE\.md)$/,
   /^shaders\/effects\/\w+\/\w+\/(?:definition\.json|parity-(?:case|attestation|near)\.json|help\.md|(?:glsl|wgsl)\/[\w.-]+\.(?:glsl|wgsl|frag|vert))$/
 ]
-const paths=new Set()
-for(const row of git('ls-files','--stage','-z').split('\0').filter(Boolean)) {
-  const path=row.slice(row.indexOf('\t')+1)
-  paths.add(path)
-  assert(row.startsWith('100644 ')&&allowed.some(pattern=>pattern.test(path)),'Expected regular Hub source: '+path)
+
+export function guard() {
+  const paths=new Set()
+  for(const row of git('ls-files','--stage','-z').split('\0').filter(Boolean)) {
+    const path=row.slice(row.indexOf('\t')+1)
+    assert(/^100644 [a-f0-9]{40} 0\t/.test(row)&&allowed.some(pattern=>pattern.test(path)),'Expected regular Hub source: '+path)
+    paths.add(path)
+  }
+  assert.equal(git('diff','--name-only','--','shaders','LICENSE','engine.json','release.json'),'','Dirty Hub inputs')
+  const engine=JSON.parse(git('show',':engine.json'))
+  assert.deepEqual(Object.keys(engine),['commit'])
+  assert.match(engine.commit,/^[a-f0-9]{40}$/)
+  const result={release:paths.has('release.json'),base:engine.commit}
+  if([...paths].some(path=>path.startsWith('shaders/'))) {
+    assert.equal(git('ls-files','--others','-z','--','shaders'),'','Untracked shader inputs')
+    const definitions=[...paths].filter(path=>path.endsWith('/definition.json')&&path.startsWith('shaders/effects/'))
+    assert(definitions.length,'Missing effect definitions')
+    for(const path of definitions) {
+      for(const file of ['parity-case.json','parity-attestation.json']) {
+        assert(paths.has(path.replace('definition.json',file)),path+' missing '+file)
+      }
+    }
+    result.source=git('write-tree','--prefix=shaders/')
+  }
+  if(result.release) {
+    assert(result.source,'Missing release sources')
+    const request=JSON.parse(git('show',':release.json'))
+    assert.deepEqual(Object.keys(request).sort(),['engine','version'])
+    assert.equal(request.engine,result.base,'Release engine mismatch')
+    assert.match(request.version,/^2\.(0|[1-9]\d*)\.(0|[1-9]\d*)-pre\.(0|[1-9]\d*)$/)
+    result.version=request.version
+  }
+  return result
 }
 
-export const hasRelease=paths.has('release.json')
-assert.equal(hasRelease,[...paths].some(path=>path.startsWith('shaders/')),'Incomplete Hub release')
-console.log('release='+hasRelease)
-if(hasRelease) {
-  const {source,base,series}=JSON.parse(readFileSync('release.json'))
-  assert.match(series,/^2\.(0|[1-9]\d*)$/)
-  assert.match(source,/^[a-f0-9]{40}$/)
-  assert.match(base,/^[a-f0-9]{40}$/)
-  assert.equal(git('write-tree','--prefix=shaders/'),source,'Unreviewed shader tree')
-  assert.equal(git('diff','--name-only','--','shaders','LICENSE','release.json'),'','Dirty release inputs')
-  console.log('base='+base)
-  console.log('source='+source)
+export function preparedInputs({base,source}) {
+  assert(source,'No Hub effects to build')
+  const prepared=JSON.parse(readFileSync('.build/engine/inputs.json'))
+  assert.equal(prepared.base,base,'Stale compiler')
+  assert.equal(prepared.source,source,'Stale Hub inputs')
+  assert.match(prepared.treeId,/^[a-f0-9]{40}$/)
+  return prepared
+}
+
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
+  for(const [key,value] of Object.entries(guard()))console.log(key+'='+value)
 }

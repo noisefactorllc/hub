@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {readFileSync,readdirSync} from 'node:fs'
-import {checkRequest,sha256,nextVersion,verifyEvolution} from '../tools/release-build.mjs'
+import {existsSync,readFileSync,readdirSync} from 'node:fs'
+import {checkRequest,collections,sha256,nextVersion,verifyEvolution} from '../tools/release-build.mjs'
 import {verified} from '../public/packages.js'
-import {hasRelease} from '../tools/guard.mjs'
 
-if(hasRelease) {
+if(existsSync('cdn/packages.json')) {
   const read=file=>readFileSync('cdn/'+file)
   const {packages,library}=JSON.parse(read('packages.json'))
-  const request=JSON.parse(readFileSync('release.json'))
+  const request={source:library.source,base:library.engine,namespaces:collections}
 
   test('a reviewed source must identify its exact namespace selection and version',()=>{
     checkRequest(request.source,'2.0.0',request.namespaces)

@@ -4,10 +4,9 @@ import {readFile,readdir} from 'node:fs/promises'
 import {sha256} from '../tools/release-build.mjs'
 import {featured,selectEffects,shaderSource} from '../public/library.js'
 import {sourceFiles,checkEffect,checkCatalogBinding,checkNamespaces} from '../tools/intake.mjs'
+import {existsSync} from 'node:fs'
 
-import {hasRelease} from '../tools/guard.mjs'
-
-if(hasRelease) {
+if(existsSync('cdn/packages.json')) {
   const index=JSON.parse(await readFile('cdn/packages.json'))
   const read=path=>readFile('cdn/'+index.library.base+path)
   const library=JSON.parse(await read(index.library.manifest.file))

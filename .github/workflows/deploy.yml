@@ -18,6 +18,8 @@ jobs:
     name: Verify Hub source
     outputs:
       release: ${{ steps.source.outputs.release }}
+      base: ${{ steps.source.outputs.base }}
+      source: ${{ steps.source.outputs.source }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
@@ -32,13 +34,87 @@ jobs:
         id: source
         run: node tools/guard.mjs >> "$GITHUB_OUTPUT"
 
-      - name: Test standalone project sources
-        if: steps.source.outputs.release == 'false'
+      - name: Test Hub tooling
         run: npm test
+
+      - name: Require the compiler on Noisemaker 2.x
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ steps.source.outputs.base }}
+        run: |
+          status=$(gh api "repos/noisefactorllc/noisemaker/compare/$BASE...2.x?per_page=1" --jq .status)
+          [[ "$status" == identical || "$status" == ahead ]]
+
+  effects:
+    name: Verify Hub effects and GPU
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on:
+      group: noisemaker-gpu
+      labels: [noisemaker-gpu]
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '22'
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          repository: noisefactorllc/noisemaker
+          ref: ${{ needs.test.outputs.base }}
+          path: engine
+          fetch-depth: ${{ needs.test.outputs.source && '0' || '1' }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /package-lock.json
+            /LICENSE
+            /scripts/
+            /shaders/src/
+            /shaders/scripts/
+            /shaders/tests/*.js
+            /shaders/tests/*.mjs
+            /shaders/tests/blank.html
+            /shaders/tests/fixtures/portable/providers/
+            /share/
+            /demo/shaders/lib/
+            /vendor/shade-mcp/harness/
+      - name: Verify engine history for the catalog and pixel checks
+        if: needs.test.outputs.source != ''
+        working-directory: engine
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = false
+          git show-ref --verify refs/remotes/origin/main
+          git show-ref --verify refs/remotes/origin/2.x
+          git merge-base HEAD origin/main
+          git merge-base --is-ancestor HEAD origin/2.x
+      - name: Assemble the reviewed harness
+        run: node tools/prepare.mjs engine
+      - name: Verify hardware presentation on both backends
+        working-directory: .build/engine
+        run: |
+          node node_modules/playwright/cli.js install chromium
+          node --test shaders/tests/test_portable_presented_canvas.mjs
+      - name: Verify sources and build the effects bundle
+        if: needs.test.outputs.source != ''
+        run: node tools/release.mjs
+      - name: Verify pixel pins and catalog rendering on both backends
+        if: needs.test.outputs.source != ''
+        working-directory: .build/engine
+        run: |
+          tree=$(node -p "require('./inputs.json').treeId")
+          inputs=(--effects-root shaders/effects --effects-tree "$tree" --history-repo ../../engine)
+          node scripts/audit-portable-migration.mjs --check "${inputs[@]}"
+          node shaders/scripts/run-pin-checks.mjs
+          node scripts/audit-portable-migration.mjs --pins --check "${inputs[@]}"
+          node scripts/audit-portable-migration.mjs --pins --check --providers
+          node --test --test-concurrency=1 shaders/tests/test_portable_catalog_source_render.mjs
 
   trigger-scaffold-release:
     name: Dispatch scaffold static-site-release
-    needs: test
+    needs: [test, effects]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
 

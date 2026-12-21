@@ -6,6 +6,7 @@ import {mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,utimesSync,writeF
 import {tmpdir} from 'node:os'
 import {dirname,join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
+import {guard,preparedInputs} from './guard.mjs'
 
 const git=(cwd,...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd,maxBuffer:8*2**20})
 const head=cwd=>git(cwd,'rev-parse','--verify','HEAD^{commit}').toString().trim()
@@ -72,17 +73,15 @@ export function checkCatalogBinding(entry,original,archive) {
 export async function intake(engine,source,sourceSha,inspect,namespaces=[]) {
   assert.match(sourceSha,/^[a-f0-9]{40}$/)
   const catalog=namespaces.length>0
-  let engineSha
+  const inputs=guard()
+  const engineSha=inputs.base
   if(catalog) {
-    const request=JSON.parse(readFileSync('release.json'))
     assert.equal(realpathSync(source),realpathSync('.'),'Catalog requires the Hub checkout')
     assert.equal(realpathSync(engine),realpathSync('.build/engine'),'Unexpected compiler')
-    assert.equal(sourceSha,request.source)
-    assert.equal(git(source,'write-tree','--prefix=shaders/').toString().trim(),sourceSha)
-    engineSha=request.base
+    assert.equal(sourceSha,preparedInputs(inputs).source,'Unexpected Hub shader tree')
   } else {
     assert.equal(git(source,'rev-parse',sourceSha+'^{commit}').toString().trim(),sourceSha)
-    engineSha=head(engine)
+    assert.equal(head(engine),engineSha,'Unexpected tooling commit')
     assert(!git(engine,'status','--porcelain','--','scripts','shaders/src').length,'Dirty tooling')
   }
   const tools=pathToFileURL(resolve(engine,'scripts')+'/')
