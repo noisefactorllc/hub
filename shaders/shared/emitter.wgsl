@@ -1,10 +1,12 @@
-// Diffuse light from boxes, flat panels and spheres that glow evenly (WGSL).
+// Diffuse light from boxes, flat panels, spheres and rings that glow evenly (WGSL).
 // Shared module shared/emitter.wgsl. Contains no enable or requires directive.
 //
 // Each function gives the share of a surface's light that an emitter fills, from
 // 0 to 1. The share times the emitter's radiance times the surface's diffuse
-// colour is the light that the surface sends on. The values are exact, also where
-// the emitter reaches below the surface's horizon. Nothing blocks the light.
+// colour is the light that the surface sends on. Boxes, panels and spheres are
+// exact, also where they reach below the surface's horizon. A ring stands for a
+// thin tube and is within a few percent from a few times the width of the tube on.
+// nm_emitter_share is cheaper and less exact far away. Nothing blocks the light.
 //
 // The outline of a box or panel is integrated with Lambert's formula for the
 // light from a polygon, after the outline is cut at the horizon. The geometry is
@@ -147,21 +149,152 @@ fn nm_emitter_box(point: vec3<f32>, normal: vec3<f32>, center: vec3<f32>, a_in: 
     return max(sum, 0.0) / (2.0 * NM_EMITTER_PI);
 }
 
-fn nm_emitter_sphere(point: vec3<f32>, normal: vec3<f32>, center: vec3<f32>, radius_in: f32) -> f32 {
-    if (radius_in <= 0.0) { return 0.0; }
-    var to_center = center - point;
-    let unit = nm_emitter_unit(max(nm_emitter_reach(to_center), radius_in));
-    to_center *= unit;
-    let radius = radius_in * unit;
+// A sphere by the way to its centre and the square of its radius.
+fn nm_emitter_ball(to_center: vec3<f32>, normal: vec3<f32>, inner: f32) -> f32 {
     let square = dot(to_center, to_center);
-    if (square <= radius * radius) { return 0.0; }
-    let size = radius * radius / square;
-    let high = dot(to_center, normal) * inverseSqrt(square);
+    if (inner <= 0.0 || square <= inner) { return 0.0; }
+    let scale = inverseSqrt(square);
+    let size = inner * scale * scale;
+    let high = dot(to_center, normal) * scale;
     if (high * high > size || size < 0.0000000001) { return max(high, 0.0) * size; }
     // The sphere crosses the horizon.
     let side = sqrt(max(1.0 - high * high, 0.000000000001));
-    let x = sqrt(1.0 / size - 1.0);
+    let x = sqrt(max(1.0 / size - 1.0, 0.0));
     let y = clamp(-x * high / side, -1.0, 1.0);
     let z = side * sqrt(1.0 - y * y);
     return max((high * acos(y) - x * z) * size + atan2(z, x), 0.0) / NM_EMITTER_PI;
+}
+
+fn nm_emitter_sphere(point: vec3<f32>, normal: vec3<f32>, center: vec3<f32>, radius_in: f32) -> f32 {
+    if (radius_in <= 0.0) { return 0.0; }
+    let to_center = center - point;
+    let unit = nm_emitter_unit(max(nm_emitter_reach(to_center), radius_in));
+    let radius = radius_in * unit;
+    return nm_emitter_ball(to_center * unit, normal, radius * radius);
+}
+
+// A thin tube between two points relative to the surface point. It looks equally
+// wide from every side. The integral of the cosine at the surface over the angle
+// that each short piece fills has a closed form along a straight line.
+fn nm_emitter_tube(tube_start: vec3<f32>, tube_stop: vec3<f32>, normal: vec3<f32>, radius: f32) -> f32 {
+    var along = tube_stop - tube_start;
+    let size = length(along);
+    if (size <= 0.0) { return 0.0; }
+    along /= size;
+    var start = dot(tube_start, along);
+    var stop = start + size;
+    // The point of the line that is nearest to the surface point.
+    let foot = tube_start - along * start;
+    let high = dot(foot, normal);
+    let rise = dot(along, normal);
+    // Leave out the part below the horizon.
+    if (rise > 0.0) { start = max(start, -high / rise); }
+    else if (rise < 0.0) { stop = min(stop, -high / rise); }
+    else if (high <= 0.0) { return 0.0; }
+    if (stop <= start) { return 0.0; }
+    let square = max(dot(foot, foot), radius * radius);
+    let dist = sqrt(square);
+    let a = 1.0 / (square + start * start);
+    let b = 1.0 / (square + stop * stop);
+    let angle = atan2(dist * (stop - start), square + start * stop);
+    let level = high * ((stop * b - start * a) / dist + angle / square);
+    return max(radius * (level + rise * dist * (a - b)), 0.0) / NM_EMITTER_PI;
+}
+
+// A thin round tube through center + u * cos(t) + v * sin(t), with u and v of the
+// same length and at right angles. Seven straight tubes to each side of its nearest
+// point stand for it. Their ends lie at angles that grow as the distance from the
+// surface point does, so they are short where the ring is close.
+fn nm_emitter_ring(point: vec3<f32>, normal: vec3<f32>, center: vec3<f32>, u_in: vec3<f32>, v_in: vec3<f32>, radius_in: f32) -> f32 {
+    var to_center = center - point;
+    let unit = nm_emitter_unit(nm_emitter_reach(to_center) + nm_emitter_reach(u_in) + nm_emitter_reach(v_in));
+    to_center *= unit;
+    let u = u_in * unit;
+    let v = v_in * unit;
+    let radius = radius_in * unit;
+    let size = length(u);
+    if (size <= 0.0 || radius <= 0.0) { return 0.0; }
+    if (dot(to_center, normal) + abs(dot(u, normal)) + abs(dot(v, normal)) <= 0.0) { return 0.0; }
+    var side = -vec2<f32>(dot(to_center, u), dot(to_center, v));
+    let reach = length(side);
+    if (reach > 0.0) { side /= reach; } else { side = vec2<f32>(1.0, 0.0); }
+    let toward = u * side.x + v * side.y;
+    let around = v * side.x - u * side.y;
+    // The angles are close * sinh(i * pace), up to a half turn. From afar they are
+    // even, and a larger number would only lose precision.
+    let close = min(max(length(to_center + toward), radius) / size, 32.0);
+    let turns = NM_EMITTER_PI / close;
+    let grow = exp(log(turns + sqrt(turns * turns + 1.0)) / 7.0);
+    let twice_cosh = grow + 1.0 / grow;
+    var before = 0.0;
+    var now = 0.5 * (grow - 1.0 / grow);
+    var angle = 0.0;
+    var start = vec2<f32>(1.0, 0.0);
+    var sum = 0.0;
+    for (var i = 1; i <= 7; i++) {
+        let next_angle = select(close * now, NM_EMITTER_PI, i == 7);
+        let stop = vec2<f32>(cos(next_angle), sin(next_angle));
+        // Make each tube as long as its arc.
+        let half_arc = 0.5 * (next_angle - angle);
+        var chord = 1.0;
+        if (half_arc > 0.001) { chord = half_arc / sin(half_arc); }
+        let near_x = to_center + toward * (start.x * chord);
+        let far_x = to_center + toward * (stop.x * chord);
+        let near_y = around * (start.y * chord);
+        let far_y = around * (stop.y * chord);
+        sum += nm_emitter_tube(near_x + near_y, far_x + far_y, normal, radius);
+        sum += nm_emitter_tube(near_x - near_y, far_x - far_y, normal, radius);
+        let next = twice_cosh * now - before;
+        before = now;
+        now = next;
+        angle = next_angle;
+        start = stop;
+    }
+    return min(sum, 1.0);
+}
+
+// The share of any emitter, by kind: 0 a sphere with its radius in a.x, 1 a box, 2 a
+// panel that glows along c, 3 a ring with the radius of its tube in c.x. This costs
+// little for an emitter that is far away. From 5 times its size on, a box, a panel
+// or a ring turns into a sphere that looks as large from the surface point, and
+// from 8 times its size it is one. The share is then off by at most 0.004. Here
+// lengths lie between 1e-8 and 1e8.
+fn nm_emitter_share(point: vec3<f32>, normal: vec3<f32>, kind: f32, center: vec3<f32>, a: vec3<f32>, b: vec3<f32>, c: vec3<f32>) -> f32 {
+    let way = center - point;
+    if (kind < 0.5) { return nm_emitter_ball(way, normal, a.x * a.x); }
+    let size = dot(a, a) + dot(b, b) + select(0.0, dot(c, c), kind < 1.5);
+    // All of it is below the horizon.
+    let high = dot(way, normal);
+    if (high < 0.0 && high * high >= 3.0 * size) { return 0.0; }
+    let square = dot(way, way);
+    let near = 1.0 - smoothstep(25.0, 64.0, square / size);
+    var share = 0.0;
+    if (near < 1.0) {
+        // The area that the surface point sees.
+        let ray = way * inverseSqrt(square);
+        var seen = 0.0;
+        if (kind < 1.5) {
+            let side = cross(b, c);
+            if (dot(a, side) == 0.0) { return 0.0; }
+            seen = 4.0 * (abs(dot(ray, side)) + abs(dot(ray, cross(c, a))) + abs(dot(ray, cross(a, b))));
+        } else if (kind < 2.5) {
+            seen = select(0.0, 4.0 * abs(dot(ray, cross(a, b))), dot(way, c) < 0.0);
+        } else {
+            // The mean width of a circle of tubes, from flat on to edge on.
+            let axis = cross(a, b);
+            let area = length(axis);
+            if (area <= 0.0) { return 0.0; }
+            let facing = abs(dot(ray, axis)) / area;
+            seen = 4.0 * NM_EMITTER_PI * sqrt(area) * c.x * (0.63662 + 0.36338 * facing * sqrt(facing));
+        }
+        share = nm_emitter_ball(way, normal, seen / NM_EMITTER_PI);
+    }
+    if (near > 0.0) {
+        var exact = 0.0;
+        if (kind < 1.5) { exact = nm_emitter_box(point, normal, center, a, b, c); }
+        else if (kind < 2.5) { exact = nm_emitter_panel(point, normal, center, a, b, c); }
+        else { exact = nm_emitter_ring(point, normal, center, a, b, c.x); }
+        share = mix(share, exact, near);
+    }
+    return share;
 }

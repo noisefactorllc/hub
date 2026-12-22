@@ -3,10 +3,12 @@
  * Light from the shared modules `shared/emitter` and `shared/gi`, on WebGL2 and
  * WebGPU, against integration on the CPU.
  *
- * Emitters: the share that a box, a panel or a sphere gives a surface point must
+ * Emitters: the share that a box, a panel, a sphere or a ring gives a surface point must
  * match the integral over the emitter's surface, also where the emitter reaches
  * below the point's horizon. Corners on the horizon, a point right at a long edge
  * and extreme sizes must match the exact sum over the outline in 64-bit numbers.
+ * The cheaper share for any kind must stay close to the same integrals, near the
+ * emitter, far from it and in between.
  *
  * Gather: a guide is ray cast here from boxes, so that every lit surface is in
  * view. After the filter, the light on the floor must match the integral over the
@@ -14,7 +16,8 @@
  * An orthographic camera that moves back must change nothing. No light may come
  * from beyond the radius, also where the lit surface is next to it on screen, nor
  * from the front of a slab to the floor behind it. A flat lit floor must not light
- * itself. Light must arrive from its own side.
+ * itself. Light must arrive from its own side. A small bright source must not
+ * leave a pattern on the floor.
  *
  * Upsampling: between and beyond the pixel centres of a small guide with a step in
  * depth and in direction, the light must match the weights computed here.
@@ -163,6 +166,113 @@ function emitterCases() {
     return cases
 }
 
+// The surface of a thin ring, as small flat pieces. No piece hides another here.
+function ringShare(point, normal, { center, u, v, radius }, clearance = 0.1) {
+    const [around, across] = [Math.ceil(Math.max(720, 25 / clearance)), 48]
+    const axis = unit(cross(u, v))
+    let sum = 0
+    for (let i = 0; i < around; i++) {
+        const t = (i + 0.5) / around * 2 * Math.PI
+        const middle = add(scale(u, Math.cos(t)), v, Math.sin(t))
+        const step = Math.hypot(...add(scale(u, -Math.sin(t)), v, Math.cos(t))) * 2 * Math.PI / around
+        const out = unit(middle)
+        for (let j = 0; j < across; j++) {
+            const a = (j + 0.5) / across * 2 * Math.PI
+            const face = add(scale(out, Math.cos(a)), axis, Math.sin(a))
+            const to = sub(add(add(center, middle), face, radius), point)
+            if (dot(to, normal) <= 0 || dot(to, face) >= 0) continue
+            // The outer side of the tube is longer than the inner side.
+            const long = step * (1 + radius * Math.cos(a) / Math.hypot(...middle))
+            sum -= dot(to, normal) * dot(to, face) / dot(to, to) ** 2 * long * radius * 2 * Math.PI / across
+        }
+    }
+    return sum / Math.PI
+}
+
+function ringCases() {
+    let seed = 7
+    const random = () => (seed = seed * 48271 % 2147483647) / 2147483647
+    const vector = size => [0, 1, 2].map(() => (random() * 2 - 1) * size)
+    const cases = []
+    while (cases.length < 40) {
+        const x = unit(vector(1))
+        const y = unit(cross(x, unit(vector(1))))
+        const emitter = { kind: 'ring', center: vector(1), u: scale(x, 0.5 + random()), radius: 0.02 + random() * 0.04 }
+        emitter.v = scale(y, Math.hypot(...emitter.u))
+        const point = vector(3)
+        const normal = unit(vector(1))
+        // Keep away from the tube itself, also inside the ring.
+        const distances = Array.from({ length: 360 }, (_, i) => Math.hypot(...sub(point, add(add(emitter.center, emitter.u, Math.cos(i * Math.PI / 180)), emitter.v, Math.sin(i * Math.PI / 180)))))
+        if (Math.min(...distances) < 8 * emitter.radius) continue
+        const share = ringShare(point, normal, emitter)
+        if (share < 0.002) continue
+        cases.push({ emitter, point, normal, share, name: `ring ${cases.length}`, allowed: 0.0005 + 0.03 * share })
+    }
+    // A thin ring close to a wall, seen from the wall below it, at many places
+    // around the ring.
+    for (let i = 0; i < 24; i++) {
+        const turn = (i + 0.5) / 24 * 2 * Math.PI
+        const emitter = { kind: 'ring', center: [0, 0, 0.05 + 0.05 * (i % 3)], u: [1, 0, 0], v: [0, 1, 0], radius: 0.005 + 0.0025 * (i % 2) }
+        const point = scale([Math.cos(turn), Math.sin(turn), 0], 0.8 + 0.1 * (i % 5))
+        const share = ringShare(point, [0, 0, 1], emitter)
+        cases.push({ emitter, point, normal: [0, 0, 1], share, name: `ring by a wall ${i}`, allowed: 0.0002 + 0.03 * share })
+    }
+    for (const [name, point, center, radius, clearance, size = 1] of [
+        ['ring on its axis', [0, 0, 0], [0, 0, 0.3], 0.08, 0.3],
+        ['ring that is very thin and close', [1.005, 0, 0], [0, 0, 0.005], 0.0005, 0.007],
+        ['ring of a millimetre, far away', [0, 0, 0], [0, 0, 2500], 0.00005, 1, 0.001]
+    ]) {
+        const emitter = { kind: 'ring', center, u: [size, 0, 0], v: [0, size, 0], radius }
+        const share = ringShare(point, [0, 0, 1], emitter, clearance)
+        // A share this small is compared by its ratio.
+        cases.push({ emitter, point, normal: [0, 0, 1], share, name, allowed: share < 1e-6 ? 0.04 * share : 0.0002 + 0.03 * share })
+    }
+    return cases
+}
+
+// Rings from the distance where the cheap share changes its form to well beyond,
+// flat on, inclined and edge on, small and large.
+function farRings() {
+    const cases = []
+    for (const size of [1e-6, 1, 1e6]) {
+        for (const distance of [5, 6.5, 8, 12]) {
+            for (const tilt of [0, 45, 90]) {
+                const turn = tilt * Math.PI / 180
+                const emitter = { kind: 'ring', center: [0, 0, distance * Math.SQRT2 * size], u: [size, 0, 0], v: [0, Math.cos(turn) * size, Math.sin(turn) * size], radius: 0.05 * size }
+                const share = ringShare([0, 0, 0], [0, 0, 1], emitter)
+                cases.push({ emitter, point: [0, 0, 0], normal: [0, 0, 1], share, name: `far ring, size ${size}, distance ${distance}, tilt ${tilt}`, allowed: 0.04 * share, relative: 0.04 })
+            }
+        }
+    }
+    return cases
+}
+
+// Emitters at 3 to 12 times their size, where the cheap share changes its form.
+function farCases() {
+    let seed = 41
+    const random = () => (seed = seed * 48271 % 2147483647) / 2147483647
+    const vector = size => [0, 1, 2].map(() => (random() * 2 - 1) * size)
+    const cases = []
+    while (cases.length < 60) {
+        const kind = ['box', 'panel', 'ring'][cases.length % 3]
+        const x = unit(vector(1))
+        const y = unit(cross(x, unit(vector(1))))
+        const z = cross(x, y)
+        const size = [0, 1, 2].map(() => 0.05 + random())
+        const center = vector(1)
+        const emitter = kind === 'box' ? { kind, center, axes: [scale(x, size[0]), scale(y, size[1]), scale(z, size[2])] }
+            : kind === 'panel' ? { kind, center, u: scale(x, size[0]), v: scale(y, size[1]), face: z }
+                : { kind, center, u: scale(x, size[0]), v: scale(y, size[0]), radius: size[0] * 0.05 }
+        const reach = kind === 'box' ? Math.hypot(...size) : kind === 'panel' ? Math.hypot(size[0], size[1]) : size[0] * Math.SQRT2
+        const point = add(center, unit(vector(1)), reach * (3 + 9 * random()))
+        const normal = unit(vector(1))
+        const share = kind === 'ring' ? ringShare(point, normal, emitter) : outline(point, normal, emitter)
+        if (share < 1e-5) continue
+        cases.push({ emitter, point, normal, share, name: `far ${cases.length}`, ...(kind === 'ring' && { allowed: 0.0005 + 0.03 * share }) })
+    }
+    return cases
+}
+
 function specialCases() {
     const [origin, up] = [[0, 0, 0], [0, 0, 1]]
     const panel = (center, u, v, face) => ({ kind: 'panel', center, u, v, face })
@@ -174,18 +284,21 @@ function specialCases() {
         ...[1, 5].map(s => [`a corner on the horizon at scale ${s}`, panel([0, 3 * s, s], [3 * s, 0, 9 * s], [-3 * s, 0, 10 * s], [0, -1, 0])]),
         ['a panel that stands on the surface', panel([0.4, 2, 1], [2, 0, 0], [0, 0, 1], [0, -1, 0])],
         ['a box that stands on the surface', box([0.4, 2, 1], 0.5, 0.25, 1)],
+        ['a far panel from behind', panel([0, 0, 10], [1, 0, 0], [0, 1, 0], [0, 0, 1])],
+        ['a far box without thickness', { kind: 'box', center: [0, 0, 16], axes: [[1, 0, 0], [0, 1, 0], [1, 1, 0]] }],
         ['a box that stands on the surface, at its corner', box([0.5, 0.25, 1], 0.49, 0.24, 1)],
         ['right at a panel', panel([0, 0.0001, 1], [1, 0, 0], [0, 0, 1], [0, -1, 0])],
         ['right at a long thin box', box([0.3, 0.0101, 0.01], 3, 0.01, 0.01)],
         ...[1e-7, 1e-3, 1, 1e4, 1e10].map(s => [`a panel of size ${s}`, panel([0, 0, s], [s, 0, 0], [0, s, 0], [0, 0, -1])]),
         ...[1e-7, 1, 1e10].map(s => [`a box of size ${s}`, box([s, 2 * s, 0.4 * s], s, 0.5 * s, s)])
-    ].map(([name, emitter]) => ({ name, emitter, share: outline(origin, up, emitter) }))
+    ].map(([name, emitter]) => ({ name, emitter, share: name === 'a far box without thickness' ? 0 : outline(origin, up, emitter) }))
     const round = [
         ['no radius, on the horizon', sphere([1, 0, 0], 0), 0],
         ['a very small sphere', sphere([0, 0, 1], 1e-12), 0],
         ['half below the horizon', sphere([2, 0, 0], 1), (Math.asin(0.5) - 0.5 * Math.sqrt(0.75)) / Math.PI],
         ['a very large sphere', sphere([0, 0, 2e20], 1e20), 0.25],
         ['the largest numbers', sphere([0, 0, 2 ** 127], 2 ** 126), 0.25],
+        ['at its own surface', { kind: 'sphere', center: [1.893, 0.00048828125, 0], radius: 1.893 }, 0.5],
         ['the next number above the radius', sphere([0, 0, 31.000001907348633], 31), 1],
         ['inside a sphere', sphere([0, 0, 0.5], 1), 0]
     ].map(([name, emitter, share]) => ({ name, emitter, share }))
@@ -195,18 +308,20 @@ function specialCases() {
 // One column per case. The shader reads its input from a texture, as a renderer
 // does. A shader that instead holds one call per case is so large that Metal
 // returns a wrong value now and then, on both backends.
-const KINDS = ['sphere', 'box', 'panel']
+const KINDS = ['sphere', 'box', 'panel', 'ring']
 function emitterTable(cases) {
     const texels = new Float32Array(cases.length * 6 * 4)
     cases.forEach(({ emitter, point, normal }, x) => {
         const { kind, center, radius = 0, axes = [emitter.u, emitter.v, emitter.face] } = emitter
         const rows = [[...point, KINDS.indexOf(kind)], [...normal, radius], center, ...axes.map(axis => axis ?? [0, 0, 0])]
+        if (kind === 'sphere') rows[3] = [radius, 0, 0]
+        if (kind === 'ring') rows[5] = [radius, 0, 0]
         rows.forEach((row, y) => texels.set(row, (y * cases.length + x) * 4))
     })
     return { size: [cases.length, 6], texels, normals: new Float32Array(texels.length), basis: new Array(12).fill(0) }
 }
 
-// One ray cast guide: light and distance per pixel, and the surface normal.
+// One ray cast guide: light and depth per pixel, and the surface normal.
 const SIZE = [640, 360]
 function guide(boxes, view) {
     const forward = unit(sub(view.target, view.eye))
@@ -224,7 +339,8 @@ function guide(boxes, view) {
             const v = (y + 0.5) / SIZE[1] * 2 - 1
             const spread = add(scale(R, u), U, v)
             const origin = view.height ? add(view.eye, spread) : view.eye
-            const ray = view.height ? forward : unit(add(forward, spread))
+            // One unit along the ray is one unit of depth.
+            const ray = view.height ? forward : add(forward, spread)
             let hit = null
             for (const box of boxes) {
                 let near = -Infinity
@@ -268,6 +384,7 @@ const ROOM = [FLOOR, WALL, SLAB, { center: [-0.9, 0.02, -0.6], half: [0.7, 0.02,
 const GATHERS = [
     { name: 'perspective', boxes: [FLOOR, WALL], view: NEAR, exact: true },
     { name: 'perspective behind a slab', boxes: [FLOOR, WALL, SLAB], view: NEAR, exact: true, blockers: [SLAB] },
+    { name: 'small bright source', boxes: [FLOOR, { center: [0, 0.6, -1], half: [0.15, 0.15, 0.15], light: 5 }], view: NEAR, exact: true, lit: { ...LIT, center: [0, 0.6, -0.85], u: [0.15, 0, 0], v: [0, 0.15, 0] }, most: 0.5 },
     { name: 'mirrored view', boxes: [FLOOR, WALL, SLAB], view: { ...NEAR, mirror: true }, exact: true, blockers: [SLAB] },
     { name: 'edge of a wide view', boxes: [FLOOR, WALL], view: WIDE, exact: true },
     { name: 'orthographic', boxes: [FLOOR, WALL], view: FLAT, exact: true },
@@ -289,9 +406,10 @@ uniform vec4 u_basis[3];
 ivec2 nm_gi_size() { return textureSize(u_texel, 0); }
 vec4 nm_gi_texel(ivec2 p) { return texelFetch(u_texel, p, 0); }
 vec3 nm_gi_normal(ivec2 p) { return texelFetch(u_normal, p, 0).xyz; }
-vec3 nm_gi_spread(vec2 uv) { return u_basis[1].xyz * (uv.x * 2.0 - 1.0) + u_basis[2].xyz * (uv.y * 2.0 - 1.0); }
-vec3 nm_gi_origin(vec2 uv) { return u_basis[0].w > 0.5 ? nm_gi_spread(uv) : vec3(0.0); }
-vec3 nm_gi_ray(vec2 uv) { return u_basis[0].w > 0.5 ? u_basis[0].xyz : normalize(u_basis[0].xyz + nm_gi_spread(uv)); }
+vec3 nm_gi_forward() { return u_basis[0].xyz; }
+vec3 nm_gi_right() { return u_basis[1].xyz; }
+vec3 nm_gi_up() { return u_basis[2].xyz; }
+bool nm_gi_parallel() { return u_basis[0].w > 0.5; }
 `
 const WGSL_HOST = `@group(0) @binding(0) var u_texel: texture_2d<f32>;
 @group(0) @binding(1) var u_normal: texture_2d<f32>;
@@ -299,9 +417,10 @@ const WGSL_HOST = `@group(0) @binding(0) var u_texel: texture_2d<f32>;
 fn nm_gi_size() -> vec2<i32> { return vec2<i32>(textureDimensions(u_texel)); }
 fn nm_gi_texel(p: vec2<i32>) -> vec4<f32> { return textureLoad(u_texel, p, 0); }
 fn nm_gi_normal(p: vec2<i32>) -> vec3<f32> { return textureLoad(u_normal, p, 0).xyz; }
-fn nm_gi_spread(uv: vec2<f32>) -> vec3<f32> { return u_basis[1].xyz * (uv.x * 2.0 - 1.0) + u_basis[2].xyz * (uv.y * 2.0 - 1.0); }
-fn nm_gi_origin(uv: vec2<f32>) -> vec3<f32> { if (u_basis[0].w > 0.5) { return nm_gi_spread(uv); } return vec3<f32>(0.0); }
-fn nm_gi_ray(uv: vec2<f32>) -> vec3<f32> { if (u_basis[0].w > 0.5) { return u_basis[0].xyz; } return normalize(u_basis[0].xyz + nm_gi_spread(uv)); }
+fn nm_gi_forward() -> vec3<f32> { return u_basis[0].xyz; }
+fn nm_gi_right() -> vec3<f32> { return u_basis[1].xyz; }
+fn nm_gi_up() -> vec3<f32> { return u_basis[2].xyz; }
+fn nm_gi_parallel() -> bool { return u_basis[0].w > 0.5; }
 `
 
 // Runs in the page. Each pass draws into an rgba32f target of the given size, and
@@ -414,23 +533,27 @@ async function draw({ backend, size, basis, passes }) {
 const glslPass = (modules, body) => `#version 300 es\nprecision highp float;\nprecision highp int;\n${modules}\nout vec4 o_color;\nvoid main() {\n    ivec2 p = ivec2(gl_FragCoord.xy);\n${body}\n}\n`
 const wgslPass = (modules, body) => `${modules}\n@fragment fn main(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> {\n    let p = vec2<i32>(at.xy);\n${body}\n}\n`
 
-const cases = [...emitterCases(), ...specialCases()]
+const cases = [...emitterCases(), ...specialCases(), ...ringCases(), ...farCases(), ...farRings()]
 const emitterPass = {
     webgl2: glslPass(`${GLSL_HOST}\n${shared('emitter.glsl')}`, `    vec4 row[6];
     for (int i = 0; i < 6; i++) row[i] = nm_gi_texel(ivec2(p.x, i));
     float share;
     if (row[0].w < 0.5) share = nm_emitter_sphere(row[0].xyz, row[1].xyz, row[2].xyz, row[1].w);
     else if (row[0].w < 1.5) share = nm_emitter_box(row[0].xyz, row[1].xyz, row[2].xyz, row[3].xyz, row[4].xyz, row[5].xyz);
-    else share = nm_emitter_panel(row[0].xyz, row[1].xyz, row[2].xyz, row[3].xyz, row[4].xyz, row[5].xyz);
-    o_color = vec4(share);`),
+    else if (row[0].w < 2.5) share = nm_emitter_panel(row[0].xyz, row[1].xyz, row[2].xyz, row[3].xyz, row[4].xyz, row[5].xyz);
+    else share = nm_emitter_ring(row[0].xyz, row[1].xyz, row[2].xyz, row[3].xyz, row[4].xyz, row[1].w);
+    float any = nm_emitter_share(row[0].xyz, row[1].xyz, row[0].w, row[2].xyz, row[3].xyz, row[4].xyz, row[5].xyz);
+    o_color = vec4(share, any, 0.0, 1.0);`),
     webgpu: wgslPass(`${WGSL_HOST}\n${shared('emitter.wgsl')}`, `    var row: array<vec3<f32>, 6>;
     for (var i = 0; i < 6; i++) { row[i] = nm_gi_texel(vec2<i32>(p.x, i)).xyz; }
     let kind = nm_gi_texel(vec2<i32>(p.x, 0)).w;
     var share = 0.0;
     if (kind < 0.5) { share = nm_emitter_sphere(row[0], row[1], row[2], nm_gi_texel(vec2<i32>(p.x, 1)).w); }
     else if (kind < 1.5) { share = nm_emitter_box(row[0], row[1], row[2], row[3], row[4], row[5]); }
-    else { share = nm_emitter_panel(row[0], row[1], row[2], row[3], row[4], row[5]); }
-    return vec4<f32>(share);`)
+    else if (kind < 2.5) { share = nm_emitter_panel(row[0], row[1], row[2], row[3], row[4], row[5]); }
+    else { share = nm_emitter_ring(row[0], row[1], row[2], row[3], row[4], nm_gi_texel(vec2<i32>(p.x, 1)).w); }
+    let any_kind = nm_emitter_share(row[0], row[1], kind, row[2], row[3], row[4], row[5]);
+    return vec4<f32>(share, any_kind, 0.0, 1.0);`)
 }
 const GATHER = radius => `nm_gi_gather(p, ${radius.toFixed(3)})`
 const FILTERS = ['nm_gi_filter(p, 1)', 'nm_gi_filter(p, 4)']
@@ -439,18 +562,18 @@ const gatherPasses = {
     webgpu: calls => calls.map(call => wgslPass(`${WGSL_HOST}\n${shared('gi.wgsl')}`, `    return ${call};`))
 }
 
-// A guide of random light with a step in distance at one x and a turn at one y.
+// A guide of random light with a step in depth at one x and a turn at one y.
 // Some pixels show no surface.
-const STEP = { x: 0.3123, y: 0.4021, dist: [5, 9], normal: [[0, 0, 1], [0, 0.6, 0.8]] }
+const STEP = { x: 0.3123, y: 0.4021, depth: [5, 9], normal: [[0, 0, 1], [0, 0.6, 0.8]] }
 function smallGuide(view) {
     const size = [32, 18]
     const half = view.height ? view.height / 2 : Math.tan(view.fov * Math.PI / 360)
     // This view looks along -z, so directions are easy to state.
     const [R, U, F] = [[half * size[0] / size[1], 0, 0], [0, half, 0], [0, 0, -1]]
-    const at = (u, v) => ({ dist: STEP.dist[u < STEP.x ? 0 : 1], normal: STEP.normal[v < STEP.y ? 0 : 1] })
-    const place = (u, v, dist) => {
+    const at = (u, v) => ({ depth: STEP.depth[u < STEP.x ? 0 : 1], normal: STEP.normal[v < STEP.y ? 0 : 1] })
+    const place = (u, v, depth) => {
         const spread = add(scale(R, u * 2 - 1), U, v * 2 - 1)
-        return view.height ? add(spread, F, dist) : scale(unit(add(F, spread)), dist)
+        return view.height ? add(spread, F, depth) : scale(add(F, spread), depth)
     }
     const texels = new Float32Array(size[0] * size[1] * 4)
     const normals = new Float32Array(texels.length)
@@ -458,9 +581,9 @@ function smallGuide(view) {
     for (let y = 0; y < size[1]; y++) {
         for (let x = 0; x < size[0]; x++) {
             const i = (y * size[0] + x) * 4
-            const { dist, normal } = at((x + 0.5) / size[0], (y + 0.5) / size[1])
+            const { depth, normal } = at((x + 0.5) / size[0], (y + 0.5) / size[1])
             for (let k = 0; k < 3; k++) texels[i + k] = (seed = seed * 48271 % 2147483647) / 2147483647
-            texels[i + 3] = (x * 7 + y * 5) % 11 === 0 ? 0 : dist
+            texels[i + 3] = (x * 7 + y * 5) % 11 === 0 ? 0 : depth
             normals.set(normal, i)
         }
     }
@@ -469,9 +592,9 @@ function smallGuide(view) {
         for (let y = 0; y < size[1]; y++) {
             for (let x = 0; x < size[0]; x++) {
                 const [u, v] = [(x + 0.5) / size[0] * zoom + left, (y + 0.5) / size[1] * zoom + bottom]
-                const { dist, normal } = at(u, v)
-                const here = place(u, v, dist)
-                const pixel = Math.hypot(...sub(place(u, v + 0.5 / size[1], dist), place(u, v - 0.5 / size[1], dist)))
+                const { depth, normal } = at(u, v)
+                const here = place(u, v, depth)
+                const pixel = Math.hypot(...sub(place(u, v + 0.5 / size[1], depth), place(u, v - 0.5 / size[1], depth)))
                 const [cx, cy] = [u * size[0] - 0.5, v * size[1] - 0.5]
                 const sum = [0, 0, 0, 0]
                 for (const qx of [Math.floor(cx), Math.floor(cx) + 1]) {
@@ -496,13 +619,13 @@ function smallGuide(view) {
 }
 const upsamplePass = {
     webgl2: (zoom, x, y) => glslPass(`${GLSL_HOST}\n${shared('gi.glsl')}`, `    vec2 uv = (vec2(p) + 0.5) / vec2(nm_gi_size()) * ${zoom.toFixed(3)} + vec2(${x.toFixed(3)}, ${y.toFixed(3)});
-    float dist = uv.x < ${STEP.x} ? 5.0 : 9.0;
+    float depth = uv.x < ${STEP.x} ? 5.0 : 9.0;
     vec3 normal = uv.y < ${STEP.y} ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 0.6, 0.8);
-    o_color = vec4(nm_gi_upsample(uv, dist, normal), dist);`),
+    o_color = vec4(nm_gi_upsample(uv, depth, normal), depth);`),
     webgpu: (zoom, x, y) => wgslPass(`${WGSL_HOST}\n${shared('gi.wgsl')}`, `    let uv = (vec2<f32>(p) + 0.5) / vec2<f32>(nm_gi_size()) * ${zoom.toFixed(3)} + vec2<f32>(${x.toFixed(3)}, ${y.toFixed(3)});
-    let dist = select(9.0, 5.0, uv.x < ${STEP.x});
+    let depth = select(9.0, 5.0, uv.x < ${STEP.x});
     let normal = select(vec3<f32>(0.0, 0.6, 0.8), vec3<f32>(0.0, 0.0, 1.0), uv.y < ${STEP.y});
-    return vec4<f32>(nm_gi_upsample(uv, dist, normal), dist);`)
+    return vec4<f32>(nm_gi_upsample(uv, depth, normal), depth);`)
 }
 
 // How far two amounts of light are apart on screen, on a grey surface.
@@ -544,12 +667,23 @@ try {
     for (const backend of ['webgl2', 'webgpu']) {
         const shares = await run(backend, [emitterPass[backend]])
         let worst = 0
+        let ringError = 0
+        let cheap = 0
         cases.forEach((entry, x) => {
             const off = Math.abs(shares[x * 4] - entry.share)
-            worst = Math.max(worst, off)
-            assert.ok(off < 0.0005, `${backend} ${entry.emitter.kind} ${entry.name ?? x}: ${shares[x * 4]} is not ${entry.share}`)
+            if (entry.allowed) ringError = Math.max(ringError, off / entry.share)
+            else worst = Math.max(worst, off)
+            // The range that the shader states.
+            const { center, u, v, radius, axes = [] } = entry.emitter
+            const lengths = [center, u, v, ...axes].filter(Boolean).map(vector => Math.hypot(...vector)).concat(radius ?? [])
+            const inRange = lengths.every(length => length === 0 || (length >= 1e-8 && length <= 1e8))
+            assert.ok(inRange || !entry.relative, `${entry.name} must be in range`)
+            const other = inRange ? Math.abs(shares[x * 4 + 1] - entry.share) : 0
+            cheap = Math.max(cheap, other)
+            assert.ok(other < (entry.relative ? entry.relative * entry.share : 0.004 + (entry.allowed ?? 0)), `${backend} share of ${entry.emitter.kind} ${entry.name ?? x}: ${shares[x * 4 + 1]} is not ${entry.share}`)
+            assert.ok(off < (entry.allowed ?? 0.0005), `${backend} ${entry.emitter.kind} ${entry.name ?? x}: ${shares[x * 4]} is not ${entry.share}`)
         })
-        console.log(`${backend} emitters: ${cases.length} cases, worst error ${worst.toFixed(6)}`)
+        console.log(`${backend} emitters: ${cases.length} cases, worst error ${worst.toFixed(6)}, rings within ${(100 * ringError).toFixed(1)}%, the share for any kind within ${cheap.toFixed(5)}`)
     }
 
     const most = values => values.reduce((high, value) => Math.max(high, value), 0)
@@ -570,7 +704,7 @@ try {
         earlier[test.name] = light
         for (const result of [light, other]) {
             assert.ok(result.every(value => Number.isFinite(value) && value >= 0), `${test.name} has an invalid value`)
-            assert.ok(result.every((value, i) => i % 4 !== 3 || value === texels[i]), `${test.name} changes the distance`)
+            assert.ok(result.every((value, i) => i % 4 !== 3 || value === texels[i]), `${test.name} changes the depth`)
         }
         const between = apart(light, other)
         assert.ok(between <= 1, `${test.name}: the backends are ${between} levels apart`)
@@ -579,18 +713,19 @@ try {
         if (test.exact) {
             let [exact, found, square, missed] = [0, 0, 0, 0]
             for (const { i, point } of samples) {
-                const share = panelShare(point, [0, 1, 0], LIT, test.blockers, 48)
+                const share = panelShare(point, [0, 1, 0], test.lit ?? LIT, test.blockers, 48)
                 if (share < 0.002) continue
+                const drawn = test.lit ? light[i] / 5 : light[i]
                 exact += share
-                found += light[i]
+                found += drawn
                 square += share * share
-                missed += (share - light[i]) ** 2
+                missed += (share - drawn) ** 2
             }
             const ratio = found / exact
             const error = Math.sqrt(missed / square)
             report(`${(ratio * 100).toFixed(1)}% of the exact light, error ${error.toFixed(3)}`)
             assert.ok(ratio > 0.88 && ratio < 1.1, `${test.name}: ${ratio} of the exact light`)
-            assert.ok(error < 0.15, `${test.name}: error ${error}`)
+            assert.ok(error < (test.most ?? 0.15), `${test.name}: error ${error}`)
         } else if (test.like) {
             const moved = apart(light, earlier[test.like])
             report(`${moved.toFixed(3)} levels from ${test.like}`)
@@ -634,6 +769,30 @@ try {
         }
     }
     console.log('upsampling matches its weights inside the guide, at its borders and at a step')
+
+    // One lit pixel beside one receiver, in an orthographic view of 32 by 32 pixels.
+    const pair = async (backend, { receiver, sample, radius, further = 0 }) => {
+        const size = [32, 32]
+        const texels = new Float32Array(32 * 32 * 4)
+        const normals = new Float32Array(texels.length)
+        const at = ([x, y]) => (y * 32 + x) * 4
+        texels.set([0, 0, 0, receiver.depth + further], at(receiver.pixel))
+        normals.set([0, 0, 1], at(receiver.pixel))
+        texels.set([1, 1, 1, sample.depth + further], at(sample.pixel))
+        normals.set(unit(sample.normal), at(sample.pixel))
+        input = { size, texels, normals, basis: [0, 0, -1, 1, 16, 0, 0, 0, 0, 16, 0, 0] }
+        return (await run(backend, gatherPasses[backend]([GATHER(radius)])))[at(receiver.pixel)]
+    }
+    for (const backend of ['webgl2', 'webgpu']) {
+        const beyond = await pair(backend, { receiver: { pixel: [14, 12], depth: 2.25 }, sample: { pixel: [15, 12], depth: 2, normal: [-4, 0, 1] }, radius: 0.97 })
+        assert.equal(beyond, 0, `${backend}: light from beyond the radius, beside the slice`)
+        const behind = await pair(backend, { receiver: { pixel: [14, 12], depth: 12 }, sample: { pixel: [15, 12], depth: 10, normal: [0, -7, 1] }, radius: 10 })
+        assert.equal(behind, 0, `${backend}: light from the back of a surface, beside the slice`)
+        const steep = { receiver: { pixel: [12, 12], depth: 1.5 }, sample: { pixel: [13, 12], depth: 0.5, normal: [-4, 0, 1] }, radius: 18 }
+        const [near, far] = [await pair(backend, steep), await pair(backend, { ...steep, further: 10 })]
+        assert.ok(near > 0.1 && Math.abs(near - far) < 0.001, `${backend}: an orthographic camera that moves back changes ${near} to ${far}`)
+    }
+    console.log('one lit pixel keeps to the radius, to its front and to its place in depth')
 
     // A view without width or height has no slice to gather along.
     for (const flat of [4, 8]) {
