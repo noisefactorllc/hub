@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import test from 'node:test'
+import {assertPresentedSource} from '../shaders/tests/portable-presented-catalog.mjs'
+
+const workflow=readFileSync('.github/workflows/deploy.yml','utf8')
+const scripts=JSON.parse(readFileSync('package.json','utf8')).scripts
+const job=name=>{
+  const body=workflow.split('\n  '+name+':\n')[1]?.split(/\n  [a-z-]+:\n/)[0]
+  assert.ok(body,name)
+  return body
+}
+const step=(jobName,name)=>{
+  const entry=job(jobName).split(/\n {6}- /).find(s=>s.startsWith('name: '+name+'\n'))
+  assert.ok(entry,name)
+  return entry
+}
+const release="needs.test.outputs.release == 'true'"
+const apple='noisemaker-gpu'
+const linux='noisemaker-linux-gpu'
+const base='${{ needs.test.outputs.base }}'
+
+test('every effect gate qualifies the requested engine before publication',()=>{
+  assert.doesNotMatch(workflow,/continue-on-error:/)
+  const publish=job('trigger-scaffold-release')
+  const gates=['contracts','render','effects','gpu-linux','gpu-pragma-p3','gpu-prerelease-w25','gpu-bundles']
+  assert.ok(publish.includes('needs: [test, '+gates.join(', ')+']'))
+  assert.ok(publish.includes("if: github.ref == 'refs/heads/main' && "+release))
+  assert.match(job('test'),/actions\/runs\/.*created_at \| fromdateiso8601/)
+  for(const name of gates) {
+    const body=job(name)
+    assert.ok(body.includes('ref: '+base+'\n          path: engine\n          fetch-depth: 0\n          persist-credentials: false'))
+    assert.ok(body.includes('NOISEMAKER_SOURCE_SHA: '+base))
+    assert.ok(body.includes('NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}'))
+    assert.match(body,/run: node tools\/prepare-tests\.mjs/)
+    if(['gpu-pragma-p3','gpu-prerelease-w25'].includes(name))assert.ok(body.includes("if: github.ref == 'refs/heads/main' && "+release))
+    else assert.match(body,/^    if: github\.ref == 'refs\/heads\/main'$/m)
+    if(name!=='gpu-bundles')assert.doesNotMatch(body,/^ {8}if:/m)
+    if(['contracts','render'].includes(name))continue
+    const group=['effects','gpu-bundles'].includes(name)?apple:linux
+    assert.ok(body.includes('group: '+group+'\n      labels: ['+group+']'))
+    if(group===linux)assert.match(body,/NOISEMAKER_TEST_GPU: nvidia/)
+  }
+})
+
+test('effect source, GPU, and release checks retain their original commands',()=>{
+  const suites={
+    contracts:['parity-attestations','lang','runtime','portable'],
+    render:['render:webgl2'],
+    effects:['render:webgpu','visual','pins','portable:gpu','alpha','orientation','classic-effects','particles'],
+    'gpu-linux':['landscape','pragma:gpu:push'],
+    'gpu-pragma-p3':['pragma:gpu']
+  }
+  for(const [name,commands] of Object.entries(suites)) {
+    const body=job(name)
+    for(const suite of commands) {
+      assert.ok(body.split('\n').includes('        run: npm run test:shaders:'+suite),suite)
+      assert.ok(scripts['test:shaders:'+suite],suite)
+    }
+  }
+  assert.match(job('contracts'),/run: npm run test:js -- --skip-parity --skip-docs/)
+  assert.match(job('contracts'),/run: node shaders\/tests\/test-harness\.js --effects synth\/noise --backend webgl2/)
+  assert.match(job('contracts'),/run: node --test shaders\/tests\/test_portable_bundle_compat\.mjs/)
+  assert.match(job('effects'),/run: node tools\/release\.mjs/)
+  const build=readFileSync('tools/release-build.mjs','utf8')
+  for(const file of ['test-harness.js','test_effect_help_params.mjs','test_effect_strings.mjs'])assert.ok(build.includes("run('shaders/tests/"+file+"'"))
+  assert.match(job('gpu-pragma-p3'),/timeout-minutes: 90\n/)
+  assert.equal(scripts['test:shaders:pragma:gpu'],'cd engine && npm run bundle:shaders && node shaders/tests/test_shaders_pragma_p3_render.mjs')
+  assert.equal(scripts['test:shaders:pragma:gpu:push'],'npm run test:shaders:pragma:gpu -- --subset push')
+  assert.match(job('gpu-prerelease-w25'),/timeout-minutes: 30\n/)
+  const loops=step('gpu-prerelease-w25','Verify W25 loop checks on both GPU backends')
+  assert.ok(loops.includes('SHADE_EFFECTS_DIR: ${{ github.workspace }}/engine/dist/effects'))
+  assert.match(job('gpu-prerelease-w25'),/working-directory: engine\n +run: npm run bundle:effects\n[\s\S]*run: node shaders\/tests\/test_w25_loop_check_render\.mjs/)
+  for(const suite of ['classic_noise_merge_proof','classic_cellnoise_merge_proof','classic_shapes_merge_proof','loop_check_render']) {
+    assert.ok(job('gpu-prerelease-w25').includes('run: node shaders/tests/test_w25_'+suite+'.mjs\n'))
+  }
+  const simulation='node shaders/tests/test_simulation_reproducibility_render.mjs --backend webgl2'
+  assert.ok(job('gpu-linux').includes('run: '+simulation))
+  assert.ok(scripts['test:shaders:render'].includes(simulation))
+  assert.doesNotMatch(scripts['test:shaders:render:webgl2'],/test_simulation_reproducibility_render/)
+})
+
+test('the bundle artifact reaches both backends and the release evidence gates',()=>{
+  const bundles=job('gpu-bundles')
+  assert.match(bundles,/needs: \[test, contracts, effects\]/)
+  assert.match(bundles,/name: noisemaker-shaders/)
+  assert.ok(bundles.includes("timeout-minutes: ${{ "+release+" && 120 || 20 }}"))
+  for(const backend of ['webgl2','webgpu']) {
+    const command=step('gpu-bundles','Render the bundles on '+(backend==='webgl2'?'WebGL2':'WebGPU')+' against the pins')
+    assert.ok(command.includes('run: node shaders/tests/test_portable_bundle_render.mjs --bundles "$RUNNER_TEMP/bundles" --backend '+backend))
+    assert.doesNotMatch(command,/^ +if:/m)
+  }
+  for(const [suite,name] of [
+    ['catalog_bundle_render','Check presented-frame bundle evidence'],
+    ['full_catalog','Render the complete Portable catalog'],
+    ['delivery_matrix','Qualify every supported Portable delivery pairing']
+  ]) {
+    const command=step('gpu-bundles',name)
+    const file='shaders/tests/test_portable_'+suite+'.mjs'
+    assert.ok(command.includes('run: node --test --test-concurrency=1 '+file))
+    assert.ok(command.includes('NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles'))
+    if(suite==='catalog_bundle_render') {
+      assert.doesNotMatch(command,/^ +if:/m)
+      continue
+    }
+    assert.ok(command.includes('if: '+release))
+    assert.ok(command.includes('NOISEMAKER_SOURCE_SHA: '+base))
+    assert.ok(command.includes('NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence'))
+    const script=readFileSync(file,'utf8')
+    assert.match(script,/const source = execFileSync\('git', \['rev-parse', 'HEAD'\].*\n +assertPresentedSource\(source\)/)
+    if(suite==='delivery_matrix')assert.match(script,/verifyMergedDeliveryReference\(root, pinned, [^,]+, process\.env\.NOISEMAKER_RUN_CREATED_AT\)/)
+  }
+  const upload=step('gpu-bundles','Upload Portable rendering evidence')
+  assert.ok(upload.includes('if: always() && '+release))
+  assert.match(upload,/name: portable-rendering-evidence/)
+  assert.ok(upload.includes('path: ${{ runner.temp }}/portable-evidence'))
+  assert.match(upload,/if-no-files-found: error/)
+  const named='a'.repeat(40),head='b'.repeat(40)
+  const dispatch={NOISEMAKER_SOURCE_SHA:named,GITHUB_SHA:head}
+  assertPresentedSource(named,dispatch)
+  assert.throws(()=>assertPresentedSource(head,dispatch),/same CI source/)
+  assertPresentedSource(head,{GITHUB_SHA:head})
+  assert.throws(()=>assertPresentedSource(named,{GITHUB_SHA:head}),/same CI source/)
+})

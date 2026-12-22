@@ -22,9 +22,7 @@ const tools=[
   'shaders/tests/portable-presented-canvas.js','shaders/tests/portable-presented-frames.mjs'
 ]
 if(source)tools.push(
-  'shaders/tests/test-harness.js',
-  'shaders/tests/frame-metrics.js','shaders/tests/portable-catalog-render.mjs',
-  'shaders/tests/portable-presented-catalog.mjs',
+  'shaders/tests/frame-metrics.js',
   'shaders/tests/portable-presented-finite.js','shaders/tests/fixtures/portable/providers','demo/shaders/lib'
 )
 rmSync(cwd,{recursive:true,force:true})

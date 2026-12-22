@@ -6,10 +6,11 @@ import {pathToFileURL} from 'node:url'
 const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{encoding:'utf8',maxBuffer:8*2**20}).trim()
 const allowed=[
   /^(?:\.github\/workflows\/[\w-]+\.yml|\.gitignore|LICENSE|package\.json|engine\.json|release\.json)$/,
+  /^scripts\/record-portable-performance-reference\.mjs$/,
   /^(?:test|tools)\/[\w.-]+\.(?:mjs|js)$/,
   /^public\/(?:app\.js|library\.js|packages\.js|index\.html|site\.css)$/,
   /^shaders\/shared\/[\w.-]+\.(?:glsl|wgsl)$/,
-  /^shaders\/tests\/[\w-]+\.(?:js|mjs)$/,
+  /^shaders\/tests\/(?:helpers\/)?[\w-]+\.(?:js|mjs)$/,
   /^shaders\/tests\/pin-(?:cases|baselines)\/[\w.-]+\.json$/,
   /^shaders\/tests\/fixtures\/(?:portable|w25|wide-gamut)\/(?:[\w-]+\/)*[\w.-]+\.json$/,
   /^shaders\/effects\/(?:strings\.\w+\.json|HELP_TEMPLATE\.md)$/,
@@ -22,10 +23,11 @@ export function guard() {
   const paths=new Set()
   for(const row of git('ls-files','--stage','-z').split('\0').filter(Boolean)) {
     const path=row.slice(row.indexOf('\t')+1)
-    assert(/^100644 [a-f0-9]{40} 0\t/.test(row)&&allowed.some(pattern=>pattern.test(path)),'Expected regular Hub source: '+path)
+    const mode=path==='shaders/tests/run_scene_composition_playwright.mjs'?'100755':'100644'
+    assert(row.startsWith(mode+' ')&&/^\d+ [a-f0-9]{40} 0\t/.test(row)&&allowed.some(pattern=>pattern.test(path)),'Expected regular Hub source: '+path)
     paths.add(path)
   }
-  assert.equal(git('diff','--name-only','--','shaders','LICENSE','engine.json','release.json'),'','Dirty Hub inputs')
+  assert.equal(git('diff','--name-only','--','shaders','scripts','test','LICENSE','engine.json','release.json'),'','Dirty Hub inputs')
   const engine=JSON.parse(git('show',':engine.json'))
   assert.deepEqual(Object.keys(engine),['commit'])
   assert.match(engine.commit,/^[a-f0-9]{40}$/)

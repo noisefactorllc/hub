@@ -12,16 +12,31 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   test:
     name: Verify Hub source
     outputs:
+      created_at: ${{ steps.run_time.outputs.created_at }}
       release: ${{ steps.source.outputs.release }}
       base: ${{ steps.source.outputs.base }}
       source: ${{ steps.source.outputs.source }}
     runs-on: ubuntu-latest
     steps:
+      # A release can tag an already merged commit while this run is queued.
+      - name: Read the workflow run creation time
+        id: run_time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          created=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --jq '.created_at | fromdateiso8601')
+          if ! [[ "$created" =~ ^[1-9][0-9]{0,9}$ ]]; then
+            echo "::error::Cannot verify the workflow run creation time."
+            exit 1
+          fi
+          echo "created_at=$created" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
           persist-credentials: false
@@ -45,45 +60,31 @@ jobs:
           status=$(gh api "repos/noisefactorllc/noisemaker/compare/$BASE...2.x?per_page=1" --jq .status)
           [[ "$status" == identical || "$status" == ahead ]]
 
-  effects:
-    name: Verify Hub effects and GPU
+  contracts:
+    name: Check the effect contracts and bundle
     needs: test
     if: github.ref == 'refs/heads/main'
-    runs-on:
-      group: noisemaker-gpu
-      labels: [noisemaker-gpu]
+    runs-on: ubuntu-latest
+    env:
+      NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+      NOISEMAKER_HUB_REPO: ${{ github.workspace }}
+      NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
     steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
-          fetch-depth: ${{ needs.test.outputs.release == 'true' && '0' || '1' }}
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: '22'
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           repository: noisefactorllc/noisemaker
           ref: ${{ needs.test.outputs.base }}
           path: engine
-          fetch-depth: ${{ needs.test.outputs.source && '0' || '1' }}
+          fetch-depth: 0
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /package.json
-            /package-lock.json
-            /LICENSE
-            /scripts/
-            /shaders/src/
-            /shaders/scripts/
-            /shaders/tests/*.js
-            /shaders/tests/*.mjs
-            /shaders/tests/blank.html
-            /shaders/tests/fixtures/portable/providers/
-            /share/
-            /demo/shaders/lib/
-            /vendor/shade-mcp/harness/
       - name: Verify engine history for the catalog and pixel checks
-        if: needs.test.outputs.source != ''
         working-directory: engine
         run: |
           test "$(git rev-parse --is-shallow-repository)" = false
@@ -91,31 +92,442 @@ jobs:
           git show-ref --verify refs/remotes/origin/2.x
           git merge-base HEAD origin/main
           git merge-base --is-ancestor HEAD origin/2.x
+      - name: Install dependencies
+        working-directory: engine
+        run: npm ci --ignore-scripts --no-bin-links
+      - name: Prepare the Hub test sources
+        run: node tools/prepare-tests.mjs
+      - name: Install Playwright browsers
+        working-directory: engine
+        run: node node_modules/playwright/cli.js install chromium
+      - name: Run effect JavaScript tests
+        run: npm run test:js -- --skip-parity --skip-docs
+      - name: Verify shader parity attestations (CPU only)
+        env:
+          SHADER_PARITY_ALL: 'true'
+        run: npm run test:shaders:parity-attestations
+      - name: Run DSL language tests
+        run: npm run test:shaders:lang
+      - name: Run renderer sink and frame export tests
+        run: npm run test:shaders:runtime
+      - name: Run the Portable migration baseline tests
+        run: npm run test:shaders:portable
+      - name: Compile and render a shader on software WebGL2
+        working-directory: engine
+        run: node shaders/tests/test-harness.js --effects synth/noise --backend webgl2
+      - name: Build shader bundles
+        working-directory: engine
+        run: npm run bundle:shaders
+      - name: Check the bundles against the native catalog
+        working-directory: engine
+        run: node --test shaders/tests/test_portable_bundle_compat.mjs
+      - name: Package shader bundle
+        working-directory: engine
+        run: |
+          mkdir -p dist/release
+          tar -C dist -czf dist/release/noisemaker-shaders.tar.gz shaders/ effects/
+
+      - name: Upload shader bundle artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: noisemaker-shaders
+          path: engine/dist/release/noisemaker-shaders.tar.gz
+          retention-days: 7
+
+  render:
+    name: Verify effect rendering on software WebGL2
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+      NOISEMAKER_HUB_REPO: ${{ github.workspace }}
+      NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: noisefactorllc/noisemaker
+          ref: ${{ needs.test.outputs.base }}
+          path: engine
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify engine history for the catalog and pixel checks
+        working-directory: engine
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = false
+          git show-ref --verify refs/remotes/origin/main
+          git show-ref --verify refs/remotes/origin/2.x
+          git merge-base HEAD origin/main
+          git merge-base --is-ancestor HEAD origin/2.x
+      - name: Install dependencies
+        working-directory: engine
+        run: npm ci --ignore-scripts --no-bin-links
+      - name: Prepare the Hub test sources
+        run: node tools/prepare-tests.mjs
+      - name: Install Playwright browsers
+        working-directory: engine
+        run: node node_modules/playwright/cli.js install chromium
+      - name: Build shader bundles
+        working-directory: engine
+        run: npm run bundle:shaders
+      - name: Run shader compile and render test
+        run: npm run test:shaders:render:webgl2
+
+  effects:
+    name: Verify Hub effects and GPU
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on:
+      group: noisemaker-gpu
+      labels: [noisemaker-gpu]
+    timeout-minutes: 75
+    env:
+      NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+      NOISEMAKER_HUB_REPO: ${{ github.workspace }}
+      NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: noisefactorllc/noisemaker
+          ref: ${{ needs.test.outputs.base }}
+          path: engine
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify engine history for the catalog and pixel checks
+        working-directory: engine
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = false
+          git show-ref --verify refs/remotes/origin/main
+          git show-ref --verify refs/remotes/origin/2.x
+          git merge-base HEAD origin/main
+          git merge-base --is-ancestor HEAD origin/2.x
+      - name: Install dependencies
+        working-directory: engine
+        run: npm ci --ignore-scripts --no-bin-links
+      - name: Prepare the Hub test sources
+        run: node tools/prepare-tests.mjs
+      - name: Install Playwright browsers
+        working-directory: engine
+        run: node node_modules/playwright/cli.js install chromium
+
       - name: Assemble the reviewed harness
         run: node tools/prepare.mjs engine
       - name: Verify hardware presentation on both backends
         working-directory: .build/engine
-        run: |
-          node node_modules/playwright/cli.js install chromium
-          node --test shaders/tests/test_portable_presented_canvas.mjs
+        run: node --test shaders/tests/test_portable_presented_canvas.mjs
       - name: Verify sources and build the effects bundle
-        if: needs.test.outputs.source != ''
         run: node tools/release.mjs
-      - name: Verify pixel pins and catalog rendering on both backends
-        if: needs.test.outputs.source != ''
-        working-directory: .build/engine
+      - name: Build shader bundles
+        working-directory: engine
+        run: npm run bundle:shaders
+      - name: Compare the Hub and compiler effect bundles
+        run: diff -r .build/engine/dist/effects engine/dist/effects
+      - name: Verify WebGPU uploads, resampling, and storage execution
+        run: npm run test:shaders:render:webgpu
+
+      - name: Verify scenes on both GPU backends
+        run: npm run test:shaders:visual
+
+      - name: Verify pixel pins on both GPU backends
+        run: npm run test:shaders:pins
+
+      - name: Verify alpha compositing on both GPU backends
+        run: npm run test:shaders:alpha
+
+      - name: Verify particle heightmaps and focus on both GPU backends
+        run: npm run test:shaders:particles
+
+      - name: Verify classicNoisedeck/effects matches WebGL2 on WebGPU
+        run: npm run test:shaders:classic-effects
+
+      - name: Verify effects show their input unmirrored on both GPU backends
+        run: npm run test:shaders:orientation
+
+      - name: Verify the Portable migration's pins on both GPU backends
+        run: npm run test:shaders:portable:gpu
+
+  gpu-linux:
+    name: Verify effect rendering on Linux
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on:
+      group: noisemaker-linux-gpu
+      labels: [noisemaker-linux-gpu]
+    timeout-minutes: 40
+    env:
+      NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+      NOISEMAKER_HUB_REPO: ${{ github.workspace }}
+      NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
+      NOISEMAKER_TEST_GPU: nvidia
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: noisefactorllc/noisemaker
+          ref: ${{ needs.test.outputs.base }}
+          path: engine
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify engine history for the catalog and pixel checks
+        working-directory: engine
         run: |
-          tree=$(node -p "require('./inputs.json').treeId")
-          inputs=(--effects-root shaders/effects --effects-tree "$tree" --history-repo ../../engine)
-          node scripts/audit-portable-migration.mjs --check "${inputs[@]}"
-          node shaders/scripts/run-pin-checks.mjs
-          node scripts/audit-portable-migration.mjs --pins --check "${inputs[@]}"
-          node scripts/audit-portable-migration.mjs --pins --check --providers
-          node --test --test-concurrency=1 shaders/tests/test_portable_catalog_source_render.mjs
+          test "$(git rev-parse --is-shallow-repository)" = false
+          git show-ref --verify refs/remotes/origin/main
+          git show-ref --verify refs/remotes/origin/2.x
+          git merge-base HEAD origin/main
+          git merge-base --is-ancestor HEAD origin/2.x
+      - name: Install dependencies
+        working-directory: engine
+        run: npm ci --ignore-scripts --no-bin-links
+      - name: Prepare the Hub test sources
+        run: node tools/prepare-tests.mjs
+      - name: Install Playwright browsers
+        working-directory: engine
+        run: node node_modules/playwright/cli.js install chromium
+      - name: Build shader bundles
+        working-directory: engine
+        run: npm run bundle:shaders
+      - name: Verify voxel heightfields and landscape rendering on both GPU backends
+        run: npm run test:shaders:landscape
+      - name: Verify simulation reproducibility across frame rates on WebGL2
+        working-directory: engine
+        run: node shaders/tests/test_simulation_reproducibility_render.mjs --backend webgl2
+      - name: Verify 2.x source and bundle P3 parity on both GPU backends
+        run: npm run test:shaders:pragma:gpu:push
+
+  gpu-pragma-p3:
+    name: Full 2.x source and bundle P3 parity
+    needs: test
+    if: github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
+    runs-on:
+      group: noisemaker-linux-gpu
+      labels: [noisemaker-linux-gpu]
+    timeout-minutes: 90
+    env:
+      NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+      NOISEMAKER_HUB_REPO: ${{ github.workspace }}
+      NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
+      NOISEMAKER_TEST_GPU: nvidia
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: noisefactorllc/noisemaker
+          ref: ${{ needs.test.outputs.base }}
+          path: engine
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify engine history for the catalog and pixel checks
+        working-directory: engine
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = false
+          git show-ref --verify refs/remotes/origin/main
+          git show-ref --verify refs/remotes/origin/2.x
+          git merge-base HEAD origin/main
+          git merge-base --is-ancestor HEAD origin/2.x
+      - name: Install dependencies
+        working-directory: engine
+        run: npm ci --ignore-scripts --no-bin-links
+      - name: Prepare the Hub test sources
+        run: node tools/prepare-tests.mjs
+      - name: Install Playwright browsers
+        working-directory: engine
+        run: node node_modules/playwright/cli.js install chromium
+      - name: Verify full 2.x source and bundle P3 corpus on both GPU backends
+        run: npm run test:shaders:pragma:gpu
+
+  gpu-prerelease-w25:
+    name: W25 effect merge proofs and loop checks
+    needs: test
+    if: github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
+    runs-on:
+      group: noisemaker-linux-gpu
+      labels: [noisemaker-linux-gpu]
+    timeout-minutes: 30
+    env:
+      NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+      NOISEMAKER_HUB_REPO: ${{ github.workspace }}
+      NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
+      NOISEMAKER_TEST_GPU: nvidia
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: noisefactorllc/noisemaker
+          ref: ${{ needs.test.outputs.base }}
+          path: engine
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify engine history for the catalog and pixel checks
+        working-directory: engine
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = false
+          git show-ref --verify refs/remotes/origin/main
+          git show-ref --verify refs/remotes/origin/2.x
+          git merge-base HEAD origin/main
+          git merge-base --is-ancestor HEAD origin/2.x
+      - name: Install dependencies
+        working-directory: engine
+        run: npm ci --ignore-scripts --no-bin-links
+      - name: Prepare the Hub test sources
+        run: node tools/prepare-tests.mjs
+      - name: Install Playwright browsers
+        working-directory: engine
+        run: node node_modules/playwright/cli.js install chromium
+      - name: Verify classic noise merge proof
+        working-directory: engine
+        run: node shaders/tests/test_w25_classic_noise_merge_proof.mjs
+
+      - name: Verify classic cellnoise merge proof
+        working-directory: engine
+        run: node shaders/tests/test_w25_classic_cellnoise_merge_proof.mjs
+
+      - name: Verify classic shapes merge proof
+        working-directory: engine
+        run: node shaders/tests/test_w25_classic_shapes_merge_proof.mjs
+
+      - name: Build the effects for the loop probes
+        working-directory: engine
+        run: npm run bundle:effects
+
+      - name: Verify W25 loop checks on both GPU backends
+        env:
+          SHADE_EFFECTS_DIR: ${{ github.workspace }}/engine/dist/effects
+        working-directory: engine
+        run: node shaders/tests/test_w25_loop_check_render.mjs
+
+  gpu-bundles:
+    name: Render the bundles on both GPU backends
+    needs: [test, contracts, effects]
+    if: github.ref == 'refs/heads/main'
+    runs-on:
+      group: noisemaker-gpu
+      labels: [noisemaker-gpu]
+    timeout-minutes: ${{ needs.test.outputs.release == 'true' && 120 || 20 }}
+    env:
+      NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+      NOISEMAKER_HUB_REPO: ${{ github.workspace }}
+      NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '22'
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          repository: noisefactorllc/noisemaker
+          ref: ${{ needs.test.outputs.base }}
+          path: engine
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify engine history for the catalog and pixel checks
+        working-directory: engine
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = false
+          git show-ref --verify refs/remotes/origin/main
+          git show-ref --verify refs/remotes/origin/2.x
+          git merge-base HEAD origin/main
+          git merge-base --is-ancestor HEAD origin/2.x
+      - name: Install dependencies
+        working-directory: engine
+        run: npm ci --ignore-scripts --no-bin-links
+      - name: Prepare the Hub test sources
+        run: node tools/prepare-tests.mjs
+      - name: Install Playwright browsers
+        working-directory: engine
+        run: node node_modules/playwright/cli.js install chromium
+      - name: Download the shader bundle artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: noisemaker-shaders
+          path: ${{ runner.temp }}/artifact
+
+      - name: Unpack the shader bundle
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bundles"
+          tar -C "$RUNNER_TEMP/bundles" -xzf "$RUNNER_TEMP/artifact/noisemaker-shaders.tar.gz"
+
+      - name: Render the bundles on WebGL2 against the pins
+        working-directory: engine
+        run: node shaders/tests/test_portable_bundle_render.mjs --bundles "$RUNNER_TEMP/bundles" --backend webgl2
+
+      - name: Render the bundles on WebGPU against the pins
+        working-directory: engine
+        run: node shaders/tests/test_portable_bundle_render.mjs --bundles "$RUNNER_TEMP/bundles" --backend webgpu
+
+      - name: Check presented-frame bundle evidence
+        env:
+          NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles
+        working-directory: engine
+        run: node --test --test-concurrency=1 shaders/tests/test_portable_catalog_bundle_render.mjs
+
+      - name: Render the complete Portable catalog
+        if: needs.test.outputs.release == 'true'
+        env:
+          NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+          NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles
+          NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence
+        working-directory: engine
+        run: node --test --test-concurrency=1 shaders/tests/test_portable_full_catalog.mjs
+
+      - name: Qualify every supported Portable delivery pairing
+        if: needs.test.outputs.release == 'true'
+        env:
+          NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
+          NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+          NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles
+          NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence
+        working-directory: engine
+        run: node --test --test-concurrency=1 shaders/tests/test_portable_delivery_matrix.mjs
+
+      - name: Upload Portable rendering evidence
+        if: always() && needs.test.outputs.release == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: portable-rendering-evidence
+          path: ${{ runner.temp }}/portable-evidence
+          if-no-files-found: error
+          retention-days: 7
 
   trigger-scaffold-release:
     name: Dispatch scaffold static-site-release
-    needs: [test, effects]
+    needs: [test, contracts, render, effects, gpu-linux, gpu-pragma-p3, gpu-prerelease-w25, gpu-bundles]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
 
