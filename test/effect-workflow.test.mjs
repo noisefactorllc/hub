@@ -83,7 +83,7 @@ test('effect source, GPU, and release checks retain their original commands',()=
   const loops=step('gpu-prerelease-w25','Verify W25 loop checks on both GPU backends')
   assert.ok(loops.includes('SHADE_EFFECTS_DIR: ${{ github.workspace }}/engine/dist/effects'))
   assert.match(job('gpu-prerelease-w25'),/working-directory: engine\n +run: npm run bundle:effects\n[\s\S]*run: node shaders\/tests\/test_w25_loop_check_render\.mjs/)
-  for(const suite of ['classic_noise_merge_proof','classic_cellnoise_merge_proof','classic_shapes_merge_proof','loop_check_render']) {
+  for(const suite of ['noise_render','cell_render','shape_render','loop_check_render']) {
     assert.ok(job('gpu-prerelease-w25').includes('run: node shaders/tests/test_w25_'+suite+'.mjs\n'))
   }
   const simulation='node shaders/tests/test_simulation_reproducibility_render.mjs --backend webgl2'

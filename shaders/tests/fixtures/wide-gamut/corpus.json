@@ -6999,7 +6999,7 @@
     {
       "id": "basics/cell-noise",
       "case": "shaders/tests/fixtures/wide-gamut/cases/basics/cell-noise.json",
-      "caseSha256": "c2404b9705219b88c90edbd9f96de7e151fbe7ffb27a0b80ad6cc8b9f50d8d00",
+      "caseSha256": "596e6697ccd41e19f2556eabfffd40d8b40d19ebf4c1f87ff75ea20f00360f41",
       "comparison": [
         "surface-pin"
       ],
@@ -7015,7 +7015,7 @@
         "edition": "Noisemaker 1.x saved program, recorded on the 2.x line",
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
-          "classicNoisedeck/cellNoise"
+          "synth/cell"
         ],
         "seeds": [],
         "assets": [],
@@ -7936,7 +7936,7 @@
     {
       "id": "classic/bitmaskception",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/bitmaskception.json",
-      "caseSha256": "9af47bdd383aef14b2a109c1bc030c89ffa5463fcc86db64ec542ff83efd9095",
+      "caseSha256": "edca43a34b92ecfad981a0c956c2a8c5d59773bb2a811bb541ad30cb9c0de790",
       "comparison": [
         "surface-pin"
       ],
@@ -7953,7 +7953,7 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "classicNoisedeck/bitEffects",
-          "classicNoisedeck/coalesce",
+          "mixer/coalesce",
           "classicNoisedeck/effects"
         ],
         "seeds": [],
@@ -8319,7 +8319,7 @@
     {
       "id": "classic/bongo",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/bongo.json",
-      "caseSha256": "4582174984ae7d74875a69f9a8625f31f5eb3e38913382b05a9600397d9eae47",
+      "caseSha256": "2c86dee3106eedc4c86ebb14793a2d8ff8a7eec0b54fe1d707abd36f78d6fe9f",
       "comparison": [
         "surface-pin"
       ],
@@ -8335,9 +8335,10 @@
         "edition": "Noisemaker 1.x saved program, recorded on the 2.x line",
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
-          "classicNoisedeck/shapes",
-          "classicNoisedeck/coalesce",
-          "classicNoisedeck/effects"
+          "synth/shape",
+          "mixer/coalesce",
+          "classicNoisedeck/effects",
+          "filter/palette"
         ],
         "seeds": [],
         "assets": [],
@@ -9855,7 +9856,7 @@
     {
       "id": "classic/double-chess",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/double-chess.json",
-      "caseSha256": "654021433ee651abc67b1511768c6900ed73aaf83f60bb27a7df758e3ee70d6c",
+      "caseSha256": "433fd001e16c68a7aa8967e036103430969787600eff4b69cc75490c5942f90b",
       "comparison": [
         "surface-pin"
       ],
@@ -9872,7 +9873,7 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "synth/pattern",
-          "classicNoisedeck/coalesce"
+          "mixer/coalesce"
         ],
         "seeds": [],
         "assets": [],
@@ -9897,7 +9898,7 @@
     {
       "id": "classic/double-mask",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/double-mask.json",
-      "caseSha256": "b08ee0f5755740b6211ea1aeff926120378b1f5421cce6d7b120751d654ec448",
+      "caseSha256": "3910c3979d2b22579fc0378a6f6a24d8899440271d77d0bb104616f8d7d8b7d2",
       "comparison": [
         "surface-pin"
       ],
@@ -9914,7 +9915,7 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "classicNoisedeck/bitEffects",
-          "classicNoisedeck/coalesce"
+          "mixer/coalesce"
         ],
         "seeds": [],
         "assets": [],
@@ -9939,7 +9940,7 @@
     {
       "id": "classic/dramatic-pattern",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/dramatic-pattern.json",
-      "caseSha256": "694e2d76b2fc429e7483219e43678430fa5b5803cfc27d74690902913fa01194",
+      "caseSha256": "19086a8cf2379d212763d39271955e0ba5b27d362668733aee7ef1dc9a536880",
       "comparison": [
         "surface-pin"
       ],
@@ -9956,8 +9957,8 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "synth/pattern",
-          "classicNoisedeck/cellNoise",
-          "classicNoisedeck/coalesce",
+          "synth/cell",
+          "mixer/coalesce",
           "classicNoisedeck/lensDistortion"
         ],
         "seeds": [],
@@ -10838,7 +10839,7 @@
     {
       "id": "classic/flashy-fractal",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/flashy-fractal.json",
-      "caseSha256": "b785e84197f834b3fe244a1c39be329b824ecbbe596648749a84955f0ec29cc0",
+      "caseSha256": "5f5c03d885e5b75d4cd3a82bada785f267e63434ee5c2c7dd05f5909a78a320d",
       "comparison": [
         "surface-pin"
       ],
@@ -10855,7 +10856,7 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "classicNoisedeck/fractal",
-          "classicNoisedeck/coalesce",
+          "mixer/coalesce",
           "classicNoisedeck/lensDistortion",
           "classicNoisedeck/effects"
         ],
@@ -11093,7 +11094,7 @@
     {
       "id": "classic/fractal-wave-wash",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/fractal-wave-wash.json",
-      "caseSha256": "cda05c8693478464cf761d5f82a89e94a2379da4c0f7cd82c6329cf4baa7cc2e",
+      "caseSha256": "0071c7bbf51aad3e7f1882be7d5d1b126785fcdb2b1837027737813ecf24ff5f",
       "comparison": [
         "surface-pin"
       ],
@@ -11110,7 +11111,7 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "classicNoisedeck/fractal",
-          "classicNoisedeck/coalesce",
+          "mixer/coalesce",
           "classicNoisedeck/lensDistortion"
         ],
         "seeds": [],
@@ -11663,7 +11664,7 @@
     {
       "id": "classic/heart-bands",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/heart-bands.json",
-      "caseSha256": "c81e51130a67117165f70c8c73db97a0664ab28aff9cf15141bb6db3765ec020",
+      "caseSha256": "8c757b3cf7e8b9f55c45ebd8f5372a81145d6307b968192d97f0b85560372f19",
       "comparison": [
         "surface-pin"
       ],
@@ -11680,8 +11681,8 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "synth/pattern",
-          "classicNoisedeck/noise",
-          "classicNoisedeck/coalesce",
+          "synth/noise",
+          "mixer/coalesce",
           "classicNoisedeck/lensDistortion",
           "classicNoisedeck/effects"
         ],
@@ -11752,7 +11753,7 @@
     {
       "id": "classic/here-they-come",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/here-they-come.json",
-      "caseSha256": "959240120fb8deb12bb718c9fdaac50e89bb7d80a451ad549f4441fa953a7411",
+      "caseSha256": "32c1bf78d9b1819b30be5169772286c21448c6652608003ceea319bb951bcd9a",
       "comparison": [
         "surface-pin"
       ],
@@ -11769,7 +11770,7 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "classicNoisedeck/bitEffects",
-          "classicNoisedeck/coalesce"
+          "mixer/coalesce"
         ],
         "seeds": [],
         "assets": [],
@@ -11962,7 +11963,7 @@
     {
       "id": "classic/holo-transmission",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/holo-transmission.json",
-      "caseSha256": "a2eacb47b7d373d408a8918b03d4bf10b646331054febad489965d282f4bd135",
+      "caseSha256": "5d2239a721147775a39c1889172e6374ee5b5fdd32d0fba903299b6c1373579c",
       "comparison": [
         "surface-pin"
       ],
@@ -11978,10 +11979,11 @@
         "edition": "Noisemaker 1.x saved program, recorded on the 2.x line",
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
-          "classicNoisedeck/noise",
+          "synth/noise",
           "classicNoisedeck/bitEffects",
           "classicNoisedeck/glitch",
-          "classicNoisedeck/effects"
+          "classicNoisedeck/effects",
+          "filter/refract"
         ],
         "seeds": [],
         "assets": [],
@@ -14423,7 +14425,7 @@
     {
       "id": "classic/nauseated-feedback",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/nauseated-feedback.json",
-      "caseSha256": "8a3ca5fbec54427e111c160619a53d25db9906276c628ea7988fb447e38180b4",
+      "caseSha256": "53785115365d7de7b3c919ef208112f362980aa13c864e174510f1c475002d6b",
       "comparison": [
         "surface-pin"
       ],
@@ -14439,7 +14441,7 @@
         "edition": "Noisemaker 1.x saved program, recorded on the 2.x line",
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
-          "classicNoisedeck/noise",
+          "synth/noise",
           "classicNoisedeck/effects"
         ],
         "seeds": [],
@@ -14986,7 +14988,7 @@
     {
       "id": "classic/pixel-pulse",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/pixel-pulse.json",
-      "caseSha256": "2be8e3c108547bd3c27cbbbc330787ca0411a8b588476202554271321b2b1c21",
+      "caseSha256": "9e07b850265a82ab9f68803bbb3c1e96527ed0cff2a2a1fd2dab1d1ce98be828",
       "comparison": [
         "surface-pin"
       ],
@@ -15003,7 +15005,7 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "classicNoisedeck/bitEffects",
-          "classicNoisedeck/coalesce",
+          "mixer/coalesce",
           "classicNoisedeck/effects"
         ],
         "seeds": [],
@@ -17216,7 +17218,7 @@
     {
       "id": "classic/squares-and-rings",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/squares-and-rings.json",
-      "caseSha256": "d3a22511675748ad7358f27e868f83fb895709372d18f61722b801b948254790",
+      "caseSha256": "45938e965e269233499d0141e89483936d35cf7ea4ff8873d256f5e68baa94a0",
       "comparison": [
         "surface-pin"
       ],
@@ -17233,7 +17235,7 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "synth/pattern",
-          "classicNoisedeck/coalesce"
+          "mixer/coalesce"
         ],
         "seeds": [],
         "assets": [],
@@ -18851,7 +18853,7 @@
     {
       "id": "classic/violent-spiral",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/violent-spiral.json",
-      "caseSha256": "f8b36f44a6daf09f1b09bf77872561467c6c6804393c7acd6b7eba27a0645b26",
+      "caseSha256": "ac3169bb857e0f147a3963542eba08ae1674d76db4a8ca354371cfc51d8b8776",
       "comparison": [
         "surface-pin"
       ],
@@ -18868,7 +18870,7 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "classicNoisedeck/bitEffects",
-          "classicNoisedeck/coalesce"
+          "mixer/coalesce"
         ],
         "seeds": [],
         "assets": [],
@@ -19241,7 +19243,7 @@
     {
       "id": "classic/wily-refraction",
       "case": "shaders/tests/fixtures/wide-gamut/cases/classic/wily-refraction.json",
-      "caseSha256": "f893655d5a21f45651e1db56a29a90821dacaa002d33a0535f44493d5becf888",
+      "caseSha256": "47d9a3a57a6c356072c08961f4fdd01a7866c7476bda2380b64127b38f472307",
       "comparison": [
         "surface-pin"
       ],
@@ -19257,9 +19259,11 @@
         "edition": "Noisemaker 1.x saved program, recorded on the 2.x line",
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
-          "classicNoisedeck/noise",
-          "classicNoisedeck/coalesce",
-          "classicNoisedeck/colorLab"
+          "synth/noise",
+          "mixer/coalesce",
+          "classicNoisedeck/colorLab",
+          "filter/kaleido",
+          "filter/palette"
         ],
         "seeds": [],
         "assets": [],
@@ -24496,7 +24500,7 @@
     {
       "id": "curated/kllh1a",
       "case": "shaders/tests/fixtures/wide-gamut/cases/curated/kllh1a.json",
-      "caseSha256": "2f2b0510a85c24a45fce4c9ed4a32f704a72b32e2213d864782b6fff69849281",
+      "caseSha256": "cd9791624a3174bf83a956859c9f4cc5fc88c2d6e34cc34fd43486a8ed669c09",
       "comparison": [
         "surface-pin",
         "canvas-bytes"
@@ -24515,7 +24519,7 @@
         "engineBuild": "735e0064a207ab86adc8db9bd4b036a8bab5a6be",
         "dependencies": [
           "synth/perlin",
-          "classicNoisedeck/kaleido",
+          "filter/kaleido",
           "render/pointsEmit",
           "points/lenia",
           "points/flow",

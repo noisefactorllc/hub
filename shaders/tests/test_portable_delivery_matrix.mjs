@@ -72,19 +72,19 @@ test('each delivered catalog renders with both cores on both backends', { timeou
                         const selected = optionsFor(coreLine, effectLine, effectId)
                         const target = targetFor(effectLine, effectId)
                         const needsDepositControl = !selected.expectedRefusal && depositIds.includes(effectId)
-                        const { rawCaptures, ...rendered } = await renderCatalogCase({ browser, baseUrl, repoRoot: root,
+                        const delivery = { browser, baseUrl, repoRoot: root,
                             mode: 'bundles', backend, effectId: target, ...selected,
-                            coreBundles: directories[coreLine], bundles: directories[effectLine],
+                            coreBundles: directories[coreLine], bundles: directories[effectLine] }
+                        const { rawCaptures, ...rendered } = await renderCatalogCase({ ...delivery,
                             artifactDir: path.join(output, 'delivery-frames', `core-${coreLine}-effects-${effectLine}`),
                             returnPixels: needsDepositControl })
                         let particleDepositControl
                         if (needsDepositControl) {
                             const controlDsl = zeroDensityParticleDsl(selected.renderCase.dsl)
-                            const { rawCaptures: controlPixels, ...control } = await renderCatalogCase({ browser, baseUrl, repoRoot: root,
-                                mode: 'bundles', backend, effectId: target,
+                            const { rawCaptures: controlPixels, ...control } = await renderCatalogCase({ ...delivery,
                                 renderCase: { ...selected.renderCase, dsl: controlDsl },
-                                coreBundles: directories[coreLine], bundles: directories[effectLine],
                                 allowEmpty: true, returnPixels: true })
+                            assert.equal(control.registeredNamespace, selected.extensionNamespace, `${effectId}: wrong control namespace`)
                             assert.equal(control.coreSha256, report.deliveries[coreLine].coreSha256, 'The loaded control core differs from the selected delivery')
                             for (const id of selected.renderCase.effects) {
                                 assert.equal(control.effectSha256[id], report.deliveries[effectLine].effectSha256[id], `${id}: wrong control effect delivery`)

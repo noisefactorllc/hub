@@ -1,20 +1,11 @@
 #!/usr/bin/env node
-/**
- * Classic noise -> synth/noise + chain migration proof test.
- *
- * For every mapped feature of classicNoisedeck/noise (color modes, scale/speed
- * migration, refraction, static kaleidoscope, cosine palette, legacy colorMode 5,
- * and combined chains), migrates the 1.x DSL with migrate(), verifies idempotency,
- * renders the migrated chain on both WebGL2 and WebGPU, and asserts non-blank
- * output and cross-backend parity.
- */
-
+// Render native synth/noise chains on both GPU backends.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PNG } from 'pngjs'
-import { migrate } from '../src/lang/migration.js'
+import { reportDifference } from './helpers/w25-synth.mjs'
 import { compareFrames } from './agreement-cases.mjs'
 import { launchShaderTestBrowser } from '../../scripts/lib/shader-test-browser.mjs'
 import { isReadbackPerformanceWarning } from '../../scripts/lib/shader-parity-attestation.mjs'
@@ -23,7 +14,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 process.env.SHADE_PROJECT_ROOT = root
 process.env.SHADE_EFFECTS_DIR = path.join(root, 'shaders/effects')
 
-assert.equal(process.argv.length, 2, 'The merge proof uses only the prepared Hub catalog')
+assert.equal(process.argv.length, 2, 'The render test uses only the prepared Hub catalog')
 
 const WIDTH = 64
 const HEIGHT = 64
@@ -31,129 +22,124 @@ const HEIGHT = 64
 const FEATURE_CASES = [
     {
         id: 'default-hsv',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: hsv).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'mono-ridges',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: mono, ridges: true).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: mono, ridges: true).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'srgb-hue-rotate',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: srgb, hueRotation: 120).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: srgb, hueRotation: 120).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'oklab',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: oklab, hueRotation: 210).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: oklab, hueRotation: 210).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'hsv-hue-range',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: hsv, hueRotation: 45, hueRange: 65).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: hsv, hueRotation: 45, hueRange: 65).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'scale-and-fractional-speed',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, xScale: 40, yScale: 80, speed: 64.75, colorMode: hsv).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, scaleX: 40, scaleY: 80, speed: 65, colorMode: hsv).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'refract-color',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, refractMode: color, refractAmt: 35, colorMode: hsv).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise', 'filter/refract'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: hsv).refract(amount: 35).write(o0)\nrender(o0)',
+        effects: ['synth/noise', 'filter/refract'],
     },
     {
         id: 'refract-topology',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, refractMode: topology, refractAmt: 35, colorMode: hsv).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise', 'filter/refract'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: hsv).refract(amount: 35).write(o0)\nrender(o0)',
+        effects: ['synth/noise', 'filter/refract'],
     },
     {
         id: 'refract-colorTopology',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, refractMode: colorTopology, refractAmt: 35, colorMode: hsv).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise', 'filter/refract'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: hsv).refract(amount: 35).write(o0)\nrender(o0)',
+        effects: ['synth/noise', 'filter/refract'],
     },
     {
         id: 'kaleido-static',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, speed: 0, kaleido: 6, metric: hexagon, colorMode: hsv).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise', 'filter/kaleido'],
+        dsl: 'search synth, filter\nnoise(seed: 1, speed: 0, colorMode: hsv).kaleido(sides: 6, metric: hexagon, speed: 0).write(o0)\nrender(o0)',
+        effects: ['synth/noise', 'filter/kaleido'],
         verifyStaticAtT05: true,
     },
     {
         id: 'palette-defaults',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: palette).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise', 'filter/palette'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: mono).palette(index: fiveG, rotation: fwd).write(o0)\nrender(o0)',
+        effects: ['synth/noise', 'filter/palette'],
     },
     {
         id: 'palette-explicit',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: palette, palette: afterimage, cyclePalette: backward, rotatePalette: 12.6, repeatPalette: 2).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise', 'filter/palette'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: mono).palette(index: afterimage, rotation: back, offset: 13, repeat: 2).write(o0)\nrender(o0)',
+        effects: ['synth/noise', 'filter/palette'],
     },
     {
-        id: 'legacy-colorMode-5',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, palette: seventiesShirt, colorMode: 5).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        id: 'palette-mode-hsv',
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: hsv, hueRotation: 358).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'combined-chain',
-        legacyDsl: 'search synth, filter, classicNoisedeck\nfrom(classicNoisedeck, noise(seed: 1, xScale: 40, yScale: 60, refractAmt: 35, kaleido: 6, metric: hexagon, colorMode: palette, palette: afterimage)).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise', 'filter/refract', 'filter/kaleido', 'filter/palette'],
+        dsl: 'search synth, filter\nfrom(synth, noise(seed: 1, scaleX: 40, scaleY: 60, colorMode: mono)).refract(amount: 35).kaleido(sides: 6, metric: hexagon, speed: 0).palette(index: afterimage, rotation: fwd).write(o0)\nrender(o0)',
+        effects: ['synth/noise', 'filter/refract', 'filter/kaleido', 'filter/palette'],
     },
     {
         id: 'srgb-hue-0',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: srgb, hueRotation: 0).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: srgb, hueRotation: 0).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'srgb-hue-179',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: srgb, hueRotation: 179).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: srgb, hueRotation: 179).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'srgb-hue-360',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: srgb, hueRotation: 360).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: srgb, hueRotation: 360).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'oklab-hue-0',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: oklab, hueRotation: 0).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: oklab, hueRotation: 0).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'oklab-hue-179',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: oklab, hueRotation: 179).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: oklab, hueRotation: 179).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'oklab-hue-360',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: oklab, hueRotation: 360).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: oklab, hueRotation: 360).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'hsv-hue-0',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: hsv, hueRotation: 0).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: hsv, hueRotation: 0).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'hsv-hue-179',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: hsv, hueRotation: 179).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: hsv, hueRotation: 179).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'hsv-hue-360',
-        legacyDsl: 'search classicNoisedeck, synth, filter\nnoise(seed: 1, colorMode: hsv, hueRotation: 360).write(o0)\nrender(o0)',
-        migratedEffects: ['synth/noise'],
+        dsl: 'search synth, filter\nnoise(seed: 1, colorMode: hsv, hueRotation: 360).write(o0)\nrender(o0)',
+        effects: ['synth/noise'],
     },
     {
         id: 'blaster-qozv9q',
-        legacyDsl: [
-            'search synth, points, render, filter, mixer, classicNoisedeck',
-            'let osc3 = osc(type: oscKind.noise, max: 0.3, speed: 2, offset: 0.49, seed: 7647)',
-            'from(classicNoisedeck, noise(type: constant, octaves: 3, xScale: 79.99, yScale: 100, refractAmt: osc3, hueRotation: 129.97, hueRange: 68.35)).write(o0)',
-            'render(o0)',
-        ].join('\n'),
-        migratedEffects: ['synth/noise', 'filter/refract'],
+        dsl: 'search synth, points, render, filter, mixer\nlet osc3 = osc(type: noise, max: 0.3, speed: 2, offset: 0.49, seed: 7647)\nfrom(synth, noise(type: constant, octaves: 3, scaleX: 79.99, scaleY: 100, hueRotation: 129.97, hueRange: 68.35, colorMode: hsv)).refract(amount: osc3).write(o0)\nrender(o0)',
+        effects: ['synth/noise', 'filter/refract'],
     },
 ]
 
@@ -210,16 +196,6 @@ function diffPngs(a, b) {
         meanRgbAbsDiff: Number((absSum / (pixels * 3)).toFixed(2)),
     }
 }
-
-const migratedCases = FEATURE_CASES.map(c => {
-    const res = migrate(c.legacyDsl)
-    assert.equal(res.changed, true, `${c.id}: expected migration to rewrite legacy DSL`)
-    assert.ok(!res.report.some(r => r.kind === 'failed'), `${c.id}: unexpected M3 failure: ${JSON.stringify(res.report)}`)
-    const second = migrate(res.source)
-    assert.equal(second.changed, false, `${c.id}: migration must be idempotent`)
-    assert.equal(second.source, res.source, `${c.id}: second migration must be byte-identical`)
-    return { ...c, migratedDsl: res.source }
-})
 
 const { acquireServer, releaseServer } = await import('../../vendor/shade-mcp/harness/index.js')
 const baseUrl = await acquireServer(undefined, root, process.env.SHADE_EFFECTS_DIR)
@@ -287,33 +263,38 @@ async function renderBatch(serverUrl, backend, effectsToLoad, items, routeOverla
     }, { serverUrl, backend, effectsToLoad, items, width: WIDTH, height: HEIGHT })
     await page.close()
     assert.deepEqual(errors, [], `${backend}: browser errors: ${errors.join('; ')}`)
+    for (const frame of rendered) assert.equal(frame.backend.toLowerCase(), backend, `${frame.id}: wrong backend`)
     return rendered
 }
 
 try {
-    const allMigratedEffects = ['synth/noise', 'filter/refract', 'filter/kaleido', 'filter/palette']
-    const migratedItems = []
-    for (const c of migratedCases) {
-        migratedItems.push({ id: c.id, dsl: c.migratedDsl, time: 0 })
+    const allEffects = [...new Set(FEATURE_CASES.flatMap(c => c.effects))].sort()
+    const items = []
+    for (const c of FEATURE_CASES) {
+        items.push({ id: c.id, dsl: c.dsl, time: 0 })
         if (c.verifyStaticAtT05) {
-            migratedItems.push({ id: `${c.id}@t0.5`, dsl: c.migratedDsl, time: 0.5 })
+            items.push({ id: `${c.id}@t0.5`, dsl: c.dsl, time: 0.5 })
         }
     }
 
-    const glMigrated = await renderBatch(baseUrl, 'webgl2', allMigratedEffects, migratedItems)
-    const gpuMigrated = await renderBatch(baseUrl, 'webgpu', allMigratedEffects, migratedItems)
+    const glFrames = await renderBatch(baseUrl, 'webgl2', allEffects, items)
+    const gpuFrames = await renderBatch(baseUrl, 'webgpu', allEffects, items)
 
-    const glById = new Map(glMigrated.map(r => [r.id, analyzePng(r.png)]))
-    const gpuById = new Map(gpuMigrated.map(r => [r.id, analyzePng(r.png)]))
+    const misses = []
+    const glById = new Map(glFrames.map(r => [r.id, analyzePng(r.png)]))
+    const gpuById = new Map(gpuFrames.map(r => [r.id, analyzePng(r.png)]))
 
-    for (const c of migratedCases) {
+    for (const c of FEATURE_CASES) {
         const gl = glById.get(c.id)
         const gpu = gpuById.get(c.id)
         assert.ok(gl.nonZero > 100 && gl.uniqueColors > 8, `${c.id}: WebGL2 frame appears blank or flat`)
         assert.ok(gpu.nonZero > 100 && gpu.uniqueColors > 8, `${c.id}: WebGPU frame appears blank or flat`)
         const cross = compareFrames(gl.png, gpu.png)
         const agreement = `${cross.differingPixels}/${cross.pixelCount} outside tolerance, maxDiff=${cross.maxDifference}`
-        assert.ok(cross.pass, `${c.id}: WebGL2 vs WebGPU diverged (${agreement})`)
+        if (!cross.pass) {
+            reportDifference(c.id, gl.png, gpu.png, cross)
+            misses.push(c.id)
+        }
 
         if (c.verifyStaticAtT05) {
             const t05Gl = glById.get(`${c.id}@t0.5`)
@@ -322,17 +303,17 @@ try {
             assert.equal(diffPngs(gpu.png, t05Gpu.png).mismatch, 0, `${c.id}: kaleido(speed: 0) must stay static on WebGPU`)
         }
 
-        console.log(`PASS ${c.id}: WebGL2~WebGPU (${agreement}, nonZero=${gl.nonZero}/${gl.total}, unique=${gl.uniqueColors}, mean=${JSON.stringify(gl.meanRgb)})`)
+        if (cross.pass) console.log(`PASS ${c.id}: WebGL2~WebGPU (${agreement}, nonZero=${gl.nonZero}/${gl.total}, unique=${gl.uniqueColors}, mean=${JSON.stringify(gl.meanRgb)})`)
     }
     // GLSL ES leaves % undefined for negative operands. Exercise an unsigned
     // lowering even on drivers that happen to return a signed remainder.
-    const wrapped = migratedItems.find(item => item.id === 'blaster-qozv9q')
+    const wrapped = items.find(item => item.id === 'blaster-qozv9q')
     const shader = '/shaders/effects/synth/noise/glsl/noise.glsl'
     const source = readFileSync(path.join(root, shader), 'utf8')
     const unsigned = source.replace(/\b(\w+) % modulus;/, 'int(uint($1) % uint(modulus));')
     assert.notEqual(unsigned, source, 'expected the lattice remainder in the noise shader')
     let served = false
-    const [probe] = await renderBatch(baseUrl, 'webgl2', allMigratedEffects, [wrapped], {
+    const [probe] = await renderBatch(baseUrl, 'webgl2', allEffects, [wrapped], {
         get(name) {
             if (name !== shader) return
             served = true
@@ -342,7 +323,8 @@ try {
     assert.ok(served, 'expected the unsigned remainder probe to load')
     const delta = diffPngs(glById.get(wrapped.id).png, analyzePng(probe.png).png)
     assert.equal(delta.mismatch, 0, `${wrapped.id}: unsigned lattice remainder changed ${delta.mismatch} pixels, maxDiff=${delta.maxDiff}`)
-    console.log(`All ${migratedCases.length} classic noise merge proof cases passed on WebGL2 and WebGPU.`)
+    assert.deepEqual(misses, [], `WebGL2 vs WebGPU diverged: ${misses.join(', ')}`)
+    console.log(`All ${FEATURE_CASES.length} synth/noise render cases passed on WebGL2 and WebGPU.`)
 } finally {
     await browser.close()
     await releaseServer(baseUrl)

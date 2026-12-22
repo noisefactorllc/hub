@@ -1,0 +1,1013 @@
+[
+  {
+    "id": "corpus/basics/cell-noise",
+    "effects": [
+      "synth/cell"
+    ],
+    "dsl": "search synth, filter\nmigration 12\ncell(scale: 75, cellScale: 87, cellSmooth: 11, variation: 50, speed: 1).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/basics/shapes",
+    "effects": [
+      "synth/shape",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\nshape(loopAOffset: 40, loopBOffset: 30, loopAScale: 1, loopBScale: 1, speedA: 50, speedB: 50, wrap: true).palette(index: sulphur, rotation: fwd, offset: 0, repeat: 1).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/1980s-shmoos",
+    "effects": [
+      "synth/shape",
+      "mixer/coalesce",
+      "classicNoisedeck/colorLab",
+      "filter/tetraCosine",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -32, loopAOffset: 200, loopAScale: 69, speedB: -19, loopBOffset: 330, loopBScale: 47, wrap: true).palette(index: netOfGems, rotation: none, offset: 0).write(o0)\nshape(speedA: 32, loopAOffset: 200, loopAScale: 86, speedB: -24, loopBOffset: 210, loopBScale: 18, wrap: true).palette(index: seventiesShirt, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 6, mix: 2, refractAAmt: 0, refractBAmt: 0)).colorLab(colorMode: 2, dither: 0, hueRange: 100, hueRotation: 0, levels: 2, palette: seventiesShirt).tetraCosine(ampB: 0.43, ampG: 0.35, ampR: 0.91, freqR: 4, freqG: 4, freqB: 4, offsetB: 0.17, offsetG: 0.66, offsetR: 0.90, phaseB: 0.100, phaseG: 0.33, phaseR: 0.58).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/all-of-my-wub",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter, mixer\nmigration 12\nshape(speedA: 53, loopAOffset: 60, loopAScale: 21, speedB: 42, loopBOffset: 120, loopBScale: 54, wrap: false).palette(index: netOfGems, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 14, hueRotation: 45, speed: 51, ridges: true, wrap: true, scaleX: 97, scaleY: 96, type: 10, colorMode: hsv, octaves: 1).refract(amount: 58).from(mixer, coalesce(blendTex: read(o0), blendMode: 7, mix: 41, refractAAmt: 0, refractBAmt: 74)).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/amplify",
+    "effects": [
+      "synth/shape",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\nshape(speedA: 1, loopAOffset: 20, loopAScale: 100, speedB: 3, loopBOffset: 10, loopBScale: 100, wrap: true).palette(index: grayscale, rotation: none, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/and-it-burns-burns-burns",
+    "effects": [
+      "synth/noise",
+      "synth/cell",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 35, hueRotation: 80, speed: 33, octaves: 6, ridges: true, type: 10, colorMode: hsv, scaleX: 97, scaleY: 97).refract(amount: 63).write(o0)\ncell(speed: 5, scale: 4, cellScale: 75, cellSmooth: 0, variation: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 7, mix: -15, refractAAmt: 0, refractBAmt: 39)).lensDistortion(aberration: 0, distortion: -48, speed: 54, loopScale: 94, alpha: 12, shape: 0, tint: #b42f2d, vignetteAmt: -46).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/awakening",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/kaleido",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -62, loopAOffset: 50, loopAScale: 71, speedB: 100, loopBOffset: 50, loopBScale: 61, wrap: true).palette(index: brushedMetal, rotation: none, offset: 0).write(o0)\nnoise(hueRotation: 0, wrap: true, type: 3, colorMode: mono, scaleX: 93, scaleY: 93, octaves: 1).kaleido(sides: 5, metric: circle, speed: 0).palette(index: tungsten, rotation: fwd).from(mixer, coalesce(blendTex: read(o0), blendMode: 15, mix: -34, refractAAmt: 10, refractBAmt: 0)).refract().lensDistortion(aberration: 100, blendMode: 0, hueRange: 52, hueRotation: 0, blendMode: 1, modulate: true, passthru: 66, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/betelgeuse",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/colorLab",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 100, loopAOffset: 330, loopAScale: 13, speedB: -85, loopBOffset: 330, loopBScale: 39, wrap: true).palette(index: solaris, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 21, hueRotation: 94, speed: 100, octaves: 6, ridges: true, type: 10, colorMode: hsv, scaleX: 86, scaleY: 86).refract(amount: 52).from(mixer, coalesce(blendTex: read(o0), blendMode: 9, mix: 62, refractAAmt: 40, refractBAmt: 5)).colorLab(colorMode: 2, dither: 0, hueRange: 100, hueRotation: 0, levels: 0, palette: sulphur).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/blobby-blocks",
+    "effects": [
+      "synth/cell",
+      "filter/invert"
+    ],
+    "dsl": "search synth, filter\nmigration 12\ncell(speed: 4, scale: 18, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/blobscape",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/composite",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -65, loopAOffset: 330, loopAScale: 69, speedB: 36, loopBOffset: 330, loopBScale: 31, wrap: true).palette(index: afterimage, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 23, hueRotation: 72, speed: 22, ridges: false, wrap: true, scaleX: 96, scaleY: 89, type: 3, colorMode: hsv, octaves: 1).refract(amount: 37).from(mixer, composite(blendTex: read(o0), blendMode: 1, inputColor: #ec7739, mix: 0, range: 90)).lensDistortion(aberration: 100, blendMode: 0, hueRange: 33, hueRotation: 0, blendMode: 1, modulate: true, passthru: 63, alpha: 0, speed: 0, distortion: 0).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/bongo",
+    "effects": [
+      "synth/shape",
+      "mixer/coalesce",
+      "classicNoisedeck/effects",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -37, loopAOffset: 20, loopAScale: 28, speedB: 83, loopBOffset: 60, loopBScale: 47, wrap: true).palette(index: justCyan, rotation: none, offset: 0).write(o0)\nshape(speedA: 19, loopAOffset: 110, loopAScale: 65, speedB: -95, loopBOffset: 110, loopBScale: 67, wrap: true).palette(index: justRed, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 9, mix: 26, refractAAmt: 0, refractBAmt: 0)).effects(effect: 110, effectAmt: 1, flip: 18, offsetX: 0, offsetY: 0, rotation: 0, scaleAmt: 100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/burning-hex",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/kaleido",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 100, loopAOffset: 60, loopAScale: 100, speedB: 3, loopBOffset: 60, loopBScale: 100, wrap: true).palette(index: tungsten, rotation: none, offset: 0).write(o0)\nnoise(hueRotation: 0, wrap: true, type: 3, colorMode: mono, scaleX: 93, scaleY: 93, octaves: 1).kaleido(sides: 6, metric: hexagon, speed: 0).palette(index: justRed, rotation: fwd).from(mixer, coalesce(blendTex: read(o0), blendMode: 15, mix: -61, refractAAmt: 5, refractBAmt: 0)).refract().lensDistortion(aberration: 100, blendMode: 0, hueRange: 100, hueRotation: 0, blendMode: 1, modulate: true, passthru: 100, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/candy-glass",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 17, cellScale: 75, cellSmooth: 50, variation: 0).palette(index: barstow, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 89, hueRotation: 27, speed: 100, loopOffset: 410, loopScale: 100, wrap: true, type: 3, colorMode: hsv, scaleX: 65, scaleY: 65, octaves: 1).refract(amount: 49).from(mixer, coalesce(blendTex: read(o0), blendMode: 15, mix: -38)).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/candysplosion",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 88, loopAOffset: 10, loopAScale: 56, speedB: -25, loopBOffset: 310, loopBScale: 26, wrap: true).palette(index: summoning, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 100, hueRotation: 0, speed: 87, octaves: 7, ridges: false, type: 10, colorMode: hsv, scaleX: 25, scaleY: 25).refract(amount: 13).from(mixer, coalesce(blendTex: read(o0), blendMode: 16, mix: 10, refractAAmt: 33, refractBAmt: 0)).lensDistortion(aberration: 0, distortion: -31, speed: 1, loopScale: 99, alpha: 30, shape: 0, tint: #903679, vignetteAmt: -28).lensDistortion(aberration: 100, blendMode: 1, hueRange: 100, hueRotation: 0, blendMode: 1, modulate: false, passthru: 54, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/cellular-web",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/composite",
+      "classicNoisedeck/effects",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 12, cellScale: 75, cellSmooth: 0, variation: 0).palette(index: vibrant, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 34, hueRotation: 53, speed: -11, loopOffset: 100, loopScale: 41, wrap: true, type: 10, colorMode: hsv, scaleX: 41, scaleY: 41, octaves: 1).refract(amount: 3).from(mixer, composite(blendTex: read(o0), blendMode: 3)).effects(effect: 3, effectAmt: 1, flip: 0, offsetX: 0, offsetY: 0, rotation: 0, scaleAmt: 100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/cga-fever",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/effects",
+      "filter/refract",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 0, scale: 19, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nnoise(hueRange: 100, hueRotation: 96, speed: 90, ridges: false, wrap: true, scaleX: 52, scaleY: 96, type: 1, colorMode: hsv, octaves: 1).refract(amount: 36).from(mixer, coalesce(blendTex: read(o0), blendMode: 9, mix: -88, refractAAmt: 0, refractBAmt: 100)).effects(effect: 2, effectAmt: 2, flip: 0, offsetX: 0, offsetY: 0, rotation: 0, scaleAmt: 100).effects(effectAmt: 9, effect: 200).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/chromatic-liquid",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 4, scale: 15, cellScale: 75, cellSmooth: 50, variation: 0).invert().write(o0)\nnoise(hueRange: 33, hueRotation: 82, speed: 98, octaves: 1, ridges: false, type: 10, colorMode: hsv, scaleX: 74, scaleY: 74).from(mixer, coalesce(blendTex: read(o0), blendMode: 15, mix: 13, refractAAmt: 100, refractBAmt: 0)).lensDistortion(aberration: 0, distortion: -35, speed: 10, loopScale: 71, alpha: 34, shape: 0, tint: #ae5647, vignetteAmt: -60).lensDistortion(aberration: 69, blendMode: 0, hueRange: 100, hueRotation: 0, blendMode: 1, modulate: true, passthru: 52, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/citrus-splash",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 23, hueRotation: 42, speed: 33, ridges: false, wrap: true, scaleX: 60, scaleY: 59, type: 3, colorMode: hsv, octaves: 1).write(o0)\nshape(speedA: 13, loopAOffset: 320, loopAScale: 43, speedB: -39, loopBOffset: 330, loopBScale: 1, wrap: true).palette(index: barstow, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 3, mix: 30, refractAAmt: 23, refractBAmt: 36)).refract().lensDistortion(aberration: 47, distortion: -39, speed: -16, loopScale: 16, alpha: 27, shape: 0, tint: #412036, vignetteAmt: -35).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/colorful-blocks",
+    "effects": [
+      "synth/cell",
+      "filter/invert"
+    ],
+    "dsl": "search synth, filter\nmigration 12\ncell(speed: 1, scale: 11, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/cool-crystals",
+    "effects": [
+      "synth/cell",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 2, scale: 18, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\ncell(speed: 2, scale: 19, cellScale: 75, cellSmooth: 0, variation: 0).palette(index: tungsten, rotation: fwd, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 7, mix: -61, refractAAmt: 46, refractBAmt: 25)).lensDistortion(aberration: 30, distortion: -40, speed: 10, loopScale: 71, alpha: 61, shape: 0, tint: #4052ba, vignetteAmt: -100).lensDistortion(aberration: 100, blendMode: 0, hueRange: 39, hueRotation: 16, blendMode: 1, modulate: true, passthru: 60, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/cool-splash",
+    "effects": [
+      "synth/shape",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\nshape(speedA: -91, loopAOffset: 20, loopAScale: 27, speedB: 66, loopBOffset: 60, loopBScale: 71, wrap: true).palette(index: netOfGems, rotation: none, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/dancing-cells",
+    "effects": [
+      "synth/cell",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\ncell(speed: 1, scale: 18, cellScale: 75, cellSmooth: 50, variation: 0).palette(index: modesto, rotation: none, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/disco",
+    "effects": [
+      "synth/cell",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\ncell(speed: 1, scale: 15, cellScale: 75, cellSmooth: 0, variation: 0).palette(index: dealerHat, rotation: fwd, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/distance-feedback",
+    "effects": [
+      "synth/shape",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\nshape(speedA: 8, loopAOffset: 90, loopAScale: 96, speedB: 10, loopBOffset: 60, loopBScale: 97, wrap: true).palette(index: eventHorizon, rotation: none, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/dither-cells",
+    "effects": [
+      "synth/cell",
+      "filter/invert"
+    ],
+    "dsl": "search synth, filter\nmigration 12\ncell(speed: 2, scale: 11, cellScale: 75, cellSmooth: 50, variation: 0).invert().write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/don-t-get-chummy",
+    "effects": [
+      "synth/noise",
+      "synth/cell",
+      "mixer/composite",
+      "filter/refract",
+      "classicNoisedeck/colorLab",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 0, hueRotation: 58, speed: 35, octaves: 3, ridges: true, type: 10, colorMode: hsv, scaleX: 59, scaleY: 59).refract(amount: 58).write(o0)\ncell(speed: 1, scale: 20, cellScale: 75, cellSmooth: 50, variation: 0).palette(index: justRed, rotation: none, offset: 0).from(mixer, composite(blendTex: read(o0), blendMode: 2, inputColor: #000000, mix: 68, range: 97)).refract().colorLab(colorMode: 2, dither: 0, hueRange: 99, hueRotation: 0, levels: 0, palette: sulphur).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/dot-caught-my-eye",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 12, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nnoise(hueRange: 31, hueRotation: 46, speed: 80, ridges: false, wrap: true, scaleX: 98, scaleY: 91, type: 2, colorMode: hsv, octaves: 1).refract(amount: 98).from(mixer, coalesce(blendTex: read(o0), blendMode: 4, mix: 57, refractAAmt: 0, refractBAmt: 0)).lensDistortion(aberration: 56, distortion: -32, speed: 64, loopScale: 67, alpha: 52, shape: 2, tint: #a0722b, vignetteAmt: -100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/dramatic-pattern",
+    "effects": [
+      "synth/pattern",
+      "synth/cell",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\npattern(fgColor: #ffffff, bgColor: #000000, rotation: 142, scale: 20, type: 8, speed: 1, animation: 0).write(o0)\ncell(speed: 1, scale: 17, cellScale: 75, cellSmooth: 50, variation: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 13, mix: 60, refractAAmt: 1, refractBAmt: 100)).lensDistortion(aberration: 27, distortion: -31, speed: -59, loopScale: 60, alpha: 34, shape: 0, tint: #5849bc, vignetteAmt: -37).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/dubstep-show",
+    "effects": [
+      "synth/shape",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\nshape(speedA: -45, loopAOffset: 20, loopAScale: 24, speedB: 82, loopBOffset: 60, loopBScale: 53, wrap: true).palette(index: dealerHat, rotation: none, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/energy-current",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 23, hueRotation: 26, speed: 18, loopOffset: 210, loopScale: 75, wrap: true, type: 3, colorMode: hsv, scaleX: 77, scaleY: 77, octaves: 1).refract(amount: 47).write(o0)\nshape(speedA: 7, loopAOffset: 210, loopAScale: 93, speedB: 37, loopBOffset: 330, loopBScale: 32, wrap: true).palette(index: vaporwave, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 100, mix: 37, refractAAmt: 33, refractBAmt: 30)).refract().lensDistortion(aberration: 48, blendMode: 0, hueRange: 67, hueRotation: 0, blendMode: 1, modulate: true, passthru: 63, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/entranced",
+    "effects": [
+      "synth/shape",
+      "mixer/composite",
+      "classicNoisedeck/colorLab",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -21, loopAOffset: 410, loopAScale: 21, speedB: 38, loopBOffset: 80, loopBScale: 78, wrap: true).palette(index: solaris, rotation: none, offset: 0).write(o0)\nshape(speedA: -67, loopAOffset: 410, loopAScale: 57, speedB: 92, loopBOffset: 80, loopBScale: 1, wrap: true).palette(index: solaris, rotation: none, offset: 0).from(mixer, composite(blendTex: read(o0), blendMode: 3)).colorLab(colorMode: 2, dither: 0, hueRange: 90, hueRotation: 0, levels: 0, palette: sulphur).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/falling-into-a-dream",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 11, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nnoise(hueRange: 35, hueRotation: 47, speed: 77, ridges: false, wrap: true, scaleX: 95, scaleY: 96, type: 1, colorMode: hsv, octaves: 1).refract(amount: 100).from(mixer, coalesce(blendTex: read(o0), blendMode: 2, mix: 57, refractAAmt: 0, refractBAmt: 0)).lensDistortion(aberration: 56, distortion: -41, speed: 61, loopScale: 64, alpha: 54, shape: 2, tint: #7242f8, vignetteAmt: -100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/feedback-fun",
+    "effects": [
+      "synth/shape",
+      "mixer/coalesce",
+      "classicNoisedeck/effects",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 58, loopAOffset: 330, loopAScale: 1, speedB: 34, loopBOffset: 10, loopBScale: 100, wrap: true).palette(index: modesto, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 10, mix: 6, refractAAmt: 18, refractBAmt: 0)).effects(effect: 1, effectAmt: 3, flip: 0, offsetX: 0, offsetY: 0, rotation: 0, scaleAmt: 100).effects(effect: 7, effectAmt: 2, flip: 15, offsetX: 0, offsetY: 0, rotation: 0, scaleAmt: 100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/feedback-oracle",
+    "effects": [
+      "synth/shape",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\nshape(speedA: -2, loopAOffset: 90, loopAScale: 100, speedB: 2, loopBOffset: 60, loopBScale: 100, wrap: true).palette(index: eventHorizon, rotation: none, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/firestarter",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/effects",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 11, cellScale: 75, cellSmooth: 0, variation: 0).palette(index: solaris, rotation: fwd, offset: 0).write(o0)\nnoise(hueRange: 0, hueRotation: 5, speed: 97, octaves: 4, ridges: true, type: 10, colorMode: hsv, scaleX: 100, scaleY: 100).refract(amount: 20).from(mixer, coalesce(blendTex: read(o0), blendMode: 16, mix: 40, refractAAmt: 30, refractBAmt: 13)).effects(effect: 0, effectAmt: 1, flip: 0, offsetX: 0, offsetY: -1, rotation: 0, scaleAmt: 100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/first-yin-then-yang",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/kaleido",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 14, loopAOffset: 10, loopAScale: 81, speedB: -14, loopBOffset: 10, loopBScale: 100, wrap: true).palette(index: summoning, rotation: none, offset: 0).write(o0)\nnoise(hueRotation: 100, wrap: true, type: 3, colorMode: mono, scaleX: 90, scaleY: 90, octaves: 1).kaleido(sides: 8, metric: circle, speed: 0).palette(index: summoning, rotation: fwd).from(mixer, coalesce(blendTex: read(o0), blendMode: 15, mix: 43, refractAAmt: 0, refractBAmt: 92)).lensDistortion(aberration: 32, distortion: -74, speed: 8, loopScale: 32, alpha: 22, shape: 0, tint: #d883a3, vignetteAmt: -56).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/fivefold",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "classicNoisedeck/shapeMixer",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/kaleido",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter\nmigration 12\nshape(speedA: 73, loopAOffset: 50, loopAScale: 37, speedB: -20, loopBOffset: 50, loopBScale: 54, wrap: true).palette(index: sulphur, rotation: none, offset: 0).write(o0)\nnoise(hueRotation: 21, wrap: true, type: 3, colorMode: mono, scaleX: 91, scaleY: 91, octaves: 1).kaleido(sides: 5, metric: circle, speed: 0).palette(index: summoning, rotation: fwd).shapeMixer(wrap: true, palette: 0, blendMode: 7, animate: 1, levels: 0).refract().lensDistortion(aberration: 40, blendMode: 1, hueRange: 0, hueRotation: 0, blendMode: 0, modulate: false, passthru: 66, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/forge",
+    "effects": [
+      "synth/cell",
+      "classicNoisedeck/effects",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter\nmigration 12\ncell(speed: 2, scale: 19, cellScale: 75, cellSmooth: 0, variation: 0).palette(index: solaris, rotation: fwd, offset: 0).effects(effect: 6, effectAmt: 4, flip: 0, offsetX: -17, offsetY: -15, rotation: 142, scaleAmt: 150).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/gleaming-the-square",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 21, hueRotation: 33, speed: -12, loopOffset: 40, loopScale: 100, wrap: true, type: 3, colorMode: hsv, scaleX: 100, scaleY: 100, octaves: 1).refract(amount: 60).write(o0)\nshape(speedA: -40, loopAOffset: 330, loopAScale: 75, speedB: -68, loopBOffset: 40, loopBScale: 34, wrap: true).palette(index: tungsten, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 100, mix: -18, refractAAmt: 17, refractBAmt: 42)).refract().lensDistortion(aberration: 29, distortion: -100, speed: -60, loopScale: 93, alpha: 0, shape: 4, tint: #000000, vignetteAmt: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/golden-rings",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 15, hueRotation: 47, speed: 61, ridges: true, wrap: true, scaleX: 100, scaleY: 89, type: 0, colorMode: hsv, octaves: 1).refract(amount: 8).write(o0)\nshape(speedA: 100, loopAOffset: 10, loopAScale: 81, speedB: -38, loopBOffset: 400, loopBScale: 75, wrap: true).palette(index: tungsten, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 15, mix: 19, refractAAmt: 45, refractBAmt: 0)).lensDistortion(aberration: 60, distortion: -57, speed: -8, loopScale: 55, alpha: 0, shape: 0, tint: #5ad2f2, vignetteAmt: 100).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/golden-triangle",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -51, loopAOffset: 20, loopAScale: 86, speedB: 72, loopBOffset: 20, loopBScale: 22, wrap: true).palette(index: solaris, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 32, hueRotation: 79, speed: -32, loopOffset: 20, loopScale: 81, wrap: true, type: 2, colorMode: hsv, scaleX: 90, scaleY: 90, octaves: 1).refract(amount: 38).from(mixer, coalesce(blendTex: read(o0), blendMode: 17, mix: 55, refractAAmt: 21, refractBAmt: 27)).lensDistortion(aberration: 69, distortion: -23, speed: 13, loopScale: 8, alpha: 30, shape: 0, tint: #cfaab9, vignetteAmt: -68).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/illuminatus",
+    "effects": [
+      "synth/shape",
+      "mixer/composite",
+      "classicNoisedeck/colorLab",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -22, loopAOffset: 410, loopAScale: 100, speedB: 63, loopBOffset: 20, loopBScale: 61, wrap: true).palette(index: solaris, rotation: none, offset: 0).write(o0)\nshape(speedA: 50, loopAOffset: 410, loopAScale: 20, speedB: 98, loopBOffset: 20, loopBScale: 1, wrap: true).palette(index: solaris, rotation: none, offset: 0).from(mixer, composite(blendTex: read(o0), blendMode: 3)).colorLab(brightness: 4, colorMode: 2, dither: 0, hueRange: 200, hueRotation: 0, levels: 0, palette: sulphur, saturation: -6).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/inching-along",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 57, loopAOffset: 200, loopAScale: 100, speedB: -22, loopBOffset: 330, loopBScale: 73, wrap: true).palette(index: dealerHat, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 100, hueRotation: 66, speed: 28, ridges: false, wrap: true, scaleX: 100, scaleY: 84, type: 10, colorMode: hsv, octaves: 1).refract(amount: 9).from(mixer, coalesce(blendTex: read(o0), blendMode: 16, mix: -37, refractAAmt: 0, refractBAmt: 45)).lensDistortion(aberration: 100, blendMode: 0, hueRange: 33, hueRotation: 0, blendMode: 1, modulate: true, passthru: 52, alpha: 0, speed: 0, distortion: 0).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/inward-focus",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter, mixer\nmigration 12\nshape(speedA: -4, loopAOffset: 10, loopAScale: 79, speedB: -31, loopBOffset: 60, loopBScale: 86, wrap: true).palette(index: grayscale, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 42, hueRotation: 81, speed: 49, ridges: true, wrap: true, scaleX: 100, scaleY: 96, type: 3, colorMode: hsv, octaves: 1).refract(amount: 55).from(mixer, coalesce(blendTex: read(o0), blendMode: 9, mix: 100, refractAAmt: 53, refractBAmt: 100)).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/jump-in-the-water-s-fine",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/colorLab",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 95, hueRotation: 40, speed: 4, loopOffset: 300, loopScale: 38, wrap: true, type: 3, colorMode: hsv, scaleX: 77, scaleY: 77, octaves: 1).refract(amount: 50).write(o0)\nshape(speedA: 21, loopAOffset: 10, loopAScale: 72, speedB: 9, loopBOffset: 10, loopBScale: 65, wrap: true).palette(index: justRed, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 11, mix: -13, refractAAmt: 75, refractBAmt: 14)).refract().colorLab(colorMode: 3, dither: 0, hueRange: 104, hueRotation: 2, levels: 0, palette: sulphur).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/kaleido-hologram",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/kaleido",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRotation: 0, wrap: true, type: 1, colorMode: mono, scaleX: 81, scaleY: 81, octaves: 1).kaleido(sides: 5, metric: circle, speed: 0).palette(index: jester, rotation: fwd).write(o0)\nshape(speedA: 63, loopAOffset: 50, loopAScale: 35, speedB: 0, loopBOffset: 50, loopBScale: 79, wrap: true).palette(index: jester, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 12, mix: 1, refractAAmt: 0, refractBAmt: 0)).refract().lensDistortion(aberration: 100, blendMode: 0, hueRange: 0, hueRotation: 0, blendMode: 1, modulate: true, passthru: 69, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/kaleido-oddity",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/kaleido",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter, mixer\nmigration 12\nnoise(hueRotation: 47, wrap: true, type: 2, colorMode: mono, scaleX: 62, scaleY: 62, octaves: 1).kaleido(sides: 24, metric: square, speed: 0).palette(index: vaporwave, rotation: fwd).write(o0)\nshape(speedA: -6, loopAOffset: 200, loopAScale: 1, speedB: 97, loopBOffset: 70, loopBScale: 56, wrap: true).palette(index: blueSkies, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 2, mix: 20, refractAAmt: 29, refractBAmt: 1)).kaleido(direction: 2, effectWidth: 1, sides: 3, kernel: 0, speed: 6, loopOffset: 30, loopScale: 12, metric: 4, wrap: true).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/kaleido-wobbler",
+    "effects": [
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/kaleido",
+      "classicNoisedeck/colorLab",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -77, loopAOffset: 10, loopAScale: 30, speedB: 100, loopBOffset: 320, loopBScale: 1, wrap: true).palette(index: brushedMetal, rotation: none, offset: 0).write(o0)\nshape(speedA: -64, loopAOffset: 320, loopAScale: 20, speedB: -13, loopBOffset: 10, loopBScale: 31, wrap: true).palette(index: blueSkies, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 14, mix: -7, refractAAmt: 7, refractBAmt: 97)).kaleido(direction: 1, effectWidth: 6, sides: 16, kernel: 0, speed: -26, loopOffset: 210, loopScale: 50, metric: 4, wrap: true).colorLab(brightness: 25, colorMode: 2, dither: 0, hueRange: 105, hueRotation: 0, levels: 16, palette: justBlue).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/laser-bubbles",
+    "effects": [
+      "synth/cell",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\ncell(speed: 0, scale: 17, cellScale: 75, cellSmooth: 50, variation: 0).palette(index: modesto, rotation: fwd, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/lensed-stripes",
+    "effects": [
+      "synth/shape",
+      "synth/pattern",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 45, loopAOffset: 10, loopAScale: 63, speedB: -75, loopBOffset: 20, loopBScale: 100, wrap: true).palette(index: justRed, rotation: none, offset: 0).write(o0)\npattern(fgColor: #5c5e4a, bgColor: #c12c5b, rotation: 89, scale: 17, type: 7, speed: 1, animation: 2).from(mixer, coalesce(blendTex: read(o0), blendMode: 5, mix: -10, refractAAmt: 0, refractBAmt: 100)).lensDistortion(aberration: 21, distortion: -41, speed: 30, loopScale: 77, alpha: 62, shape: 0, tint: #d55b4d, vignetteAmt: -81).lensDistortion(aberration: 59, blendMode: 0, hueRange: 100, hueRotation: 0, blendMode: 1, modulate: true, passthru: 70, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/lime-salt",
+    "effects": [
+      "synth/shape",
+      "synth/pattern",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 59, loopAOffset: 410, loopAScale: 10, speedB: -88, loopBOffset: 60, loopBScale: 23, wrap: true).palette(index: justGreen, rotation: none, offset: 0).write(o0)\npattern(fgColor: #e1ff00, bgColor: #44ff00, rotation: 89, scale: 19, type: 5, speed: 1, animation: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 13, mix: 45, refractAAmt: 0, refractBAmt: 21)).lensDistortion(aberration: 21, distortion: -85, speed: -19, loopScale: 89, alpha: 55, shape: 0, tint: #8ae25a, vignetteAmt: -100).lensDistortion(aberration: 100, blendMode: 0, hueRange: 100, hueRotation: 26, blendMode: 1, modulate: true, passthru: 77, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/liquid-enlightenment",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 21, hueRotation: 20, speed: 38, loopOffset: 210, loopScale: 62, wrap: true, type: 3, colorMode: hsv, scaleX: 91, scaleY: 91, octaves: 1).refract(amount: 89).write(o0)\nshape(speedA: 26, loopAOffset: 210, loopAScale: 100, speedB: 48, loopBOffset: 330, loopBScale: 1, wrap: true).palette(index: brushedMetal, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 100, mix: 32, refractAAmt: 25, refractBAmt: 15)).refract().lensDistortion(aberration: 52, blendMode: 0, hueRange: 0, hueRotation: 0, blendMode: 1, modulate: false, passthru: 53, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/liquid-ice",
+    "effects": [
+      "synth/cell",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/palette",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 15, cellScale: 75, cellSmooth: 50, variation: 0).invert().write(o0)\ncell(speed: 1, scale: 18, cellScale: 75, cellSmooth: 0, variation: 0).palette(index: neptune, rotation: fwd, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 0, mix: -50, refractAAmt: 61, refractBAmt: 34)).lensDistortion(aberration: 30, distortion: -32, speed: 15, loopScale: 73, alpha: 59, shape: 0, tint: #5e9e96, vignetteAmt: -100).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/liquid-metal-sunsets",
+    "effects": [
+      "synth/noise",
+      "synth/cell",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 68, hueRotation: 26, speed: -33, loopOffset: 300, loopScale: 93, wrap: true, type: 10, colorMode: hsv, scaleX: 77, scaleY: 77, octaves: 1).refract(amount: 49).write(o0)\ncell(speed: 1, scale: 17, cellScale: 75, cellSmooth: 50, variation: 0).palette(index: skykissed, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 1005, mix: -31, refractAAmt: 0, refractBAmt: 11)).lensDistortion(aberration: 32, blendMode: 0, hueRange: 73, hueRotation: 32, blendMode: 0, modulate: true, passthru: 51, alpha: 0, speed: 0, distortion: 0).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/lozenge",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/kaleido",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRotation: 2, wrap: true, type: 3, colorMode: mono, scaleX: 78, scaleY: 78, octaves: 1).kaleido(sides: 4, metric: octagon, speed: 0).palette(index: royal, rotation: fwd).write(o0)\nshape(speedA: -100, loopAOffset: 80, loopAScale: 100, speedB: -17, loopBOffset: 330, loopBScale: 47, wrap: true).palette(index: afterimage, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 18, mix: -48, refractAAmt: 0, refractBAmt: 0)).refract().lensDistortion(aberration: 100, blendMode: 0, hueRange: 100, hueRotation: 0, blendMode: 1, modulate: false, passthru: 69, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/melt",
+    "effects": [
+      "synth/noise",
+      "synth/cell",
+      "mixer/composite",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 17, hueRotation: 21, speed: -27, loopOffset: 210, loopScale: 84, wrap: true, type: 3, colorMode: hsv, scaleX: 85, scaleY: 85, octaves: 1).refract(amount: 88).write(o0)\ncell(speed: 1, scale: 12, cellScale: 75, cellSmooth: 0, variation: 0).invert().from(mixer, composite(blendTex: read(o0), blendMode: 1, inputColor: #000000, mix: 46, range: 44)).lensDistortion(aberration: 65, blendMode: 0, hueRange: 38, hueRotation: 0, blendMode: 0, modulate: false, passthru: 61, alpha: 0, speed: 0, distortion: 0).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/melting-rings",
+    "effects": [
+      "synth/shape",
+      "synth/pattern",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 67, loopAOffset: 10, loopAScale: 17, speedB: -33, loopBOffset: 330, loopBScale: 18, wrap: true).palette(index: heatmap, rotation: none, offset: 0).write(o0)\npattern(fgColor: #4a3012, bgColor: #fe048b, rotation: 89, scale: 15, type: 5, speed: 1, animation: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 16, mix: 46, refractAAmt: 0, refractBAmt: 15)).lensDistortion(aberration: 21, distortion: -44, speed: -8, loopScale: 100, alpha: 33, shape: 0, tint: #adc123, vignetteAmt: -81).lensDistortion(aberration: 88, blendMode: 0, hueRange: 100, hueRotation: 0, blendMode: 1, modulate: true, passthru: 67, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/noise-blaster",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/composite",
+      "classicNoisedeck/colorLab",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -99, loopAOffset: 320, loopAScale: 32, speedB: 71, loopBOffset: 330, loopBScale: 73, wrap: true).palette(index: santaCruz, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 46, hueRotation: 81, speed: 42, octaves: 7, ridges: true, type: 10, colorMode: hsv, scaleX: 83, scaleY: 83).refract(amount: 100).from(mixer, composite(blendTex: read(o0), blendMode: 2, inputColor: #ffffff, mix: 12, range: 49)).colorLab(colorMode: 2, dither: 0, hueRange: 100, hueRotation: 0, levels: 0, palette: sulphur).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/off-kilter-kaleido",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/kaleido",
+      "classicNoisedeck/effects",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 43, hueRotation: 53, speed: 39, ridges: false, wrap: true, scaleX: 85, scaleY: 100, type: 10, colorMode: hsv, octaves: 1).refract(amount: 64).write(o0)\nshape(speedA: 100, loopAOffset: 320, loopAScale: 73, speedB: -89, loopBOffset: 320, loopBScale: 39, wrap: true).palette(index: santaCruz, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 100, mix: -26, refractAAmt: 100, refractBAmt: 100)).kaleido(direction: 0, effectWidth: 10, sides: 7, kernel: 0, speed: -3, loopOffset: 330, loopScale: 51, metric: 0, wrap: true).effects(effect: 0, effectAmt: 0, flip: 15, offsetX: 19, offsetY: -5, rotation: 159, scaleAmt: 122).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/orange-slosher",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 67, hueRotation: 76, speed: 38, loopOffset: 300, loopScale: 92, wrap: true, type: 10, colorMode: hsv, scaleX: 90, scaleY: 90, octaves: 1).refract(amount: 32).write(o0)\nshape(speedA: 11, loopAOffset: 330, loopAScale: 63, speedB: 67, loopBOffset: 410, loopBScale: 86, wrap: true).palette(index: barstow, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 3, mix: 26, refractAAmt: 47, refractBAmt: 80)).refract().lensDistortion(aberration: 60, distortion: -56, speed: 41, loopScale: 72, alpha: 0, shape: 4, tint: #adc123, vignetteAmt: -100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/out-of-focus",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 14, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nnoise(hueRange: 31, hueRotation: 44, speed: 100, ridges: false, wrap: true, scaleX: 100, scaleY: 93, type: 2, colorMode: hsv, octaves: 1).refract(amount: 45).from(mixer, coalesce(blendTex: read(o0), blendMode: 7, mix: 66, refractAAmt: 0, refractBAmt: 0)).lensDistortion(aberration: 59, distortion: -39, speed: 46, loopScale: 66, alpha: 46, shape: 2, tint: #fa7938, vignetteAmt: -100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/pendant",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/kaleido",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -8, loopAOffset: 70, loopAScale: 73, speedB: -1, loopBOffset: 70, loopBScale: 91, wrap: true).palette(index: santaCruz, rotation: none, offset: 0).write(o0)\nnoise(hueRotation: 0, wrap: true, type: 3, colorMode: mono, scaleX: 100, scaleY: 100, octaves: 1).kaleido(sides: 7, metric: circle, speed: 0).palette(index: grayscale, rotation: fwd).from(mixer, coalesce(blendTex: read(o0), blendMode: 100, mix: 10, refractAAmt: 46, refractBAmt: 0)).refract().lensDistortion(aberration: 52, blendMode: 0, hueRange: 100, hueRotation: 0, blendMode: 1, modulate: true, passthru: 67, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/pink-goobers",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 19, hueRotation: 69, speed: 45, loopOffset: 210, loopScale: 80, wrap: true, type: 3, colorMode: hsv, scaleX: 89, scaleY: 89, octaves: 1).refract(amount: 100).write(o0)\nshape(speedA: 49, loopAOffset: 210, loopAScale: 32, speedB: -56, loopBOffset: 330, loopBScale: 68, wrap: true).palette(index: grayscale, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 100, mix: -57, refractAAmt: 0, refractBAmt: 18)).refract().lensDistortion(aberration: 100, blendMode: 0, hueRange: 49, hueRotation: 0, blendMode: 1, modulate: true, passthru: 55, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/posterized-clouds",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/effects",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 0, scale: 15, cellScale: 75, cellSmooth: 50, variation: 0).palette(index: blueSkies, rotation: fwd, offset: 0).write(o0)\nnoise(hueRange: 94, hueRotation: 68, speed: 40, octaves: 5, ridges: false, type: 10, colorMode: hsv, scaleX: 91, scaleY: 91).from(mixer, coalesce(blendTex: read(o0), blendMode: 7, mix: -34, refractAAmt: 47, refractBAmt: 61)).effects(effect: 110, effectAmt: 1, flip: 3, offsetX: 0, offsetY: 0, rotation: 0, scaleAmt: 100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/pretty-slick",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 21, hueRotation: 33, speed: 35, loopOffset: 210, loopScale: 14, wrap: true, type: 3, colorMode: hsv, scaleX: 95, scaleY: 95, octaves: 1).refract(amount: 85).write(o0)\nshape(speedA: 26, loopAOffset: 200, loopAScale: 100, speedB: 17, loopBOffset: 330, loopBScale: 29, wrap: true).palette(index: tungsten, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 0, mix: 3, refractAAmt: 9, refractBAmt: 0)).refract().lensDistortion(aberration: 100, blendMode: 0, hueRange: 100, hueRotation: 0, blendMode: 1, modulate: true, passthru: 64, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/pulsar",
+    "effects": [
+      "synth/shape",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\nshape(speedA: 83, loopAOffset: 210, loopAScale: 21, speedB: -97, loopBOffset: 400, loopBScale: 53, wrap: true).palette(index: netOfGems, rotation: none, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/pure-reflection",
+    "effects": [
+      "synth/shape",
+      "mixer/composite",
+      "filter/refract",
+      "classicNoisedeck/colorLab",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -28, loopAOffset: 30, loopAScale: 97, speedB: 82, loopBOffset: 30, loopBScale: 7, wrap: true).palette(index: columbia, rotation: none, offset: 0).write(o0)\nshape(speedA: 43, loopAOffset: 210, loopAScale: 63, speedB: -53, loopBOffset: 30, loopBScale: 71, wrap: true).palette(index: vibrant, rotation: none, offset: 0).from(mixer, composite(blendTex: read(o0), blendMode: 1, inputColor: #341cd4, mix: 43, range: 30)).refract().colorLab(colorMode: 2, dither: 0, hueRange: 200, hueRotation: 0, levels: 0, palette: sulphur).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/rainbow-worms",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/composite",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 1, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nnoise(type: 10, colorMode: mono, scaleX: 9, scaleY: 9, octaves: 1).palette(index: santaCruz, rotation: fwd).from(mixer, composite(blendTex: read(o0), blendMode: 1, inputColor: #666666, mix: 60, range: 84)).lensDistortion(aberration: 38, blendMode: 0, hueRange: 100, hueRotation: 36, blendMode: 1, modulate: true, passthru: 40, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/reflective-blobs",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/composite",
+      "filter/refract",
+      "classicNoisedeck/colorLab",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 100, hueRotation: 60, speed: -5, loopOffset: 300, loopScale: 84, wrap: true, type: 10, colorMode: hsv, scaleX: 56, scaleY: 56, octaves: 1).refract(amount: 10).write(o0)\nshape(speedA: -10, loopAOffset: 330, loopAScale: 59, speedB: 14, loopBOffset: 330, loopBScale: 1, wrap: true).palette(index: justBlue, rotation: none, offset: 0).from(mixer, composite(blendTex: read(o0), blendMode: 1, inputColor: #000000, mix: 47, range: 40)).refract().colorLab(colorMode: 2, dither: 0, hueRange: 100, hueRotation: 29, levels: 31, palette: blueSkies).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/see-you-in-prism",
+    "effects": [
+      "synth/noise",
+      "synth/cell",
+      "mixer/composite",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 18, hueRotation: 20, speed: -30, loopOffset: 20, loopScale: 81, wrap: true, type: 3, colorMode: hsv, scaleX: 100, scaleY: 100, octaves: 1).refract(amount: 94).write(o0)\ncell(speed: 0, scale: 18, cellScale: 75, cellSmooth: 0, variation: 0).palette(index: royal, rotation: fwd, offset: 0).from(mixer, composite(blendTex: read(o0), blendMode: 1, inputColor: #8f8f8f, mix: 0, range: 54)).lensDistortion(aberration: 100, distortion: -67, speed: 83, loopScale: 39, alpha: 33, shape: 6, tint: #412036, vignetteAmt: -46).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/sexy-hex",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 21, hueRotation: 33, speed: 18, loopOffset: 210, loopScale: 46, wrap: true, type: 3, colorMode: hsv, scaleX: 100, scaleY: 100, octaves: 1).refract(amount: 85).write(o0)\nshape(speedA: 57, loopAOffset: 60, loopAScale: 90, speedB: -25, loopBOffset: 60, loopBScale: 14, wrap: true).palette(index: tungsten, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 0, mix: 30, refractAAmt: 25, refractBAmt: 0)).refract().lensDistortion(aberration: 100, blendMode: 0, hueRange: 100, hueRotation: 0, blendMode: 1, modulate: true, passthru: 64, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/skewed-symmetries",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "classicNoisedeck/effects",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 40, hueRotation: 88, speed: 70, octaves: 2, ridges: false, type: 10, colorMode: hsv, scaleX: 95, scaleY: 95).refract(amount: 100).write(o0)\nshape(speedA: -60, loopAOffset: 10, loopAScale: 46, speedB: 61, loopBOffset: 210, loopBScale: 69, wrap: true).palette(index: tungsten, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 15, mix: 9, refractAAmt: 96, refractBAmt: 100)).lensDistortion(aberration: 100, blendMode: 0, hueRange: 54, hueRotation: 0, blendMode: 1, modulate: false, passthru: 38, alpha: 0, speed: 0, distortion: 0).effects(effect: 0, effectAmt: 2, flip: 15, offsetX: -13, offsetY: 7, rotation: 101, scaleAmt: 108).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/solaris",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/kaleido",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 100, loopAOffset: 10, loopAScale: 92, speedB: -32, loopBOffset: 10, loopBScale: 62, wrap: true).palette(index: grayscale, rotation: none, offset: 0).write(o0)\nnoise(hueRotation: 93, wrap: true, type: 3, colorMode: mono, scaleX: 88, scaleY: 88, octaves: 1).kaleido(sides: 8, metric: circle, speed: 0).palette(index: solaris, rotation: fwd).from(mixer, coalesce(blendTex: read(o0), blendMode: 15, mix: 100, refractAAmt: 0, refractBAmt: 15)).lensDistortion(aberration: 26, distortion: -65, speed: -11, loopScale: 32, alpha: 18, shape: 0, tint: #d883a3, vignetteAmt: 44).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/starburst",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "classicNoisedeck/effects",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 37, hueRotation: 88, speed: 95, octaves: 3, ridges: true, type: 10, colorMode: hsv, scaleX: 100, scaleY: 100).write(o0)\nshape(speedA: -51, loopAOffset: 10, loopAScale: 49, speedB: 71, loopBOffset: 70, loopBScale: 69, wrap: true).palette(index: solaris, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 15, mix: -37, refractAAmt: 6, refractBAmt: 0)).lensDistortion(aberration: 100, blendMode: 0, hueRange: 54, hueRotation: 0, blendMode: 1, modulate: true, passthru: 100, alpha: 0, speed: 0, distortion: 0).effects(effect: 0, effectAmt: 2, flip: 16, offsetX: -13, offsetY: 1, rotation: 125, scaleAmt: 142).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/stringy-grid",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/effects",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 4, cellScale: 75, cellSmooth: 0, variation: 0).palette(index: skykissed, rotation: fwd, offset: 0).write(o0)\nnoise(hueRange: 95, hueRotation: 72, speed: 44, octaves: 6, ridges: false, type: 10, colorMode: hsv, scaleX: 88, scaleY: 88).from(mixer, coalesce(blendTex: read(o0), blendMode: 4, mix: -29, refractAAmt: 47, refractBAmt: 61)).effects(effect: 7, effectAmt: 1, flip: 0, offsetX: 0, offsetY: 0, rotation: 0, scaleAmt: 100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/sunken-temple",
+    "effects": [
+      "synth/cell",
+      "filter/invert"
+    ],
+    "dsl": "search synth, filter\nmigration 12\ncell(speed: 0, scale: 18, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/surfaces",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/effects",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 19, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nnoise(hueRange: 22, hueRotation: 22, speed: 84, loopOffset: 300, loopScale: 76, wrap: true, type: 10, colorMode: hsv, scaleX: 75, scaleY: 75, octaves: 1).refract(amount: 63).from(mixer, coalesce(blendTex: read(o0), blendMode: 9, mix: -85, refractAAmt: 0, refractBAmt: 100)).effects(effect: 2, effectAmt: 3, flip: 0, offsetX: 0, offsetY: 0, rotation: 0, scaleAmt: 100).lensDistortion(aberration: 4, blendMode: 0, hueRange: 0, hueRotation: 0, blendMode: 0, modulate: true, passthru: 49, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/surfing-on-a-sine-wave",
+    "effects": [
+      "synth/shape",
+      "mixer/coalesce",
+      "classicNoisedeck/effects",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 19, loopAOffset: 210, loopAScale: 92, speedB: -22, loopBOffset: 210, loopBScale: 73, wrap: true).palette(index: justCyan, rotation: none, offset: 0).write(o0)\nshape(speedA: -24, loopAOffset: 200, loopAScale: 91, speedB: 20, loopBOffset: 200, loopBScale: 86, wrap: true).palette(index: blueSkies, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 10, mix: -3, refractAAmt: 100, refractBAmt: 100)).effects(effect: 4, effectAmt: 4, flip: 0, offsetX: 0, offsetY: 0, rotation: 0, scaleAmt: 100).lensDistortion(aberration: 100, blendMode: 0, hueRange: 0, hueRotation: 0, blendMode: 1, modulate: true, passthru: 58, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/synthetic",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 100, hueRotation: 15, speed: 36, loopOffset: 50, loopScale: 96, wrap: true, type: 3, colorMode: hsv, scaleX: 94, scaleY: 94, octaves: 1).refract(amount: 100).write(o0)\nshape(speedA: 35, loopAOffset: 50, loopAScale: 46, speedB: 7, loopBOffset: 50, loopBScale: 42, wrap: true).palette(index: jester, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 9, mix: 39, refractAAmt: 0, refractBAmt: 0)).refract().lensDistortion(aberration: 100, blendMode: 0, hueRange: 100, hueRotation: 0, blendMode: 1, modulate: true, passthru: 62, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/t1k",
+    "effects": [
+      "synth/shape",
+      "mixer/composite",
+      "filter/refract",
+      "classicNoisedeck/colorLab",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -79, loopAOffset: 50, loopAScale: 73, speedB: 15, loopBOffset: 50, loopBScale: 74, wrap: true).palette(index: brushedMetal, rotation: none, offset: 0).write(o0)\nshape(speedA: -47, loopAOffset: 330, loopAScale: 50, speedB: 54, loopBOffset: 50, loopBScale: 69, wrap: true).palette(index: tungsten, rotation: none, offset: 0).from(mixer, composite(blendTex: read(o0), blendMode: 1, inputColor: #ec7739, mix: 20, range: 76)).refract().colorLab(colorMode: 2, dither: 0, hueRange: 200, hueRotation: 0, levels: 0, palette: sulphur).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/temporal-soup",
+    "effects": [
+      "synth/cell",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\ncell(speed: 1, scale: 76, cellScale: 75, cellSmooth: 0, variation: 0).palette(index: netOfGems, rotation: fwd, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/the-blob-continuum",
+    "effects": [
+      "synth/shape",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\nshape(speedA: -99, loopAOffset: 320, loopAScale: 32, speedB: 71, loopBOffset: 330, loopBScale: 73, wrap: true).palette(index: santaCruz, rotation: none, offset: 0).write(o0)\nrender(o0)"
+  },
+  {
+    "id": "corpus/classic/the-wispy-depths",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/effects",
+      "classicNoisedeck/colorLab",
+      "filter/refract"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 5, scale: 10, cellScale: 75, cellSmooth: 0, variation: 0).write(o0)\nnoise(hueRange: 43, hueRotation: 16, speed: 49, octaves: 3, ridges: true, type: 10, colorMode: hsv, scaleX: 81, scaleY: 81).refract(amount: 63).from(mixer, coalesce(blendTex: read(o0), blendMode: 13, mix: 68, refractAAmt: 18, refractBAmt: 0)).effects(effect: 6, effectAmt: 1, flip: 0, offsetX: 0, offsetY: 0, rotation: 0, saturation: 100, scaleAmt: 107).colorLab(colorMode: 2, dither: 0, hueRange: 100, hueRotation: 0, levels: 0, palette: sulphur).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/the-writhing-menace",
+    "effects": [
+      "synth/noise",
+      "synth/cell",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 24, hueRotation: 71, speed: 54, octaves: 5, ridges: false, type: 10, colorMode: hsv, scaleX: 97, scaleY: 97).refract(amount: 63).write(o0)\ncell(speed: 1, scale: 16, cellScale: 75, cellSmooth: 0, variation: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 2, mix: -8, refractAAmt: 0, refractBAmt: 47)).lensDistortion(aberration: 36, distortion: -31, speed: 59, loopScale: 96, alpha: 0, saturation: -11, shape: 0, tint: #5e9e96, vignetteAmt: -75).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/time-crystal",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -31, loopAOffset: 20, loopAScale: 100, speedB: 23, loopBOffset: 30, loopBScale: 100, wrap: true).palette(index: grayscale, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 34, hueRotation: 78, speed: 100, ridges: true, wrap: true, scaleX: 99, scaleY: 96, type: 3, colorMode: hsv, octaves: 1).refract(amount: 47).from(mixer, coalesce(blendTex: read(o0), blendMode: 100, mix: 71, refractAAmt: 73, refractBAmt: 83)).lensDistortion(aberration: 47, distortion: 14, speed: -78, loopScale: 67, alpha: 16, saturation: -15, shape: 6, tint: #c45f95, vignetteAmt: -100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/time-is-a-flat-circle",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "filter/refract",
+      "filter/kaleido",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter, mixer\nmigration 12\nshape(speedA: -75, loopAOffset: 10, loopAScale: 62, speedB: 84, loopBOffset: 10, loopBScale: 46, wrap: true).palette(index: justRed, rotation: none, offset: 0).write(o0)\nnoise(hueRotation: 3, wrap: true, type: 3, colorMode: mono, scaleX: 96, scaleY: 96, octaves: 1).kaleido(sides: 15, metric: circle, speed: 0).palette(index: papaya, rotation: fwd).from(mixer, coalesce(blendTex: read(o0), blendMode: 2, mix: -27, refractAAmt: 10, refractBAmt: 0)).refract().write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/twinkle-twinkle",
+    "effects": [
+      "synth/cell",
+      "synth/shape",
+      "mixer/composite",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 2, scale: 1, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nshape(speedA: -2, loopAOffset: 330, loopAScale: 10, speedB: -5, loopBOffset: 330, loopBScale: 39, wrap: true).palette(index: justBlue, rotation: none, offset: 0).from(mixer, composite(blendTex: read(o0), blendMode: 1, inputColor: #636363, mix: 0, range: 100)).lensDistortion(aberration: 2, distortion: -17, speed: 0, loopScale: 100, alpha: 48, saturation: 60, shape: 0, tint: #422d53, vignetteAmt: -8).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/wacky-waves",
+    "effects": [
+      "synth/shape",
+      "synth/noise",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: 100, loopAOffset: 10, loopAScale: 74, speedB: 68, loopBOffset: 10, loopBScale: 70, wrap: true).palette(index: afterimage, rotation: none, offset: 0).write(o0)\nnoise(hueRange: 100, hueRotation: 59, speed: 31, loopOffset: 10, loopScale: 100, wrap: true, type: 3, colorMode: hsv, scaleX: 85, scaleY: 85, octaves: 1).refract(amount: 31).from(mixer, coalesce(blendTex: read(o0), blendMode: 100, mix: 44, refractAAmt: 39, refractBAmt: 0)).refract().lensDistortion(aberration: 100, blendMode: 0, hueRange: 0, hueRotation: 0, blendMode: 1, modulate: true, passthru: 67, alpha: 0, speed: 0, distortion: 0).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/warp-signature",
+    "effects": [
+      "synth/cell",
+      "synth/noise",
+      "mixer/composite",
+      "classicNoisedeck/lensDistortion",
+      "filter/refract",
+      "filter/invert"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\ncell(speed: 1, scale: 5, cellScale: 75, cellSmooth: 0, variation: 0).invert().write(o0)\nnoise(hueRange: 34, hueRotation: 46, speed: 97, ridges: false, wrap: true, scaleX: 100, scaleY: 93, type: 1, colorMode: hsv, octaves: 1).refract(amount: 42).from(mixer, composite(blendTex: read(o0), blendMode: 1, inputColor: #616a58, mix: 18, range: 98)).lensDistortion(aberration: 44, distortion: -47, speed: -48, loopScale: 66, alpha: 44, shape: 0, tint: #4c6c70, vignetteAmt: -100).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/classic/when-squares-attack",
+    "effects": [
+      "synth/shape",
+      "mixer/composite",
+      "classicNoisedeck/colorLab",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nshape(speedA: -31, loopAOffset: 300, loopAScale: 3, speedB: 13, loopBOffset: 40, loopBScale: 99, wrap: true).palette(index: grayscale, rotation: none, offset: 0).write(o0)\nshape(speedA: 94, loopAOffset: 40, loopAScale: 51, speedB: 24, loopBOffset: 40, loopBScale: 8, wrap: true).palette(index: papaya, rotation: none, offset: 0).from(mixer, composite(blendTex: read(o0), blendMode: 113)).colorLab(colorMode: 2, dither: 0, hueRange: 90, hueRotation: 0, levels: 0, palette: justCyan).write(o1)\nrender(o1)",
+    "excludedBlank": true
+  },
+  {
+    "id": "corpus/classic/wobble-grid",
+    "effects": [
+      "synth/noise",
+      "synth/shape",
+      "mixer/coalesce",
+      "filter/refract",
+      "classicNoisedeck/lensDistortion",
+      "filter/palette"
+    ],
+    "dsl": "search classicNoisedeck, synth, filter, mixer\nmigration 12\nnoise(hueRange: 63, hueRotation: 49, speed: 28, ridges: false, wrap: true, scaleX: 55, scaleY: 57, type: 10, colorMode: hsv, octaves: 1).write(o0)\nshape(speedA: 12, loopAOffset: 200, loopAScale: 45, speedB: -40, loopBOffset: 300, loopBScale: 5, wrap: true).palette(index: solaris, rotation: none, offset: 0).from(mixer, coalesce(blendTex: read(o0), blendMode: 2, mix: 26, refractAAmt: 27, refractBAmt: 14)).refract().lensDistortion(aberration: 34, distortion: -41, speed: -17, loopScale: 14, alpha: 35, shape: 0, tint: #7242f8, vignetteAmt: -46).write(o1)\nrender(o1)"
+  },
+  {
+    "id": "corpus/parity/classicNoisedeck/shapes",
+    "effects": [
+      "synth/shape",
+      "filter/palette"
+    ],
+    "dsl": "search synth, filter\nmigration 12\n\nfrom(synth, shape(loopAOffset: noiseBSpline3x3, loopBOffset: noiseSine)).from(filter, palette(index: sulphur, rotation: fwd)).write(o0)\nrender(o0)"
+  }
+]

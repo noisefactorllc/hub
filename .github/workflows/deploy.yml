@@ -381,7 +381,7 @@ jobs:
         run: npm run test:shaders:pragma:gpu
 
   gpu-prerelease-w25:
-    name: W25 effect merge proofs and loop checks
+    name: W25 effect renders and loop checks
     needs: test
     if: github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
     runs-on:
@@ -424,17 +424,17 @@ jobs:
       - name: Install Playwright browsers
         working-directory: engine
         run: node node_modules/playwright/cli.js install chromium
-      - name: Verify classic noise merge proof
+      - name: Verify synth/noise on both GPU backends
         working-directory: engine
-        run: node shaders/tests/test_w25_classic_noise_merge_proof.mjs
+        run: node shaders/tests/test_w25_noise_render.mjs
 
-      - name: Verify classic cellnoise merge proof
+      - name: Verify synth/cell on both GPU backends
         working-directory: engine
-        run: node shaders/tests/test_w25_classic_cellnoise_merge_proof.mjs
+        run: node shaders/tests/test_w25_cell_render.mjs
 
-      - name: Verify classic shapes merge proof
+      - name: Verify synth/shape on both GPU backends
         working-directory: engine
-        run: node shaders/tests/test_w25_classic_shapes_merge_proof.mjs
+        run: node shaders/tests/test_w25_shape_render.mjs
 
       - name: Build the effects for the loop probes
         working-directory: engine
