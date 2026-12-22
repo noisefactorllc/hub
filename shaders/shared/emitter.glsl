@@ -249,9 +249,9 @@ float nm_emitter_ring(vec3 point, vec3 normal, vec3 center, vec3 u, vec3 v, floa
 
 // The share of any emitter, by kind: 0 a sphere with its radius in a.x, 1 a box, 2 a
 // panel that glows along c, 3 a ring with the radius of its tube in c.x. This costs
-// little for an emitter that is far away. From 5 times its size on, a box, a panel
+// little for an emitter that is far away. From 4 times its size on, a box, a panel
 // or a ring turns into a sphere that looks as large from the surface point, and
-// from 8 times its size it is one. The share is then off by at most 0.004. Here
+// from 6.5 times its size it is one. The share is then off by at most 0.004. Here
 // lengths lie between 1e-8 and 1e8.
 float nm_emitter_share(vec3 point, vec3 normal, float kind, vec3 center, vec3 a, vec3 b, vec3 c) {
     vec3 way = center - point;
@@ -261,7 +261,7 @@ float nm_emitter_share(vec3 point, vec3 normal, float kind, vec3 center, vec3 a,
     float high = dot(way, normal);
     if (high < 0.0 && high * high >= 3.0 * size) return 0.0;
     float square = dot(way, way);
-    float near = 1.0 - smoothstep(25.0, 64.0, square / size);
+    float near = 1.0 - smoothstep(16.0, 42.0, square / size);
     float share = 0.0;
     if (near < 1.0) {
         // The area that the surface point sees.

@@ -235,7 +235,7 @@ function ringCases() {
 function farRings() {
     const cases = []
     for (const size of [1e-6, 1, 1e6]) {
-        for (const distance of [5, 6.5, 8, 12]) {
+        for (const distance of [4, 5, 6.5, 12]) {
             for (const tilt of [0, 45, 90]) {
                 const turn = tilt * Math.PI / 180
                 const emitter = { kind: 'ring', center: [0, 0, distance * Math.SQRT2 * size], u: [size, 0, 0], v: [0, Math.cos(turn) * size, Math.sin(turn) * size], radius: 0.05 * size }
