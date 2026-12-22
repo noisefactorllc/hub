@@ -6,7 +6,7 @@ import {assertPresentedSource} from '../shaders/tests/portable-presented-catalog
 const workflow=readFileSync('.github/workflows/deploy.yml','utf8')
 const scripts=JSON.parse(readFileSync('package.json','utf8')).scripts
 const job=name=>{
-  const body=workflow.split('\n  '+name+':\n')[1]?.split(/\n  [a-z-]+:\n/)[0]
+  const body=workflow.split('\n  '+name+':\n')[1]?.split(/\n  [a-z0-9-]+:\n/)[0]
   assert.ok(body,name)
   return body
 }
@@ -43,6 +43,18 @@ test('every effect gate qualifies the requested engine before publication',()=>{
   }
 })
 
+test('build the clean engine before adding Hub suites and bundle the selected effects afterwards',()=>{
+  for(const name of ['contracts','render','effects','gpu-linux','gpu-pragma-p3']) {
+    const body=job(name)
+    const install=body.indexOf('run: npm ci --ignore-scripts --no-bin-links\n')
+    const core=body.indexOf('working-directory: engine\n        run: npm run bundle:shaders:engine\n')
+    const prepare=body.indexOf('run: node tools/prepare-tests.mjs\n')
+    const effects=body.indexOf('working-directory: engine\n        run: npm run bundle:effects\n')
+    assert.ok(install>=0 && install<core && core<prepare && prepare<effects,name)
+    assert.doesNotMatch(body.slice(prepare),/npm run bundle:shaders/)
+  }
+})
+
 test('effect source, GPU, and release checks retain their original commands',()=>{
   const suites={
     contracts:['parity-attestations','lang','runtime','portable'],
@@ -65,7 +77,7 @@ test('effect source, GPU, and release checks retain their original commands',()=
   const build=readFileSync('tools/release-build.mjs','utf8')
   for(const file of ['test-harness.js','test_effect_help_params.mjs','test_effect_strings.mjs'])assert.ok(build.includes("run('shaders/tests/"+file+"'"))
   assert.match(job('gpu-pragma-p3'),/timeout-minutes: 90\n/)
-  assert.equal(scripts['test:shaders:pragma:gpu'],'cd engine && npm run bundle:shaders && node shaders/tests/test_shaders_pragma_p3_render.mjs')
+  assert.equal(scripts['test:shaders:pragma:gpu'],'cd engine && node shaders/tests/test_shaders_pragma_p3_render.mjs')
   assert.equal(scripts['test:shaders:pragma:gpu:push'],'npm run test:shaders:pragma:gpu -- --subset push')
   assert.match(job('gpu-prerelease-w25'),/timeout-minutes: 30\n/)
   const loops=step('gpu-prerelease-w25','Verify W25 loop checks on both GPU backends')

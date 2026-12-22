@@ -95,6 +95,9 @@ jobs:
       - name: Install dependencies
         working-directory: engine
         run: npm ci --ignore-scripts --no-bin-links
+      - name: Build the engine bundle from the clean checkout
+        working-directory: engine
+        run: npm run bundle:shaders:engine
       - name: Prepare the Hub test sources
         run: node tools/prepare-tests.mjs
       - name: Install Playwright browsers
@@ -115,9 +118,9 @@ jobs:
       - name: Compile and render a shader on software WebGL2
         working-directory: engine
         run: node shaders/tests/test-harness.js --effects synth/noise --backend webgl2
-      - name: Build shader bundles
+      - name: Build effect bundles
         working-directory: engine
-        run: npm run bundle:shaders
+        run: npm run bundle:effects
       - name: Check the bundles against the native catalog
         working-directory: engine
         run: node --test shaders/tests/test_portable_bundle_compat.mjs
@@ -169,14 +172,17 @@ jobs:
       - name: Install dependencies
         working-directory: engine
         run: npm ci --ignore-scripts --no-bin-links
+      - name: Build the engine bundle from the clean checkout
+        working-directory: engine
+        run: npm run bundle:shaders:engine
       - name: Prepare the Hub test sources
         run: node tools/prepare-tests.mjs
       - name: Install Playwright browsers
         working-directory: engine
         run: node node_modules/playwright/cli.js install chromium
-      - name: Build shader bundles
+      - name: Build effect bundles
         working-directory: engine
-        run: npm run bundle:shaders
+        run: npm run bundle:effects
       - name: Run shader compile and render test
         run: npm run test:shaders:render:webgl2
 
@@ -218,6 +224,9 @@ jobs:
       - name: Install dependencies
         working-directory: engine
         run: npm ci --ignore-scripts --no-bin-links
+      - name: Build the engine bundle from the clean checkout
+        working-directory: engine
+        run: npm run bundle:shaders:engine
       - name: Prepare the Hub test sources
         run: node tools/prepare-tests.mjs
       - name: Install Playwright browsers
@@ -231,9 +240,9 @@ jobs:
         run: node --test shaders/tests/test_portable_presented_canvas.mjs
       - name: Verify sources and build the effects bundle
         run: node tools/release.mjs
-      - name: Build shader bundles
+      - name: Build effect bundles
         working-directory: engine
-        run: npm run bundle:shaders
+        run: npm run bundle:effects
       - name: Compare the Hub and compiler effect bundles
         run: diff -r .build/engine/dist/effects engine/dist/effects
       - name: Verify WebGPU uploads, resampling, and storage execution
@@ -299,14 +308,17 @@ jobs:
       - name: Install dependencies
         working-directory: engine
         run: npm ci --ignore-scripts --no-bin-links
+      - name: Build the engine bundle from the clean checkout
+        working-directory: engine
+        run: npm run bundle:shaders:engine
       - name: Prepare the Hub test sources
         run: node tools/prepare-tests.mjs
       - name: Install Playwright browsers
         working-directory: engine
         run: node node_modules/playwright/cli.js install chromium
-      - name: Build shader bundles
+      - name: Build effect bundles
         working-directory: engine
-        run: npm run bundle:shaders
+        run: npm run bundle:effects
       - name: Verify voxel heightfields and landscape rendering on both GPU backends
         run: npm run test:shaders:landscape
       - name: Verify simulation reproducibility across frame rates on WebGL2
@@ -354,11 +366,17 @@ jobs:
       - name: Install dependencies
         working-directory: engine
         run: npm ci --ignore-scripts --no-bin-links
+      - name: Build the engine bundle from the clean checkout
+        working-directory: engine
+        run: npm run bundle:shaders:engine
       - name: Prepare the Hub test sources
         run: node tools/prepare-tests.mjs
       - name: Install Playwright browsers
         working-directory: engine
         run: node node_modules/playwright/cli.js install chromium
+      - name: Build effect bundles
+        working-directory: engine
+        run: npm run bundle:effects
       - name: Verify full 2.x source and bundle P3 corpus on both GPU backends
         run: npm run test:shaders:pragma:gpu
 
