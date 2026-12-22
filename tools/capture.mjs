@@ -5,12 +5,13 @@ import {sha256,json} from './release-build.mjs'
 import assert from 'node:assert/strict'
 
 const index=JSON.parse(await readFile('cdn/packages.json'))
-const source=JSON.parse(await readFile('release.json')).source
+const source=index.library.source
 const selected=process.argv.slice(2)
 const releases=[...index.packages,index.library]
 for(const namespace of selected)assert(releases.some(p=>p.source===source && p.id===namespace))
 for (const release of releases) {
-  if (release.source!==source || selected.length && !selected.includes(release.id))continue
+  assert.equal(release.source,source)
+  if (selected.length && !selected.includes(release.id))continue
   const folder='cdn/'+release.base+'previews/'
   await mkdir(folder,{recursive:true})
   const entries=JSON.parse(await readFile('cdn/'+release.base+'manifest.json')).members

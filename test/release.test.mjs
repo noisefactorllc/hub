@@ -4,6 +4,14 @@ import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {checkRequest,collections,sha256,nextVersion,verifyEvolution} from '../tools/release-build.mjs'
 import {verified} from '../public/packages.js'
 
+test('the gallery accepts the exact paired prerelease version',()=>{
+  const source='a'.repeat(40)
+  checkRequest(source,'2.0.0-pre.28',collections)
+  for(const version of ['2.0.0-pre.01','2.0.0-pre','2.x','latest']) {
+    assert.throws(()=>checkRequest(source,version,collections))
+  }
+})
+
 if(existsSync('cdn/packages.json')) {
   const read=file=>readFileSync('cdn/'+file)
   const {packages,library}=JSON.parse(read('packages.json'))

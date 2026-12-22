@@ -1,6 +1,6 @@
 // Verify the actual downloads, and the exact selective load path.
 import assert from 'node:assert/strict'
-import {readFileSync,readdirSync} from 'node:fs'
+import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {sha256} from './release-build.mjs'
@@ -26,14 +26,24 @@ async function read(file,asset) {
   return bytes
 }
 const {packages,library,registry}=JSON.parse(await read('packages.json'))
+const inputs=JSON.parse(readFileSync(resolve(engine,'inputs.json')))
+const request=existsSync('release.json')?JSON.parse(readFileSync('release.json')):null
+if(request)assert.equal(request.engine,inputs.base)
 const catalog=JSON.parse(await read(registry.file,registry))
+assert.deepEqual(catalog,JSON.parse(readFileSync(resolve(engine,'shaders/effects/manifest.json'))))
 const members=new Map(),zips=new Set()
 await read('LICENSE')
 await read(library.preview.file,library.preview)
 for (const release of [library,...packages]) {
   const {base,manifest,preview}=release
+  assert.equal(release.source,inputs.source)
+  assert.equal(release.engine,inputs.base)
+  if(request && release!==library)assert.equal(release.version,request.version)
   assert.deepEqual(preview,library.preview)
   const record=JSON.parse(await read(base+manifest.file,manifest))
+  assert.equal(record.package,release.id)
+  assert.equal(record.version,release.version)
+  assert.equal(record.engine.commit,inputs.base)
   assert.equal(record.engine.line,'2.x')
   assert.equal(record.source.tree,library.source)
   if(record.mesh)await read(base+record.mesh.file,record.mesh)

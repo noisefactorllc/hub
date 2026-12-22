@@ -16,6 +16,8 @@ const allowed=[
   /^shaders\/effects\/\w+\/\w+\/(?:definition\.json|parity-(?:case|attestation|near)\.json|help\.md|(?:glsl|wgsl)\/[\w.-]+\.(?:glsl|wgsl|frag|vert))$/
 ]
 
+export const prereleaseVersion=/^2\.(0|[1-9]\d*)\.(0|[1-9]\d*)-pre\.(0|[1-9]\d*)$/
+
 export function guard() {
   const paths=new Set()
   for(const row of git('ls-files','--stage','-z').split('\0').filter(Boolean)) {
@@ -44,7 +46,7 @@ export function guard() {
     const request=JSON.parse(git('show',':release.json'))
     assert.deepEqual(Object.keys(request).sort(),['engine','version'])
     assert.equal(request.engine,result.base,'Release engine mismatch')
-    assert.match(request.version,/^2\.(0|[1-9]\d*)\.(0|[1-9]\d*)-pre\.(0|[1-9]\d*)$/)
+    assert.match(request.version,prereleaseVersion)
     result.version=request.version
   }
   return result
