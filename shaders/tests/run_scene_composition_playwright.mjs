@@ -2,7 +2,7 @@
 /**
  * W26 Section 4 Playwright visual and analytic GPU gate.
  *
- * Covers all fixtures in `shaders/tests/fixtures/scene-composition/` (`fog-*`
+ * Covers all fixtures in `shaders/tests/fixtures/scene-composition/` (`fog-*`, `gi-*`
  * and `bindings-*`), analytic fog distance/formula/probe contracts (P1-4), and
  * equal-input MIDI/audio/osc parity, ambient inheritance, and invalid-tuple
  * rejection contracts (`scene.bindings2`).
@@ -279,7 +279,8 @@ await withSceneBrowser(async ({ browser, port }) => {
             'bindings-fog.dsl', 'bindings-light.dsl', 'bindings-material.dsl', 'bindings-volume-scene.dsl',
             'instancing-basic.dsl', 'replicate-line.dsl', 'replicate-ring.dsl',
             'replicate-nested.dsl', 'replicate-limits.dsl',
-            'iterate-grid.dsl', 'iterate-nested.dsl', 'iterate-material.dsl', 'iterate-print.dsl'
+            'iterate-grid.dsl', 'iterate-nested.dsl', 'iterate-material.dsl', 'iterate-print.dsl',
+            'gi-lamps.dsl', 'gi-bounce.dsl', 'gi-views.dsl', 'gi-bound.dsl', 'gi-volume.dsl'
         ]) {
             assert.ok(fixtureNames.includes(req), `missing required fixture ${req}`)
         }
@@ -1432,7 +1433,7 @@ render(o0)`
                 const { maxDelta, diffPixels } = diffRgba(refPng.data, cur.data)
                 const hasVolume = /\bvolume\s*\(/.test(dsl)
                 const isVoxel = hasVolume && /mode\s*:\s*"voxel"/.test(dsl)
-                const ceiling = !hasVolume
+                const ceiling = !hasVolume || name.startsWith('gi-')
                     ? RGBA8_PARITY_CEILING
                     : (isVoxel ? VOXEL_VOLUME_PARITY_CEILING : SMOOTH_VOLUME_PARITY_CEILING)
                 assert.ok(

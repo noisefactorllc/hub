@@ -40,6 +40,8 @@ if(source) {
   verifyEffectsTree(effects,tracked)
   execFileSync(process.execPath,['scripts/migrate-portable-effects.mjs'],{cwd,stdio:'inherit'})
   execFileSync(process.execPath,['shaders/scripts/generate-shader-manifest.mjs'],{cwd,stdio:'inherit'})
+  // The engine keeps no copy of the shared light shaders. Its archive lacks their module.
+  execFileSync(process.execPath,['shaders/scripts/generate-light-kernel.mjs'],{cwd,stdio:'inherit'})
   // Only the isolated build tree includes generated wrappers and manifest.
   const {treeId}=computeDirectoryGitTreeId(effects)
   writeFileSync(cwd+'/inputs.json',JSON.stringify({base,source,treeId}),{flag:'wx'})
