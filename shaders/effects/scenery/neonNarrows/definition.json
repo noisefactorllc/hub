@@ -1,0 +1,301 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Neon Narrows",
+    "func": "neonNarrows",
+    "description": "Pass the steaming roof fans and follow a suspended tram across a rainlit canyon of Chongqing tower blocks.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "neon": {
+            "type": "float",
+            "default": 0.661,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "neon",
+            "ui": {
+                "label": "neon",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "windows": {
+            "type": "float",
+            "default": 0.686,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "windows",
+            "ui": {
+                "label": "windows",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "vapor": {
+            "type": "float",
+            "default": 0.684,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "vapor",
+            "ui": {
+                "label": "vapor",
+                "control": "slider"
+            }
+        },
+        "traffic": {
+            "type": "float",
+            "default": 0.852,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "traffic",
+            "ui": {
+                "label": "traffic",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "rain": {
+            "type": "float",
+            "default": 0.791,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "rain",
+            "ui": {
+                "label": "rain",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet roofGlide = osc(type: oscKind.sine, min: 0.032, max: 0.968, speed: 1, offset: 0.0)\nlet leanOver = osc(type: oscKind.sine, min: 0.19, max: 0.791, speed: 1, offset: 0.0)\nlet craneLift = osc(type: oscKind.sine, min: 0.064, max: 0.89, speed: 1, offset: 0.75)\nlet cloudburst = osc(type: oscKind.sine, min: 0.54, max: 0.93, speed: 2, offset: 0.218)\nlet tubeGlow = osc(type: oscKind.sine, min: 0.514, max: 0.823, speed: 3, offset: 0.571)\nlet crosswind = osc(type: oscKind.sine, min: 0.361, max: 0.829, speed: 2, offset: 0.091)\nlet rainFocus = osc(type: oscKind.sine, min: 0.132, max: 0.877, speed: 2, offset: 0.201)\n\nneonNarrows(\n  travel: roofGlide,\n  approach: leanOver,\n  altitude: craneLift,\n  neon: tubeGlow,\n  windows: 0.686,\n  vapor: crosswind,\n  traffic: 0.852,\n  rain: cloudburst,\n  focus: rainFocus\n)\n  .subchain(name: \"optics\", id: \"neon\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "neon": {
+            "slot": 1,
+            "components": "z"
+        },
+        "windows": {
+            "slot": 1,
+            "components": "w"
+        },
+        "vapor": {
+            "slot": 2,
+            "components": "x"
+        },
+        "traffic": {
+            "slot": 2,
+            "components": "y"
+        },
+        "rain": {
+            "slot": 2,
+            "components": "z"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "w"
+        }
+    },
+    "textures": {
+        "_blocks": {
+            "width": 2,
+            "height": 192,
+            "format": "rgba32f"
+        },
+        "_sectors": {
+            "width": 512,
+            "height": 9,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        },
+        "_curtain": {
+            "width": {
+                "scale": 0.45
+            },
+            "height": {
+                "scale": 0.45
+            },
+            "format": "rgba16f"
+        },
+        "_city": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "blocks": {
+            "program": "blocks",
+            "inputs": {},
+            "outputs": {
+                "color": "_blocks"
+            }
+        },
+        "sectors": {
+            "program": "sectors",
+            "inputs": {
+                "blocksTex": "_blocks"
+            },
+            "outputs": {
+                "color": "_sectors"
+            }
+        },
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "curtain": {
+            "program": "curtain",
+            "inputs": {
+                "vaporTex": "_vapor"
+            },
+            "outputs": {
+                "color": "_curtain"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "city": {
+            "program": "city",
+            "inputs": {
+                "blocksTex": "_blocks",
+                "sectorsTex": "_sectors"
+            },
+            "outputs": {
+                "color": "_city"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "cityTex": "_city",
+                "curtainTex": "_curtain",
+                "vaporTex": "_vapor"
+            },
+            "outputs": {
+                "color": "_world"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera moves along a roof above a neon street as cable cars pass through the rain.",
+    "namespace": "scenery"
+}

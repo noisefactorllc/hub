@@ -1,0 +1,285 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Ivory Transit",
+    "func": "ivoryTransit",
+    "description": "Ride an open observation car over turquoise salt pans as a scarlet express slips beneath interlocking concrete vaults.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sundial": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sundial",
+            "ui": {
+                "label": "sundial",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "moon": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "moon",
+            "ui": {
+                "label": "moon",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "brine": {
+            "type": "float",
+            "default": 0.63,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "brine",
+            "ui": {
+                "label": "brine",
+                "control": "slider"
+            }
+        },
+        "polish": {
+            "type": "float",
+            "default": 0.81,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "polish",
+            "ui": {
+                "label": "polish",
+                "control": "slider"
+            }
+        },
+        "encounter": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "encounter",
+            "ui": {
+                "label": "encounter",
+                "control": "slider"
+            }
+        },
+        "exposureLevel": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "exposureLevel",
+            "ui": {
+                "label": "exposure level",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet sunTrack = osc(type: oscKind.sine, min: 0.33, max: 0.69, speed: 1, offset: 0.12)\nlet lagoonTint = osc(type: oscKind.sine, min: 0.44, max: 0.93, speed: 2, offset: 0.71)\n\nivoryTransit(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  sundial: sunTrack,\n  moon: 0.56,\n  brine: lagoonTint,\n  polish: 0.81,\n  encounter: 0.5,\n  exposureLevel: 0.55\n)\n  .subchain(name: \"optics\", id: \"ivry\") {\n    .fxaa(strength: 0.71, sharpness: 1.025)\n    .bloom(threshold: 0.92, softKnee: 0.081, radius: 11, intensity: 0.091, taps: 15)\n    .grade(vibrance: 0.089, vignetteAmount: 0.151, vigHiProtect: 0.88)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "sundial": {
+            "slot": 1,
+            "components": "z"
+        },
+        "moon": {
+            "slot": 1,
+            "components": "w"
+        },
+        "brine": {
+            "slot": 2,
+            "components": "x"
+        },
+        "polish": {
+            "slot": 2,
+            "components": "y"
+        },
+        "encounter": {
+            "slot": 2,
+            "components": "z"
+        },
+        "exposureLevel": {
+            "slot": 2,
+            "components": "w"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_chalk": {
+            "width": 2048,
+            "height": 129,
+            "format": "rgba32f"
+        },
+        "_rim": {
+            "width": 2048,
+            "height": 4,
+            "format": "rgba32f"
+        },
+        "_profile": {
+            "width": 32,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_fan": {
+            "width": 2048,
+            "height": 1,
+            "format": "rgba32f"
+        },
+        "_salt": {
+            "width": 576,
+            "height": 576,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "profile": {
+            "program": "profile",
+            "inputs": {},
+            "outputs": {
+                "color": "_profile"
+            }
+        },
+        "fan": {
+            "program": "fan",
+            "inputs": {
+                "profileTex": "_profile"
+            },
+            "outputs": {
+                "color": "_fan"
+            }
+        },
+        "chalk": {
+            "program": "chalk",
+            "inputs": {},
+            "outputs": {
+                "color": "_chalk"
+            }
+        },
+        "rim": {
+            "program": "rim",
+            "inputs": {
+                "chalkTex": "_chalk"
+            },
+            "outputs": {
+                "color": "_rim"
+            }
+        },
+        "salt": {
+            "program": "salt",
+            "inputs": {},
+            "outputs": {
+                "color": "_salt"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "chalkTex": "_chalk",
+                "rimTex": "_rim",
+                "profileTex": "_profile",
+                "fanTex": "_fan",
+                "saltTex": "_salt"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera rides the observation car past a scarlet express and its reflection on the salt flats.",
+    "namespace": "scenery"
+}

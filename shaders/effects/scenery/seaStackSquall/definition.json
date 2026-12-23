@@ -1,0 +1,293 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Sea Stack Squall",
+    "func": "seaStackSquall",
+    "description": "Surge down a dark North Atlantic columnar basalt sea-stack channel through boiling emerald swells, lacy surf foam, and rain curtains beneath a golden storm horizon break.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "swell": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "swell",
+            "ui": {
+                "label": "swell",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "squall": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "squall",
+            "ui": {
+                "label": "squall",
+                "control": "slider"
+            }
+        },
+        "horizonBreak": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "horizonBreak",
+            "ui": {
+                "label": "horizon break",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "spray": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "spray",
+            "ui": {
+                "label": "spray",
+                "control": "slider"
+            }
+        },
+        "basalt": {
+            "type": "float",
+            "default": 0.6,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "basalt",
+            "ui": {
+                "label": "basalt",
+                "control": "slider"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "exposure": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "exposure",
+            "ui": {
+                "label": "exposure",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet channelGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet stormSwell = osc(type: oscKind.sine, min: 0.46, max: 0.72, speed: 2, offset: 0.14)\nlet rainCurtain = osc(type: oscKind.sine, min: 0.50, max: 0.74, speed: 1, offset: 0.31)\nlet horizonLight = osc(type: oscKind.sine, min: 0.44, max: 0.68, speed: 1, offset: 0.62)\nlet helmSway = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 1, offset: 0.22)\n\nseaStackSquall(\n  travel: channelGlide,\n  swell: stormSwell,\n  squall: rainCurtain,\n  horizonBreak: horizonLight,\n  spray: 0.55,\n  basalt: 0.60,\n  drift: helmSway,\n  exposure: 0.52\n)\n  .subchain(name: \"optics\", id: \"stsq\") {\n    .fxaa(strength: 0.55, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 18, intensity: 0.14, taps: 13)\n    .grade(vibrance: 0.08, vignetteAmount: 0.24, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "swell": {
+            "slot": 1,
+            "components": "x"
+        },
+        "squall": {
+            "slot": 1,
+            "components": "y"
+        },
+        "horizonBreak": {
+            "slot": 1,
+            "components": "z"
+        },
+        "spray": {
+            "slot": 1,
+            "components": "w"
+        },
+        "basalt": {
+            "slot": 2,
+            "components": "x"
+        },
+        "drift": {
+            "slot": 2,
+            "components": "y"
+        },
+        "exposure": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.375
+            },
+            "height": {
+                "scale": 0.375
+            },
+            "format": "rgba16f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        },
+        "_squall": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_pillars": {
+            "width": 72,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_soil": {
+            "width": 384,
+            "height": 432,
+            "format": "rgba32f"
+        },
+        "_peak": {
+            "width": 48,
+            "height": 54,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "squall": {
+            "program": "squall",
+            "inputs": {
+                "vaporTex": "_vapor"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            },
+            "outputs": {
+                "color": "_squall"
+            }
+        },
+        "pillars": {
+            "program": "pillars",
+            "inputs": {},
+            "outputs": {
+                "color": "_pillars"
+            }
+        },
+        "soil": {
+            "program": "soil",
+            "inputs": {},
+            "outputs": {
+                "color": "_soil"
+            }
+        },
+        "peak": {
+            "program": "peak",
+            "inputs": {
+                "soilTex": "_soil"
+            },
+            "outputs": {
+                "color": "_peak"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "squallTex": "_squall",
+                "pillarsTex": "_pillars",
+                "soilTex": "_soil",
+                "peakTex": "_peak"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera sees the storm front and the full channel between the sea stacks.",
+    "namespace": "scenery"
+}

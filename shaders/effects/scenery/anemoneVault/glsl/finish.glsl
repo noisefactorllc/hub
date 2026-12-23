@@ -121,7 +121,7 @@ vec3 viewRay(vec2 uv) {
 // World-aligned sheets, each with its own wind phase and focus distance.
 bool inVault(vec3 p) {
     float axis = 0.269*p.z-0.86*sin(0.386*p.z)-0.387*cos(0.877*p.z-0.47)-0.162;
-    return p.y>0.0 && length(vec2(p.x-axis,1.367*(p.y-1.39)))<3.506;
+    return p.y>0.0 && length(vec2(p.x-axis,1.367*(p.y-1.39)))<7.9;
 }
 
 vec3 scatter(vec3 eye, vec3 ray, float depth, float t) {

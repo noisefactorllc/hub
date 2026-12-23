@@ -1,0 +1,261 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Sunken Aqueduct",
+    "func": "sunkenAqueduct",
+    "description": "Glide along a flooded Roman double-tier travertine limestone aqueduct at golden dusk. Slanting sunbeams pierce the vine-draped stone arches above mirrored emerald-amber water and submerged paving stones.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sunlight": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+                "label": "sunlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet bargeDrift = osc(type: oscKind.sine, min: 0.20, max: 0.80, speed: 1, offset: 0.0)\nlet canalGlide = osc(type: oscKind.sine, min: 0.24, max: 0.76, speed: 1, offset: 0.75)\nlet waterHeave = osc(type: oscKind.sine, min: 0.34, max: 0.68, speed: 2, offset: 0.16)\nlet duskAngle = osc(type: oscKind.sine, min: 0.50, max: 0.90, speed: 1, offset: 0.25)\nlet canalRipple = osc(type: oscKind.sine, min: 0.36, max: 0.74, speed: 2, offset: 0.42)\nlet riverHaze = osc(type: oscKind.sine, min: 0.30, max: 0.66, speed: 2, offset: 0.58)\n\nsunkenAqueduct(\n  travel: bargeDrift,\n  approach: canalGlide,\n  altitude: waterHeave,\n  sunlight: duskAngle,\n  ripples: canalRipple,\n  mist: riverHaze,\n  motes: 0.50,\n  focus: 0.54\n)\n  .subchain(name: \"optics\", id: \"snka\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "sunlight": {
+            "slot": 1,
+            "components": "z"
+        },
+        "ripples": {
+            "slot": 1,
+            "components": "w"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "x"
+        },
+        "motes": {
+            "slot": 2,
+            "components": "y"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.25
+            },
+            "height": {
+                "scale": 0.25
+            },
+            "format": "rgba16f"
+        },
+        "_waves": {
+            "width": 257,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_quarry": {
+            "width": 768,
+            "height": 768,
+            "format": "rgba16f"
+        },
+        "_relief": {
+            "width": 768,
+            "height": 768,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "waves": {
+            "program": "waves",
+            "inputs": {},
+            "outputs": {
+                "color": "_waves"
+            }
+        },
+        "quarry": {
+            "program": "quarry",
+            "inputs": {},
+            "outputs": {
+                "color": "_quarry"
+            }
+        },
+        "relief": {
+            "program": "relief",
+            "inputs": {
+                "quarryTex": "_quarry"
+            },
+            "outputs": {
+                "color": "_relief"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "wavesTex": "_waves",
+                "reliefTex": "_relief"
+            },
+            "outputs": {
+                "color": "_world"
+            },
+            "samplerTypes": {
+                "fieldSampler": "repeat"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera follows the canal between the aqueducts.",
+    "namespace": "scenery"
+}

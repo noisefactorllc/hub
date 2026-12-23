@@ -1,0 +1,301 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Lake of Bells",
+    "func": "lakeOfBells",
+    "description": "Float through a flooded karst valley as dawn catches the patina of half-submerged temple bells.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "dawn": {
+            "type": "float",
+            "default": 0.47,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dawn",
+            "ui": {
+                "label": "dawn",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "patina": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "patina",
+            "ui": {
+                "label": "patina",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "rings": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "rings",
+            "ui": {
+                "label": "rings",
+                "control": "slider"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "petals": {
+            "type": "float",
+            "default": 0.67,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "petals",
+            "ui": {
+                "label": "petals",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.29,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet sunLift = osc(type: oscKind.sine, min: 0.37, max: 0.58, speed: 1, offset: 0.07)\nlet bronzePulse = osc(type: oscKind.sine, min: 0.26, max: 0.91, speed: 3, offset: 0.45)\nlet lakeBreeze = osc(type: oscKind.sine, min: 0.29, max: 0.78, speed: 2, offset: 0.32)\nlet morningHaze = osc(type: oscKind.sine, min: 0.29, max: 0.61, speed: 1, offset: 0.61)\n\nlakeOfBells(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  dawn: sunLift,\n  patina: 0.64,\n  mist: morningHaze,\n  rings: bronzePulse,\n  ripples: lakeBreeze,\n  petals: 0.67,\n  motes: 0.29,\n  focus: 0.48\n)\n  .subchain(name: \"optics\", id: \"lbel\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "dawn": {
+            "slot": 1,
+            "components": "z"
+        },
+        "patina": {
+            "slot": 1,
+            "components": "w"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "x"
+        },
+        "rings": {
+            "slot": 2,
+            "components": "y"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "z"
+        },
+        "petals": {
+            "slot": 2,
+            "components": "w"
+        },
+        "motes": {
+            "slot": 3,
+            "components": "x"
+        },
+        "focus": {
+            "slot": 3,
+            "components": "y"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_atlas": {
+            "width": 768,
+            "height": 768,
+            "format": "rgba16f"
+        },
+        "_chase": {
+            "width": 770,
+            "height": 672,
+            "format": "rgba16f"
+        },
+        "_beds": {
+            "width": 2,
+            "height": 80,
+            "format": "rgba32f"
+        },
+        "_reeds": {
+            "width": 128,
+            "height": 96,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "atlas": {
+            "program": "atlas",
+            "inputs": {},
+            "outputs": {
+                "color": "_atlas"
+            }
+        },
+        "chase": {
+            "program": "chase",
+            "inputs": {},
+            "outputs": {
+                "color": "_chase"
+            }
+        },
+        "beds": {
+            "program": "beds",
+            "inputs": {},
+            "outputs": {
+                "color": "_beds"
+            }
+        },
+        "reeds": {
+            "program": "reeds",
+            "inputs": {
+                "bedsTex": "_beds"
+            },
+            "outputs": {
+                "color": "_reeds"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "atlasTex": "_atlas",
+                "chaseTex": "_chase",
+                "bedsTex": "_beds",
+                "reedsTex": "_reeds"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera rides a cedar boat past bronze bells and water lilies in a flooded valley.",
+    "namespace": "scenery"
+}

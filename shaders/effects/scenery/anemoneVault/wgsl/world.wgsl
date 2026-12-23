@@ -262,7 +262,7 @@ fn vaultEntry(eye: vec3f, ray: vec3f) -> f32 {
     for (var j = 0; j<48; j++) {
         var p = eye+ray*d;
         if (p.y< -0.001 || p.z>32.301 || d>90.0) { return -1.0; }
-        var h = 3.506-vaultRadius(tunnel(p),p.z);
+        var h = 7.9-vaultRadius(tunnel(p),p.z);
         if (h>0.0) { h = hollow(p); }
         if (h>0.0) {
             for (var k = 0; k<4 && j>0; k++) {
@@ -337,7 +337,7 @@ fn lights(eye: vec3f, ray: vec3f, start: f32, depth: f32, side: i32) -> vec4f {
     var footprint: f32 = 1.528/min(uniforms.resolution.y,1.24*uniforms.resolution.x);
     if (side==1) { footprint = 0.00487; }
     var wide = 1.0;
-    if (rigChanged()) { wide = sqrt(1.0+q.x*q.x); }
+    if (rigChanged()) { wide = mix(1.0,sqrt(1.0+q.x*q.x),rigBlend()); }
     footprint *= wide;
     var lit: vec3f = vec3f(0.0);
     var t: f32 = tau();

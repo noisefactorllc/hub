@@ -1,0 +1,242 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Sirocco Steps",
+    "func": "siroccoSteps",
+    "description": "Drift past stepped limestone galleries as a desert wind crosses the reservoir. Sunlight breaks through a carved gateway and pools in the worn steps.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "veil": {
+            "type": "float",
+            "default": 0.43,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+                "label": "veil",
+                "control": "slider"
+            }
+        },
+        "sunlight": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+                "label": "sunlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.61,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.41,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet dustVeil = osc(type: oscKind.sine, min: 0.21, max: 0.72, speed: 2, offset: 0.09)\nlet sunHeight = osc(type: oscKind.sine, min: 0.35, max: 0.69, speed: 1, offset: 0.28)\nlet poolSwell = osc(type: oscKind.sine, min: 0.41, max: 0.76, speed: 2, offset: 0.19)\nlet linenGust = osc(type: oscKind.sine, min: 0.27, max: 0.81, speed: 3, offset: 0.22)\n\nsiroccoSteps(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: dustVeil,\n  sunlight: sunHeight,\n  ripples: poolSwell,\n  wind: linenGust,\n  motes: 0.41,\n  focus: 0.55\n)\n  .subchain(name: \"optics\", id: \"sirc\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "veil": {
+            "slot": 1,
+            "components": "z"
+        },
+        "sunlight": {
+            "slot": 1,
+            "components": "w"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "x"
+        },
+        "wind": {
+            "slot": 2,
+            "components": "y"
+        },
+        "motes": {
+            "slot": 2,
+            "components": "z"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "w"
+        }
+    },
+    "textures": {
+        "_stone": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_waves": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "stone": {
+            "program": "stone",
+            "inputs": {},
+            "outputs": {
+                "color": "_stone"
+            }
+        },
+        "waves": {
+            "program": "waves",
+            "inputs": {},
+            "outputs": {
+                "color": "_waves"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "stoneTex": "_stone",
+                "wavesTex": "_waves"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera looks down the sandstone steps to the water and out across the dunes.",
+    "namespace": "scenery"
+}

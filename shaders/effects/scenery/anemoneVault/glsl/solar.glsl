@@ -259,7 +259,7 @@ vec4 lights(vec3 eye, vec3 ray, float depth, int side) {
     float footprint = 1.528/min(resolution.y,1.24*resolution.x);
     if (side==1) { footprint = 0.00487; }
     float wide = 1.0;
-    if (rigChanged()) { wide = sqrt(1.0+q.x*q.x); }
+    if (rigChanged()) { wide = mix(1.0,sqrt(1.0+q.x*q.x),rigBlend()); }
     footprint *= wide;
     vec3 lit = vec3(0.0);
     float t = tau();

@@ -1,0 +1,248 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Paper Lantern Canal",
+    "func": "paperLanternCanal",
+    "description": "Glide by wooden boat along a blue-hour Jiangnan water-town canal beneath arched stone bridges and carved timber eaves strung with glowing crimson paper lanterns.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sway": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sway",
+            "ui": {
+                "label": "sway",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "lanterns": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lanterns",
+            "ui": {
+                "label": "lanterns",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "twilight": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "twilight",
+            "ui": {
+                "label": "twilight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "windows": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "windows",
+            "ui": {
+                "label": "windows",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet canalGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet hullDrift = osc(type: oscKind.sine, min: 0.30, max: 0.70, speed: 1, offset: 0.0)\nlet oarLift = osc(type: oscKind.sine, min: 0.40, max: 0.60, speed: 2, offset: 0.25)\nlet silkGlow = osc(type: oscKind.sine, min: 0.66, max: 0.84, speed: 2, offset: 0.14)\nlet duskBreath = osc(type: oscKind.sine, min: 0.54, max: 0.72, speed: 1, offset: 0.32)\nlet canalMist = osc(type: oscKind.sine, min: 0.42, max: 0.64, speed: 1, offset: 0.48)\n\npaperLanternCanal(\n  travel: canalGlide,\n  sway: hullDrift,\n  altitude: oarLift,\n  lanterns: silkGlow,\n  twilight: duskBreath,\n  ripples: 0.54,\n  mist: canalMist,\n  windows: 0.66\n)\n  .subchain(name: \"optics\", id: \"plcn\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 18, intensity: 0.22, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.22, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "sway": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "lanterns": {
+            "slot": 1,
+            "components": "z"
+        },
+        "twilight": {
+            "slot": 1,
+            "components": "w"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "x"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "y"
+        },
+        "windows": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        },
+        "_waves": {
+            "width": 257,
+            "height": 512,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "waves": {
+            "program": "waves",
+            "inputs": {},
+            "outputs": {
+                "color": "_waves"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "vaporTex": "_vapor",
+                "wavesTex": "_waves"
+            },
+            "outputs": {
+                "color": "_world"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera sees the full canal, the bridges and their reflections.",
+    "namespace": "scenery"
+}

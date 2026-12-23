@@ -1,0 +1,217 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Salt Cathedral",
+    "func": "saltCathedral",
+    "description": "Glide down a subterranean cathedral hewn from banded rock salt. Stepped emerald brine pools mirror gothic halite vaults and stalactites lit by alternating amber and cyan floor sconces.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "uplight": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "uplight",
+            "ui": {
+                "label": "uplight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "brine": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "brine",
+            "ui": {
+                "label": "brine",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet naveDrift = osc(type: oscKind.sine, min: 0.24, max: 0.76, speed: 1, offset: 0.0)\nlet naveGlide = osc(type: oscKind.sine, min: 0.20, max: 0.80, speed: 1, offset: 0.75)\nlet altarRise = osc(type: oscKind.sine, min: 0.34, max: 0.68, speed: 2, offset: 0.16)\nlet sconcePulse = osc(type: oscKind.sine, min: 0.48, max: 0.86, speed: 2, offset: 0.30)\nlet brineShimmer = osc(type: oscKind.sine, min: 0.38, max: 0.78, speed: 1, offset: 0.44)\nlet vaultHaze = osc(type: oscKind.sine, min: 0.30, max: 0.68, speed: 2, offset: 0.62)\n\nsaltCathedral(\n  travel: naveDrift,\n  approach: naveGlide,\n  altitude: altarRise,\n  uplight: sconcePulse,\n  brine: brineShimmer,\n  mist: vaultHaze,\n  motes: 0.52,\n  focus: 0.54\n)\n  .subchain(name: \"optics\", id: \"sltc\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 18, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.22, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "uplight": {
+            "slot": 1,
+            "components": "z"
+        },
+        "brine": {
+            "slot": 1,
+            "components": "w"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "x"
+        },
+        "motes": {
+            "slot": 2,
+            "components": "y"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.25
+            },
+            "height": {
+                "scale": 0.25
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "world": {
+            "program": "world",
+            "inputs": {},
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera sees the vault and brine.",
+    "namespace": "scenery"
+}

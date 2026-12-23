@@ -1,0 +1,385 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Lichen Tundra",
+    "func": "lichenTundra",
+    "description": "Glide above a winding meltwater stream through autumn bearberry, heather, and pale reindeer-lichen tundra beneath rippled emerald aurora curtains and jagged polar peaks.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "aurora": {
+            "type": "float",
+            "default": 0.78,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "aurora",
+            "ui": {
+                "label": "aurora",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "lichen": {
+            "type": "float",
+            "default": 0.76,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "lichen",
+            "ui": {
+                "label": "lichen",
+                "control": "slider"
+            }
+        },
+        "foliage": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "foliage",
+            "ui": {
+                "label": "foliage",
+                "control": "slider"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "stars": {
+            "type": "float",
+            "default": 0.75,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "stars",
+            "ui": {
+                "label": "stars",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet streamGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet bankSway = osc(type: oscKind.sine, min: 0.38, max: 0.62, speed: 1, offset: 0.14)\nlet skyBreath = osc(type: oscKind.sine, min: 0.44, max: 0.58, speed: 1, offset: 0.62)\nlet curtainPulse = osc(type: oscKind.sine, min: 0.68, max: 0.90, speed: 1, offset: 0.35)\n\nlichenTundra(\n  travel: streamGlide,\n  drift: bankSway,\n  altitude: skyBreath,\n  aurora: curtainPulse,\n  lichen: 0.76,\n  foliage: 0.74,\n  ripples: 0.48,\n  stars: 0.75\n)\n  .subchain(name: \"optics\", id: \"ltun\") {\n    .fxaa(strength: 0.52, sharpness: 1.0)\n    .bloom(threshold: 0.78, softKnee: 0.18, radius: 16, intensity: 0.14, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "aurora": {
+            "slot": 1,
+            "components": "z"
+        },
+        "lichen": {
+            "slot": 1,
+            "components": "w"
+        },
+        "foliage": {
+            "slot": 2,
+            "components": "x"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "y"
+        },
+        "stars": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 0.919
+            },
+            "height": {
+                "scale": 0.919
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_mist": {
+            "width": 640,
+            "height": 640,
+            "format": "rgba16f"
+        },
+        "_range": {
+            "width": 1536,
+            "height": 192,
+            "format": "rgba16f"
+        },
+        "_snow": {
+            "width": 1536,
+            "height": 12,
+            "format": "rgba16f"
+        },
+        "_land": {
+            "width": 1152,
+            "height": 768,
+            "format": "rgba16f"
+        },
+        "_stems": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+        },
+        "_canopy": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+        },
+        "_bounds": {
+            "width": 192,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_surround": {
+            "width": 192,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_crest": {
+            "width": 192,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_patch": {
+            "width": 1152,
+            "height": 768,
+            "format": "rgba16f"
+        },
+        "_depth": {
+            "width": {
+                "scale": 0.919
+            },
+            "height": {
+                "scale": 0.919
+            },
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "mist": {
+            "program": "mist",
+            "inputs": {},
+            "outputs": {
+                "color": "_mist"
+            }
+        },
+        "range": {
+            "program": "range",
+            "inputs": {
+                "mistTex": "_mist"
+            },
+            "outputs": {
+                "color": "_range"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "snow": {
+            "program": "snow",
+            "inputs": {
+                "rangeTex": "_range"
+            },
+            "outputs": {
+                "color": "_snow"
+            }
+        },
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "stems": {
+            "program": "stems",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_stems"
+            }
+        },
+        "canopy": {
+            "program": "canopy",
+            "inputs": {
+                "stemsTex": "_stems"
+            },
+            "outputs": {
+                "color": "_canopy"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "surround": {
+            "program": "surround",
+            "inputs": {
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_surround"
+            }
+        },
+        "crest": {
+            "program": "crest",
+            "inputs": {
+                "surroundTex": "_surround"
+            },
+            "outputs": {
+                "color": "_crest"
+            }
+        },
+        "patch": {
+            "program": "patch",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_patch"
+            }
+        },
+        "depth": {
+            "program": "depth",
+            "inputs": {
+                "crestTex": "_crest",
+                "patchTex": "_patch"
+            },
+            "outputs": {
+                "color": "_depth"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "canopyTex": "_canopy",
+                "stemsTex": "_stems",
+                "rangeTex": "_range",
+                "snowTex": "_snow",
+                "depthTex": "_depth",
+                "landTex": "_land",
+                "mistTex": "_mist"
+            },
+            "outputs": {
+                "color": "_world"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera follows a meltwater stream across the tundra toward the polar peaks.",
+    "namespace": "scenery"
+}

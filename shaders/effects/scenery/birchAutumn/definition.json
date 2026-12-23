@@ -1,0 +1,392 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Birch Autumn",
+    "func": "birchAutumn",
+    "description": "Wander down a winding mossy Nordic woodland trail lined with white dark-banded silver birch trunks, golden autumn leaves, and warm morning sunbeams.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "canopy": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "canopy",
+            "ui": {
+                "label": "canopy",
+                "control": "slider"
+            }
+        },
+        "sunbeams": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeams",
+            "ui": {
+                "label": "sunbeams",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "leaves": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "leaves",
+            "ui": {
+                "label": "leaves",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "warmth": {
+            "type": "float",
+            "default": 0.6,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+                "label": "warmth",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet trailWalk = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet forestSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.17)\nlet rayPulse = osc(type: oscKind.sine, min: 0.60, max: 0.84, speed: 2, offset: 0.32)\nlet leafDrift = osc(type: oscKind.sine, min: 0.54, max: 0.78, speed: 1, offset: 0.55)\n\nbirchAutumn(\n  travel: trailWalk,\n  drift: forestSway,\n  altitude: 0.48,\n  canopy: 0.68,\n  sunbeams: rayPulse,\n  leaves: leafDrift,\n  mist: 0.54,\n  warmth: 0.60\n)\n  .subchain(name: \"optics\", id: \"brau\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.76, softKnee: 0.16, radius: 16, intensity: 0.12, taps: 13)\n    .grade(vibrance: 0.09, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "canopy": {
+            "slot": 1,
+            "components": "z"
+        },
+        "sunbeams": {
+            "slot": 1,
+            "components": "w"
+        },
+        "leaves": {
+            "slot": 2,
+            "components": "x"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "y"
+        },
+        "warmth": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 0.75
+            },
+            "height": {
+                "scale": 0.75
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.375
+            },
+            "height": {
+                "scale": 0.375
+            },
+            "format": "rgba16f"
+        },
+        "_visible": {
+            "width": 64,
+            "height": 44,
+            "format": "rgba32f"
+        },
+        "_tiles": {
+            "width": 1536,
+            "height": 176,
+            "format": "rgba32f"
+        },
+        "_spans": {
+            "width": 108,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_planes": {
+            "width": 1536,
+            "height": 4,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 1536,
+            "height": 4,
+            "format": "rgba32f"
+        },
+        "_branches": {
+            "width": 1536,
+            "height": 8,
+            "format": "rgba32f"
+        },
+        "_shadow": {
+            "width": 704,
+            "height": 304,
+            "format": "rgba16f"
+        },
+        "_casters": {
+            "width": 704,
+            "height": 3,
+            "format": "rgba32f"
+        },
+        "_roots": {
+            "width": 10,
+            "height": 16,
+            "format": "rgba32f"
+        },
+        "_patches": {
+            "width": 640,
+            "height": 1024,
+            "format": "rgba16f"
+        },
+        "_floor": {
+            "width": 640,
+            "height": 1024,
+            "format": "rgba16f"
+        },
+        "_buds": {
+            "width": 320,
+            "height": 288,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "buds": {
+            "program": "buds",
+            "inputs": {},
+            "outputs": {
+                "color": "_buds"
+            }
+        },
+        "floor": {
+            "program": "floor",
+            "inputs": {},
+            "outputs": {
+                "color": "_floor"
+            }
+        },
+        "patches": {
+            "program": "patches",
+            "inputs": {
+                "floorTex": "_floor"
+            },
+            "outputs": {
+                "color": "_patches"
+            }
+        },
+        "roots": {
+            "program": "roots",
+            "inputs": {
+                "floorTex": "_floor"
+            },
+            "outputs": {
+                "color": "_roots"
+            }
+        },
+        "casters": {
+            "program": "casters",
+            "inputs": {
+                "rootTex": "_roots"
+            },
+            "outputs": {
+                "color": "_casters"
+            }
+        },
+        "shadow": {
+            "program": "shadow",
+            "inputs": {
+                "rootTex": "_roots",
+                "casterTex": "_casters"
+            },
+            "outputs": {
+                "color": "_shadow"
+            }
+        },
+        "branches": {
+            "program": "branches",
+            "inputs": {
+                "rootTex": "_roots"
+            },
+            "outputs": {
+                "color": "_branches"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "branchTex": "_branches"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "planes": {
+            "program": "planes",
+            "inputs": {
+                "branchTex": "_branches"
+            },
+            "outputs": {
+                "color": "_planes"
+            }
+        },
+        "spans": {
+            "program": "spans",
+            "inputs": {
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_spans"
+            }
+        },
+        "tiles": {
+            "program": "tiles",
+            "inputs": {
+                "spanTex": "_spans",
+                "planeTex": "_planes"
+            },
+            "outputs": {
+                "color": "_tiles"
+            }
+        },
+        "visible": {
+            "program": "visible",
+            "inputs": {
+                "listTex": "_tiles"
+            },
+            "outputs": {
+                "color": "_visible"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "rootTex": "_roots",
+                "laneTex": "_visible",
+                "branchTex": "_branches",
+                "listTex": "_tiles",
+                "floorTex": "_floor",
+                "patchTex": "_patches",
+                "sunTex": "_shadow",
+                "budTex": "_buds"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera follows a trail through a golden birch grove as leaves drift between the trunks.",
+    "namespace": "scenery"
+}

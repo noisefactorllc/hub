@@ -1,0 +1,301 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Bioluminescent Fjord",
+    "func": "bioluminescentFjord",
+    "description": "Glide at water level down a midnight Norwegian granite fjord as emerald and violet aurora curtains mirror on glassy black water laced with glowing electric-cyan bioluminescent wakes.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "aurora": {
+            "type": "float",
+            "default": 0.78,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "aurora",
+            "ui": {
+                "label": "aurora",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "biolum": {
+            "type": "float",
+            "default": 0.76,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "biolum",
+            "ui": {
+                "label": "biolum",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "snow": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "snow",
+            "ui": {
+                "label": "snow",
+                "control": "slider"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "stars": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "stars",
+            "ui": {
+                "label": "stars",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet fjordGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet kayakDrift = osc(type: oscKind.sine, min: 0.28, max: 0.72, speed: 1, offset: 0.0)\nlet swellLift = osc(type: oscKind.sine, min: 0.40, max: 0.60, speed: 2, offset: 0.25)\nlet auroraPulse = osc(type: oscKind.sine, min: 0.66, max: 0.90, speed: 1, offset: 0.14)\nlet wakeGlow = osc(type: oscKind.sine, min: 0.64, max: 0.88, speed: 2, offset: 0.38)\nlet arcticRipples = osc(type: oscKind.sine, min: 0.42, max: 0.64, speed: 2, offset: 0.20)\n\nbioluminescentFjord(\n  travel: fjordGlide,\n  drift: kayakDrift,\n  altitude: swellLift,\n  aurora: auroraPulse,\n  biolum: wakeGlow,\n  snow: 0.62,\n  ripples: arcticRipples,\n  stars: 0.68\n)\n  .subchain(name: \"optics\", id: \"blfj\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.70, softKnee: 0.18, radius: 18, intensity: 0.22, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.22, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "aurora": {
+            "slot": 1,
+            "components": "z"
+        },
+        "biolum": {
+            "slot": 1,
+            "components": "w"
+        },
+        "snow": {
+            "slot": 2,
+            "components": "x"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "y"
+        },
+        "stars": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 0.828125
+            },
+            "height": {
+                "scale": 0.828125
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_sea": {
+            "width": 512,
+            "height": 768,
+            "format": "rgba16f"
+        },
+        "_patches": {
+            "width": 640,
+            "height": 960,
+            "format": "rgba32f"
+        },
+        "_wall": {
+            "width": 640,
+            "height": 960,
+            "format": "rgba32f"
+        },
+        "_range": {
+            "width": 992,
+            "height": 496,
+            "format": "rgba16f"
+        },
+        "_curtain": {
+            "width": 992,
+            "height": 29,
+            "format": "rgba32f"
+        },
+        "_profile": {
+            "width": 992,
+            "height": 48,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "profile": {
+            "program": "profile",
+            "inputs": {},
+            "outputs": {
+                "color": "_profile"
+            }
+        },
+        "curtain": {
+            "program": "curtain",
+            "inputs": {
+                "profileTex": "_profile"
+            },
+            "outputs": {
+                "color": "_curtain"
+            }
+        },
+        "radiance": {
+            "program": "radiance",
+            "inputs": {
+                "profileTex": "_profile",
+                "curtainTex": "_curtain"
+            },
+            "outputs": {
+                "color": "_range"
+            }
+        },
+        "wall": {
+            "program": "wall",
+            "inputs": {},
+            "outputs": {
+                "color": "_wall"
+            }
+        },
+        "patches": {
+            "program": "patches",
+            "inputs": {
+                "wallTex": "_wall"
+            },
+            "outputs": {
+                "color": "_patches"
+            }
+        },
+        "sea": {
+            "program": "sea",
+            "inputs": {},
+            "outputs": {
+                "color": "_sea"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "rangeTex": "_range",
+                "wallTex": "_wall",
+                "seaTex": "_sea",
+                "patchTex": "_patches"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera sees the full fjord and sky.",
+    "namespace": "scenery"
+}

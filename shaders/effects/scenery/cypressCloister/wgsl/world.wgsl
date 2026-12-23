@@ -927,7 +927,7 @@ fn shadeCloister(p: vec3f, nIn: vec3f, matId: f32, ray: vec3f, zScroll: f32, sun
     warmBounce += vec3f(0.139,0.077,0.051)*vault*(0.36+0.98*cavity);
     var sunCol: vec3f = vec3f(2.25,1.84,1.30)*warmAmt*sBoost;
     var lit: vec3f = albedo*((skyAmb+warmBounce)*baseOcclusion+sunCol*ndl*sh);
-    if (p.x>1.72 && p.x<2.46 && matId>2.5 && matId<3.5) {
+    if (p.x>1.72 && p.x<2.47 && matId>2.5 && matId<3.5) {
         var pierZ: f32 = 0.5*BAY_Z-abs(bz);
         var band: f32 = smoothstep(0.898,1.19,p.y)*(1.0-smoothstep(2.72,3.23,p.y));
         lit *= 0.47+0.53*max(smoothstep(0.12,0.55,pierZ),band);
@@ -1082,7 +1082,9 @@ fn draw(coord: vec2f) -> vec4f {
     }
     if (ray.x< -0.0001) {
         var west: vec4f = aisle(eye,ray,zScroll);
-        if (west.x<best.x) {
+        // At an open doorway the sill and the walk share one plane.
+        let onWalk = matId==1.0 && west.z>0.5 && west.x>best.x-0.0001 && rigChanged();
+        if (west.x<best.x && !onWalk) {
             best = west;
             matId = 2.0;
             if (eye.x+west.x*ray.x< -2.508) { matId = 8.0; }

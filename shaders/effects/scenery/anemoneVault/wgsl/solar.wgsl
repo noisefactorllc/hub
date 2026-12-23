@@ -256,7 +256,7 @@ fn lights(eye: vec3f, ray: vec3f, depth: f32, side: i32) -> vec4f {
     var footprint: f32 = 1.528/min(uniforms.resolution.y,1.24*uniforms.resolution.x);
     if (side==1) { footprint = 0.00487; }
     var wide = 1.0;
-    if (rigChanged()) { wide = sqrt(1.0+q.x*q.x); }
+    if (rigChanged()) { wide = mix(1.0,sqrt(1.0+q.x*q.x),rigBlend()); }
     footprint *= wide;
     var lit: vec3f = vec3f(0.0);
     var t: f32 = tau();

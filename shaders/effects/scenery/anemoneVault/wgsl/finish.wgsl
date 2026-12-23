@@ -118,7 +118,7 @@ fn viewRay(uv: vec2f) -> vec3f {
 // World-aligned sheets, each with its own wind phase and focus distance.
 fn inVault(p: vec3f) -> bool {
     var axis = 0.269*p.z-0.86*sin(0.386*p.z)-0.387*cos(0.877*p.z-0.47)-0.162;
-    return p.y>0.0 && length(vec2f(p.x-axis,1.367*(p.y-1.39)))<3.506;
+    return p.y>0.0 && length(vec2f(p.x-axis,1.367*(p.y-1.39)))<7.9;
 }
 
 fn scatter(eye: vec3f, ray: vec3f, depth: f32, t: f32) -> vec3f {

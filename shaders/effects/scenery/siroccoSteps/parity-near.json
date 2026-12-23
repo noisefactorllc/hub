@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/siroccoSteps",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by at most 2 code values at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 160.0.8195.19.",
+  "review": "Side by side, the sunlit arch, steps and canal reflections align. No change in color or orientation was visible.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/siroccoSteps"
+        ],
+        "dsl": "search scenery\n\nsiroccoSteps().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 58,
+          "y": 4,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 55,
+          "webgpu": 56
+        },
+        {
+          "x": 34,
+          "y": 13,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 78,
+          "webgpu": 77
+        },
+        {
+          "x": 55,
+          "y": 21,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 74,
+          "webgpu": 75
+        },
+        {
+          "x": 53,
+          "y": 25,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 39,
+          "webgpu": 38
+        },
+        {
+          "x": 27,
+          "y": 27,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 104,
+          "webgpu": 105
+        },
+        {
+          "x": 48,
+          "y": 38,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 136,
+          "webgpu": 135
+        },
+        {
+          "x": 31,
+          "y": 39,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 152,
+          "webgpu": 151
+        },
+        {
+          "x": 47,
+          "y": 39,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 187,
+          "webgpu": 188
+        },
+        {
+          "x": 8,
+          "y": 40,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 150,
+          "webgpu": 151
+        },
+        {
+          "x": 27,
+          "y": 40,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 88,
+          "webgpu": 87
+        },
+        {
+          "x": 35,
+          "y": 40,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 214,
+          "webgpu": 213
+        },
+        {
+          "x": 50,
+          "y": 40,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 154,
+          "webgpu": 155
+        },
+        {
+          "x": 10,
+          "y": 41,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 143,
+          "webgpu": 142
+        },
+        {
+          "x": 21,
+          "y": 41,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 47,
+          "webgpu": 48
+        },
+        {
+          "x": 25,
+          "y": 41,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 103,
+          "webgpu": 102
+        },
+        {
+          "x": 30,
+          "y": 41,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 117,
+          "webgpu": 116
+        },
+        {
+          "x": 32,
+          "y": 41,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 88,
+          "webgpu": 87
+        },
+        {
+          "x": 11,
+          "y": 42,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 69,
+          "webgpu": 68
+        },
+        {
+          "x": 19,
+          "y": 42,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 48,
+          "webgpu": 47
+        },
+        {
+          "x": 29,
+          "y": 42,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 95,
+          "webgpu": 96
+        },
+        {
+          "x": 30,
+          "y": 42,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 123,
+          "webgpu": 124
+        },
+        {
+          "x": 30,
+          "y": 42,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 96,
+          "webgpu": 97
+        },
+        {
+          "x": 32,
+          "y": 42,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 81,
+          "webgpu": 82
+        },
+        {
+          "x": 34,
+          "y": 42,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 66,
+          "webgpu": 65
+        },
+        {
+          "x": 47,
+          "y": 42,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 153,
+          "webgpu": 152
+        },
+        {
+          "x": 52,
+          "y": 42,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 131,
+          "webgpu": 132
+        },
+        {
+          "x": 8,
+          "y": 43,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 51,
+          "webgpu": 50
+        },
+        {
+          "x": 26,
+          "y": 43,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 83,
+          "webgpu": 82
+        },
+        {
+          "x": 46,
+          "y": 43,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 125,
+          "webgpu": 124
+        },
+        {
+          "x": 46,
+          "y": 43,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 72,
+          "webgpu": 71
+        },
+        {
+          "x": 16,
+          "y": 44,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 68,
+          "webgpu": 67
+        },
+        {
+          "x": 18,
+          "y": 44,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 59,
+          "webgpu": 58
+        },
+        {
+          "x": 32,
+          "y": 44,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 46,
+          "webgpu": 45
+        },
+        {
+          "x": 46,
+          "y": 44,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 157,
+          "webgpu": 156
+        },
+        {
+          "x": 0,
+          "y": 45,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 156,
+          "webgpu": 155
+        },
+        {
+          "x": 2,
+          "y": 45,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 97,
+          "webgpu": 96
+        },
+        {
+          "x": 11,
+          "y": 45,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 167,
+          "webgpu": 168
+        },
+        {
+          "x": 11,
+          "y": 45,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 109,
+          "webgpu": 110
+        },
+        {
+          "x": 15,
+          "y": 45,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 63,
+          "webgpu": 64
+        },
+        {
+          "x": 20,
+          "y": 45,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 80,
+          "webgpu": 81
+        },
+        {
+          "x": 28,
+          "y": 45,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 94,
+          "webgpu": 95
+        },
+        {
+          "x": 29,
+          "y": 45,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 94,
+          "webgpu": 95
+        },
+        {
+          "x": 20,
+          "y": 46,
+          "channel": 0,
+          "maxDiff": 2,
+          "webgl2": 58,
+          "webgpu": 60
+        },
+        {
+          "x": 20,
+          "y": 46,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 75,
+          "webgpu": 76
+        },
+        {
+          "x": 23,
+          "y": 46,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 78,
+          "webgpu": 79
+        },
+        {
+          "x": 31,
+          "y": 46,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 80,
+          "webgpu": 79
+        },
+        {
+          "x": 31,
+          "y": 47,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 103,
+          "webgpu": 104
+        },
+        {
+          "x": 46,
+          "y": 47,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 70,
+          "webgpu": 71
+        },
+        {
+          "x": 48,
+          "y": 47,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 58,
+          "webgpu": 59
+        },
+        {
+          "x": 49,
+          "y": 47,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 118,
+          "webgpu": 117
+        },
+        {
+          "x": 2,
+          "y": 48,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 142,
+          "webgpu": 141
+        },
+        {
+          "x": 14,
+          "y": 48,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 109,
+          "webgpu": 108
+        },
+        {
+          "x": 23,
+          "y": 48,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 51,
+          "webgpu": 52
+        },
+        {
+          "x": 29,
+          "y": 48,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 83,
+          "webgpu": 84
+        },
+        {
+          "x": 48,
+          "y": 48,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 109,
+          "webgpu": 108
+        },
+        {
+          "x": 48,
+          "y": 48,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 69,
+          "webgpu": 68
+        },
+        {
+          "x": 31,
+          "y": 49,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 87,
+          "webgpu": 86
+        },
+        {
+          "x": 5,
+          "y": 50,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 98,
+          "webgpu": 99
+        },
+        {
+          "x": 13,
+          "y": 50,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 92,
+          "webgpu": 93
+        },
+        {
+          "x": 17,
+          "y": 50,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 58,
+          "webgpu": 57
+        },
+        {
+          "x": 12,
+          "y": 51,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 108,
+          "webgpu": 109
+        },
+        {
+          "x": 13,
+          "y": 51,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 85,
+          "webgpu": 86
+        },
+        {
+          "x": 16,
+          "y": 52,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 43,
+          "webgpu": 42
+        },
+        {
+          "x": 29,
+          "y": 52,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 49,
+          "webgpu": 48
+        },
+        {
+          "x": 1,
+          "y": 53,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 81,
+          "webgpu": 80
+        },
+        {
+          "x": 8,
+          "y": 53,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 84,
+          "webgpu": 83
+        },
+        {
+          "x": 6,
+          "y": 54,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 96,
+          "webgpu": 95
+        },
+        {
+          "x": 7,
+          "y": 54,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 80,
+          "webgpu": 79
+        },
+        {
+          "x": 30,
+          "y": 54,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 69,
+          "webgpu": 68
+        },
+        {
+          "x": 1,
+          "y": 56,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 45,
+          "webgpu": 44
+        },
+        {
+          "x": 26,
+          "y": 56,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 55,
+          "webgpu": 54
+        },
+        {
+          "x": 30,
+          "y": 57,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 68,
+          "webgpu": 69
+        },
+        {
+          "x": 43,
+          "y": 58,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 120,
+          "webgpu": 119
+        },
+        {
+          "x": 6,
+          "y": 59,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 54,
+          "webgpu": 55
+        },
+        {
+          "x": 12,
+          "y": 59,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 63,
+          "webgpu": 64
+        },
+        {
+          "x": 17,
+          "y": 62,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 90,
+          "webgpu": 91
+        },
+        {
+          "x": 7,
+          "y": 63,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 64,
+          "webgpu": 65
+        },
+        {
+          "x": 9,
+          "y": 63,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 75,
+          "webgpu": 74
+        }
+      ]
+    }
+  ]
+}

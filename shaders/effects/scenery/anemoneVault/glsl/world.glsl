@@ -265,7 +265,7 @@ float vaultEntry(vec3 eye, vec3 ray) {
     for (int j = 0; j<48; j++) {
         vec3 p = eye+ray*d;
         if (p.y< -0.001 || p.z>32.301 || d>90.0) { return -1.0; }
-        float h = 3.506-vaultRadius(tunnel(p),p.z);
+        float h = 7.9-vaultRadius(tunnel(p),p.z);
         if (h>0.0) { h = hollow(p); }
         if (h>0.0) {
             for (int k = 0; k<4 && j>0; k++) {
@@ -340,7 +340,7 @@ vec4 lights(vec3 eye, vec3 ray, float start, float depth, int side) {
     float footprint = 1.528/min(resolution.y,1.24*resolution.x);
     if (side==1) { footprint = 0.00487; }
     float wide = 1.0;
-    if (rigChanged()) { wide = sqrt(1.0+q.x*q.x); }
+    if (rigChanged()) { wide = mix(1.0,sqrt(1.0+q.x*q.x),rigBlend()); }
     footprint *= wide;
     vec3 lit = vec3(0.0);
     float t = tau();

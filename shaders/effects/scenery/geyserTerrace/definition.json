@@ -1,0 +1,343 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Geyser Terrace",
+    "func": "geyserTerrace",
+    "description": "Glide over steaming scalloped travertine hot-spring terraces, turquoise mineral pools, ochre calcified cascades, and dawn pine valley ridges.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "steam": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "steam",
+            "ui": {
+                "label": "steam",
+                "control": "slider"
+            }
+        },
+        "minerals": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "minerals",
+            "ui": {
+                "label": "minerals",
+                "control": "slider"
+            }
+        },
+        "turquoise": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "turquoise",
+            "ui": {
+                "label": "turquoise",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "sunlight": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+                "label": "sunlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "warmth": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+                "label": "warmth",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet terraceGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet valleySway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.14)\nlet thermalRise = osc(type: oscKind.sine, min: 0.56, max: 0.78, speed: 2, offset: 0.29)\nlet dawnGlow = osc(type: oscKind.sine, min: 0.54, max: 0.74, speed: 1, offset: 0.48)\n\ngeyserTerrace(\n  travel: terraceGlide,\n  drift: valleySway,\n  altitude: 0.48,\n  steam: thermalRise,\n  minerals: 0.65,\n  turquoise: 0.66,\n  sunlight: dawnGlow,\n  warmth: 0.56\n)\n  .subchain(name: \"optics\", id: \"gytr\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.76, softKnee: 0.16, radius: 16, intensity: 0.12, taps: 13)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "steam": {
+            "slot": 1,
+            "components": "z"
+        },
+        "minerals": {
+            "slot": 1,
+            "components": "w"
+        },
+        "turquoise": {
+            "slot": 2,
+            "components": "x"
+        },
+        "sunlight": {
+            "slot": 2,
+            "components": "y"
+        },
+        "warmth": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.375
+            },
+            "height": {
+                "scale": 0.375
+            },
+            "format": "rgba16f"
+        },
+        "_basin": {
+            "width": 960,
+            "height": 1024,
+            "format": "rgba32f"
+        },
+        "_blocks": {
+            "width": 120,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_ridges": {
+            "width": 120,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_peaks": {
+            "width": 120,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_corners": {
+            "width": 960,
+            "height": 1024,
+            "format": "rgba32f"
+        },
+        "_mist": {
+            "width": 1024,
+            "height": 384,
+            "format": "rgba16f"
+        },
+        "_land": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_haze": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "basin": {
+            "program": "basin",
+            "inputs": {},
+            "outputs": {
+                "color": "_basin"
+            }
+        },
+        "blocks": {
+            "program": "blocks",
+            "inputs": {
+                "basinTex": "_basin"
+            },
+            "outputs": {
+                "color": "_blocks"
+            }
+        },
+        "ridges": {
+            "program": "ridges",
+            "inputs": {
+                "blockTex": "_blocks"
+            },
+            "outputs": {
+                "color": "_ridges"
+            }
+        },
+        "peaks": {
+            "program": "peaks",
+            "inputs": {
+                "ridgeTex": "_ridges"
+            },
+            "outputs": {
+                "color": "_peaks"
+            }
+        },
+        "corners": {
+            "program": "corners",
+            "inputs": {
+                "basinTex": "_basin"
+            },
+            "outputs": {
+                "color": "_corners"
+            }
+        },
+        "vapor": {
+            "program": "vapor",
+            "inputs": {
+                "basinTex": "_basin"
+            },
+            "outputs": {
+                "color": "_mist"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "basinTex": "_basin",
+                "peaksTex": "_peaks",
+                "cornersTex": "_corners",
+                "blockTex": "_blocks"
+            },
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "haze": {
+            "program": "haze",
+            "inputs": {
+                "landTex": "_land",
+                "mistTex": "_mist"
+            },
+            "outputs": {
+                "color": "_haze"
+            }
+        },
+        "resolve": {
+            "program": "resolve",
+            "inputs": {
+                "landTex": "_land",
+                "hazeTex": "_haze"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera sees the springs and distant forest.",
+    "namespace": "scenery"
+}

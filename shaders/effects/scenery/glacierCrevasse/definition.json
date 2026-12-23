@@ -1,0 +1,297 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Glacier Crevasse",
+    "func": "glacierCrevasse",
+    "description": "Glide through a translucent sapphire glacier canyon. Scalloped blue ice vaults glow with cyan subsurface twilight above frozen meltwater pools, hanging icicles, and drifting alpine spindrift.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "subsurface": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "subsurface",
+            "ui": {
+                "label": "subsurface",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "glaze": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "glaze",
+            "ui": {
+                "label": "glaze",
+                "control": "slider"
+            }
+        },
+        "spindrift": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "spindrift",
+            "ui": {
+                "label": "spindrift",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet canyonDrift = osc(type: oscKind.sine, min: 0.22, max: 0.78, speed: 1, offset: 0.0)\nlet archGlide = osc(type: oscKind.sine, min: 0.20, max: 0.80, speed: 1, offset: 0.75)\nlet iceHeave = osc(type: oscKind.sine, min: 0.34, max: 0.68, speed: 2, offset: 0.16)\nlet cyanGlow = osc(type: oscKind.sine, min: 0.48, max: 0.88, speed: 1, offset: 0.28)\nlet meltSheen = osc(type: oscKind.sine, min: 0.40, max: 0.78, speed: 2, offset: 0.44)\nlet alpineGust = osc(type: oscKind.sine, min: 0.32, max: 0.74, speed: 2, offset: 0.60)\n\nglacierCrevasse(\n  travel: canyonDrift,\n  approach: archGlide,\n  altitude: iceHeave,\n  subsurface: cyanGlow,\n  glaze: meltSheen,\n  spindrift: alpineGust,\n  motes: 0.54,\n  focus: 0.52\n)\n  .subchain(name: \"optics\", id: \"glcr\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.16, radius: 18, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.20, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "subsurface": {
+            "slot": 1,
+            "components": "z"
+        },
+        "glaze": {
+            "slot": 1,
+            "components": "w"
+        },
+        "spindrift": {
+            "slot": 2,
+            "components": "x"
+        },
+        "motes": {
+            "slot": 2,
+            "components": "y"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.25
+            },
+            "height": {
+                "scale": 0.25
+            },
+            "format": "rgba16f"
+        },
+        "_ice": {
+            "width": 384,
+            "height": 768,
+            "format": "rgba32f"
+        },
+        "_edge": {
+            "width": 96,
+            "height": 192,
+            "format": "rgba32f"
+        },
+        "_dome": {
+            "width": 96,
+            "height": 192,
+            "format": "rgba32f"
+        },
+        "_drip": {
+            "width": 128,
+            "height": 32,
+            "format": "rgba32f"
+        },
+        "_path": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "ice": {
+            "program": "ice",
+            "inputs": {},
+            "outputs": {
+                "color": "_ice"
+            }
+        },
+        "edge": {
+            "program": "edge",
+            "inputs": {
+                "iceTex": "_ice"
+            },
+            "outputs": {
+                "color": "_edge"
+            }
+        },
+        "dome": {
+            "program": "dome",
+            "inputs": {
+                "edgeTex": "_edge"
+            },
+            "outputs": {
+                "color": "_dome"
+            }
+        },
+        "drip": {
+            "program": "drip",
+            "inputs": {
+                "iceTex": "_ice",
+                "edgeTex": "_edge",
+                "domeTex": "_dome"
+            },
+            "outputs": {
+                "color": "_drip"
+            }
+        },
+        "path": {
+            "program": "path",
+            "inputs": {
+                "iceTex": "_ice",
+                "edgeTex": "_edge",
+                "domeTex": "_dome",
+                "dripTex": "_drip"
+            },
+            "outputs": {
+                "color": "_path"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "iceTex": "_ice",
+                "pathTex": "_path"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera looks through ice vaults and across their reflection in the meltwater.",
+    "namespace": "scenery"
+}
