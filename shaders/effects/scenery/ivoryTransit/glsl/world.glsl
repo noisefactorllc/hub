@@ -561,52 +561,59 @@ vec4 railbed(vec3 eye, vec3 rd, vec4 other) {
         vec2 repeatData = texelFetch(profileTex,ivec2(k,1),0).xy;
         float pitch = repeatData.x;
         float halfSpan = repeatData.y;
-        if (rd.y < 0.0 && eye.y+rd.y*hit.a > c.y+r.y+0.00001) { continue; }
-        vec3 origin = eye;
-        if (k > 13 && k <= 20) { origin.z = eye.z-mile(); }
-        vec4 beamHit = beam(origin,rd,c,r,pitch,halfSpan);
-        if (beamHit.a >= hit.a) { continue; }
-        if (k > 13 && k <= 20 && abs(eye.z-mile()+beamHit.a*rd.z) > 5.863) { continue; }
-        if (k == 17) {
-            vec2 rel = eye.xy-c;
-            float den = max(0.000001,dot(rd.xy,rd.xy));
-            float at = -dot(rel,rd.xy)/den;
-            vec2 q = rel+at*rd.xy;
-            float det = r.x*r.x-dot(q,q);
-            if (det < 0.0) { continue; }
-            beamHit.a = at-sqrt(det/den);
-            beamHit = vec4(normalize(rel+beamHit.a*rd.xy),0.0,beamHit.a);
-            if (beamHit.a > hit.a || abs(eye.z-mile()+beamHit.a*rd.z) > 5.863) { continue; }
+        // One way through the loop. A miss is a hit at 200, which the last test
+        // refuses. A continue for every miss makes the compile time explode.
+        vec4 beamHit = vec4(0.0,0.0,0.0,200.0);
+        if (!(rd.y < 0.0 && eye.y+rd.y*hit.a > c.y+r.y+0.00001)) {
+            vec3 origin = eye;
+            if (k > 13 && k <= 20) { origin.z = eye.z-mile(); }
+            beamHit = beam(origin,rd,c,r,pitch,halfSpan);
+            if (k > 13 && k <= 20 && abs(eye.z-mile()+beamHit.a*rd.z) > 5.863) { beamHit.a = 200.0; }
         }
-        if (k == 14 || k == 16) { beamHit = eased(eye.xy,rd.xy,c,r,0.048,beamHit); }
-        if (k == 26) {
-            beamHit = box(vec3(eye.xy,eye.z-mile()),rd,vec3(c,2.299),vec3(r,0.167));
-            if (beamHit.a>=hit.a) { continue; }
-            vec4 seat = eased(vec2(eye.y,eye.z-mile()),rd.yz,vec2(c.y,2.299),vec2(r.y,0.167),0.114,vec4(beamHit.yzx,beamHit.a));
-            if (seat.a>=hit.a || abs(eye.x+seat.a*rd.x-c.x)>r.x) { continue; }
-            beamHit = vec4(seat.zxy,seat.a);
+        if (beamHit.a < hit.a) {
+            if (k == 17) {
+                vec2 rel = eye.xy-c;
+                float den = max(0.000001,dot(rd.xy,rd.xy));
+                float at = -dot(rel,rd.xy)/den;
+                vec2 q = rel+at*rd.xy;
+                float det = r.x*r.x-dot(q,q);
+                beamHit.a = 200.0;
+                if (det >= 0.0) {
+                    beamHit.a = at-sqrt(det/den);
+                    beamHit = vec4(normalize(rel+beamHit.a*rd.xy),0.0,beamHit.a);
+                    if (beamHit.a > hit.a || abs(eye.z-mile()+beamHit.a*rd.z) > 5.863) { beamHit.a = 200.0; }
+                }
+            } else if (k == 14 || k == 16) {
+                beamHit = eased(eye.xy,rd.xy,c,r,0.048,beamHit);
+                if (abs(eye.z-mile()+beamHit.a*rd.z)>5.863) { beamHit.a = 200.0; }
+            } else if (k == 26) {
+                beamHit = box(vec3(eye.xy,eye.z-mile()),rd,vec3(c,2.299),vec3(r,0.167));
+                if (beamHit.a < hit.a) {
+                    vec4 seat = eased(vec2(eye.y,eye.z-mile()),rd.yz,vec2(c.y,2.299),vec2(r.y,0.167),0.114,vec4(beamHit.yzx,beamHit.a));
+                    if (abs(eye.x+seat.a*rd.x-c.x)>r.x) { seat.a = 200.0; }
+                    beamHit = vec4(seat.zxy,seat.a);
+                }
+            } else if (k == 15 || k == 19) {
+                float along = pitch*floor((eye.z-mile()+beamHit.a*rd.z)/pitch+0.5);
+                vec4 post = tube(vec2(eye.x-c.x,eye.z-mile()-along),rd.xz,r.x,vec4(beamHit.xzy,beamHit.a));
+                if (abs(eye.y+post.a*rd.y-c.y)>r.y+0.00001) { post.a = 200.0; }
+                beamHit = vec4(post.xzy,post.a);
+            } else if (k==10 || k==30 || k==31) {
+                float zc = eye.z+rd.z*beamHit.a;
+                float tilt = 0.083;
+                if (k==30) { tilt = 0.393; }
+                if (k==31) { tilt = -0.481; }
+                beamHit = buttress(eye-vec3(c,zc-wrap(zc,pitch)),rd,r,halfSpan,tilt,beamHit);
+            } else if ((k == 6 || k == 7 || k == 3 || k==9 || k==24 || k==25 || k == 21 || k == 22 || k == 27 || k == 28 || k==29) && abs(beamHit.z)<0.5) {
+                beamHit = eased(eye.xy,rd.xy,c,r,min(0.039,r.y*0.73),beamHit);
+                if (pitch>0.0 && abs(wrap(eye.z+beamHit.a*rd.z,pitch))>halfSpan) { beamHit.a = 200.0; }
+            }
         }
-        if (k == 15 || k == 19) {
-            float along = pitch*floor((eye.z-mile()+beamHit.a*rd.z)/pitch+0.5);
-            vec4 post = tube(vec2(eye.x-c.x,eye.z-mile()-along),rd.xz,r.x,vec4(beamHit.xzy,beamHit.a));
-            if (post.a>=hit.a || abs(eye.y+post.a*rd.y-c.y)>r.y+0.00001) { continue; }
-            beamHit = vec4(post.xzy,post.a);
+        if (beamHit.a < hit.a) {
+            n = beamHit.xyz;
+            surface = k+1;
+            hit.a = beamHit.a;
         }
-        if (k==10 || k==30 || k==31) {
-            float zc = eye.z+rd.z*beamHit.a;
-            float tilt = 0.083;
-            if (k==30) { tilt = 0.393; }
-            if (k==31) { tilt = -0.481; }
-            beamHit = buttress(eye-vec3(c,zc-wrap(zc,pitch)),rd,r,halfSpan,tilt,beamHit);
-        }
-        if ((k == 6 || k == 7 || k == 3 || k==9 || k==24 || k==25 || k == 21 || k == 22 || k == 27 || k == 28 || k==29) && abs(beamHit.z)<0.5) {
-            beamHit = eased(eye.xy,rd.xy,c,r,min(0.039,r.y*0.73),beamHit);
-            if (pitch>0.0 && abs(wrap(eye.z+beamHit.a*rd.z,pitch))>halfSpan) { continue; }
-        }
-        if (beamHit.a>=hit.a || ((k==14 || k==16) && abs(eye.z-mile()+beamHit.a*rd.z)>5.863)) { continue; }
-        n = beamHit.xyz;
-        surface = k+1;
-        hit.a = beamHit.a;
     }
     if (surface == 0) { return other; }
     vec3 p = eye+rd*hit.a;
@@ -1091,10 +1098,15 @@ vec4 trace(vec2 uv) {
 vec4 draw(vec2 uv) {
     // Rotated pair of subpixel rays to integrate sleepers and the moving arch silhouettes.
     vec2 offset = vec2(0.264,-0.213)/resolution;
-    vec4 a = trace(uv+offset);
-    if (a.a >= 181.0) { return a; }
-    vec4 b = trace(uv-offset);
-    return vec4(0.5*(a.rgb+b.rgb),min(a.a,b.a));
+    // One copy of trace for both rays: the compiler inlines every call.
+    vec4 first = vec4(0.0);
+    for (int j = 0; j<2; j++) {
+        vec4 a = trace(uv+offset*(1.0-2.0*float(j)));
+        if (j==1) { return vec4(0.5*(first.rgb+a.rgb),min(first.a,a.a)); }
+        if (a.a >= 181.0) { return a; }
+        first = a;
+    }
+    return first;
 }
 
 void main() { fragColor = draw(v_texCoord); }

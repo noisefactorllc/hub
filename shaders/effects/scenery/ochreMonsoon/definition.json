@@ -1,0 +1,291 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Ochre Monsoon",
+    "func": "ochreMonsoon",
+    "description": "Storm clouds gather over a terraced hill town. Bronze shutters slide across the yellow light of the upper rooms.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+                "label": "veil",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "shutter": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "shutter",
+            "ui": {
+                "label": "shutter",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "lamps": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lamps",
+            "ui": {
+                "label": "lamps",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet windowSlide = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet houseLight = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nochreMonsoon(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  shutter: windowSlide,\n  lamps: houseLight\n)\n  .subchain(name: \"optics\", id: \"ocon\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "veil": {
+            "slot": 1,
+            "components": "z"
+        },
+        "motes": {
+            "slot": 1,
+            "components": "w"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "x"
+        },
+        "shutter": {
+            "slot": 2,
+            "components": "y"
+        },
+        "lamps": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_pose": {
+            "width": 4,
+            "height": 1920,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 2,
+            "height": 1920,
+            "format": "rgba32f"
+        },
+        "_solar": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba32f"
+        },
+        "_land": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_bins": {
+            "width": 1920,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "pose": {
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+                "color": "_pose"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "bins": {
+            "program": "bins",
+            "inputs": {
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_bins"
+            }
+        },
+        "solar": {
+            "program": "solar",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "binsTex": "_bins"
+            },
+            "outputs": {
+                "color": "_solar"
+            }
+        },
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "solarTex": "_solar",
+                "landTex": "_land",
+                "binsTex": "_bins",
+                "vaporTex": "_vapor"
+            },
+            "outputs": {
+                "color": "_world"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The stairway and terraced roofs descend towards a distant mountain horizon.",
+    "namespace": "scenery"
+}

@@ -1,0 +1,497 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Cenote Beam",
+    "func": "cenoteBeam",
+    "description": "Float inside a Yucatan limestone sinkhole cenote as volumetric turquoise sunbeams pour past hanging aerial roots onto caustic-lit underwater shelves.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sunbeam": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeam",
+            "ui": {
+                "label": "sunbeam",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "clarity": {
+            "type": "float",
+            "default": 0.76,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "clarity",
+            "ui": {
+                "label": "clarity",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "caustics": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "caustics",
+            "ui": {
+                "label": "caustics",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "foliage": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "foliage",
+            "ui": {
+                "label": "foliage",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet poolDrift = osc(type: oscKind.sine, min: 0.22, max: 0.78, speed: 1, offset: 0.0)\nlet floatLift = osc(type: oscKind.sine, min: 0.38, max: 0.62, speed: 1, offset: 0.25)\nlet shaftPulse = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 1, offset: 0.12)\nlet causticWave = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 2, offset: 0.30)\nlet dripBreeze = osc(type: oscKind.sine, min: 0.36, max: 0.62, speed: 2, offset: 0.18)\nlet caveMist = osc(type: oscKind.sine, min: 0.44, max: 0.66, speed: 1, offset: 0.46)\n\ncenoteBeam(\n  drift: poolDrift,\n  altitude: floatLift,\n  sunbeam: shaftPulse,\n  clarity: 0.76,\n  caustics: causticWave,\n  ripples: dripBreeze,\n  foliage: 0.68,\n  mist: caveMist\n)\n  .subchain(name: \"optics\", id: \"cen\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.18, radius: 16, intensity: 0.20, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "drift": {
+            "slot": 0,
+            "components": "w"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "x"
+        },
+        "sunbeam": {
+            "slot": 1,
+            "components": "y"
+        },
+        "clarity": {
+            "slot": 1,
+            "components": "z"
+        },
+        "caustics": {
+            "slot": 1,
+            "components": "w"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "x"
+        },
+        "foliage": {
+            "slot": 2,
+            "components": "y"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 0.71875
+            },
+            "height": {
+                "scale": 0.71875
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.3125
+            },
+            "height": {
+                "scale": 0.3125
+            },
+            "format": "rgba16f"
+        },
+        "_day": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+        },
+        "_root": {
+            "width": 48,
+            "height": 256,
+            "format": "rgba32f"
+        },
+        "_crown": {
+            "width": 40,
+            "height": 36,
+            "format": "rgba16f"
+        },
+        "_summit": {
+            "width": 160,
+            "height": 144,
+            "format": "rgba16f"
+        },
+        "_bank": {
+            "width": 640,
+            "height": 576,
+            "format": "rgba16f"
+        },
+        "_plate": {
+            "width": 768,
+            "height": 768,
+            "format": "rgba16f"
+        },
+        "_flux": {
+            "width": 194,
+            "height": 290,
+            "format": "rgba16f"
+        },
+        "_beam": {
+            "width": 96,
+            "height": 144,
+            "format": "rgba32f"
+        },
+        "_wave": {
+            "width": 386,
+            "height": 578,
+            "format": "rgba16f"
+        },
+        "_probe": {
+            "width": {
+                "scale": 0.234375
+            },
+            "height": {
+                "scale": 0.234375
+            },
+            "format": "rgba16f"
+        },
+        "_silver": {
+            "width": 248,
+            "height": 106,
+            "format": "rgba16f"
+        },
+        "_mask": {
+            "width": 192,
+            "height": 320,
+            "format": "rgba32f"
+        },
+        "_hull": {
+            "width": 48,
+            "height": 4,
+            "format": "rgba16f"
+        },
+        "_rim": {
+            "width": 4096,
+            "height": 1,
+            "format": "rgba32f"
+        },
+        "_cell": {
+            "width": 768,
+            "height": 1344,
+            "format": "rgba16f"
+        },
+        "_shaft": {
+            "width": 511,
+            "height": 511,
+            "format": "rgba16f"
+        },
+        "_cave": {
+            "width": {
+                "scale": 0.453125
+            },
+            "height": {
+                "scale": 0.453125
+            },
+            "format": "rgba16f"
+        },
+        "_crest": {
+            "width": 385,
+            "height": 577,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "wave": {
+            "program": "wave",
+            "inputs": {},
+            "outputs": {
+                "color": "_wave"
+            }
+        },
+        "crest": {
+            "program": "crest",
+            "inputs": {
+                "waveTex": "_wave"
+            },
+            "outputs": {
+                "color": "_crest"
+            }
+        },
+        "beam": {
+            "program": "beam",
+            "inputs": {
+                "waveTex": "_wave"
+            },
+            "outputs": {
+                "color": "_beam"
+            }
+        },
+        "flux": {
+            "program": "flux",
+            "inputs": {
+                "beamTex": "_beam"
+            },
+            "outputs": {
+                "color": "_flux"
+            }
+        },
+        "plate": {
+            "program": "plate",
+            "inputs": {},
+            "outputs": {
+                "color": "_plate"
+            }
+        },
+        "bank": {
+            "program": "bank",
+            "inputs": {},
+            "outputs": {
+                "color": "_bank"
+            }
+        },
+        "cell": {
+            "program": "cell",
+            "inputs": {
+                "plateTex": "_plate",
+                "bankTex": "_bank"
+            },
+            "outputs": {
+                "color": "_cell"
+            }
+        },
+        "summit": {
+            "program": "summit",
+            "inputs": {
+                "bankTex": "_bank"
+            },
+            "outputs": {
+                "color": "_summit"
+            }
+        },
+        "crown": {
+            "program": "crown",
+            "inputs": {
+                "summitTex": "_summit"
+            },
+            "outputs": {
+                "color": "_crown"
+            }
+        },
+        "rim": {
+            "program": "rim",
+            "inputs": {},
+            "outputs": {
+                "color": "_rim"
+            }
+        },
+        "root": {
+            "program": "root",
+            "inputs": {
+                "rimTex": "_rim"
+            },
+            "outputs": {
+                "color": "_root"
+            }
+        },
+        "hull": {
+            "program": "hull",
+            "inputs": {
+                "rootTex": "_root"
+            },
+            "outputs": {
+                "color": "_hull"
+            }
+        },
+        "mask": {
+            "program": "mask",
+            "inputs": {
+                "hullTex": "_hull"
+            },
+            "outputs": {
+                "color": "_mask"
+            }
+        },
+        "day": {
+            "program": "day",
+            "inputs": {
+                "rimTex": "_rim"
+            },
+            "outputs": {
+                "color": "_day"
+            }
+        },
+        "shaft": {
+            "program": "shaft",
+            "inputs": {
+                "dayTex": "_day"
+            },
+            "outputs": {
+                "color": "_shaft"
+            }
+        },
+        "probe": {
+            "program": "probe",
+            "inputs": {
+                "rimTex": "_rim",
+                "cellTex": "_cell"
+            },
+            "outputs": {
+                "color": "_probe"
+            }
+        },
+        "silver": {
+            "program": "silver",
+            "inputs": {
+                "plateTex": "_plate",
+                "bankTex": "_bank",
+                "dayTex": "_day",
+                "rootTex": "_root",
+                "summitTex": "_summit",
+                "crownTex": "_crown",
+                "maskTex": "_mask",
+                "rimTex": "_rim",
+                "cellTex": "_cell",
+                "shaftTex": "_shaft"
+            },
+            "outputs": {
+                "color": "_silver"
+            }
+        },
+        "cave": {
+            "program": "cave",
+            "inputs": {
+                "plateTex": "_plate",
+                "bankTex": "_bank",
+                "waveTex": "_wave",
+                "fluxTex": "_flux",
+                "dayTex": "_day",
+                "summitTex": "_summit",
+                "crownTex": "_crown",
+                "probeTex": "_probe",
+                "silverTex": "_silver",
+                "rimTex": "_rim",
+                "cellTex": "_cell",
+                "crestTex": "_crest"
+            },
+            "outputs": {
+                "color": "_cave"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "caveTex": "_cave",
+                "dayTex": "_day",
+                "rootTex": "_root",
+                "maskTex": "_mask",
+                "shaftTex": "_shaft"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "A limestone sinkhole surrounds the pool and its canopy.",
+    "namespace": "scenery"
+}

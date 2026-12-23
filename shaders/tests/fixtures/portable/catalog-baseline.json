@@ -885,6 +885,7 @@
     "scenery/birchAutumn",
     "scenery/brassSouk",
     "scenery/caldera",
+    "scenery/cenoteBeam",
     "scenery/chalkCliffs",
     "scenery/cinnabarGorge",
     "scenery/cobaltMedina",
@@ -893,6 +894,7 @@
     "scenery/dystopia",
     "scenery/geyserTerrace",
     "scenery/glacierCrevasse",
+    "scenery/glasswingPrairie",
     "scenery/icebergLagoon",
     "scenery/ivoryTransit",
     "scenery/jadeWaterfall",
@@ -903,6 +905,7 @@
     "scenery/neonNarrows",
     "scenery/obsidianCove",
     "scenery/obsidianObservatory",
+    "scenery/ochreMonsoon",
     "scenery/palouse",
     "scenery/paperLanternCanal",
     "scenery/periapsis",
@@ -32471,6 +32474,10 @@
       "instance"
     ],
     [
+      "scenery/cenoteBeam",
+      "instance"
+    ],
+    [
       "scenery/chalkCliffs",
       "instance"
     ],
@@ -32500,6 +32507,10 @@
     ],
     [
       "scenery/glacierCrevasse",
+      "instance"
+    ],
+    [
+      "scenery/glasswingPrairie",
       "instance"
     ],
     [
@@ -32540,6 +32551,10 @@
     ],
     [
       "scenery/obsidianObservatory",
+      "instance"
+    ],
+    [
+      "scenery/ochreMonsoon",
       "instance"
     ],
     [
@@ -294839,6 +294854,759 @@
         "namespace": "scenery"
       }
     },
+    "scenery/cenoteBeam": {
+      "id": "scenery/cenoteBeam",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "cenoteBeam",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "wave",
+          "wave",
+          null
+        ],
+        [
+          "crest",
+          "crest",
+          null
+        ],
+        [
+          "beam",
+          "beam",
+          null
+        ],
+        [
+          "flux",
+          "flux",
+          null
+        ],
+        [
+          "plate",
+          "plate",
+          null
+        ],
+        [
+          "bank",
+          "bank",
+          null
+        ],
+        [
+          "cell",
+          "cell",
+          null
+        ],
+        [
+          "summit",
+          "summit",
+          null
+        ],
+        [
+          "crown",
+          "crown",
+          null
+        ],
+        [
+          "rim",
+          "rim",
+          null
+        ],
+        [
+          "root",
+          "root",
+          null
+        ],
+        [
+          "hull",
+          "hull",
+          null
+        ],
+        [
+          "mask",
+          "mask",
+          null
+        ],
+        [
+          "day",
+          "day",
+          null
+        ],
+        [
+          "shaft",
+          "shaft",
+          null
+        ],
+        [
+          "probe",
+          "probe",
+          null
+        ],
+        [
+          "silver",
+          "silver",
+          null
+        ],
+        [
+          "cave",
+          "cave",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Float inside a Yucatan limestone sinkhole cenote as volumetric turquoise sunbeams pour past hanging aerial roots onto caustic-lit underwater shelves.",
+        "glsl": {
+          "bank": "combined",
+          "beam": "combined",
+          "cave": "combined",
+          "cell": "combined",
+          "crest": "combined",
+          "crown": "combined",
+          "day": "combined",
+          "finish": "combined",
+          "flux": "combined",
+          "glow": "combined",
+          "hull": "combined",
+          "mask": "combined",
+          "plate": "combined",
+          "probe": "combined",
+          "rim": "combined",
+          "root": "combined",
+          "shaft": "combined",
+          "silver": "combined",
+          "summit": "combined",
+          "wave": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bank": 1,
+          "beam": 1,
+          "cave": 1,
+          "cell": 1,
+          "crest": 1,
+          "crown": 1,
+          "day": 1,
+          "finish": 1,
+          "flux": 1,
+          "glow": 1,
+          "hull": 1,
+          "mask": 1,
+          "plate": 1,
+          "probe": 1,
+          "rim": 1,
+          "root": 1,
+          "shaft": 1,
+          "silver": 1,
+          "summit": 1,
+          "wave": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "glsl/bank.glsl",
+        "glsl/beam.glsl",
+        "glsl/cave.glsl",
+        "glsl/cell.glsl",
+        "glsl/crest.glsl",
+        "glsl/crown.glsl",
+        "glsl/day.glsl",
+        "glsl/finish.glsl",
+        "glsl/flux.glsl",
+        "glsl/glow.glsl",
+        "glsl/hull.glsl",
+        "glsl/mask.glsl",
+        "glsl/plate.glsl",
+        "glsl/probe.glsl",
+        "glsl/rim.glsl",
+        "glsl/root.glsl",
+        "glsl/shaft.glsl",
+        "glsl/silver.glsl",
+        "glsl/summit.glsl",
+        "glsl/wave.glsl",
+        "glsl/world.glsl",
+        "wgsl/bank.wgsl",
+        "wgsl/beam.wgsl",
+        "wgsl/cave.wgsl",
+        "wgsl/cell.wgsl",
+        "wgsl/crest.wgsl",
+        "wgsl/crown.wgsl",
+        "wgsl/day.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/flux.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/hull.wgsl",
+        "wgsl/mask.wgsl",
+        "wgsl/plate.wgsl",
+        "wgsl/probe.wgsl",
+        "wgsl/rim.wgsl",
+        "wgsl/root.wgsl",
+        "wgsl/shaft.wgsl",
+        "wgsl/silver.wgsl",
+        "wgsl/summit.wgsl",
+        "wgsl/wave.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Cenote Beam",
+        "func": "cenoteBeam",
+        "description": "Float inside a Yucatan limestone sinkhole cenote as volumetric turquoise sunbeams pour past hanging aerial roots onto caustic-lit underwater shelves.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "sunbeam": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeam",
+            "ui": {
+              "label": "sunbeam",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "clarity": {
+            "type": "float",
+            "default": 0.76,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "clarity",
+            "ui": {
+              "label": "clarity",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "caustics": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "caustics",
+            "ui": {
+              "label": "caustics",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "ripples": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+              "label": "ripples",
+              "control": "slider"
+            }
+          },
+          "foliage": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "foliage",
+            "ui": {
+              "label": "foliage",
+              "control": "slider"
+            }
+          },
+          "mist": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+              "label": "mist",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet poolDrift = osc(type: oscKind.sine, min: 0.22, max: 0.78, speed: 1, offset: 0.0)\nlet floatLift = osc(type: oscKind.sine, min: 0.38, max: 0.62, speed: 1, offset: 0.25)\nlet shaftPulse = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 1, offset: 0.12)\nlet causticWave = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 2, offset: 0.30)\nlet dripBreeze = osc(type: oscKind.sine, min: 0.36, max: 0.62, speed: 2, offset: 0.18)\nlet caveMist = osc(type: oscKind.sine, min: 0.44, max: 0.66, speed: 1, offset: 0.46)\n\ncenoteBeam(\n  drift: poolDrift,\n  altitude: floatLift,\n  sunbeam: shaftPulse,\n  clarity: 0.76,\n  caustics: causticWave,\n  ripples: dripBreeze,\n  foliage: 0.68,\n  mist: caveMist\n)\n  .subchain(name: \"optics\", id: \"cen\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.18, radius: 16, intensity: 0.20, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "drift": {
+            "slot": 0,
+            "components": "w"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "x"
+          },
+          "sunbeam": {
+            "slot": 1,
+            "components": "y"
+          },
+          "clarity": {
+            "slot": 1,
+            "components": "z"
+          },
+          "caustics": {
+            "slot": 1,
+            "components": "w"
+          },
+          "ripples": {
+            "slot": 2,
+            "components": "x"
+          },
+          "foliage": {
+            "slot": 2,
+            "components": "y"
+          },
+          "mist": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 0.71875
+            },
+            "height": {
+              "scale": 0.71875
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.3125
+            },
+            "height": {
+              "scale": 0.3125
+            },
+            "format": "rgba16f"
+          },
+          "_day": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+          },
+          "_root": {
+            "width": 48,
+            "height": 256,
+            "format": "rgba32f"
+          },
+          "_crown": {
+            "width": 40,
+            "height": 36,
+            "format": "rgba16f"
+          },
+          "_summit": {
+            "width": 160,
+            "height": 144,
+            "format": "rgba16f"
+          },
+          "_bank": {
+            "width": 640,
+            "height": 576,
+            "format": "rgba16f"
+          },
+          "_plate": {
+            "width": 768,
+            "height": 768,
+            "format": "rgba16f"
+          },
+          "_flux": {
+            "width": 194,
+            "height": 290,
+            "format": "rgba16f"
+          },
+          "_beam": {
+            "width": 96,
+            "height": 144,
+            "format": "rgba32f"
+          },
+          "_wave": {
+            "width": 386,
+            "height": 578,
+            "format": "rgba16f"
+          },
+          "_probe": {
+            "width": {
+              "scale": 0.234375
+            },
+            "height": {
+              "scale": 0.234375
+            },
+            "format": "rgba16f"
+          },
+          "_silver": {
+            "width": 248,
+            "height": 106,
+            "format": "rgba16f"
+          },
+          "_mask": {
+            "width": 192,
+            "height": 320,
+            "format": "rgba32f"
+          },
+          "_hull": {
+            "width": 48,
+            "height": 4,
+            "format": "rgba16f"
+          },
+          "_rim": {
+            "width": 4096,
+            "height": 1,
+            "format": "rgba32f"
+          },
+          "_cell": {
+            "width": 768,
+            "height": 1344,
+            "format": "rgba16f"
+          },
+          "_shaft": {
+            "width": 511,
+            "height": 511,
+            "format": "rgba16f"
+          },
+          "_cave": {
+            "width": {
+              "scale": 0.453125
+            },
+            "height": {
+              "scale": 0.453125
+            },
+            "format": "rgba16f"
+          },
+          "_crest": {
+            "width": 385,
+            "height": 577,
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "wave",
+            "program": "wave",
+            "inputs": {},
+            "outputs": {
+              "color": "_wave"
+            }
+          },
+          {
+            "name": "crest",
+            "program": "crest",
+            "inputs": {
+              "waveTex": "_wave"
+            },
+            "outputs": {
+              "color": "_crest"
+            }
+          },
+          {
+            "name": "beam",
+            "program": "beam",
+            "inputs": {
+              "waveTex": "_wave"
+            },
+            "outputs": {
+              "color": "_beam"
+            }
+          },
+          {
+            "name": "flux",
+            "program": "flux",
+            "inputs": {
+              "beamTex": "_beam"
+            },
+            "outputs": {
+              "color": "_flux"
+            }
+          },
+          {
+            "name": "plate",
+            "program": "plate",
+            "inputs": {},
+            "outputs": {
+              "color": "_plate"
+            }
+          },
+          {
+            "name": "bank",
+            "program": "bank",
+            "inputs": {},
+            "outputs": {
+              "color": "_bank"
+            }
+          },
+          {
+            "name": "cell",
+            "program": "cell",
+            "inputs": {
+              "plateTex": "_plate",
+              "bankTex": "_bank"
+            },
+            "outputs": {
+              "color": "_cell"
+            }
+          },
+          {
+            "name": "summit",
+            "program": "summit",
+            "inputs": {
+              "bankTex": "_bank"
+            },
+            "outputs": {
+              "color": "_summit"
+            }
+          },
+          {
+            "name": "crown",
+            "program": "crown",
+            "inputs": {
+              "summitTex": "_summit"
+            },
+            "outputs": {
+              "color": "_crown"
+            }
+          },
+          {
+            "name": "rim",
+            "program": "rim",
+            "inputs": {},
+            "outputs": {
+              "color": "_rim"
+            }
+          },
+          {
+            "name": "root",
+            "program": "root",
+            "inputs": {
+              "rimTex": "_rim"
+            },
+            "outputs": {
+              "color": "_root"
+            }
+          },
+          {
+            "name": "hull",
+            "program": "hull",
+            "inputs": {
+              "rootTex": "_root"
+            },
+            "outputs": {
+              "color": "_hull"
+            }
+          },
+          {
+            "name": "mask",
+            "program": "mask",
+            "inputs": {
+              "hullTex": "_hull"
+            },
+            "outputs": {
+              "color": "_mask"
+            }
+          },
+          {
+            "name": "day",
+            "program": "day",
+            "inputs": {
+              "rimTex": "_rim"
+            },
+            "outputs": {
+              "color": "_day"
+            }
+          },
+          {
+            "name": "shaft",
+            "program": "shaft",
+            "inputs": {
+              "dayTex": "_day"
+            },
+            "outputs": {
+              "color": "_shaft"
+            }
+          },
+          {
+            "name": "probe",
+            "program": "probe",
+            "inputs": {
+              "rimTex": "_rim",
+              "cellTex": "_cell"
+            },
+            "outputs": {
+              "color": "_probe"
+            }
+          },
+          {
+            "name": "silver",
+            "program": "silver",
+            "inputs": {
+              "plateTex": "_plate",
+              "bankTex": "_bank",
+              "dayTex": "_day",
+              "rootTex": "_root",
+              "summitTex": "_summit",
+              "crownTex": "_crown",
+              "maskTex": "_mask",
+              "rimTex": "_rim",
+              "cellTex": "_cell",
+              "shaftTex": "_shaft"
+            },
+            "outputs": {
+              "color": "_silver"
+            }
+          },
+          {
+            "name": "cave",
+            "program": "cave",
+            "inputs": {
+              "plateTex": "_plate",
+              "bankTex": "_bank",
+              "waveTex": "_wave",
+              "fluxTex": "_flux",
+              "dayTex": "_day",
+              "summitTex": "_summit",
+              "crownTex": "_crown",
+              "probeTex": "_probe",
+              "silverTex": "_silver",
+              "rimTex": "_rim",
+              "cellTex": "_cell",
+              "crestTex": "_crest"
+            },
+            "outputs": {
+              "color": "_cave"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "caveTex": "_cave",
+              "dayTex": "_day",
+              "rootTex": "_root",
+              "maskTex": "_mask",
+              "shaftTex": "_shaft"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "A limestone sinkhole surrounds the pool and its canopy.",
+        "namespace": "scenery"
+      }
+    },
     "scenery/chalkCliffs": {
       "id": "scenery/chalkCliffs",
       "namespace": {
@@ -298505,6 +299273,569 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The moving camera looks through ice vaults and across their reflection in the meltwater.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/glasswingPrairie": {
+      "id": "scenery/glasswingPrairie",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "glasswingPrairie",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "sieve",
+          "sieve",
+          null
+        ],
+        [
+          "solar",
+          "solar",
+          null
+        ],
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "alps",
+          "alps",
+          null
+        ],
+        [
+          "fold",
+          "fold",
+          null
+        ],
+        [
+          "harvest",
+          "harvest",
+          null
+        ],
+        [
+          "grange",
+          "grange",
+          null
+        ],
+        [
+          "gmask",
+          "gmask",
+          null
+        ],
+        [
+          "rows",
+          "rows",
+          null
+        ],
+        [
+          "straw",
+          "straw",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Walk among iridescent seed heads bowing over the steppe. Golden pollen streams past as a wave of wind travels down the valley.",
+        "glsl": {
+          "alps": "combined",
+          "bounds": "combined",
+          "finish": "combined",
+          "fold": "combined",
+          "gmask": "combined",
+          "grange": "combined",
+          "harvest": "combined",
+          "land": "combined",
+          "pose": "combined",
+          "rows": "combined",
+          "sieve": "combined",
+          "solar": "combined",
+          "straw": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "alps": 1,
+          "bounds": 1,
+          "finish": 1,
+          "fold": 1,
+          "gmask": 1,
+          "grange": 1,
+          "harvest": 1,
+          "land": 1,
+          "pose": 1,
+          "rows": 1,
+          "sieve": 1,
+          "solar": 1,
+          "straw": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "glsl/alps.glsl",
+        "glsl/bounds.glsl",
+        "glsl/finish.glsl",
+        "glsl/fold.glsl",
+        "glsl/gmask.glsl",
+        "glsl/grange.glsl",
+        "glsl/harvest.glsl",
+        "glsl/land.glsl",
+        "glsl/pose.glsl",
+        "glsl/rows.glsl",
+        "glsl/sieve.glsl",
+        "glsl/solar.glsl",
+        "glsl/straw.glsl",
+        "glsl/world.glsl",
+        "wgsl/alps.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/fold.wgsl",
+        "wgsl/gmask.wgsl",
+        "wgsl/grange.wgsl",
+        "wgsl/harvest.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/rows.wgsl",
+        "wgsl/sieve.wgsl",
+        "wgsl/solar.wgsl",
+        "wgsl/straw.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Glasswing Prairie",
+        "func": "glasswingPrairie",
+        "description": "Walk among iridescent seed heads bowing over the steppe. Golden pollen streams past as a wave of wind travels down the valley.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+              "label": "veil",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "gust": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "gust",
+            "ui": {
+              "label": "gust",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "furl": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "furl",
+            "ui": {
+              "label": "furl",
+              "control": "slider",
+              "category": "motion"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet grassWind = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet seedSpread = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nglasswingPrairie(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  gust: grassWind,\n  furl: seedSpread\n)\n  .subchain(name: \"optics\", id: \"glie\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "veil": {
+            "slot": 1,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 1,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "x"
+          },
+          "gust": {
+            "slot": 2,
+            "components": "y"
+          },
+          "furl": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_pose": {
+            "width": 4,
+            "height": 1008,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 2,
+            "height": 1008,
+            "format": "rgba32f"
+          },
+          "_solar": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba32f"
+          },
+          "_land": {
+            "width": 640,
+            "height": 512,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_sieve": {
+            "width": 512,
+            "height": 48,
+            "format": "rgba32f"
+          },
+          "_alps": {
+            "width": 3586,
+            "height": 193,
+            "format": "rgba32f"
+          },
+          "_fold": {
+            "width": 3586,
+            "height": 6,
+            "format": "rgba32f"
+          },
+          "_harvest": {
+            "width": 384,
+            "height": 84,
+            "format": "rgba32f"
+          },
+          "_grange": {
+            "width": 192,
+            "height": 2240,
+            "format": "rgba32f"
+          },
+          "_gmask": {
+            "width": 512,
+            "height": 2240,
+            "format": "rgba32f"
+          },
+          "_straw": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          },
+          "_rows": {
+            "width": 512,
+            "height": 80,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "sieve",
+            "program": "sieve",
+            "inputs": {
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_sieve"
+            }
+          },
+          {
+            "name": "solar",
+            "program": "solar",
+            "inputs": {
+              "poseTex": "_pose",
+              "sieveTex": "_sieve"
+            },
+            "outputs": {
+              "color": "_solar"
+            }
+          },
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "alps",
+            "program": "alps",
+            "inputs": {},
+            "outputs": {
+              "color": "_alps"
+            }
+          },
+          {
+            "name": "fold",
+            "program": "fold",
+            "inputs": {
+              "alpsTex": "_alps"
+            },
+            "outputs": {
+              "color": "_fold"
+            }
+          },
+          {
+            "name": "harvest",
+            "program": "harvest",
+            "inputs": {},
+            "outputs": {
+              "color": "_harvest"
+            }
+          },
+          {
+            "name": "grange",
+            "program": "grange",
+            "inputs": {
+              "harvestTex": "_harvest"
+            },
+            "outputs": {
+              "color": "_grange"
+            }
+          },
+          {
+            "name": "gmask",
+            "program": "gmask",
+            "inputs": {
+              "grangeTex": "_grange"
+            },
+            "outputs": {
+              "color": "_gmask"
+            }
+          },
+          {
+            "name": "rows",
+            "program": "rows",
+            "inputs": {
+              "gmaskTex": "_gmask"
+            },
+            "outputs": {
+              "color": "_rows"
+            }
+          },
+          {
+            "name": "straw",
+            "program": "straw",
+            "inputs": {
+              "harvestTex": "_harvest",
+              "gmaskTex": "_gmask",
+              "rowsTex": "_rows"
+            },
+            "outputs": {
+              "color": "_straw"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "poseTex": "_pose",
+              "solarTex": "_solar",
+              "landTex": "_land",
+              "sieveTex": "_sieve",
+              "alpsTex": "_alps",
+              "foldTex": "_fold",
+              "harvestTex": "_harvest",
+              "strawTex": "_straw"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The glasswing meadow and the sunlit ridges behind it share a moving perspective.",
         "namespace": "scenery"
       }
     },
@@ -303537,6 +304868,423 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The gallery wraps around a clockwork telescope, with an open slit in the dome.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/ochreMonsoon": {
+      "id": "scenery/ochreMonsoon",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "ochreMonsoon",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "solar",
+          "solar",
+          null
+        ],
+        [
+          "vapor",
+          "vapor",
+          null
+        ],
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Storm clouds gather over a terraced hill town. Bronze shutters slide across the yellow light of the upper rooms.",
+        "glsl": {
+          "bins": "combined",
+          "bounds": "combined",
+          "finish": "combined",
+          "land": "combined",
+          "pose": "combined",
+          "solar": "combined",
+          "vapor": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bins": 1,
+          "bounds": 1,
+          "finish": 1,
+          "land": 1,
+          "pose": 1,
+          "solar": 1,
+          "vapor": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "glsl/bins.glsl",
+        "glsl/bounds.glsl",
+        "glsl/finish.glsl",
+        "glsl/land.glsl",
+        "glsl/pose.glsl",
+        "glsl/solar.glsl",
+        "glsl/vapor.glsl",
+        "glsl/world.glsl",
+        "wgsl/bins.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/solar.wgsl",
+        "wgsl/vapor.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Ochre Monsoon",
+        "func": "ochreMonsoon",
+        "description": "Storm clouds gather over a terraced hill town. Bronze shutters slide across the yellow light of the upper rooms.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+              "label": "veil",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "shutter": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "shutter",
+            "ui": {
+              "label": "shutter",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "lamps": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lamps",
+            "ui": {
+              "label": "lamps",
+              "control": "slider",
+              "category": "lighting"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet windowSlide = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet houseLight = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nochreMonsoon(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  shutter: windowSlide,\n  lamps: houseLight\n)\n  .subchain(name: \"optics\", id: \"ocon\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "veil": {
+            "slot": 1,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 1,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "x"
+          },
+          "shutter": {
+            "slot": 2,
+            "components": "y"
+          },
+          "lamps": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_pose": {
+            "width": 4,
+            "height": 1920,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 2,
+            "height": 1920,
+            "format": "rgba32f"
+          },
+          "_solar": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba32f"
+          },
+          "_land": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_bins": {
+            "width": 1920,
+            "height": 96,
+            "format": "rgba32f"
+          },
+          "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "solar",
+            "program": "solar",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "_solar"
+            }
+          },
+          {
+            "name": "vapor",
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+              "color": "_vapor"
+            }
+          },
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "solarTex": "_solar",
+              "landTex": "_land",
+              "binsTex": "_bins",
+              "vaporTex": "_vapor"
+            },
+            "outputs": {
+              "color": "_world"
+            },
+            "samplerTypes": {
+              "fieldSampler": "default"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The stairway and terraced roofs descend towards a distant mountain horizon.",
         "namespace": "scenery"
       }
     },

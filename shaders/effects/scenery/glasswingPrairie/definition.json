@@ -1,0 +1,377 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Glasswing Prairie",
+    "func": "glasswingPrairie",
+    "description": "Walk among iridescent seed heads bowing over the steppe. Golden pollen streams past as a wave of wind travels down the valley.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+                "label": "veil",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "gust": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "gust",
+            "ui": {
+                "label": "gust",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "furl": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "furl",
+            "ui": {
+                "label": "furl",
+                "control": "slider",
+                "category": "motion"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet grassWind = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet seedSpread = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nglasswingPrairie(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  gust: grassWind,\n  furl: seedSpread\n)\n  .subchain(name: \"optics\", id: \"glie\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "veil": {
+            "slot": 1,
+            "components": "z"
+        },
+        "motes": {
+            "slot": 1,
+            "components": "w"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "x"
+        },
+        "gust": {
+            "slot": 2,
+            "components": "y"
+        },
+        "furl": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_pose": {
+            "width": 4,
+            "height": 1008,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 2,
+            "height": 1008,
+            "format": "rgba32f"
+        },
+        "_solar": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba32f"
+        },
+        "_land": {
+            "width": 640,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_sieve": {
+            "width": 512,
+            "height": 48,
+            "format": "rgba32f"
+        },
+        "_alps": {
+            "width": 3586,
+            "height": 193,
+            "format": "rgba32f"
+        },
+        "_fold": {
+            "width": 3586,
+            "height": 6,
+            "format": "rgba32f"
+        },
+        "_harvest": {
+            "width": 384,
+            "height": 84,
+            "format": "rgba32f"
+        },
+        "_grange": {
+            "width": 192,
+            "height": 2240,
+            "format": "rgba32f"
+        },
+        "_gmask": {
+            "width": 512,
+            "height": 2240,
+            "format": "rgba32f"
+        },
+        "_straw": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba32f"
+        },
+        "_rows": {
+            "width": 512,
+            "height": 80,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "pose": {
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+                "color": "_pose"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "sieve": {
+            "program": "sieve",
+            "inputs": {
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_sieve"
+            }
+        },
+        "solar": {
+            "program": "solar",
+            "inputs": {
+                "poseTex": "_pose",
+                "sieveTex": "_sieve"
+            },
+            "outputs": {
+                "color": "_solar"
+            }
+        },
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "alps": {
+            "program": "alps",
+            "inputs": {},
+            "outputs": {
+                "color": "_alps"
+            }
+        },
+        "fold": {
+            "program": "fold",
+            "inputs": {
+                "alpsTex": "_alps"
+            },
+            "outputs": {
+                "color": "_fold"
+            }
+        },
+        "harvest": {
+            "program": "harvest",
+            "inputs": {},
+            "outputs": {
+                "color": "_harvest"
+            }
+        },
+        "grange": {
+            "program": "grange",
+            "inputs": {
+                "harvestTex": "_harvest"
+            },
+            "outputs": {
+                "color": "_grange"
+            }
+        },
+        "gmask": {
+            "program": "gmask",
+            "inputs": {
+                "grangeTex": "_grange"
+            },
+            "outputs": {
+                "color": "_gmask"
+            }
+        },
+        "rows": {
+            "program": "rows",
+            "inputs": {
+                "gmaskTex": "_gmask"
+            },
+            "outputs": {
+                "color": "_rows"
+            }
+        },
+        "straw": {
+            "program": "straw",
+            "inputs": {
+                "harvestTex": "_harvest",
+                "gmaskTex": "_gmask",
+                "rowsTex": "_rows"
+            },
+            "outputs": {
+                "color": "_straw"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "poseTex": "_pose",
+                "solarTex": "_solar",
+                "landTex": "_land",
+                "sieveTex": "_sieve",
+                "alpsTex": "_alps",
+                "foldTex": "_fold",
+                "harvestTex": "_harvest",
+                "strawTex": "_straw"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The glasswing meadow and the sunlit ridges behind it share a moving perspective.",
+    "namespace": "scenery"
+}

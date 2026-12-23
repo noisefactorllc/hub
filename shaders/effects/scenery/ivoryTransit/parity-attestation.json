@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/ivoryTransit",
-  "sourceHash": "fd6da7d28c06f2bf9261208a24f8484cc4e66f902a2d7cd1812302c566d3aa5e",
+  "sourceHash": "7084a10dce8cfac6f8a87ef40f5100776fd8dce0bc6b9147cbac537e703be5e3",
   "caseHash": "33283319bbe0d0de5a55fb1df045c79b0c3980565539a5a35040e34caee420d8",
   "resolution": [
     64,
@@ -20,7 +20,7 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2843
+      "uniqueColors": 2844
     }
   },
   "execution": {
@@ -30,20 +30,20 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 2,
-    "meanDiff": 0.00128173828125,
-    "mismatchCount": 20,
-    "mismatchPercent": 0.1220703125
+    "meanDiff": 0.0013427734375,
+    "mismatchCount": 21,
+    "mismatchPercent": 0.128173828125
   },
   "near": {
     "status": "near",
-    "policyHash": "22af7e343094d0fdd18b5b195d47fc943b373193ae1f3c6af29d1c75636efcb8",
+    "policyHash": "92b3667f15537be91ed762d0e25dcfe738ebed6c03b755b33546ffe7363e093c",
     "differences": [
       {
-        "x": 38,
-        "y": 22,
+        "x": 42,
+        "y": 23,
         "channel": 1,
-        "webgl2": 40,
-        "webgpu": 41,
+        "webgl2": 81,
+        "webgpu": 80,
         "difference": 1
       },
       {
@@ -76,6 +76,14 @@
         "channel": 2,
         "webgl2": 63,
         "webgpu": 62,
+        "difference": 1
+      },
+      {
+        "x": 28,
+        "y": 28,
+        "channel": 1,
+        "webgl2": 62,
+        "webgpu": 61,
         "difference": 1
       },
       {
@@ -153,6 +161,14 @@
       {
         "x": 40,
         "y": 35,
+        "channel": 0,
+        "webgl2": 15,
+        "webgpu": 16,
+        "difference": 1
+      },
+      {
+        "x": 40,
+        "y": 35,
         "channel": 1,
         "webgl2": 7,
         "webgpu": 8,
@@ -164,14 +180,6 @@
         "channel": 2,
         "webgl2": 171,
         "webgpu": 172,
-        "difference": 1
-      },
-      {
-        "x": 25,
-        "y": 41,
-        "channel": 2,
-        "webgl2": 176,
-        "webgpu": 175,
         "difference": 1
       },
       {

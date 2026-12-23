@@ -46603,6 +46603,55 @@
         }
       }
     },
+    "scenery/cenoteBeam": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/cenoteBeam"
+      ],
+      "dsl": "search scenery\n\ncenoteBeam().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 17.4
+        },
+        "webgpu": {
+          "budgetMs": 24.6
+        }
+      }
+    },
     "scenery/chalkCliffs": {
       "source": "parity-case",
       "effects": [
@@ -46995,6 +47044,55 @@
         }
       }
     },
+    "scenery/glasswingPrairie": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/glasswingPrairie"
+      ],
+      "dsl": "search scenery\n\nglasswingPrairie().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 19.05
+        },
+        "webgpu": {
+          "budgetMs": 17.25
+        }
+      }
+    },
     "scenery/icebergLagoon": {
       "source": "parity-case",
       "effects": [
@@ -47086,10 +47184,10 @@
       "performance": {
         "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
         "webgl2": {
-          "budgetMs": 4.8
+          "budgetMs": 8.4
         },
         "webgpu": {
-          "budgetMs": 7.5
+          "budgetMs": 4.5
         }
       }
     },
@@ -47482,6 +47580,55 @@
         },
         "webgpu": {
           "budgetMs": 7.5
+        }
+      }
+    },
+    "scenery/ochreMonsoon": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/ochreMonsoon"
+      ],
+      "dsl": "search scenery\n\nochreMonsoon().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 13.2
+        },
+        "webgpu": {
+          "budgetMs": 12.3
         }
       }
     },
