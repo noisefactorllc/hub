@@ -85,7 +85,7 @@ export async function intake(engine,source,sourceSha,inspect,namespaces=[]) {
     assert(!git(engine,'status','--porcelain','--','scripts','shaders/src').length,'Dirty tooling')
   }
   const tools=pathToFileURL(resolve(engine,'scripts')+'/')
-  const {packagePortable}=await import(new URL('package-portable.mjs',tools))
+  const {packageEntries,packagePortable}=await import(new URL('package-portable.mjs',tools))
   const {validatePortable}=await import(new URL('validate-portable.mjs',tools))
   const effects=new Map(),names=new Set(),entries=[]
   checkNamespaces(namespaces)
@@ -138,6 +138,17 @@ export async function intake(engine,source,sourceSha,inspect,namespaces=[]) {
         files.add('LICENSE')
       }
       const func=checkEffect(slug,files,readFileSync(join(dir,'LICENSE')),definition,names,catalog)
+      // Staging is outside the catalog, so the packager cannot add shared files there.
+      if(catalog && original.includes?.length) {
+        const paths=new Map(packageEntries(join(engine,'shaders/effects',slug)))
+        for(const name of original.includes) {
+          assert(name.startsWith('shared/') && paths.has(name),slug+' missing '+name)
+          const file=join(dir,name)
+          mkdirSync(dirname(file),{recursive:true})
+          writeFileSync(file,readFileSync(paths.get(name)),{flag:'wx'})
+          utimesSync(file,315532800,315532800)
+        }
+      }
       packagePortable(dir,zip)
       for(const backend of ['webgl2','webgpu']) {
         const errors=await validatePortable(zip,{backend})

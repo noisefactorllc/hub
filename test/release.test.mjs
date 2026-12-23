@@ -27,6 +27,25 @@ if(existsSync('cdn/packages.json')) {
     assert.deepEqual(packages.filter(p=>p.source===request.source).map(p=>p.id),request.namespaces)
   })
 
+  test('collection archives contain their declared shared shaders byte for byte',async()=>{
+    const {fileMapFromZip}=await import('../.build/engine/shaders/src/portable/package.js')
+    const checked=new Set()
+    for(const p of packages) {
+      const {members}=JSON.parse(read(p.base+p.manifest.file))
+      for(const entry of members) {
+        const def=JSON.parse(readFileSync('shaders/effects/'+entry.id+'/definition.json'))
+        if(!def.includes?.length)continue
+        const {diagnostics,files}=await fileMapFromZip(read(p.base+entry.file))
+        assert.deepEqual(diagnostics,[],entry.id)
+        for(const file of def.includes) {
+          assert(readFileSync('shaders/'+file).equals(files.get(file)),entry.id+' '+file)
+        }
+        checked.add(entry.id)
+      }
+    }
+    assert(checked.has('scenery/alpineTarn'))
+  })
+
   test('package downloads, names, dependencies, aliases and dual-render receipts stay bound',()=>{
     const seen=new Set()
     const verify=(base,item)=>{
