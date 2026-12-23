@@ -406,7 +406,6 @@ fn valley(dir: vec3f) -> vec4f {
     var az: f32 = atan2(dir.x,max(0.0001,dir.z));
     var top: f32 = 0.369;
     if (rigChanged()) { top = 0.9; }
-    if (h>top) { return vec4f(polarSky(dir),60000.0); }
     var px: f32 = clamp((az/2.431+0.5)*1536.0-0.5,1.0,1533.99);
     if (rigChanged()) {
         var grid: vec2f = compass();
@@ -416,29 +415,43 @@ fn valley(dir: vec3f) -> vec4f {
     }
     var ix: i32 = i32(px);
     var f: f32 = fract(px);
-    for (var j: i32 = 0; j<12; j++) {
-        var high: vec4f = max(textureLoad(snowTex,vec2i(ix,j),0),textureLoad(snowTex,vec2i(ix+1,j),0));
-        if (h>high.w) { continue; }
-        for (var i: i32 = 0; i<16; i++) {
-            if (h>high[i/4]) { continue; }
-            var z: i32 = j*16+i;
-            var p: vec4f = ridgeHeight(ix,z,f);
-            if (h>p.x) { continue; }
-            var r: f32 = 22.0+(f32(z)+0.5)*0.57;
-            if (!rigChanged()) { return vec4f(ridgeLight(ix,z,f,p,dir,r),r); }
-            // Between two rows the slope is even.
-            if (z>0) {
-                var before: f32 = ridgeHeight(ix,z-1,f).x;
-                r -= 0.57*leaving()*(1.0-sat((h-before)/max(0.00001,p.x-before)));
+    // Find the row first. Its light and the sky are then taken in one place.
+    var row: i32 = -1;
+    var p: vec4f = vec4f(0.0);
+    if (h<=top) {
+        for (var j: i32 = select(0,1,uniforms.resolution.x<0.0); j<12 && row<0; j++) {
+            var high: vec4f = max(textureLoad(snowTex,vec2i(ix,j),0),textureLoad(snowTex,vec2i(ix+1,j),0));
+            if (h<=high.w) {
+                for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<16 && row<0; i++) {
+                    if (h<=high[i/4]) {
+                        p = ridgeHeight(ix,j*16+i,f);
+                        if (h<=p.x) { row = j*16+i; }
+                    }
+                }
             }
-            var color: vec3f = ridgeLight(ix,z,f,p,dir,r);
-            // From above, the land beyond the mountains is lost in the haze.
-            var lost: f32 = smoothstep(4.0,15.0,station().y)*smoothstep(70.0,130.0,r);
-            if (lost>0.0) { color = mix(color,polarSky(vec3f(dir.x,min(0.0,dir.y),dir.z)),lost); }
-            return vec4f(color,r);
         }
     }
-    return vec4f(polarSky(dir),60000.0);
+    var color: vec3f = vec3f(0.0);
+    var above: vec3f = dir;
+    var r: f32 = 60000.0;
+    var lost: f32 = 1.0;
+    if (row>=0) {
+        r = 22.0+(f32(row)+0.5)*0.57;
+        lost = 0.0;
+        if (rigChanged()) {
+            // Between two rows the slope is even.
+            if (row>0) {
+                var before: f32 = ridgeHeight(ix,row-1,f).x;
+                r -= 0.57*leaving()*(1.0-sat((h-before)/max(0.00001,p.x-before)));
+            }
+            // From above, the land beyond the mountains is lost in the haze.
+            lost = smoothstep(4.0,15.0,station().y)*smoothstep(70.0,130.0,r);
+            above = vec3f(dir.x,min(0.0,dir.y),dir.z);
+        }
+        color = ridgeLight(ix,row,f,p,dir,r);
+    }
+    if (lost>0.0) { color = mix(color,polarSky(above),lost); }
+    return vec4f(color,r);
 }
 fn tundra(p: vec3f, ray: vec3f, d: f32) -> vec3f {
     var q: vec2f = p.xz;
@@ -665,14 +678,9 @@ fn tundraPlants(origin: vec3f, way: vec3f, backdrop: vec3f, limit: f32) -> vec3f
     }
     return color;
 }
-fn distant(rd: vec3f) -> vec3f {
-    return valley(rd).rgb;
-}
 
-fn stream(point: vec3f, ray: vec3f, d: f32, bank: f32) -> vec3f {
-    var n: vec3f = waterNormal(point.xz);
-    var bounce: vec3f = reflect(ray,n);
-    var color: vec3f = vec3f(0.0);
+fn stream(point: vec3f, ray: vec3f, d: f32, bank: f32, n: vec3f, bounce: vec3f, fade: f32, echo: vec3f) -> vec3f {
+    var color: vec3f = echo;
     if (bank<99.0) {
         color = tundra(point+bank*bounce,bounce,d+bank);
         if (d+bank<8.331) {
@@ -680,12 +688,7 @@ fn stream(point: vec3f, ray: vec3f, d: f32, bank: f32) -> vec3f {
             color = tundraPlants(mirror,bounce,color,d+bank);
         }
         color *= vec3f(0.691,0.763,0.864);
-        var run: f32 = min(14.0,(23.749-point.z+camera().z)/max(0.017,bounce.z));
-        if (rigChanged()) { run = mix(run,14.0,leaving()); }
-        var fade: f32 = smoothstep(0.71,1.0,bank/max(0.001,run));
-        if (fade>0.0) { color = mix(color,distant(bounce),fade); }
-    } else {
-        color = distant(bounce);
+        color = mix(color,echo,fade);
     }
     var depth: f32 = max(0.0,-fieldAt(point.xz).x);
     var wavelet: f32 = tile(point.xz*vec2f(41.17,45.0),vec2f(2048.0,1080.0));
@@ -710,16 +713,43 @@ fn draw(uv: vec2f) -> vec4f {
         run = d*mix(ray.z,length(ray.xz),leaving())/reach;
         if (d>last) { run = d; }
     }
+    var plan: f32 = d*length(ray.xz);
+    var open: bool = run>13.71 || (rigChanged() && eye.y>2.5 && plan>22.0);
+    // The mirror image in the stream and the view itself look into the valley
+    // by the same call. Direct3D would write out a loop whose length it knows.
+    var n: vec3f = vec3f(0.0,1.0,0.0);
+    var bounce: vec3f = ray;
+    var fade: f32 = 0.0;
+    if (d<last && hit.z>0.5) {
+        var point: vec3f = eye+ray*d;
+        n = waterNormal(point.xz);
+        bounce = reflect(ray,n);
+        fade = 1.0;
+        if (hit.y<99.0) {
+            var bend: f32 = min(14.0,(23.749-point.z+camera().z)/max(0.017,bounce.z));
+            if (rigChanged()) { bend = mix(bend,14.0,leaving()); }
+            fade = smoothstep(0.71,1.0,hit.y/max(0.001,bend));
+        }
+    }
+    var echo: vec3f = vec3f(0.0);
+    var far: vec4f = vec4f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        var mirror: bool = i==0;
+        if ((mirror && fade>0.0) || (!mirror && open)) {
+            var along: vec3f = ray;
+            if (mirror) { along = bounce; }
+            var seen: vec4f = valley(along);
+            if (mirror) { echo = seen.rgb; } else { far = seen; }
+        }
+    }
     if (d<last) {
         var p: vec3f = eye+ray*d;
-        if (hit.z>0.5) { col = stream(p,ray,d,hit.y); }
+        if (hit.z>0.5) { col = stream(p,ray,d,hit.y,n,bounce,fade,echo); }
         else { col = tundra(p,ray,d); }
         var mist: f32 = sat((d/reach-6.0)*0.0071);
         col = mix(col,vec3f(0.211,0.149,0.141),mist);
     }
-    var plan: f32 = d*length(ray.xz);
-    if (run>13.71 || (rigChanged() && eye.y>2.5 && plan>22.0)) {
-        var far: vec4f = valley(ray);
+    if (open) {
         var share: f32 = smoothstep(13.71,23.27,run);
         if (rigChanged() && far.a<plan) {
             // From above, the slopes rise out of the tundra.

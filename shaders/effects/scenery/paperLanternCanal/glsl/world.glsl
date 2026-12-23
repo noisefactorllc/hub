@@ -674,8 +674,7 @@ vec4 walkTown(vec3 ro,vec3 rd,float limit, bool acrossTown) {
     return hit;
 }
 vec4 trace(vec3 ro,vec3 rd,float limit) {
-    if (!moved) { return walkTown(ro,rd,limit,false); }
-    return walkTown(ro,rd,limit,true);
+    return walkTown(ro,rd,limit,moved);
 }
 float paperColor(float index,float side,float code) {
     float n = hashCell(ivec2(vec2(bayType(index)*17.0+code,side)));
@@ -1174,22 +1173,35 @@ vec4 draw(vec2 uv) {
     }
     vec3 waves = water(pool,ray);
     if (boat.w>0.0 && waves.x>boat.w) { waves.x = 10000.0; }
-    vec4 hit = trace(eye,ray,min(far,waves.x));
-    if (boat.w>0.0 && hit.y==0.0 && waves.x>=boat.w) { return vec4(max(vec3(0.0),boat.rgb),1.0); }
-    if (moved && hit.y>0.0 && hit.x<=0.0001) { return vec4(0.007,0.009,0.013,1.0); }
-    vec3 col = vec3(0.0);
-    if (hit.y==0.0 && waves.x<far) {
-        vec3 p = eye+ray*waves.x;
-        vec3 normal = normalize(vec3(-waves.y,1.0,-waves.z));
-        vec3 rd = reflect(ray,normal);
-        rd = normalize(vec3(rd.x,max(0.012,rd.y),rd.z));
-        vec4 echo = trace(p,rd,78.0);
-        vec3 light = scenery(p,rd,echo);
-        light += 0.469*glints(inBlock(p),rd,echo.x);
+    // The view and its mirror image in the water go through the town by the
+    // same call. Direct3D would write out a loop whose length it knows.
+    vec3 origin = eye;
+    vec3 along = ray;
+    float reach = min(far,waves.x);
+    vec3 normal = vec3(0.0,1.0,0.0);
+    vec4 hit = vec4(0.0);
+    bool mirrored = false;
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        hit = trace(origin,along,reach);
+        if (mirrored || hit.y!=0.0 || waves.x>=far) { break; }
+        mirrored = true;
+        origin = eye+ray*waves.x;
+        normal = normalize(vec3(-waves.y,1.0,-waves.z));
+        along = reflect(ray,normal);
+        along = normalize(vec3(along.x,max(0.012,along.y),along.z));
+        reach = 78.0;
+    }
+    if (!mirrored) {
+        if (boat.w>0.0 && hit.y==0.0 && waves.x>=boat.w) { return vec4(max(vec3(0.0),boat.rgb),1.0); }
+        if (moved && hit.y>0.0 && hit.x<=0.0001) { return vec4(0.007,0.009,0.013,1.0); }
+    }
+    vec3 col = scenery(origin,along,hit);
+    if (mirrored) {
+        col += 0.469*glints(inBlock(origin),along,hit.x);
         float fresnel = 0.177+0.771*pow(1.0-sat(dot(normal,-ray)),3.71);
         vec3 deep = vec3(0.006,0.013,0.016)*(0.67+0.51*twilight);
-        col = humidAir(eye,ray,waves.x,mix(deep,light,fresnel));
-    } else { col = scenery(eye,ray,hit); }
+        col = humidAir(eye,ray,waves.x,mix(deep,col,fresnel));
+    }
     return vec4(max(vec3(0.0),col),1.0);
 }
 

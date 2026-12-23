@@ -395,7 +395,6 @@ vec4 valley(vec3 dir) {
     float az = atan(dir.x,max(0.0001,dir.z));
     float top = 0.369;
     if (rigChanged()) { top = 0.9; }
-    if (h>top) { return vec4(polarSky(dir),60000.0); }
     float px = clamp((az/2.431+0.5)*1536.0-0.5,1.0,1533.99);
     if (rigChanged()) {
         vec2 grid = compass();
@@ -405,29 +404,43 @@ vec4 valley(vec3 dir) {
     }
     int ix = int(px);
     float f = fract(px);
-    for (int j = 0; j<12; j++) {
-        vec4 high = max(texelFetch(snowTex,ivec2(ix,j),0),texelFetch(snowTex,ivec2(ix+1,j),0));
-        if (h>high.w) { continue; }
-        for (int i = 0; i<16; i++) {
-            if (h>high[i/4]) { continue; }
-            int z = j*16+i;
-            vec4 p = ridgeHeight(ix,z,f);
-            if (h>p.x) { continue; }
-            float r = 22.0+(float(z)+0.5)*0.57;
-            if (!rigChanged()) { return vec4(ridgeLight(ix,z,f,p,dir,r),r); }
-            // Between two rows the slope is even.
-            if (z>0) {
-                float before = ridgeHeight(ix,z-1,f).x;
-                r -= 0.57*leaving()*(1.0-sat((h-before)/max(0.00001,p.x-before)));
+    // Find the row first. Its light and the sky are then taken in one place.
+    int row = -1;
+    vec4 p = vec4(0.0);
+    if (h<=top) {
+        for (int j = resolution.x<0.0 ? 1 : 0; j<12 && row<0; j++) {
+            vec4 high = max(texelFetch(snowTex,ivec2(ix,j),0),texelFetch(snowTex,ivec2(ix+1,j),0));
+            if (h<=high.w) {
+                for (int i = resolution.x<0.0 ? 1 : 0; i<16 && row<0; i++) {
+                    if (h<=high[i/4]) {
+                        p = ridgeHeight(ix,j*16+i,f);
+                        if (h<=p.x) { row = j*16+i; }
+                    }
+                }
             }
-            vec3 color = ridgeLight(ix,z,f,p,dir,r);
-            // From above, the land beyond the mountains is lost in the haze.
-            float lost = smoothstep(4.0,15.0,station().y)*smoothstep(70.0,130.0,r);
-            if (lost>0.0) { color = mix(color,polarSky(vec3(dir.x,min(0.0,dir.y),dir.z)),lost); }
-            return vec4(color,r);
         }
     }
-    return vec4(polarSky(dir),60000.0);
+    vec3 color = vec3(0.0);
+    vec3 above = dir;
+    float r = 60000.0;
+    float lost = 1.0;
+    if (row>=0) {
+        r = 22.0+(float(row)+0.5)*0.57;
+        lost = 0.0;
+        if (rigChanged()) {
+            // Between two rows the slope is even.
+            if (row>0) {
+                float before = ridgeHeight(ix,row-1,f).x;
+                r -= 0.57*leaving()*(1.0-sat((h-before)/max(0.00001,p.x-before)));
+            }
+            // From above, the land beyond the mountains is lost in the haze.
+            lost = smoothstep(4.0,15.0,station().y)*smoothstep(70.0,130.0,r);
+            above = vec3(dir.x,min(0.0,dir.y),dir.z);
+        }
+        color = ridgeLight(ix,row,f,p,dir,r);
+    }
+    if (lost>0.0) { color = mix(color,polarSky(above),lost); }
+    return vec4(color,r);
 }
 vec3 tundra(vec3 p, vec3 ray, float d) {
     vec2 q = p.xz;
@@ -650,14 +663,9 @@ vec3 tundraPlants(vec3 origin, vec3 way, vec3 backdrop, float limit) {
     }
     return color;
 }
-vec3 distant(vec3 rd) {
-    return valley(rd).rgb;
-}
 
-vec3 stream(vec3 point, vec3 ray, float d, float bank) {
-    vec3 n = waterNormal(point.xz);
-    vec3 bounce = reflect(ray,n);
-    vec3 color = vec3(0.0);
+vec3 stream(vec3 point, vec3 ray, float d, float bank, vec3 n, vec3 bounce, float fade, vec3 echo) {
+    vec3 color = echo;
     if (bank<99.0) {
         color = tundra(point+bank*bounce,bounce,d+bank);
         if (d+bank<8.331) {
@@ -665,12 +673,7 @@ vec3 stream(vec3 point, vec3 ray, float d, float bank) {
             color = tundraPlants(mirror,bounce,color,d+bank);
         }
         color *= vec3(0.691,0.763,0.864);
-        float run = min(14.0,(23.749-point.z+camera().z)/max(0.017,bounce.z));
-        if (rigChanged()) { run = mix(run,14.0,leaving()); }
-        float fade = smoothstep(0.71,1.0,bank/max(0.001,run));
-        if (fade>0.0) { color = mix(color,distant(bounce),fade); }
-    } else {
-        color = distant(bounce);
+        color = mix(color,echo,fade);
     }
     float depth = max(0.0,-fieldAt(point.xz).x);
     float wavelet = tile(point.xz*vec2(41.17,45.0),vec2(2048.0,1080.0));
@@ -695,16 +698,43 @@ vec4 draw(vec2 uv) {
         run = d*mix(ray.z,length(ray.xz),leaving())/reach;
         if (d>last) { run = d; }
     }
+    float plan = d*length(ray.xz);
+    bool open = run>13.71 || (rigChanged() && eye.y>2.5 && plan>22.0);
+    // The mirror image in the stream and the view itself look into the valley
+    // by the same call. Direct3D would write out a loop whose length it knows.
+    vec3 n = vec3(0.0,1.0,0.0);
+    vec3 bounce = ray;
+    float fade = 0.0;
+    if (d<last && hit.z>0.5) {
+        vec3 point = eye+ray*d;
+        n = waterNormal(point.xz);
+        bounce = reflect(ray,n);
+        fade = 1.0;
+        if (hit.y<99.0) {
+            float bend = min(14.0,(23.749-point.z+camera().z)/max(0.017,bounce.z));
+            if (rigChanged()) { bend = mix(bend,14.0,leaving()); }
+            fade = smoothstep(0.71,1.0,hit.y/max(0.001,bend));
+        }
+    }
+    vec3 echo = vec3(0.0);
+    vec4 far = vec4(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        bool mirror = i==0;
+        if ((mirror && fade>0.0) || (!mirror && open)) {
+            vec3 along = ray;
+            if (mirror) { along = bounce; }
+            vec4 seen = valley(along);
+            if (mirror) { echo = seen.rgb; } else { far = seen; }
+        }
+    }
     if (d<last) {
         vec3 p = eye+ray*d;
-        if (hit.z>0.5) { col = stream(p,ray,d,hit.y); }
+        if (hit.z>0.5) { col = stream(p,ray,d,hit.y,n,bounce,fade,echo); }
         else { col = tundra(p,ray,d); }
         float mist = sat((d/reach-6.0)*0.0071);
         col = mix(col,vec3(0.211,0.149,0.141),mist);
     }
-    float plan = d*length(ray.xz);
-    if (run>13.71 || (rigChanged() && eye.y>2.5 && plan>22.0)) {
-        vec4 far = valley(ray);
+    if (open) {
         float share = smoothstep(13.71,23.27,run);
         if (rigChanged() && far.a<plan) {
             // From above, the slopes rise out of the tundra.

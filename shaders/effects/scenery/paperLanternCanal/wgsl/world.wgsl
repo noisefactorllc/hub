@@ -680,8 +680,7 @@ fn walkTown(ro: vec3f, rd: vec3f, limit: f32, acrossTown: bool) -> vec4f {
     return hit;
 }
 fn trace(ro: vec3f, rd: vec3f, limit: f32) -> vec4f {
-    if (!moved) { return walkTown(ro,rd,limit,false); }
-    return walkTown(ro,rd,limit,true);
+    return walkTown(ro,rd,limit,moved);
 }
 fn paperColor(index: f32, side: f32, code: f32) -> f32 {
     var n: f32 = hashCell(vec2i(vec2f(bayType(index)*17.0+code,side)));
@@ -1183,22 +1182,35 @@ fn draw(uv: vec2f) -> vec4f {
     }
     var waves: vec3f = water(pool,ray);
     if (boat.w>0.0 && waves.x>boat.w) { waves.x = 10000.0; }
-    var hit: vec4f = trace(eye,ray,min(far,waves.x));
-    if (boat.w>0.0 && hit.y==0.0 && waves.x>=boat.w) { return vec4f(max(vec3f(0.0),boat.rgb),1.0); }
-    if (moved && hit.y>0.0 && hit.x<=0.0001) { return vec4f(0.007,0.009,0.013,1.0); }
-    var col: vec3f = vec3f(0.0);
-    if (hit.y==0.0 && waves.x<far) {
-        var p: vec3f = eye+ray*waves.x;
-        var normal: vec3f = normalize(vec3f(-waves.y,1.0,-waves.z));
-        var rd: vec3f = reflect(ray,normal);
-        rd = normalize(vec3f(rd.x,max(0.012,rd.y),rd.z));
-        var echo: vec4f = trace(p,rd,78.0);
-        var light: vec3f = scenery(p,rd,echo);
-        light += 0.469*glints(inBlock(p),rd,echo.x);
+    // The view and its mirror image in the water go through the town by the
+    // same call. Direct3D would write out a loop whose length it knows.
+    var origin: vec3f = eye;
+    var along: vec3f = ray;
+    var reach: f32 = min(far,waves.x);
+    var normal: vec3f = vec3f(0.0,1.0,0.0);
+    var hit: vec4f = vec4f(0.0);
+    var mirrored: bool = false;
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        hit = trace(origin,along,reach);
+        if (mirrored || hit.y!=0.0 || waves.x>=far) { break; }
+        mirrored = true;
+        origin = eye+ray*waves.x;
+        normal = normalize(vec3f(-waves.y,1.0,-waves.z));
+        along = reflect(ray,normal);
+        along = normalize(vec3f(along.x,max(0.012,along.y),along.z));
+        reach = 78.0;
+    }
+    if (!mirrored) {
+        if (boat.w>0.0 && hit.y==0.0 && waves.x>=boat.w) { return vec4f(max(vec3f(0.0),boat.rgb),1.0); }
+        if (moved && hit.y>0.0 && hit.x<=0.0001) { return vec4f(0.007,0.009,0.013,1.0); }
+    }
+    var col: vec3f = scenery(origin,along,hit);
+    if (mirrored) {
+        col += 0.469*glints(inBlock(origin),along,hit.x);
         var fresnel: f32 = 0.177+0.771*pow(1.0-sat(dot(normal,-ray)),3.71);
         var deep: vec3f = vec3f(0.006,0.013,0.016)*(0.67+0.51*uniforms.twilight);
-        col = humidAir(eye,ray,waves.x,mix(deep,light,fresnel));
-    } else { col = scenery(eye,ray,hit); }
+        col = humidAir(eye,ray,waves.x,mix(deep,col,fresnel));
+    }
     return vec4f(max(vec3f(0.0),col),1.0);
 }
 

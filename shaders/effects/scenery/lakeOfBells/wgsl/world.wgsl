@@ -324,7 +324,7 @@ fn landscape(eye: vec3f, ray: vec3f, t: f32, p: vec2f, stitch: f32) -> vec3f {
 fn hills(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
     var p: vec2f = ray.xy/max(ray.z,0.1);
     var horizontal: f32 = length(ray.xz);
-    if (!rigChanged() || (ray.z>=0.4 && ray.y<=0.64)) { return flight(landscape(eye,ray,t,p,0.0),eye,ray,t); }
+    var plain: bool = !rigChanged() || (ray.z>=0.4 && ray.y<=0.64);
     var axis: vec2f = ray.xz/max(horizontal,0.00001);
     var lateral: vec2f = vec2f(axis.y,-axis.x);
     var az: f32 = atan2(ray.x,ray.z+0.00000001);
@@ -339,14 +339,29 @@ fn hills(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
     if (stepArc>0.0) { x = flank(az)*stretch; }
     p = mix(p,vec2f(x,ray.y/max(0.21,horizontal*distanceToAxis)),leaving());
     var stitch: f32 = 0.5*smoothstep(2.91,3.14159265,angle);
-    var sky: vec3f = landscape(anchor,ray,t,p,stitch);
-    if (angle>2.91) {
-        var other: vec2f = vec2f(flank(az)*(stretch-13.59662136),p.y);
-        sky = mix(sky,landscape(anchor,ray,t,other,1.0-stitch),stitch);
+    if (plain) {
+        anchor = eye;
+        p = ray.xy/max(ray.z,0.1);
+        stitch = 0.0;
+    }
+    // Both ends of the folded panorama are drawn by the same call. Direct3D
+    // would write out a loop whose length it knows.
+    var sky: vec3f = vec3f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        if (i==1 && (plain || angle<=2.91)) { break; }
+        var q: vec2f = p;
+        var share: f32 = stitch;
+        if (i==1) {
+            q.x = flank(az)*(stretch-13.59662136);
+            share = 1.0-stitch;
+        }
+        var land: vec3f = landscape(anchor,ray,t,q,share);
+        if (i==1) { land = mix(sky,land,stitch); }
+        sky = land;
     }
     // Above the valley the cloud layer crosses the zenith.
     var y: f32 = max(0.0,ray.y);
-    if (y>0.64) {
+    if (y>0.64 && !plain) {
         // Project a gently bowed dome. Shear the high wisps against
         // the lower billows, away from the atlas reflection axes.
         var site: vec2f = turn(ray.xz,0.473)/(y+0.18*dot(ray.xz,ray.xz));
@@ -969,22 +984,51 @@ fn draw(uv: vec2f) -> vec4f {
     if (leaf.a>0.0 && insideBow(ro+rd*leaf.a,t)) { leaf = vec4f(0.0); }
     if (boat.a>0.0 && boat.a<object.x && (leaf.a<=0.0 || boat.a<leaf.a)) { return boat; }
     if (leaf.a > 0.0 && leaf.a < object.x) { return leaf; }
-    if (object.y >= 0.0) { return vec4f(bronze(ro+rd*object.x,rd,object.x,i32(object.y)),object.x); }
-    if (dist >= 184.0) { return vec4f(hills(ro,rd,t),dist); }
-    var n: vec3f = lakeNormal(p,t);
-    var bounce: vec3f = reflect(rd,n);
-    bounce = normalize(vec3f(bounce.x,max(0.001,bounce.y),bounce.z));
-    var mirrored: vec2f = bellRay(p,bounce,185.0);
-    var color: vec3f = vec3f(0.0);
-    if (mirrored.y >= 0.0) {
-        color = bronze(p+bounce*mirrored.x,bounce,dist+mirrored.x,i32(mirrored.y));
-    } else {
-        // At the back of the lake the folded panorama belongs to the
-        // reflected eye, not to a moving point on a distant wave.
-        var arc: f32 = 1.0-smoothstep(-0.43,0.35,bounce.z);
-        var anchor: vec3f = mix(p,vec3f(ro.x,-ro.y,ro.z),0.9*leaving()*arc);
-        color = hills(anchor,bounce,t);
+    // The mirror image in the lake and the view itself look at the bells and
+    // the hills by the same call.
+    var lake: bool = object.y<0.0 && dist<184.0;
+    var high: bool = lake && ro.y>1.1 && dist>92.0;
+    var n: vec3f = vec3f(0.0,1.0,0.0);
+    var bounce: vec3f = rd;
+    var mirrored: vec2f = vec2f(0.0,-1.0);
+    if (lake) {
+        n = lakeNormal(p,t);
+        bounce = reflect(rd,n);
+        bounce = normalize(vec3f(bounce.x,max(0.001,bounce.y),bounce.z));
+        mirrored = bellRay(p,bounce,185.0);
     }
+    var color: vec3f = vec3f(0.0);
+    var direct: vec3f = vec3f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        var mirror: bool = i==0;
+        if ((mirror && lake) || (!mirror && (!lake || high))) {
+            var origin: vec3f = ro;
+            var along: vec3f = rd;
+            var bell: vec2f = object;
+            var before: f32 = 0.0;
+            if (mirror) {
+                origin = p;
+                along = bounce;
+                bell = mirrored;
+                before = dist;
+            }
+            var seen: vec3f = vec3f(0.0);
+            if (bell.y>=0.0) {
+                seen = bronze(origin+along*bell.x,along,before+bell.x,i32(bell.y));
+            } else {
+                if (mirror) {
+                    // At the back of the lake the folded panorama belongs to the
+                    // reflected eye, not to a moving point on a distant wave.
+                    var arc: f32 = 1.0-smoothstep(-0.43,0.35,bounce.z);
+                    origin = mix(p,vec3f(ro.x,-ro.y,ro.z),0.9*leaving()*arc);
+                }
+                seen = hills(origin,along,t);
+            }
+            if (mirror) { color = seen; } else { direct = seen; }
+        }
+    }
+    if (object.y>=0.0) { return vec4f(direct,object.x); }
+    if (dist>=184.0) { return vec4f(direct,dist); }
     var shadowPad: f32 = 0.0;
     if (dist<8.7) {
         var virtualEye: vec3f = vec3f(ro.x,-ro.y,ro.z);
@@ -1029,8 +1073,8 @@ fn draw(uv: vec2f) -> vec4f {
     }
     // At altitude the limit of the reflection trace falls below the
     // horizon. Let the same valley mist take over on both sides.
-    if (ro.y>1.1 && dist>92.0) {
-        color = mix(color,hills(ro,rd,t),smoothstep(1.1,3.4,ro.y)*smoothstep(92.0,181.0,dist));
+    if (high) {
+        color = mix(color,direct,smoothstep(1.1,3.4,ro.y)*smoothstep(92.0,181.0,dist));
     }
     return vec4f(color*(1.0-0.66*leaf.x),dist);
 }

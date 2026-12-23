@@ -327,7 +327,7 @@ vec3 landscape(vec3 eye, vec3 ray, float t, vec2 p, float stitch) {
 vec3 hills(vec3 eye, vec3 ray, float t) {
     vec2 p = ray.xy/max(ray.z,0.1);
     float horizontal = length(ray.xz);
-    if (!rigChanged() || (ray.z>=0.4 && ray.y<=0.64)) { return flight(landscape(eye,ray,t,p,0.0),eye,ray,t); }
+    bool plain = !rigChanged() || (ray.z>=0.4 && ray.y<=0.64);
     vec2 axis = ray.xz/max(horizontal,0.00001);
     vec2 lateral = vec2(axis.y,-axis.x);
     float az = atan(ray.x,ray.z+0.00000001);
@@ -342,14 +342,29 @@ vec3 hills(vec3 eye, vec3 ray, float t) {
     if (stepArc>0.0) { x = flank(az)*stretch; }
     p = mix(p,vec2(x,ray.y/max(0.21,horizontal*distanceToAxis)),leaving());
     float stitch = 0.5*smoothstep(2.91,3.14159265,angle);
-    vec3 sky = landscape(anchor,ray,t,p,stitch);
-    if (angle>2.91) {
-        vec2 other = vec2(flank(az)*(stretch-13.59662136),p.y);
-        sky = mix(sky,landscape(anchor,ray,t,other,1.0-stitch),stitch);
+    if (plain) {
+        anchor = eye;
+        p = ray.xy/max(ray.z,0.1);
+        stitch = 0.0;
+    }
+    // Both ends of the folded panorama are drawn by the same call. Direct3D
+    // would write out a loop whose length it knows.
+    vec3 sky = vec3(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        if (i==1 && (plain || angle<=2.91)) { break; }
+        vec2 q = p;
+        float share = stitch;
+        if (i==1) {
+            q.x = flank(az)*(stretch-13.59662136);
+            share = 1.0-stitch;
+        }
+        vec3 land = landscape(anchor,ray,t,q,share);
+        if (i==1) { land = mix(sky,land,stitch); }
+        sky = land;
     }
     // Above the valley the cloud layer crosses the zenith.
     float y = max(0.0,ray.y);
-    if (y>0.64) {
+    if (y>0.64 && !plain) {
         // Project a gently bowed dome. Shear the high wisps against
         // the lower billows, away from the atlas reflection axes.
         vec2 site = turn(ray.xz,0.473)/(y+0.18*dot(ray.xz,ray.xz));
@@ -972,22 +987,51 @@ vec4 draw(vec2 uv) {
     if (leaf.a>0.0 && insideBow(ro+rd*leaf.a,t)) { leaf = vec4(0.0); }
     if (boat.a>0.0 && boat.a<object.x && (leaf.a<=0.0 || boat.a<leaf.a)) { return boat; }
     if (leaf.a > 0.0 && leaf.a < object.x) { return leaf; }
-    if (object.y >= 0.0) { return vec4(bronze(ro+rd*object.x,rd,object.x,int(object.y)),object.x); }
-    if (dist >= 184.0) { return vec4(hills(ro,rd,t),dist); }
-    vec3 n = lakeNormal(p,t);
-    vec3 bounce = reflect(rd,n);
-    bounce = normalize(vec3(bounce.x,max(0.001,bounce.y),bounce.z));
-    vec2 mirrored = bellRay(p,bounce,185.0);
-    vec3 color = vec3(0.0);
-    if (mirrored.y >= 0.0) {
-        color = bronze(p+bounce*mirrored.x,bounce,dist+mirrored.x,int(mirrored.y));
-    } else {
-        // At the back of the lake the folded panorama belongs to the
-        // reflected eye, not to a moving point on a distant wave.
-        float arc = 1.0-smoothstep(-0.43,0.35,bounce.z);
-        vec3 anchor = mix(p,vec3(ro.x,-ro.y,ro.z),0.9*leaving()*arc);
-        color = hills(anchor,bounce,t);
+    // The mirror image in the lake and the view itself look at the bells and
+    // the hills by the same call.
+    bool lake = object.y<0.0 && dist<184.0;
+    bool high = lake && ro.y>1.1 && dist>92.0;
+    vec3 n = vec3(0.0,1.0,0.0);
+    vec3 bounce = rd;
+    vec2 mirrored = vec2(0.0,-1.0);
+    if (lake) {
+        n = lakeNormal(p,t);
+        bounce = reflect(rd,n);
+        bounce = normalize(vec3(bounce.x,max(0.001,bounce.y),bounce.z));
+        mirrored = bellRay(p,bounce,185.0);
     }
+    vec3 color = vec3(0.0);
+    vec3 direct = vec3(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        bool mirror = i==0;
+        if ((mirror && lake) || (!mirror && (!lake || high))) {
+            vec3 origin = ro;
+            vec3 along = rd;
+            vec2 bell = object;
+            float before = 0.0;
+            if (mirror) {
+                origin = p;
+                along = bounce;
+                bell = mirrored;
+                before = dist;
+            }
+            vec3 seen = vec3(0.0);
+            if (bell.y>=0.0) {
+                seen = bronze(origin+along*bell.x,along,before+bell.x,int(bell.y));
+            } else {
+                if (mirror) {
+                    // At the back of the lake the folded panorama belongs to the
+                    // reflected eye, not to a moving point on a distant wave.
+                    float arc = 1.0-smoothstep(-0.43,0.35,bounce.z);
+                    origin = mix(p,vec3(ro.x,-ro.y,ro.z),0.9*leaving()*arc);
+                }
+                seen = hills(origin,along,t);
+            }
+            if (mirror) { color = seen; } else { direct = seen; }
+        }
+    }
+    if (object.y>=0.0) { return vec4(direct,object.x); }
+    if (dist>=184.0) { return vec4(direct,dist); }
     float shadowPad = 0.0;
     if (dist<8.7) {
         vec3 virtualEye = vec3(ro.x,-ro.y,ro.z);
@@ -1032,8 +1076,8 @@ vec4 draw(vec2 uv) {
     }
     // At altitude the limit of the reflection trace falls below the
     // horizon. Let the same valley mist take over on both sides.
-    if (ro.y>1.1 && dist>92.0) {
-        color = mix(color,hills(ro,rd,t),smoothstep(1.1,3.4,ro.y)*smoothstep(92.0,181.0,dist));
+    if (high) {
+        color = mix(color,direct,smoothstep(1.1,3.4,ro.y)*smoothstep(92.0,181.0,dist));
     }
     return vec4(color*(1.0-0.66*leaf.x),dist);
 }

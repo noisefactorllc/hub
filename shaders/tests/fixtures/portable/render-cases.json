@@ -47289,6 +47289,55 @@
         }
       }
     },
+    "scenery/lavaDelta": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/lavaDelta"
+      ],
+      "dsl": "search scenery\n\nlavaDelta().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 13.8
+        },
+        "webgpu": {
+          "budgetMs": 18.45
+        }
+      }
+    },
     "scenery/lavenderHills": {
       "source": "parity-case",
       "effects": [
