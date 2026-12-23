@@ -1,0 +1,393 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Iceberg Lagoon",
+    "func": "icebergLagoon",
+    "description": "Glide along a black volcanic pebble shore past translucent glacial-blue icebergs, amber-lit stranded ice chunks, rippled twilight reflections, and a distant ice-cap horizon.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "icebergs": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "icebergs",
+            "ui": {
+                "label": "icebergs",
+                "control": "slider"
+            }
+        },
+        "glacierBlue": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "glacierBlue",
+            "ui": {
+                "label": "glacier blue",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "twilight": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "twilight",
+            "ui": {
+                "label": "twilight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "warmth": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+                "label": "warmth",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet shoreGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet shoreSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.19)\nlet breezeRipple = osc(type: oscKind.sine, min: 0.40, max: 0.66, speed: 2, offset: 0.33)\nlet duskGlow = osc(type: oscKind.sine, min: 0.52, max: 0.72, speed: 1, offset: 0.58)\n\nicebergLagoon(\n  travel: shoreGlide,\n  drift: shoreSway,\n  altitude: 0.46,\n  icebergs: 0.68,\n  glacierBlue: 0.66,\n  ripples: breezeRipple,\n  twilight: duskGlow,\n  warmth: 0.54\n)\n  .subchain(name: \"optics\", id: \"iclg\") {\n    .fxaa(strength: 0.55, sharpness: 1.04)\n    .bloom(threshold: 0.76, softKnee: 0.16, radius: 16, intensity: 0.12, taps: 13)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "icebergs": {
+            "slot": 1,
+            "components": "z"
+        },
+        "glacierBlue": {
+            "slot": 1,
+            "components": "w"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "x"
+        },
+        "twilight": {
+            "slot": 2,
+            "components": "y"
+        },
+        "warmth": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1
+            },
+            "height": {
+                "scale": 1
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.375
+            },
+            "height": {
+                "scale": 0.375
+            },
+            "format": "rgba16f"
+        },
+        "_floe": {
+            "width": 13,
+            "height": 201,
+            "format": "rgba32f"
+        },
+        "_group": {
+            "width": 2,
+            "height": 45,
+            "format": "rgba32f"
+        },
+        "_stones": {
+            "width": 1536,
+            "height": 320,
+            "format": "rgba32f"
+        },
+        "_ridge": {
+            "width": 1792,
+            "height": 161,
+            "format": "rgba32f"
+        },
+        "_grain": {
+            "width": 576,
+            "height": 576,
+            "format": "rgba16f"
+        },
+        "_cloud": {
+            "width": 704,
+            "height": 176,
+            "format": "rgba16f"
+        },
+        "_mirror": {
+            "width": 1024,
+            "height": 192,
+            "format": "rgba16f"
+        },
+        "_bands": {
+            "width": 1536,
+            "height": 1,
+            "format": "rgba32f"
+        },
+        "_bound": {
+            "width": 1792,
+            "height": 5,
+            "format": "rgba32f"
+        },
+        "_peaks": {
+            "width": 192,
+            "height": 40,
+            "format": "rgba32f"
+        },
+        "_corners": {
+            "width": 1536,
+            "height": 320,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "floe": {
+            "program": "floe",
+            "inputs": {},
+            "outputs": {
+                "color": "_floe"
+            }
+        },
+        "group": {
+            "program": "group",
+            "inputs": {
+                "floeTex": "_floe"
+            },
+            "outputs": {
+                "color": "_group"
+            }
+        },
+        "stones": {
+            "program": "stones",
+            "inputs": {},
+            "outputs": {
+                "color": "_stones"
+            }
+        },
+        "ridge": {
+            "program": "ridge",
+            "inputs": {},
+            "outputs": {
+                "color": "_ridge"
+            }
+        },
+        "grain": {
+            "program": "grain",
+            "inputs": {},
+            "outputs": {
+                "color": "_grain"
+            }
+        },
+        "cloud": {
+            "program": "cloud",
+            "inputs": {
+                "grainTex": "_grain"
+            },
+            "outputs": {
+                "color": "_cloud"
+            },
+            "samplerTypes": {
+                "grainSampler": "default"
+            }
+        },
+        "bands": {
+            "program": "bands",
+            "inputs": {
+                "groupTex": "_group"
+            },
+            "outputs": {
+                "color": "_bands"
+            }
+        },
+        "bound": {
+            "program": "bound",
+            "inputs": {
+                "ridgeTex": "_ridge"
+            },
+            "outputs": {
+                "color": "_bound"
+            }
+        },
+        "peaks": {
+            "program": "peaks",
+            "inputs": {
+                "stonesTex": "_stones"
+            },
+            "outputs": {
+                "color": "_peaks"
+            }
+        },
+        "corners": {
+            "program": "corners",
+            "inputs": {
+                "stonesTex": "_stones"
+            },
+            "outputs": {
+                "color": "_corners"
+            }
+        },
+        "mirror": {
+            "program": "mirror",
+            "inputs": {
+                "floeTex": "_floe",
+                "groupTex": "_group",
+                "ridgeTex": "_ridge",
+                "grainTex": "_grain",
+                "cloudTex": "_cloud",
+                "stonesTex": "_stones",
+                "bandsTex": "_bands",
+                "boundTex": "_bound"
+            },
+            "outputs": {
+                "color": "_mirror"
+            },
+            "samplerTypes": {
+                "grainSampler": "default"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "floeTex": "_floe",
+                "groupTex": "_group",
+                "ridgeTex": "_ridge",
+                "grainTex": "_grain",
+                "cloudTex": "_cloud",
+                "stonesTex": "_stones",
+                "mirrorTex": "_mirror",
+                "bandsTex": "_bands",
+                "boundTex": "_bound",
+                "peaksTex": "_peaks",
+                "cornersTex": "_corners"
+            },
+            "outputs": {
+                "color": "_world"
+            },
+            "samplerTypes": {
+                "grainSampler": "default"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The reflected view and visible ice clusters depend on the full camera frustum.",
+    "namespace": "scenery"
+}

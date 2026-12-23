@@ -5,6 +5,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { hubRepository, pinnedCommit } from '../../scripts/prepare-hub-effects.mjs'
 import { execFileSync } from 'node:child_process'
+import { effectDirectories } from '../../scripts/lib/portable-catalog.mjs'
 import { isAncestor, treeEffectFileIds, treeEffectIds } from '../../scripts/audit-portable-migration.mjs'
 
 const EFFECT_ID_RE = /^[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+$/
@@ -84,6 +85,34 @@ export function pairMovedIds(catalogIds, referenceIds, retiredIds = []) {
     return moved
 }
 
+function usesHub(root, commit) {
+    return execFileSync('git', ['ls-tree', '--name-only', commit, '--', 'hub.json'],
+        { cwd: root, encoding: 'utf8' }).trim() === 'hub.json'
+}
+
+// After the split the engine commit registers the namespace. Read its
+// membership from the prepared Hub definitions, independently of the cases.
+function registeredAdditions(root, commit) {
+    const namespaces = rev => {
+        const source = execFileSync('git', ['show', rev + ':shaders/src/runtime/tags.js'],
+            { cwd: root, encoding: 'utf8' })
+        const descriptors = source.match(/const _builtinDescriptors = \[([\s\S]*?)\n\]/)
+        assert.ok(descriptors, 'missing namespace descriptors')
+        return new Set([...descriptors[1].matchAll(/\{\s*id:\s*'([^']+)'/g)].map(match => match[1]))
+    }
+    const before = namespaces(commit + '^')
+    const after = namespaces(commit)
+    for (const id of before) assert.ok(after.has(id), 'the collection commit removed a namespace')
+    const added = [...after].filter(id => !before.has(id))
+    assert.ok(added.length, 'the collection commit registers no namespace')
+    const definitions = effectDirectories(path.join(root, 'shaders/effects'))
+    return added.flatMap(namespace => {
+        const members = definitions.filter(entry => entry.hasJson && entry.effectId.startsWith(namespace + '/'))
+        assert.ok(members.length, namespace + ': missing Hub definitions')
+        return members.map(entry => entry.effectId)
+    }).sort()
+}
+
 /** Verify the exact additions independently of the selected case list. */
 export function collectionAdditions(root, commit, differences) {
     if (typeof root !== 'string' || !root.trim() || root.includes('\0')) {
@@ -100,11 +129,16 @@ export function collectionAdditions(root, commit, differences) {
     assert.match(commit, /^[0-9a-f]{40}$/)
     assertExistingDirectory(root, 'collectionAdditions')
     execFileSync('git', ['merge-base', '--is-ancestor', commit, 'HEAD'], { cwd: root, stdio: 'pipe' })
-    const before = new Set(treeEffectIds(root, commit + '^'))
-    const after = treeEffectIds(root, commit)
-    const added = after.filter(id => !before.has(id))
-    assert.deepEqual(after.filter(id => before.has(id)), [...before], 'the collection commit removed effects')
-    assert.ok(added.length && added.every(id => /^(abstract|clouds|flows|fractals|materials|nano|retro|tiles|vj)\//.test(id)), 'expected only collection additions')
+    let added
+    if (usesHub(root, commit)) {
+        added = registeredAdditions(root, commit)
+    } else {
+        const before = new Set(treeEffectIds(root, commit + '^'))
+        const after = treeEffectIds(root, commit)
+        added = after.filter(id => !before.has(id))
+        assert.deepEqual(after.filter(id => before.has(id)), [...before], 'the collection commit removed effects')
+    }
+    assert.ok(added.length && added.every(id => /^(abstract|clouds|flows|fractals|materials|nano|retro|scenery|tiles|vj)\//.test(id)), 'expected only collection additions')
     const recorded = []
     for (let i = 0; i < differences.length; i++) {
         const item = differences[i]
@@ -205,7 +239,9 @@ function liveCollectionIds(root, policy, introduced) {
         'commit', 'collectionRenameCommit must identify a commit')
     assert.ok(isAncestor(root, commit, 'HEAD'), 'collectionRenameCommit is not an ancestor of HEAD')
     const parent = commit + '^'
+    // The historical rename covers only collections that lived in the engine.
     for (const addition of policy.collectionCommits) {
+        if (usesHub(root, addition)) continue
         assert.ok(isAncestor(root, addition, parent), 'collectionRenameCommit must follow collection additions')
     }
     const before = new Set(treeEffectIds(root, parent))
@@ -238,7 +274,7 @@ export async function prepareDeliveryCases(root, cases) {
     assert.equal(policy.historicalSource.path, 'shaders/tests/fixtures/portable/render-cases.json')
     const git = (cwd, ...args) => execFileSync('git', ['--no-replace-objects', ...args],
         { cwd, maxBuffer: 16 * 1024 * 1024, encoding: 'utf8' })
-    const split = git(root, 'ls-tree', '--name-only', pin.source, '--', 'hub.json').trim() === 'hub.json'
+    const split = usesHub(root, pin.source)
     const temp = split && fs.mkdtempSync(path.join(os.tmpdir(), 'noisemaker-reference-'))
     let historical, referenceIds
     try {

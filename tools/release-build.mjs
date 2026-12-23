@@ -9,7 +9,7 @@ import {buildLibrary} from './catalog.mjs'
 import {guard,preparedInputs,prereleaseVersion} from './guard.mjs'
 import {intake,checkNamespaces} from './intake.mjs'
 
-export const collections=['abstract','clouds','flows','fractals','materials','nano','retro','tiles','vj']
+export const collections=['abstract','clouds','flows','fractals','materials','nano','retro','scenery','tiles','vj']
 export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex')
 export const describe=(file,bytes)=>({file,bytes:bytes.length,sha256:sha256(bytes)})
 export const json=value=>Buffer.from(JSON.stringify(value)+'\n')
@@ -84,7 +84,7 @@ async function buildGallery(engine,source,engineCommit,version,entries,assets) {
   const ids=[...assets.keys()].sort()
   const covers={
     abstract:'colorDrift',clouds:'ashTraverse',flows:'filamentColumn',fractals:'axialDrift',
-    materials:'abaloneLip',nano:'carbonUnderstory',retro:'afterTheGrid',tiles:'copperCross',vj:'chromaticHarp'
+    materials:'abaloneLip',nano:'carbonUnderstory',retro:'afterTheGrid',scenery:'lavenderHills',tiles:'copperCross',vj:'chromaticHarp'
   }
   const library=await buildLibrary(engine,source,ids,out)
   const bindings=new Map(entries.map(e=>[e.slug,e]))

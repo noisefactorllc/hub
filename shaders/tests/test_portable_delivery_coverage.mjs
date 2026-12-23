@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import fs from 'node:fs'
@@ -17,7 +18,7 @@ test('both cores exercise the pinned 2.x programs and the current Hub programs',
         'tiles/facetedHexagons': 'tiles/hexagonalCrystals',
         'tiles/staggeredSpheres': 'tiles/sphereStrings',
     })
-    assert.deepEqual(introducedIds, Object.keys(cases).filter(id => !referenceIds.includes(id) && /^(abstract|clouds|flows|fractals|materials|nano|retro)\//.test(id)).sort())
+    assert.deepEqual(introducedIds, Object.keys(cases).filter(id => !referenceIds.includes(id) && /^(abstract|clouds|flows|fractals|materials|nano|retro|scenery)\//.test(id)).sort())
     assert.deepEqual(caseIds.reference.map(id => targetFor('reference', id)).sort(), referenceIds)
     assert.deepEqual(caseIds.candidate, Object.keys(cases).sort())
     for (const id of introducedIds) assert.throws(() => caseFor('reference', id), /unknown/)
@@ -52,6 +53,19 @@ test('the delivery matrix rejects invented, missing, duplicated or misclassified
             [...others, { ...first, commit: '0'.repeat(40) }],
         ]) assert.throws(() => collectionAdditions(root, commit, bad), /recorded additions/)
     }
+})
+
+test('Hub additions match the registered namespace and every prepared definition', () => {
+    const root = fileURLToPath(new URL('../../', import.meta.url))
+    const read = name => JSON.parse(fs.readFileSync(new URL('./fixtures/portable/' + name + '.json', import.meta.url), 'utf8'))
+    const additions = read('catalog-baseline').explainedDifferences
+        .filter(item => item.change === 'added' && item.effectId.startsWith('scenery/'))
+    const [{ commit }, ...rest] = additions
+    const extra = { commit, effectId: 'scenery/unrecordedExample', change: 'added' }
+    assert.throws(() => collectionAdditions(root, commit, rest), /recorded additions/)
+    assert.throws(() => collectionAdditions(root, commit, [...additions, extra]), /recorded additions/)
+    const parent = execFileSync('git', ['rev-parse', commit + '^'], { cwd: root, encoding: 'utf8' }).trim()
+    assert.throws(() => collectionAdditions(root, parent, additions), /registers no namespace/)
 })
 
 test('delivery rejects a missing camera provider on the native renderers', async t => {
