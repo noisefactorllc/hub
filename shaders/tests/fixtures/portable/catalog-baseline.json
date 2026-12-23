@@ -290783,7 +290783,8 @@
             "uniform": "focus",
             "ui": {
               "label": "focus",
-              "control": "slider"
+              "control": "slider",
+              "category": "view"
             }
           },
           "curl": {
@@ -291341,7 +291342,8 @@
             "uniform": "warmth",
             "ui": {
               "label": "warmth",
-              "control": "slider"
+              "control": "slider",
+              "category": "color"
             }
           }
         },
@@ -291895,7 +291897,8 @@
             "uniform": "focus",
             "ui": {
               "label": "focus",
-              "control": "slider"
+              "control": "slider",
+              "category": "view"
             }
           }
         },
@@ -292830,7 +292833,7 @@
             "ui": {
               "label": "warmth",
               "control": "slider",
-              "category": "lighting"
+              "category": "color"
             }
           }
         },
@@ -294278,7 +294281,7 @@
             "ui": {
               "label": "warmth",
               "control": "slider",
-              "category": "lighting"
+              "category": "color"
             }
           }
         },
@@ -297843,7 +297846,7 @@
             "ui": {
               "label": "warmth",
               "control": "slider",
-              "category": "lighting"
+              "category": "color"
             }
           }
         },
@@ -299068,7 +299071,7 @@
             }
           }
         },
-        "defaultProgram": "search scenery, filter, render\n\nlet shrineGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet tidalBreath = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.15)\nlet duskShift = osc(type: oscKind.sine, min: 0.44, max: 0.68, speed: 1, offset: 0.08)\nlet candleBreath = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 2, offset: 0.22)\nlet seaMist = osc(type: oscKind.sine, min: 0.34, max: 0.56, speed: 1, offset: 0.40)\nlet bayRipple = osc(type: oscKind.sine, min: 0.38, max: 0.60, speed: 2, offset: 0.10)\nlet boatDrift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 1, offset: 0.25)\n\ntidalTorii(\n  travel: shrineGlide,\n  tide: tidalBreath,\n  dusk: duskShift,\n  lanterns: candleBreath,\n  mist: seaMist,\n  ripple: bayRipple,\n  weathering: 0.56,\n  drift: boatDrift\n)\n  .subchain(name: \"optics\", id: \"torii\") {\n    .fxaa(strength: 0.52, sharpness: 1.02)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 16, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "defaultProgram": "search scenery, filter, render\n\nlet shrineGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet tidalBreath = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.15)\nlet duskShift = osc(type: oscKind.sine, min: 0.44, max: 0.68, speed: 1, offset: 0.08)\nlet candleBreath = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 2, offset: 0.22)\nlet seaMist = osc(type: oscKind.sine, min: 0.34, max: 0.56, speed: 1, offset: 0.40)\nlet bayRipple = osc(type: oscKind.sine, min: 0.38, max: 0.60, speed: 2, offset: 0.10)\nlet boatDrift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 1, offset: 0.25)\n\ntidalTorii(\n  travel: shrineGlide,\n  tide: tidalBreath,\n  dusk: duskShift,\n  lanterns: candleBreath,\n  mist: seaMist,\n  ripple: bayRipple,\n  weathering: 0.56,\n  drift: boatDrift\n)\n  .subchain(name: \"optics\", id: \"tdtr\") {\n    .fxaa(strength: 0.52, sharpness: 1.02)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 16, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
         "uniformLayout": {
           "resolution": {
             "slot": 0,

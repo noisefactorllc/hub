@@ -221,7 +221,7 @@ fn columnTrace(eye: vec3f, ray: vec3f, limit: f32) -> f32 {
                 if (disc<0.0) { end = -1.0; }
                 else { t = max(t,(-u-sqrt(disc))/v); }
             }
-            for (var j: i32 = 0; j<50; j++) {
+            for (var j: i32 = 0; j<192; j++) {
                 if (t>end) { break; }
                 var q: vec3f = local+ray*t;
                 var d: f32 = column(q,wear);
@@ -271,7 +271,7 @@ fn hallEntry(eye: vec3f, ray: vec3f) -> f32 {
     var end: f32 = min(hi.x,hi.y);
     var stand: vec2f = localColumn(eye.xz);
     var within: bool = t==0.0 && column(vec3f(stand.x,eye.y,stand.y),0.5)<0.003;
-    for (var i: i32 = 0; i<72; i++) {
+    for (var i: i32 = 0; i<512; i++) {
         if (t>=end) { return -1.0; }
         var p: vec3f = eye+ray*t;
         var gap: f32 = vault(p);
@@ -493,11 +493,13 @@ fn brick(p: vec3f, dist: f32, wall: bool) -> vec3f {
         ridge = 0.0;
     } else {
         n = vaultNormal(p);
-        if (rib>0.5) { row = angle*21.645072; along = wrapMod(run,PERIOD_Z)*2.0+0.5; }
+        if (rib>0.5) { row = angle*21.645072; along = run*2.0+0.5; }
     }
     var course: vec2f = vec2f(along+0.5*wrapMod(floor(row),2.0),row);
     var grout: vec2f = abs(fract(course)-vec2f(0.5));
-    var code: vec2f = vec2f(wrapMod(floor(course.x),84.0),floor(course.y));
+    var coursePeriod: f32 = 84.0;
+    if (rib>0.5) { coursePeriod = PERIOD_Z*2.0; }
+    var code: vec2f = vec2f(wrapMod(floor(course.x),coursePeriod),floor(course.y));
     var hue: f32 = hash21(vec2i(code));
     var aa: f32 = clamp(dist*0.006,0.031,0.22);
     var channel: f32 = max(grout.x-0.462,grout.y-0.408);

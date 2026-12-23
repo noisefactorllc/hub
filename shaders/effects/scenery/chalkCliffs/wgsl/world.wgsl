@@ -429,8 +429,8 @@ fn draw(uv: vec2f) -> vec4f {
     var center: vec2i = clamp(vec2i(uv*vec2f(size)),vec2i(0),size-vec2i(1));
     var hit: vec4f = textureLoad(hitTex,center,0);
     if (hit.w<0.0) { return vec4f(0.012,0.019,0.021,1.0); }
-    var reach: f32 = reachOf(eye,ray,hit.x);
-    if (reach>53.11) { return vec4f(horizonColor(eye,ray),1.0); }
+    var reach: f32 = max(reachOf(eye,ray,hit.x),hit.x*exp(-7.0/6.0));
+    if (hit.x>=649.0 || reach>53.11) { return vec4f(horizonColor(eye,ray),1.0); }
     var p: vec3f = eye+ray*hit.x;
     var color: vec3f = vec3f(0.0);
     if (hit.w>0.5) {

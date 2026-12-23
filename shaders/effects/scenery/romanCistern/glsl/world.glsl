@@ -223,7 +223,7 @@ float columnTrace(vec3 eye, vec3 ray, float limit) {
                 if (disc<0.0) { end = -1.0; }
                 else { t = max(t,(-u-sqrt(disc))/v); }
             }
-            for (int j = 0; j<50; j++) {
+            for (int j = 0; j<192; j++) {
                 if (t>end) { break; }
                 vec3 q = local+ray*t;
                 float d = column(q,wear);
@@ -273,7 +273,7 @@ float hallEntry(vec3 eye, vec3 ray) {
     float end = min(hi.x,hi.y);
     vec2 stand = localColumn(eye.xz);
     bool within = t==0.0 && column(vec3(stand.x,eye.y,stand.y),0.5)<0.003;
-    for (int i = 0; i<72; i++) {
+    for (int i = 0; i<512; i++) {
         if (t>=end) { return -1.0; }
         vec3 p = eye+ray*t;
         float gap = vault(p);
@@ -495,11 +495,13 @@ vec3 brick(vec3 p, float dist, bool wall) {
         ridge = 0.0;
     } else {
         n = vaultNormal(p);
-        if (rib>0.5) { row = angle*21.645072; along = wrapMod(run,PERIOD_Z)*2.0+0.5; }
+        if (rib>0.5) { row = angle*21.645072; along = run*2.0+0.5; }
     }
     vec2 course = vec2(along+0.5*wrapMod(floor(row),2.0),row);
     vec2 grout = abs(fract(course)-vec2(0.5));
-    vec2 code = vec2(wrapMod(floor(course.x),84.0),floor(course.y));
+    float coursePeriod = 84.0;
+    if (rib>0.5) { coursePeriod = PERIOD_Z*2.0; }
+    vec2 code = vec2(wrapMod(floor(course.x),coursePeriod),floor(course.y));
     float hue = hash21(ivec2(code));
     float aa = clamp(dist*0.006,0.031,0.22);
     float channel = max(grout.x-0.462,grout.y-0.408);

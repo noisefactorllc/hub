@@ -428,8 +428,8 @@ vec4 draw(vec2 uv) {
     ivec2 center = clamp(ivec2(uv*vec2(size)),ivec2(0),size-ivec2(1));
     vec4 hit = texelFetch(hitTex,center,0);
     if (hit.w<0.0) { return vec4(0.012,0.019,0.021,1.0); }
-    float reach = reachOf(eye,ray,hit.x);
-    if (reach>53.11) { return vec4(horizonColor(eye,ray),1.0); }
+    float reach = max(reachOf(eye,ray,hit.x),hit.x*exp(-7.0/6.0));
+    if (hit.x>=649.0 || reach>53.11) { return vec4(horizonColor(eye,ray),1.0); }
     vec3 p = eye+ray*hit.x;
     vec3 color = vec3(0.0);
     if (hit.w>0.5) {

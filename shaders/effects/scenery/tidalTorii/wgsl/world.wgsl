@@ -783,8 +783,8 @@ fn draw(uv: vec2f) -> vec4f {
         var portrait: f32 = 1.0-smoothstep(0.61,1.33,uniforms.resolution.x/uniforms.resolution.y);
         var film: vec2f = (uv-vec2f(0.5))*uniforms.resolution/max(min(uniforms.resolution.y,uniforms.resolution.x*1.032),uniforms.resolution.x*0.481);
         var right: vec3f = pose(vec3f(1.0,0.0,0.0));
-        var up: vec3f = pose(vec3f(0.0,1.0,0.0));
-        var ahead: vec3f = pose(vec3f(0.0,0.0,1.0));
+        var up: vec3f = vec3f(0.0,1.0,0.0);
+        var ahead: vec3f = cross(right,up);
         eye = rigOrigin(eye,right,up,ahead,3.2);
         var ray: vec3f = rigDirection(normalize(pose(vec3f(film*rigFov(),0.947-0.129*portrait))),right,up,ahead);
         if (eye.y<waterline()+0.004) { return vec4f(0.011,0.012,0.017,1.0); }

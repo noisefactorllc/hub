@@ -787,8 +787,8 @@ vec4 draw(vec2 uv) {
         float portrait = 1.0-smoothstep(0.61,1.33,resolution.x/resolution.y);
         vec2 film = (uv-vec2(0.5))*resolution/max(min(resolution.y,resolution.x*1.032),resolution.x*0.481);
         vec3 right = pose(vec3(1.0,0.0,0.0));
-        vec3 up = pose(vec3(0.0,1.0,0.0));
-        vec3 ahead = pose(vec3(0.0,0.0,1.0));
+        vec3 up = vec3(0.0,1.0,0.0);
+        vec3 ahead = cross(right,up);
         eye = rigOrigin(eye,right,up,ahead,3.2);
         vec3 ray = rigDirection(normalize(pose(vec3(film*rigFov(),0.947-0.129*portrait))),right,up,ahead);
         if (eye.y<waterline()+0.004) { return vec4(0.011,0.012,0.017,1.0); }
