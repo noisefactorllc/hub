@@ -39,7 +39,7 @@ export function sourceFiles(listing,namespaces=[]) {
       found.add(namespace)
     }
     total+=Number(size)
-    assert(+size>0 && +size<=2**20 && total<=32*2**20,'Input size')
+    assert(+size>0 && +size<=2**20 && total<=64*2**20,'Input size')
     files.push({oid,size:Number(size),slug,name})
   }
   assert.deepEqual(found,new Set(namespaces),'Missing namespace')

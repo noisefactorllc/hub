@@ -70,6 +70,20 @@ test('read only ordinary bounded source inputs and require the reviewed license'
   assert.throws(()=>checkEffect('scene',new Set(),'unknown',{},new Set()),/MIT license/)
 })
 
+test('shader intake bounds the collection and each file independently',()=>{
+  const mib=2**20
+  for(const namespaces of [[],['scenery']]) {
+    const root=namespaces.length?'scenery/':''
+    const row=(i,size)=>'100644 blob '+'a'.repeat(40)+' '+size+'\teffects/'+root+'scene'+i+'/glsl/world.glsl\0'
+    const prefix=Array.from({length:63},(_,i)=>row(i,mib)).join('')
+    assert.equal(sourceFiles(prefix+row(63,mib-1),namespaces).length,64)
+    const full=prefix+row(63,mib)
+    assert.equal(sourceFiles(full,namespaces).length,64)
+    assert.throws(()=>sourceFiles(full+row(64,1),namespaces),/Input size/)
+    assert.throws(()=>sourceFiles(row(0,mib+1),namespaces),/Input size/)
+  }
+})
+
 test('catalog selection excludes scratch and reserved names, duplicates and path arguments',()=>{
   checkNamespaces(['vj','tiles','nano'])
   for(const selection of [['user'],['swap'],['vj','vj'],['VJ'],['../vj'],['vj/*'],[''],['vj','--all']]) {
