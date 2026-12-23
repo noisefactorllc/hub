@@ -874,6 +874,10 @@
     "scenery/aeolianFurnace",
     "scenery/afterburnAvenue",
     "scenery/alpenglowViaduct",
+    "scenery/alpineTarn",
+    "scenery/amberClockwork",
+    "scenery/amberMangrove",
+    "scenery/anemoneVault",
     "scenery/brassSouk",
     "scenery/cinnabarGorge",
     "scenery/coralAtoll",
@@ -28650,6 +28654,30 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/alpineTarn",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
+      "effectId": "scenery/amberClockwork",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
+      "effectId": "scenery/amberMangrove",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
+      "effectId": "scenery/anemoneVault",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/brassSouk",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32179,6 +32207,22 @@
     ],
     [
       "scenery/alpenglowViaduct",
+      "instance"
+    ],
+    [
+      "scenery/alpineTarn",
+      "instance"
+    ],
+    [
+      "scenery/amberClockwork",
+      "instance"
+    ],
+    [
+      "scenery/amberMangrove",
+      "instance"
+    ],
+    [
+      "scenery/anemoneVault",
       "instance"
     ],
     [
@@ -288943,6 +288987,10 @@
           "stand": "combined",
           "world": "combined"
         },
+        "includes": [
+          "shared/sceneryHash.glsl",
+          "shared/sceneryHash.wgsl"
+        ],
         "starter": true,
         "tags": [
           "3d",
@@ -289210,6 +289258,1723 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The gorge, moving canopy and viaduct share one camera frustum.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/alpineTarn": {
+      "id": "scenery/alpineTarn",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "alpineTarn",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "profile",
+          "profile",
+          null
+        ],
+        [
+          "radiance",
+          "radiance",
+          null
+        ],
+        [
+          "clasts",
+          "clasts",
+          null
+        ],
+        [
+          "bed",
+          "bed",
+          null
+        ],
+        [
+          "grove",
+          "grove",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Glassy high-altitude glacial tarn with translucent cobble shallows, mossy granite shores, and mirrored dawn alpenglow peaks",
+        "glsl": {
+          "bed": "combined",
+          "clasts": "combined",
+          "finish": "combined",
+          "glow": "combined",
+          "grove": "combined",
+          "profile": "combined",
+          "radiance": "combined",
+          "world": "combined"
+        },
+        "includes": [
+          "shared/sceneryHash.glsl",
+          "shared/sceneryHash.wgsl"
+        ],
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bed": 1,
+          "clasts": 1,
+          "finish": 1,
+          "glow": 1,
+          "grove": 1,
+          "profile": 1,
+          "radiance": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bed.glsl",
+        "glsl/clasts.glsl",
+        "glsl/finish.glsl",
+        "glsl/glow.glsl",
+        "glsl/grove.glsl",
+        "glsl/profile.glsl",
+        "glsl/radiance.glsl",
+        "glsl/world.glsl",
+        "wgsl/bed.wgsl",
+        "wgsl/clasts.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/grove.wgsl",
+        "wgsl/profile.wgsl",
+        "wgsl/radiance.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Alpine Tarn",
+        "func": "alpineTarn",
+        "description": "Glassy high-altitude glacial tarn with translucent cobble shallows, mossy granite shores, and mirrored dawn alpenglow peaks",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "alpenglow": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0,
+            "max": 1,
+            "uniform": "alpenglow",
+            "ui": {
+              "label": "alpenglow",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "snow": {
+            "type": "float",
+            "default": 0.6,
+            "min": 0,
+            "max": 1,
+            "uniform": "snow",
+            "ui": {
+              "label": "snow",
+              "control": "slider"
+            }
+          },
+          "clarity": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "uniform": "clarity",
+            "ui": {
+              "label": "clarity",
+              "control": "slider"
+            }
+          },
+          "ripples": {
+            "type": "float",
+            "default": 0.3,
+            "min": 0,
+            "max": 1,
+            "uniform": "ripples",
+            "ui": {
+              "label": "ripples",
+              "control": "slider"
+            }
+          },
+          "mist": {
+            "type": "float",
+            "default": 0.45,
+            "min": 0,
+            "max": 1,
+            "uniform": "mist",
+            "ui": {
+              "label": "mist",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet tarnGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet shoreDrift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.22)\nlet dawnGlow = osc(type: oscKind.sine, min: 0.52, max: 0.80, speed: 1, offset: 0.41)\nlet breezeRipple = osc(type: oscKind.sine, min: 0.20, max: 0.44, speed: 2, offset: 0.63)\n\nalpineTarn(\n  travel: tarnGlide,\n  drift: shoreDrift,\n  altitude: 0.5,\n  alpenglow: dawnGlow,\n  snow: 0.6,\n  clarity: 0.72,\n  ripples: breezeRipple,\n  mist: 0.45\n)\n  .subchain(name: \"optics\", id: \"alpt\") {\n    .fxaa(strength: 0.50, sharpness: 1.04)\n    .bloom(threshold: 0.78, softKnee: 0.16, radius: 14, intensity: 0.12, taps: 13)\n    .grade(vibrance: 0.06, vignetteAmount: 0.16, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "drift": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "alpenglow": {
+            "slot": 1,
+            "components": "z"
+          },
+          "snow": {
+            "slot": 1,
+            "components": "w"
+          },
+          "clarity": {
+            "slot": 2,
+            "components": "x"
+          },
+          "ripples": {
+            "slot": 2,
+            "components": "y"
+          },
+          "mist": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_profile": {
+            "width": 1794,
+            "height": 42,
+            "format": "rgba16f"
+          },
+          "_radiance": {
+            "width": 1794,
+            "height": 344,
+            "format": "rgba16f"
+          },
+          "_bed": {
+            "width": 640,
+            "height": 640,
+            "format": "rgba16f"
+          },
+          "worldTex": {
+            "width": {
+              "scale": 0.86
+            },
+            "height": {
+              "scale": 0.86
+            },
+            "format": "rgba16f"
+          },
+          "glowTex": {
+            "width": {
+              "scale": 0.5
+            },
+            "height": {
+              "scale": 0.5
+            },
+            "format": "rgba16f"
+          },
+          "_grove": {
+            "width": 18,
+            "height": 16,
+            "format": "rgba32f"
+          },
+          "_clasts": {
+            "width": 96,
+            "height": 129,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "profile",
+            "program": "profile",
+            "inputs": {},
+            "outputs": {
+              "color": "_profile"
+            }
+          },
+          {
+            "name": "radiance",
+            "program": "radiance",
+            "inputs": {
+              "profileTex": "_profile"
+            },
+            "outputs": {
+              "color": "_radiance"
+            }
+          },
+          {
+            "name": "clasts",
+            "program": "clasts",
+            "inputs": {},
+            "outputs": {
+              "color": "_clasts"
+            }
+          },
+          {
+            "name": "bed",
+            "program": "bed",
+            "inputs": {
+              "clastTex": "_clasts"
+            },
+            "outputs": {
+              "color": "_bed"
+            }
+          },
+          {
+            "name": "grove",
+            "program": "grove",
+            "inputs": {
+              "bedTex": "_bed"
+            },
+            "outputs": {
+              "color": "_grove"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "rangeTex": "_radiance",
+              "bedTex": "_bed",
+              "groveTex": "_grove"
+            },
+            "outputs": {
+              "color": "worldTex"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "worldTex"
+            },
+            "outputs": {
+              "color": "glowTex"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "worldTex",
+              "glowTex": "glowTex"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The reflected and refracted rays share the full lake and sky surveys.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/amberClockwork": {
+      "id": "scenery/amberClockwork",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "amberClockwork",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "escapement",
+          "escapement",
+          null
+        ],
+        [
+          "nave",
+          "nave",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Glide through a sunlit Gothic cathedral clock tower of meshing brass gear trains, swinging pendulums, and a glowing rose-window dial.",
+        "glsl": {
+          "escapement": "combined",
+          "finish": "combined",
+          "glow": "combined",
+          "nave": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "escapement": 1,
+          "finish": 1,
+          "glow": 1,
+          "nave": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/escapement.glsl",
+        "glsl/finish.glsl",
+        "glsl/glow.glsl",
+        "glsl/nave.glsl",
+        "glsl/world.glsl",
+        "wgsl/escapement.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/nave.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Amber Clockwork",
+        "func": "amberClockwork",
+        "description": "Glide through a sunlit Gothic cathedral clock tower of meshing brass gear trains, swinging pendulums, and a glowing rose-window dial.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "gearTurn": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "gearTurn",
+            "ui": {
+              "label": "gear turn",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "pendulum": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "pendulum",
+            "ui": {
+              "label": "pendulum",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "sunbeams": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeams",
+            "ui": {
+              "label": "sunbeams",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "dialGlow": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dialGlow",
+            "ui": {
+              "label": "dial glow",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "brass": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "brass",
+            "ui": {
+              "label": "brass",
+              "control": "slider"
+            }
+          },
+          "dust": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dust",
+            "ui": {
+              "label": "dust",
+              "control": "slider"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet naveGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet escapement = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet pendulumArc = osc(type: oscKind.sine, min: 0.0, max: 1.0, speed: 2, offset: 0.0)\nlet sunShafts = osc(type: oscKind.sine, min: 0.56, max: 0.80, speed: 1, offset: 0.14)\nlet roseGlow = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 1, offset: 0.35)\nlet dustDrift = osc(type: oscKind.sine, min: 0.36, max: 0.60, speed: 2, offset: 0.22)\nlet cameraLift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.25)\n\namberClockwork(\n  travel: naveGlide,\n  gearTurn: escapement,\n  pendulum: pendulumArc,\n  sunbeams: sunShafts,\n  dialGlow: roseGlow,\n  brass: 0.65,\n  dust: dustDrift,\n  altitude: cameraLift\n)\n  .subchain(name: \"optics\", id: \"clk\") {\n    .fxaa(strength: 0.55, sharpness: 1.04)\n    .bloom(threshold: 0.70, softKnee: 0.18, radius: 18, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "gearTurn": {
+            "slot": 1,
+            "components": "x"
+          },
+          "pendulum": {
+            "slot": 1,
+            "components": "y"
+          },
+          "sunbeams": {
+            "slot": 1,
+            "components": "z"
+          },
+          "dialGlow": {
+            "slot": 1,
+            "components": "w"
+          },
+          "brass": {
+            "slot": 2,
+            "components": "x"
+          },
+          "dust": {
+            "slot": 2,
+            "components": "y"
+          },
+          "altitude": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 0.84375
+            },
+            "height": {
+              "scale": 0.84375
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.5
+            },
+            "height": {
+              "scale": 0.5
+            },
+            "format": "rgba16f"
+          },
+          "_escapement": {
+            "width": 576,
+            "height": 528,
+            "format": "rgba16f"
+          },
+          "_nave": {
+            "width": {
+              "scale": 0.59375
+            },
+            "height": {
+              "scale": 0.59375
+            },
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "escapement",
+            "program": "escapement",
+            "inputs": {},
+            "outputs": {
+              "color": "_escapement"
+            }
+          },
+          {
+            "name": "nave",
+            "program": "nave",
+            "inputs": {},
+            "outputs": {
+              "color": "_nave"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "gearTex": "_escapement",
+              "naveTex": "_nave"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The gears, pendulums and vaulted nave share one camera frustum.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/amberMangrove": {
+      "id": "scenery/amberMangrove",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "amberMangrove",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "branches",
+          "branches",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "spans",
+          "spans",
+          null
+        ],
+        [
+          "tiles",
+          "tiles",
+          null
+        ],
+        [
+          "stands",
+          "stands",
+          null
+        ],
+        [
+          "mirror",
+          "mirror",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Glide at water level down a mirror-dark tannin mangrove lagoon framed by arching prop roots, backlit chartreuse foliage, and morning sunbeams.",
+        "glsl": {
+          "bounds": "combined",
+          "branches": "combined",
+          "finish": "combined",
+          "glow": "combined",
+          "mirror": "combined",
+          "spans": "combined",
+          "stands": "combined",
+          "tiles": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bounds": 1,
+          "branches": 1,
+          "finish": 1,
+          "glow": 1,
+          "mirror": 1,
+          "spans": 1,
+          "stands": 1,
+          "tiles": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bounds.glsl",
+        "glsl/branches.glsl",
+        "glsl/finish.glsl",
+        "glsl/glow.glsl",
+        "glsl/mirror.glsl",
+        "glsl/spans.glsl",
+        "glsl/stands.glsl",
+        "glsl/tiles.glsl",
+        "glsl/world.glsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/branches.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/mirror.wgsl",
+        "wgsl/spans.wgsl",
+        "wgsl/stands.wgsl",
+        "wgsl/tiles.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Amber Mangrove",
+        "func": "amberMangrove",
+        "description": "Glide at water level down a mirror-dark tannin mangrove lagoon framed by arching prop roots, backlit chartreuse foliage, and morning sunbeams.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "sunbeams": {
+            "type": "float",
+            "default": 0.76,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeams",
+            "ui": {
+              "label": "sunbeams",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "canopy": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "canopy",
+            "ui": {
+              "label": "canopy",
+              "control": "slider"
+            }
+          },
+          "ripples": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+              "label": "ripples",
+              "control": "slider"
+            }
+          },
+          "mist": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+              "label": "mist",
+              "control": "slider"
+            }
+          },
+          "tannin": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "tannin",
+            "ui": {
+              "label": "tannin",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet kayakGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet channelDrift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 1, offset: 0.0)\nlet bowBob = osc(type: oscKind.sine, min: 0.42, max: 0.58, speed: 2, offset: 0.25)\nlet morningRay = osc(type: oscKind.sine, min: 0.66, max: 0.88, speed: 1, offset: 0.14)\nlet wakePulse = osc(type: oscKind.sine, min: 0.40, max: 0.62, speed: 2, offset: 0.30)\nlet lagoonHaze = osc(type: oscKind.sine, min: 0.38, max: 0.60, speed: 1, offset: 0.46)\n\namberMangrove(\n  travel: kayakGlide,\n  drift: channelDrift,\n  altitude: bowBob,\n  sunbeams: morningRay,\n  canopy: 0.72,\n  ripples: wakePulse,\n  mist: lagoonHaze,\n  tannin: 0.66\n)\n  .subchain(name: \"optics\", id: \"mngv\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 16, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.22, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "drift": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "sunbeams": {
+            "slot": 1,
+            "components": "z"
+          },
+          "canopy": {
+            "slot": 1,
+            "components": "w"
+          },
+          "ripples": {
+            "slot": 2,
+            "components": "x"
+          },
+          "mist": {
+            "slot": 2,
+            "components": "y"
+          },
+          "tannin": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 0.8125
+            },
+            "height": {
+              "scale": 0.8125
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.5
+            },
+            "height": {
+              "scale": 0.5
+            },
+            "format": "rgba16f"
+          },
+          "_mirror": {
+            "width": {
+              "scale": 0.515625
+            },
+            "height": {
+              "scale": 0.2578125
+            },
+            "format": "rgba16f"
+          },
+          "_stands": {
+            "width": 72,
+            "height": 96,
+            "format": "rgba32f"
+          },
+          "_tiles": {
+            "width": 1296,
+            "height": 288,
+            "format": "rgba32f"
+          },
+          "_spans": {
+            "width": 120,
+            "height": 108,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 1728,
+            "height": 4,
+            "format": "rgba32f"
+          },
+          "_branches": {
+            "width": 1728,
+            "height": 4,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "branches",
+            "program": "branches",
+            "inputs": {},
+            "outputs": {
+              "color": "_branches"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "branchTex": "_branches"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "spans",
+            "program": "spans",
+            "inputs": {
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_spans"
+            }
+          },
+          {
+            "name": "tiles",
+            "program": "tiles",
+            "inputs": {
+              "spanTex": "_spans"
+            },
+            "outputs": {
+              "color": "_tiles"
+            }
+          },
+          {
+            "name": "stands",
+            "program": "stands",
+            "inputs": {
+              "listTex": "_tiles"
+            },
+            "outputs": {
+              "color": "_stands"
+            }
+          },
+          {
+            "name": "mirror",
+            "program": "mirror",
+            "inputs": {
+              "branchTex": "_branches",
+              "listTex": "_tiles",
+              "standTex": "_stands"
+            },
+            "outputs": {
+              "color": "_mirror"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "branchTex": "_branches",
+              "listTex": "_tiles",
+              "standTex": "_stands",
+              "mirrorTex": "_mirror"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The forest and its reflection share one animated camera.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/anemoneVault": {
+      "id": "scenery/anemoneVault",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "anemoneVault",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "cavity",
+          "cavity",
+          null
+        ],
+        [
+          "wave",
+          "wave",
+          null
+        ],
+        [
+          "crest",
+          "crest",
+          null
+        ],
+        [
+          "beam",
+          "beam",
+          null
+        ],
+        [
+          "flux",
+          "flux",
+          null
+        ],
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "tiles",
+          "tiles",
+          null
+        ],
+        [
+          "solar",
+          "solar",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Enter a living grotto where fluorescent tendrils trail from the ceiling above shallow pools.",
+        "glsl": {
+          "beam": "combined",
+          "bounds": "combined",
+          "cavity": "combined",
+          "crest": "combined",
+          "finish": "combined",
+          "flux": "combined",
+          "land": "combined",
+          "pose": "combined",
+          "solar": "combined",
+          "tiles": "combined",
+          "wave": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "beam": 1,
+          "bounds": 1,
+          "cavity": 1,
+          "crest": 1,
+          "finish": 1,
+          "flux": 1,
+          "land": 1,
+          "pose": 1,
+          "solar": 1,
+          "tiles": 1,
+          "wave": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/beam.glsl",
+        "glsl/bounds.glsl",
+        "glsl/cavity.glsl",
+        "glsl/crest.glsl",
+        "glsl/finish.glsl",
+        "glsl/flux.glsl",
+        "glsl/land.glsl",
+        "glsl/pose.glsl",
+        "glsl/solar.glsl",
+        "glsl/tiles.glsl",
+        "glsl/wave.glsl",
+        "glsl/world.glsl",
+        "wgsl/beam.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/cavity.wgsl",
+        "wgsl/crest.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/flux.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/solar.wgsl",
+        "wgsl/tiles.wgsl",
+        "wgsl/wave.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Anemone Vault",
+        "func": "anemoneVault",
+        "description": "Enter a living grotto where fluorescent tendrils trail from the ceiling above shallow pools.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+              "label": "veil",
+              "control": "slider"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider"
+            }
+          },
+          "curl": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "curl",
+            "ui": {
+              "label": "curl",
+              "control": "slider"
+            }
+          },
+          "pulse": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "pulse",
+            "ui": {
+              "label": "pulse",
+              "control": "slider",
+              "category": "lighting"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet tipCurl = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet sapPulse = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nanemoneVault(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  curl: tipCurl,\n  pulse: sapPulse\n)\n  .subchain(name: \"optics\", id: \"anlt\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "veil": {
+            "slot": 1,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 1,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "x"
+          },
+          "curl": {
+            "slot": 2,
+            "components": "y"
+          },
+          "pulse": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_land": {
+            "width": 514,
+            "height": 1154,
+            "format": "rgba16f"
+          },
+          "_cavity": {
+            "width": 514,
+            "height": 1154,
+            "format": "rgba16f"
+          },
+          "_wave": {
+            "width": 386,
+            "height": 578,
+            "format": "rgba16f"
+          },
+          "_crest": {
+            "width": 386,
+            "height": 578,
+            "format": "rgba16f"
+          },
+          "_beam": {
+            "width": 124,
+            "height": 172,
+            "format": "rgba32f"
+          },
+          "_flux": {
+            "width": 146,
+            "height": 218,
+            "format": "rgba16f"
+          },
+          "_pose": {
+            "width": 65,
+            "height": 480,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 480,
+            "height": 512,
+            "format": "rgba32f"
+          },
+          "_tiles": {
+            "width": 200,
+            "height": 512,
+            "format": "rgba32f"
+          },
+          "_solar": {
+            "width": {
+              "scale": 0.596
+            },
+            "height": {
+              "scale": 0.48
+            },
+            "format": "rgba16f"
+          },
+          "_world": {
+            "width": {
+              "scale": 0.954
+            },
+            "height": {
+              "scale": 0.864
+            },
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "cavity",
+            "program": "cavity",
+            "inputs": {
+              "landTex": "_land"
+            },
+            "outputs": {
+              "color": "_cavity"
+            }
+          },
+          {
+            "name": "wave",
+            "program": "wave",
+            "inputs": {},
+            "outputs": {
+              "color": "_wave"
+            }
+          },
+          {
+            "name": "crest",
+            "program": "crest",
+            "inputs": {
+              "waveTex": "_wave"
+            },
+            "outputs": {
+              "color": "_crest"
+            }
+          },
+          {
+            "name": "beam",
+            "program": "beam",
+            "inputs": {
+              "waveTex": "_wave"
+            },
+            "outputs": {
+              "color": "_beam"
+            }
+          },
+          {
+            "name": "flux",
+            "program": "flux",
+            "inputs": {
+              "beamTex": "_beam"
+            },
+            "outputs": {
+              "color": "_flux"
+            }
+          },
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "tiles",
+            "program": "tiles",
+            "inputs": {
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_tiles"
+            }
+          },
+          {
+            "name": "solar",
+            "program": "solar",
+            "inputs": {
+              "landTex": "_land",
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "tilesTex": "_tiles",
+              "cavityTex": "_cavity"
+            },
+            "outputs": {
+              "color": "_solar"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "landTex": "_land",
+              "waveTex": "_wave",
+              "fluxTex": "_flux",
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "tilesTex": "_tiles",
+              "solarTex": "_solar",
+              "cavityTex": "_cavity",
+              "crestTex": "_crest"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The vault and its reflection share the same perspective and waterline.",
         "namespace": "scenery"
       }
     },

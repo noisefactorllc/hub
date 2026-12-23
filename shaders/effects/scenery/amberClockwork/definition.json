@@ -1,0 +1,249 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Amber Clockwork",
+    "func": "amberClockwork",
+    "description": "Glide through a sunlit Gothic cathedral clock tower of meshing brass gear trains, swinging pendulums, and a glowing rose-window dial.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "gearTurn": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "gearTurn",
+            "ui": {
+                "label": "gear turn",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "pendulum": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "pendulum",
+            "ui": {
+                "label": "pendulum",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "sunbeams": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeams",
+            "ui": {
+                "label": "sunbeams",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "dialGlow": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dialGlow",
+            "ui": {
+                "label": "dial glow",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "brass": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "brass",
+            "ui": {
+                "label": "brass",
+                "control": "slider"
+            }
+        },
+        "dust": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dust",
+            "ui": {
+                "label": "dust",
+                "control": "slider"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet naveGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet escapement = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet pendulumArc = osc(type: oscKind.sine, min: 0.0, max: 1.0, speed: 2, offset: 0.0)\nlet sunShafts = osc(type: oscKind.sine, min: 0.56, max: 0.80, speed: 1, offset: 0.14)\nlet roseGlow = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 1, offset: 0.35)\nlet dustDrift = osc(type: oscKind.sine, min: 0.36, max: 0.60, speed: 2, offset: 0.22)\nlet cameraLift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.25)\n\namberClockwork(\n  travel: naveGlide,\n  gearTurn: escapement,\n  pendulum: pendulumArc,\n  sunbeams: sunShafts,\n  dialGlow: roseGlow,\n  brass: 0.65,\n  dust: dustDrift,\n  altitude: cameraLift\n)\n  .subchain(name: \"optics\", id: \"clk\") {\n    .fxaa(strength: 0.55, sharpness: 1.04)\n    .bloom(threshold: 0.70, softKnee: 0.18, radius: 18, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "gearTurn": {
+            "slot": 1,
+            "components": "x"
+        },
+        "pendulum": {
+            "slot": 1,
+            "components": "y"
+        },
+        "sunbeams": {
+            "slot": 1,
+            "components": "z"
+        },
+        "dialGlow": {
+            "slot": 1,
+            "components": "w"
+        },
+        "brass": {
+            "slot": 2,
+            "components": "x"
+        },
+        "dust": {
+            "slot": 2,
+            "components": "y"
+        },
+        "altitude": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 0.84375
+            },
+            "height": {
+                "scale": 0.84375
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_escapement": {
+            "width": 576,
+            "height": 528,
+            "format": "rgba16f"
+        },
+        "_nave": {
+            "width": {
+                "scale": 0.59375
+            },
+            "height": {
+                "scale": 0.59375
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "escapement": {
+            "program": "escapement",
+            "inputs": {},
+            "outputs": {
+                "color": "_escapement"
+            }
+        },
+        "nave": {
+            "program": "nave",
+            "inputs": {},
+            "outputs": {
+                "color": "_nave"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "gearTex": "_escapement",
+                "naveTex": "_nave"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The gears, pendulums and vaulted nave share one camera frustum.",
+    "namespace": "scenery"
+}

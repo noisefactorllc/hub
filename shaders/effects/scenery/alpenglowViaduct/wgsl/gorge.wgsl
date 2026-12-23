@@ -15,31 +15,14 @@ struct Uniforms {
 }
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
-fn hash21(p: vec2i) -> f32 {
-    var uv: vec2f = vec2f((((p+vec2i(1000000000))%vec2i(1000000))*1031)%vec2i(1000000))*0.000001;
-    var p3: vec3f = uv.xyx;
-    // Bound each stage before reducing. A contracted dot product can
-    // otherwise move a stone or a tree across the cell boundary.
-    var term: vec3f = min(p3*(p3.yzx+vec3f(33.33)),vec3f(35.0));
-    var pair: f32 = min(term.x+term.y,70.0);
-    p3 += vec3f(min(pair+term.z,105.0));
-    return fract((p3.x + p3.y) * p3.z);
-}
-
-fn noise2(p: vec2f) -> f32 {
-    var i: vec2f = floor(p);
-    var f: vec2f = fract(p);
-    var u: vec2f = f * f * (vec2f(3.0) - 2.0 * f);
-    return mix(mix(hash21(vec2i(round((i)*100.0))), hash21(vec2i(round((i + vec2f(1.0, 0.0))*100.0))), u.x),
-               mix(hash21(vec2i(round((i + vec2f(0.0, 1.0))*100.0))), hash21(vec2i(round((i + vec2f(1.0, 1.0))*100.0))), u.x), u.y);
-}
+#include "shared/sceneryHash.wgsl"
 
 fn fbm4(coord: vec2f) -> f32 {
     var q: vec2f = coord;
     var s: f32 = 0.0;
     var a: f32 = 0.53;
     for (var i: i32 = 0; i < 4; i++) {
-        s += a * noise2(q);
+        s += a * nm_scenery_noise(q);
         q = vec2f(0.80*q.x+0.60*q.y,0.80*q.y-0.60*q.x)*2.03+vec2f(13.7,9.3);
         a *= 0.48;
     }
@@ -56,7 +39,7 @@ fn ridgeFbm4(q: vec2f) -> f32 {
     var a: f32 = 0.52;
     var w: f32 = 1.0;
     for (var i: i32 = 0; i < 4; i++) {
-        var n: f32 = 1.0 - abs(2.0 * noise2(p) - 1.0);
+        var n: f32 = 1.0 - abs(2.0 * nm_scenery_noise(p) - 1.0);
         n = n * n * w;
         w = clamp(n * 1.75, 0.20, 1.0);
         s += a * n;
@@ -100,11 +83,11 @@ fn dolomiteHeight(uv: vec2f) -> f32 {
     var cragUV: vec2f = vec2f(u * 0.046 + v * 0.015, v * 0.040 - u * 0.018);
     var ridgeA: f32 = ridgeFbm4(cragUV + vec2f(2.4, -1.7));
     var ridgeB: f32 = ridgeFbm4(cragUV * 2.55 + vec2f(ridgeA * 0.92, -ridgeA * 0.72));
-    var ridgeC: f32 = 1.0 - abs(2.0 * noise2(cragUV * 6.2 + vec2f(ridgeB * 1.1)) - 1.0);
+    var ridgeC: f32 = 1.0 - abs(2.0 * nm_scenery_noise(cragUV * 6.2 + vec2f(ridgeB * 1.1)) - 1.0);
 
     // Narrow jagged scree gullies and steep snow couloirs slicing down the rock flanks.
-    var chuteA: f32 = abs(noise2(vec2f(u * 0.17 + ridgeA * 2.4, v * 0.055)) - 0.5);
-    var chuteB: f32 = abs(noise2(vec2f(u * 0.34 - ridgeB * 1.9, v * 0.11 + 4.2)) - 0.5);
+    var chuteA: f32 = abs(nm_scenery_noise(vec2f(u * 0.17 + ridgeA * 2.4, v * 0.055)) - 0.5);
+    var chuteB: f32 = abs(nm_scenery_noise(vec2f(u * 0.34 - ridgeB * 1.9, v * 0.11 + 4.2)) - 0.5);
     var gullyCarve: f32 = (1.0 - smoothstep(0.015, 0.13, chuteA)) * 5.8
                      + (1.0 - smoothstep(0.012, 0.09, chuteB)) * 2.6;
     gullyCarve *= smoothstep(10.0, 32.0, basePeak);

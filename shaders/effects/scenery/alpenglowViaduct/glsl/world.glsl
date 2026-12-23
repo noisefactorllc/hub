@@ -58,31 +58,14 @@ vec3 rigDirection(vec3 ray, vec3 right, vec3 up, vec3 ahead) {
     return right * worldRay.x + up * worldRay.y - ahead * worldRay.z;
 }
 
-float hash21(ivec2 p) {
-    vec2 uv = vec2((((p+ivec2(1000000000))%ivec2(1000000))*1031)%ivec2(1000000))*0.000001;
-    vec3 p3 = uv.xyx;
-    // Bound each stage before reducing. A contracted dot product can
-    // otherwise move a stone or a tree across the cell boundary.
-    vec3 term = min(p3*(p3.yzx+vec3(33.33)),vec3(35.0));
-    float pair = min(term.x+term.y,70.0);
-    p3 += vec3(min(pair+term.z,105.0));
-    return fract((p3.x + p3.y) * p3.z);
-}
-
-float noise2(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (vec2(3.0) - 2.0 * f);
-    return mix(mix(hash21(ivec2(roundEven((i)*100.0))), hash21(ivec2(roundEven((i + vec2(1.0, 0.0))*100.0))), u.x),
-               mix(hash21(ivec2(roundEven((i + vec2(0.0, 1.0))*100.0))), hash21(ivec2(roundEven((i + vec2(1.0, 1.0))*100.0))), u.x), u.y);
-}
+#include "shared/sceneryHash.glsl"
 
 float fbm4(vec2 coord) {
     vec2 q = coord;
     float s = 0.0;
     float a = 0.53;
     for (int i = 0; i < 4; i++) {
-        s += a * noise2(q);
+        s += a * nm_scenery_noise(q);
         q = vec2(0.80*q.x+0.60*q.y,0.80*q.y-0.60*q.x)*2.03+vec2(13.7,9.3);
         a *= 0.48;
     }
@@ -177,7 +160,7 @@ vec3 shadeGorge(vec3 p, vec3 ray, vec3 sunDir) {
     vec2 broken = uv+vec2(fold*0.43,0.32*fold+0.12*floor(uv.x*1.3+fold));
     float fissure = abs(2.0*fbm4(broken*vec2(2.2,0.57))-1.0);
     float flake = fbm4(broken*vec2(3.2,5.7));
-    float tooth = noise2(broken*12.0);
+    float tooth = nm_scenery_noise(broken*12.0);
     float ledge = abs(2.0*fract(0.82*broken.y+2.18*fold+flake*0.64)-1.0);
     float crack = smoothstep(0.018,0.17,fissure+0.11*flake)*smoothstep(0.02,0.10,ledge+0.04*tooth);
     vec3 n = normalize(baseN+vec3(fissure-0.36,flake-0.48,tooth-0.5)*0.84);
@@ -268,16 +251,16 @@ vec3 shadeViaduct(vec3 p, vec3 nIn, float matId, vec3 ray, vec3 sunDir,float dis
         track = 1.0-smoothstep(9.0,14.0,distanceToEye);
         slab = vec2(2.44*p.z+0.5*wrapMod(floor(5.4*lx),2.0),5.4*lx);
     }
-    float seed = hash21(ivec2(roundEven((floor(ashlar))*100.0)));
+    float seed = nm_scenery_hash(ivec2(roundEven((floor(ashlar))*100.0)));
     vec2 b = fract(ashlar);
     float mortar = smoothstep(0.015,0.15,min(1.5*min(b.x,1.0-b.x),min(b.y,1.0-b.y)));
     if (track>0.0) {
         vec2 tile = vec2(0.5)-abs(fract(slab)-vec2(0.5));
         mortar = mix(mortar,smoothstep(0.016,0.094,min(1.5*tile.x,tile.y)),track);
-        seed = mix(seed,hash21(ivec2(roundEven((floor(slab))*100.0))),track);
+        seed = mix(seed,nm_scenery_hash(ivec2(roundEven((floor(slab))*100.0))),track);
     }
     float rain = fbm4(vec2(p.z*5.5+lx*1.4,p.y*0.84));
-    float grain = noise2(vec2(p.z*16.0+lx*10.0,p.y*15.0+rain));
+    float grain = nm_scenery_noise(vec2(p.z*16.0+lx*10.0,p.y*15.0+rain));
     float lichen = fbm4(vec2(p.z*1.6+lx*2.8,p.y*2.6));
     vec3 rock = mix(vec3(0.061,0.065,0.070),vec3(0.273,0.256,0.236),sat(seed*0.55+grain*0.45+ring*0.20));
     rock *= (0.52+0.53*mortar)*(0.46+grain*0.54+lichen*0.72);
@@ -311,7 +294,7 @@ float ridgeFbm4(vec2 q) {
     float a = 0.52;
     float w = 1.0;
     for (int i = 0; i < 4; i++) {
-        float n = 1.0 - abs(2.0 * noise2(p) - 1.0);
+        float n = 1.0 - abs(2.0 * nm_scenery_noise(p) - 1.0);
         n = n * n * w;
         w = clamp(n * 1.75, 0.20, 1.0);
         s += a * n;
@@ -332,17 +315,17 @@ float spruceRidgeProfile(float az, float freq, float seed) {
     float x = az * freq + seed * 17.3;
     float i0 = floor(x);
     float f0 = fract(x) - 0.5;
-    float h0 = hash21(ivec2(roundEven((vec2(i0, seed))*100.0)));
-    float w0 = 0.22 + 0.22 * hash21(ivec2(roundEven((vec2(i0 + 31.0, seed + 5.0))*100.0)));
+    float h0 = nm_scenery_hash(ivec2(roundEven((vec2(i0, seed))*100.0)));
+    float w0 = 0.22 + 0.22 * nm_scenery_hash(ivec2(roundEven((vec2(i0 + 31.0, seed + 5.0))*100.0)));
     float tip0 = max(0.0, 1.0 - abs(f0) / w0) * (0.38 + 0.62 * h0);
 
     float x1 = az * freq * 1.71 + seed * 31.7 + 0.37;
     float i1 = floor(x1);
     float f1 = fract(x1) - 0.5;
-    float h1 = hash21(ivec2(roundEven((vec2(i1 + 73.0, seed + 11.0))*100.0)));
+    float h1 = nm_scenery_hash(ivec2(roundEven((vec2(i1 + 73.0, seed + 11.0))*100.0)));
     float tip1 = max(0.0, 1.0 - abs(f1) / 0.30) * (0.30 + 0.70 * h1);
 
-    float cluster = 0.55 + 0.45 * noise2(vec2(az * freq * 0.18 + seed * 4.1, seed * 2.3));
+    float cluster = 0.55 + 0.45 * nm_scenery_noise(vec2(az * freq * 0.18 + seed * 4.1, seed * 2.3));
     return max(tip0, tip1 * 0.85) * cluster;
 }
 
@@ -357,7 +340,7 @@ vec3 shadeForestedSpur(float az, float rdy, float ridgeTop, float distFactor, ve
 
     // Individual vertical conifer texture rows breaking up the forested slope into lush trees.
     float canopyBroad = fbm4(vec2(az * texScale.x + seed * 5.2, rdy * texScale.y));
-    float treeStipple = noise2(vec2(az * texScale.x * 2.8 + canopyBroad * 1.6, rdy * texScale.y * 1.9));
+    float treeStipple = nm_scenery_noise(vec2(az * texScale.x * 2.8 + canopyBroad * 1.6, rdy * texScale.y * 1.9));
     float boughDark = smoothstep(0.18, 0.82, canopyBroad * 0.55 + treeStipple * 0.45);
 
     // Deep moody dark emerald-black alpine Norway spruce colors harmonizing with foreground 3D spruces.
@@ -474,9 +457,9 @@ vec3 alpineChart(vec3 rd, float t, vec3 eye, float az) {
             vec3 n = normalize(vec3(hL - hR, 2.0 * ep, hD - hU));
 
             // Sharp fractured limestone strata, vertical rock cleavage, and diagonal scree chutes.
-            float strata = noise2(vec2(hp.x * 0.28 + hp.y * 0.10, hy * 0.55));
+            float strata = nm_scenery_noise(vec2(hp.x * 0.28 + hp.y * 0.10, hy * 0.55));
             float fineCrag = ridgeFbm4(vec2(hp.x * 0.16 + hp.y * 0.04, hy * 0.22));
-            float fissure = 1.0 - smoothstep(0.02, 0.14, abs(noise2(vec2(hp.x * 0.42 + fineCrag * 1.4, hy * 0.18)) - 0.5));
+            float fissure = 1.0 - smoothstep(0.02, 0.14, abs(nm_scenery_noise(vec2(hp.x * 0.42 + fineCrag * 1.4, hy * 0.18)) - 0.5));
             n = normalize(n + vec3((strata - 0.5) * 0.34, (fineCrag - 0.5) * 0.18, (strata - 0.5) * 0.26));
 
             // Low sunset light from left-back rakes warm coral-orange alpenglow across jagged upper limestone crests.
@@ -659,8 +642,8 @@ vec4 evalSingleSpruce(vec3 eye, vec3 ray, float t0, float t1, vec3 basePos, floa
         float branchLobe = 0.81 + 0.22 * cos(ang * lobes + wTierId * 2.399 + h1 * 6.283);
 
         // Organic 3D needle-cluster breakup carving jagged branch tips and tiny sky gaps.
-        float needle = noise2(vec2(ang * 3.6 + ly * 2.4 + h2 * 13.7, r * 4.8 + ly * 2.9 + h1 * 9.1));
-        float fineN = noise2(vec2(sp.x * 5.2 + sp.z * 3.7, sp.y * 6.1 + h3 * 7.0));
+        float needle = nm_scenery_noise(vec2(ang * 3.6 + ly * 2.4 + h2 * 13.7, r * 4.8 + ly * 2.9 + h1 * 9.1));
+        float fineN = nm_scenery_noise(vec2(sp.x * 5.2 + sp.z * 3.7, sp.y * 6.1 + h3 * 7.0));
         float boughR = envR * tierSkirt * branchLobe + (needle - 0.46) * 0.28 * treeR * (1.0 - 0.55 * u);
         float radialFrac = r / max(0.08, boughR);
         float crownMask = (1.0 - smoothstep(boughR - 0.22, boughR + 0.08, r)) * smoothstep(0.02, 0.10, u);
@@ -751,8 +734,8 @@ vec4 compositeConifers(vec3 eye, vec3 ray, vec3 bgCol, float depth, vec3 sunDir)
                 float lo = max(0.01,mid-halfChord);
                 float hi = min(farT,mid+halfChord);
                 if (lo<hi) {
-                    float a = hash21(ivec2(roundEven((cell+vec2(4.21,1.67))*100.0)));
-                    float b = hash21(ivec2(roundEven((cell.yx+vec2(1.92,13.0))*100.0)));
+                    float a = nm_scenery_hash(ivec2(roundEven((cell+vec2(4.21,1.67))*100.0)));
+                    float b = nm_scenery_hash(ivec2(roundEven((cell.yx+vec2(1.92,13.0))*100.0)));
                     float c = fract(9.14*a+3.2*b);
                     vec4 tree = evalSingleSpruce(eye,ray,lo,hi,vec3(root.x,root.z,root.y),root.w,radius,a,b,c,sunDir,pAmt,ag,mist);
                     col += tree.rgb*trans;
@@ -845,7 +828,7 @@ vec3 renderPass(vec2 uv) {
         vec3 wp = eye+ray*waterT;
         float bank = abs(wp.z-3.0*sin(0.14*wp.x+0.8));
         if (waterT<bestT && bank<3.8) {
-            float curl = noise2(vec2(wp.x*3.8+0.15*sin(t),wp.z*11.0+0.19*cos(t)));
+            float curl = nm_scenery_noise(vec2(wp.x*3.8+0.15*sin(t),wp.z*11.0+0.19*cos(t)));
             float foam = smoothstep(0.52,0.91,curl)*smoothstep(0.5,1.82,bank);
             float shade = smoothstep(1.1,4.2,abs(wp.x-viaductX(wp.z)));
             col = (0.41+0.59*shade)*mix(vec3(0.008,0.026,0.035),vec3(0.068,0.12,0.16),0.34*curl+0.47*foam);
@@ -876,8 +859,8 @@ vec3 renderPass(vec2 uv) {
             if (dw < 0.001) { break; }
             vec3 p = eye+ray*(start+(float(k)+0.5)*dw);
             vec2 field = vec2(0.142*p.x+0.085*p.z,0.45*p.y-0.035*p.z);
-            float air = noise2(field+vec2(sin(t),0.43*cos(t)));
-            float eddy = noise2(field*2.64+vec2(air+0.8*cos(t),air+0.30*sin(t)));
+            float air = nm_scenery_noise(field+vec2(sin(t),0.43*cos(t)));
+            float eddy = nm_scenery_noise(field*2.64+vec2(air+0.8*cos(t),air+0.30*sin(t)));
             float fall = exp(-sq((p.y-2.5-2.0*air)*0.54)-sq((p.z-1.5)*0.12));
             tau += fall*smoothstep(0.31,0.75,air*0.55+0.45*eddy)*(1.0-smoothstep(9.0,24.0,p.x));
         }

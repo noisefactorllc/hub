@@ -19,24 +19,7 @@ struct Uniforms {
 fn sat(x: f32) -> f32 { return clamp(x, 0.0, 1.0); }
 fn wrapMod(x: f32, m: f32) -> f32 { return x - m * floor(x / m); }
 
-fn hash21(p: vec2i) -> f32 {
-    var uv: vec2f = vec2f((((p+vec2i(1000000000))%vec2i(1000000))*1031)%vec2i(1000000))*0.000001;
-    var p3: vec3f = uv.xyx;
-    // Bound each stage before reducing. A contracted dot product can
-    // otherwise move a stone or a tree across the cell boundary.
-    var term: vec3f = min(p3*(p3.yzx+vec3f(33.33)),vec3f(35.0));
-    var pair: f32 = min(term.x+term.y,70.0);
-    p3 += vec3f(min(pair+term.z,105.0));
-    return fract((p3.x + p3.y) * p3.z);
-}
-
-fn noise2(p: vec2f) -> f32 {
-    var i: vec2f = floor(p);
-    var f: vec2f = fract(p);
-    var u: vec2f = f * f * (vec2f(3.0) - 2.0 * f);
-    return mix(mix(hash21(vec2i(round((i)*100.0))), hash21(vec2i(round((i + vec2f(1.0, 0.0))*100.0))), u.x),
-               mix(hash21(vec2i(round((i + vec2f(0.0, 1.0))*100.0))), hash21(vec2i(round((i + vec2f(1.0, 1.0))*100.0))), u.x), u.y);
-}
+#include "shared/sceneryHash.wgsl"
 
 fn viaductX(z: f32) -> f32 {
     return 1.7 + 0.012 * z * z;
@@ -69,9 +52,9 @@ fn gorgeHeight(xz: vec2f) -> f32 {
 // once per root instead of repeating height samples for every viewing ray.
 fn draw(pixel: vec2f) -> vec4f {
     var cell: vec2f = floor(pixel)-vec2f(36.0,32.0);
-    var h: f32 = hash21(vec2i(round((cell*vec2f(7.3,11.7)+vec2f(2.1,4.3))*100.0)));
-    var h2: f32 = hash21(vec2i(round((cell*vec2f(13.1,3.9)+vec2f(5.7,19.1))*100.0)));
-    var h3: f32 = hash21(vec2i(round((cell*vec2f(3.7,17.1)+vec2f(17.3,8.9))*100.0)));
+    var h: f32 = nm_scenery_hash(vec2i(round((cell*vec2f(7.3,11.7)+vec2f(2.1,4.3))*100.0)));
+    var h2: f32 = nm_scenery_hash(vec2i(round((cell*vec2f(13.1,3.9)+vec2f(5.7,19.1))*100.0)));
+    var h3: f32 = nm_scenery_hash(vec2i(round((cell*vec2f(3.7,17.1)+vec2f(17.3,8.9))*100.0)));
     var xz: vec2f = (cell+vec2f(0.38)+0.24*vec2f(h2,h3))*1.86;
     var y: f32 = gorgeHeight(xz);
     var dx: f32 = gorgeHeight(xz+vec2f(0.66,0.0))-y;
@@ -79,7 +62,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var slope: f32 = length(vec2f(dx,dz))*1.515;
     var high: f32 = smoothstep(14.0,20.0,y);
     var exposure: f32 = smoothstep(4.0,17.0,xz.x)*(1.0-high);
-    var seed: f32 = noise2(xz*0.12);
+    var seed: f32 = nm_scenery_noise(xz*0.12);
     var tall: f32 = (2.6+3.74*h)*(0.73+0.38*sat(uniforms.pines))*(1.0-0.24*high)*(0.83+0.40*seed);
     tall *= 1.0-0.62*exposure;
     if (h < 0.036 || y < -3.48 || slope > 3.75+0.51*h2) { return vec4f(0.0); }

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/amberClockwork",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 160.0.8195.19.",
+  "review": "The clock face, shafts and nave align. Integer indexing in hundredths shifts fine texture and dust. At rest on WebGPU the mean absolute RGB difference from the study at 1280 by 720 is 0.19 levels.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/amberClockwork"
+        ],
+        "dsl": "search scenery\n\namberClockwork().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 23,
+          "y": 30,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 113,
+          "webgpu": 112
+        },
+        {
+          "x": 2,
+          "y": 33,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 28,
+          "webgpu": 27
+        },
+        {
+          "x": 5,
+          "y": 35,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 119,
+          "webgpu": 120
+        },
+        {
+          "x": 58,
+          "y": 35,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 142,
+          "webgpu": 143
+        },
+        {
+          "x": 16,
+          "y": 38,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 46,
+          "webgpu": 47
+        },
+        {
+          "x": 46,
+          "y": 39,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 76,
+          "webgpu": 77
+        },
+        {
+          "x": 33,
+          "y": 42,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 166,
+          "webgpu": 165
+        },
+        {
+          "x": 14,
+          "y": 43,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 81,
+          "webgpu": 80
+        },
+        {
+          "x": 15,
+          "y": 43,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 65,
+          "webgpu": 64
+        },
+        {
+          "x": 44,
+          "y": 43,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 66,
+          "webgpu": 67
+        },
+        {
+          "x": 13,
+          "y": 48,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 62,
+          "webgpu": 63
+        },
+        {
+          "x": 17,
+          "y": 48,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 86,
+          "webgpu": 85
+        }
+      ]
+    }
+  ]
+}

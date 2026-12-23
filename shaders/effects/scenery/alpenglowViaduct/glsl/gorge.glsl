@@ -16,31 +16,14 @@ uniform float pines;
 uniform float dusk;
 out vec4 fragColor;
 
-float hash21(ivec2 p) {
-    vec2 uv = vec2((((p+ivec2(1000000000))%ivec2(1000000))*1031)%ivec2(1000000))*0.000001;
-    vec3 p3 = uv.xyx;
-    // Bound each stage before reducing. A contracted dot product can
-    // otherwise move a stone or a tree across the cell boundary.
-    vec3 term = min(p3*(p3.yzx+vec3(33.33)),vec3(35.0));
-    float pair = min(term.x+term.y,70.0);
-    p3 += vec3(min(pair+term.z,105.0));
-    return fract((p3.x + p3.y) * p3.z);
-}
-
-float noise2(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (vec2(3.0) - 2.0 * f);
-    return mix(mix(hash21(ivec2(roundEven((i)*100.0))), hash21(ivec2(roundEven((i + vec2(1.0, 0.0))*100.0))), u.x),
-               mix(hash21(ivec2(roundEven((i + vec2(0.0, 1.0))*100.0))), hash21(ivec2(roundEven((i + vec2(1.0, 1.0))*100.0))), u.x), u.y);
-}
+#include "shared/sceneryHash.glsl"
 
 float fbm4(vec2 coord) {
     vec2 q = coord;
     float s = 0.0;
     float a = 0.53;
     for (int i = 0; i < 4; i++) {
-        s += a * noise2(q);
+        s += a * nm_scenery_noise(q);
         q = vec2(0.80*q.x+0.60*q.y,0.80*q.y-0.60*q.x)*2.03+vec2(13.7,9.3);
         a *= 0.48;
     }
@@ -57,7 +40,7 @@ float ridgeFbm4(vec2 q) {
     float a = 0.52;
     float w = 1.0;
     for (int i = 0; i < 4; i++) {
-        float n = 1.0 - abs(2.0 * noise2(p) - 1.0);
+        float n = 1.0 - abs(2.0 * nm_scenery_noise(p) - 1.0);
         n = n * n * w;
         w = clamp(n * 1.75, 0.20, 1.0);
         s += a * n;
@@ -101,11 +84,11 @@ float dolomiteHeight(vec2 uv) {
     vec2 cragUV = vec2(u * 0.046 + v * 0.015, v * 0.040 - u * 0.018);
     float ridgeA = ridgeFbm4(cragUV + vec2(2.4, -1.7));
     float ridgeB = ridgeFbm4(cragUV * 2.55 + vec2(ridgeA * 0.92, -ridgeA * 0.72));
-    float ridgeC = 1.0 - abs(2.0 * noise2(cragUV * 6.2 + vec2(ridgeB * 1.1)) - 1.0);
+    float ridgeC = 1.0 - abs(2.0 * nm_scenery_noise(cragUV * 6.2 + vec2(ridgeB * 1.1)) - 1.0);
 
     // Narrow jagged scree gullies and steep snow couloirs slicing down the rock flanks.
-    float chuteA = abs(noise2(vec2(u * 0.17 + ridgeA * 2.4, v * 0.055)) - 0.5);
-    float chuteB = abs(noise2(vec2(u * 0.34 - ridgeB * 1.9, v * 0.11 + 4.2)) - 0.5);
+    float chuteA = abs(nm_scenery_noise(vec2(u * 0.17 + ridgeA * 2.4, v * 0.055)) - 0.5);
+    float chuteB = abs(nm_scenery_noise(vec2(u * 0.34 - ridgeB * 1.9, v * 0.11 + 4.2)) - 0.5);
     float gullyCarve = (1.0 - smoothstep(0.015, 0.13, chuteA)) * 5.8
                      + (1.0 - smoothstep(0.012, 0.09, chuteB)) * 2.6;
     gullyCarve *= smoothstep(10.0, 32.0, basePeak);

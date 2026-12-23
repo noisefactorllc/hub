@@ -21,24 +21,7 @@ out vec4 fragColor;
 float sat(float x) { return clamp(x, 0.0, 1.0); }
 float wrapMod(float x, float m) { return x - m * floor(x / m); }
 
-float hash21(ivec2 p) {
-    vec2 uv = vec2((((p+ivec2(1000000000))%ivec2(1000000))*1031)%ivec2(1000000))*0.000001;
-    vec3 p3 = uv.xyx;
-    // Bound each stage before reducing. A contracted dot product can
-    // otherwise move a stone or a tree across the cell boundary.
-    vec3 term = min(p3*(p3.yzx+vec3(33.33)),vec3(35.0));
-    float pair = min(term.x+term.y,70.0);
-    p3 += vec3(min(pair+term.z,105.0));
-    return fract((p3.x + p3.y) * p3.z);
-}
-
-float noise2(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (vec2(3.0) - 2.0 * f);
-    return mix(mix(hash21(ivec2(roundEven((i)*100.0))), hash21(ivec2(roundEven((i + vec2(1.0, 0.0))*100.0))), u.x),
-               mix(hash21(ivec2(roundEven((i + vec2(0.0, 1.0))*100.0))), hash21(ivec2(roundEven((i + vec2(1.0, 1.0))*100.0))), u.x), u.y);
-}
+#include "shared/sceneryHash.glsl"
 
 float viaductX(float z) {
     return 1.7 + 0.012 * z * z;
@@ -71,9 +54,9 @@ float gorgeHeight(vec2 xz) {
 // once per root instead of repeating height samples for every viewing ray.
 vec4 draw(vec2 pixel) {
     vec2 cell = floor(pixel)-vec2(36.0,32.0);
-    float h = hash21(ivec2(roundEven((cell*vec2(7.3,11.7)+vec2(2.1,4.3))*100.0)));
-    float h2 = hash21(ivec2(roundEven((cell*vec2(13.1,3.9)+vec2(5.7,19.1))*100.0)));
-    float h3 = hash21(ivec2(roundEven((cell*vec2(3.7,17.1)+vec2(17.3,8.9))*100.0)));
+    float h = nm_scenery_hash(ivec2(roundEven((cell*vec2(7.3,11.7)+vec2(2.1,4.3))*100.0)));
+    float h2 = nm_scenery_hash(ivec2(roundEven((cell*vec2(13.1,3.9)+vec2(5.7,19.1))*100.0)));
+    float h3 = nm_scenery_hash(ivec2(roundEven((cell*vec2(3.7,17.1)+vec2(17.3,8.9))*100.0)));
     vec2 xz = (cell+vec2(0.38)+0.24*vec2(h2,h3))*1.86;
     float y = gorgeHeight(xz);
     float dx = gorgeHeight(xz+vec2(0.66,0.0))-y;
@@ -81,7 +64,7 @@ vec4 draw(vec2 pixel) {
     float slope = length(vec2(dx,dz))*1.515;
     float high = smoothstep(14.0,20.0,y);
     float exposure = smoothstep(4.0,17.0,xz.x)*(1.0-high);
-    float seed = noise2(xz*0.12);
+    float seed = nm_scenery_noise(xz*0.12);
     float tall = (2.6+3.74*h)*(0.73+0.38*sat(pines))*(1.0-0.24*high)*(0.83+0.40*seed);
     tall *= 1.0-0.62*exposure;
     if (h < 0.036 || y < -3.48 || slope > 3.75+0.51*h2) { return vec4(0.0); }

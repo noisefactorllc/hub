@@ -55,31 +55,14 @@ fn rigDirection(ray: vec3f, right: vec3f, up: vec3f, ahead: vec3f) -> vec3f {
     return right * worldRay.x + up * worldRay.y - ahead * worldRay.z;
 }
 
-fn hash21(p: vec2i) -> f32 {
-    var uv: vec2f = vec2f((((p+vec2i(1000000000))%vec2i(1000000))*1031)%vec2i(1000000))*0.000001;
-    var p3: vec3f = uv.xyx;
-    // Bound each stage before reducing. A contracted dot product can
-    // otherwise move a stone or a tree across the cell boundary.
-    var term: vec3f = min(p3*(p3.yzx+vec3f(33.33)),vec3f(35.0));
-    var pair: f32 = min(term.x+term.y,70.0);
-    p3 += vec3f(min(pair+term.z,105.0));
-    return fract((p3.x + p3.y) * p3.z);
-}
-
-fn noise2(p: vec2f) -> f32 {
-    var i: vec2f = floor(p);
-    var f: vec2f = fract(p);
-    var u: vec2f = f * f * (vec2f(3.0) - 2.0 * f);
-    return mix(mix(hash21(vec2i(round((i)*100.0))), hash21(vec2i(round((i + vec2f(1.0, 0.0))*100.0))), u.x),
-               mix(hash21(vec2i(round((i + vec2f(0.0, 1.0))*100.0))), hash21(vec2i(round((i + vec2f(1.0, 1.0))*100.0))), u.x), u.y);
-}
+#include "shared/sceneryHash.wgsl"
 
 fn fbm4(coord: vec2f) -> f32 {
     var q: vec2f = coord;
     var s: f32 = 0.0;
     var a: f32 = 0.53;
     for (var i: i32 = 0; i < 4; i++) {
-        s += a * noise2(q);
+        s += a * nm_scenery_noise(q);
         q = vec2f(0.80*q.x+0.60*q.y,0.80*q.y-0.60*q.x)*2.03+vec2f(13.7,9.3);
         a *= 0.48;
     }
@@ -174,7 +157,7 @@ fn shadeGorge(p: vec3f, ray: vec3f, sunDir: vec3f) -> vec3f {
     var broken: vec2f = uv+vec2f(fold*0.43,0.32*fold+0.12*floor(uv.x*1.3+fold));
     var fissure: f32 = abs(2.0*fbm4(broken*vec2f(2.2,0.57))-1.0);
     var flake: f32 = fbm4(broken*vec2f(3.2,5.7));
-    var tooth: f32 = noise2(broken*12.0);
+    var tooth: f32 = nm_scenery_noise(broken*12.0);
     var ledge: f32 = abs(2.0*fract(0.82*broken.y+2.18*fold+flake*0.64)-1.0);
     var crack: f32 = smoothstep(0.018,0.17,fissure+0.11*flake)*smoothstep(0.02,0.10,ledge+0.04*tooth);
     var n: vec3f = normalize(baseN+vec3f(fissure-0.36,flake-0.48,tooth-0.5)*0.84);
@@ -265,16 +248,16 @@ fn shadeViaduct(p: vec3f, nIn: vec3f, matId: f32, ray: vec3f, sunDir: vec3f, dis
         track = 1.0-smoothstep(9.0,14.0,distanceToEye);
         slab = vec2f(2.44*p.z+0.5*wrapMod(floor(5.4*lx),2.0),5.4*lx);
     }
-    var seed: f32 = hash21(vec2i(round((floor(ashlar))*100.0)));
+    var seed: f32 = nm_scenery_hash(vec2i(round((floor(ashlar))*100.0)));
     var b: vec2f = fract(ashlar);
     var mortar: f32 = smoothstep(0.015,0.15,min(1.5*min(b.x,1.0-b.x),min(b.y,1.0-b.y)));
     if (track>0.0) {
         var tile: vec2f = vec2f(0.5)-abs(fract(slab)-vec2f(0.5));
         mortar = mix(mortar,smoothstep(0.016,0.094,min(1.5*tile.x,tile.y)),track);
-        seed = mix(seed,hash21(vec2i(round((floor(slab))*100.0))),track);
+        seed = mix(seed,nm_scenery_hash(vec2i(round((floor(slab))*100.0))),track);
     }
     var rain: f32 = fbm4(vec2f(p.z*5.5+lx*1.4,p.y*0.84));
-    var grain: f32 = noise2(vec2f(p.z*16.0+lx*10.0,p.y*15.0+rain));
+    var grain: f32 = nm_scenery_noise(vec2f(p.z*16.0+lx*10.0,p.y*15.0+rain));
     var lichen: f32 = fbm4(vec2f(p.z*1.6+lx*2.8,p.y*2.6));
     var rock: vec3f = mix(vec3f(0.061,0.065,0.070),vec3f(0.273,0.256,0.236),sat(seed*0.55+grain*0.45+ring*0.20));
     rock *= (0.52+0.53*mortar)*(0.46+grain*0.54+lichen*0.72);
@@ -308,7 +291,7 @@ fn ridgeFbm4(q: vec2f) -> f32 {
     var a: f32 = 0.52;
     var w: f32 = 1.0;
     for (var i: i32 = 0; i < 4; i++) {
-        var n: f32 = 1.0 - abs(2.0 * noise2(p) - 1.0);
+        var n: f32 = 1.0 - abs(2.0 * nm_scenery_noise(p) - 1.0);
         n = n * n * w;
         w = clamp(n * 1.75, 0.20, 1.0);
         s += a * n;
@@ -329,17 +312,17 @@ fn spruceRidgeProfile(az: f32, freq: f32, seed: f32) -> f32 {
     var x: f32 = az * freq + seed * 17.3;
     var i0: f32 = floor(x);
     var f0: f32 = fract(x) - 0.5;
-    var h0: f32 = hash21(vec2i(round((vec2f(i0, seed))*100.0)));
-    var w0: f32 = 0.22 + 0.22 * hash21(vec2i(round((vec2f(i0 + 31.0, seed + 5.0))*100.0)));
+    var h0: f32 = nm_scenery_hash(vec2i(round((vec2f(i0, seed))*100.0)));
+    var w0: f32 = 0.22 + 0.22 * nm_scenery_hash(vec2i(round((vec2f(i0 + 31.0, seed + 5.0))*100.0)));
     var tip0: f32 = max(0.0, 1.0 - abs(f0) / w0) * (0.38 + 0.62 * h0);
 
     var x1: f32 = az * freq * 1.71 + seed * 31.7 + 0.37;
     var i1: f32 = floor(x1);
     var f1: f32 = fract(x1) - 0.5;
-    var h1: f32 = hash21(vec2i(round((vec2f(i1 + 73.0, seed + 11.0))*100.0)));
+    var h1: f32 = nm_scenery_hash(vec2i(round((vec2f(i1 + 73.0, seed + 11.0))*100.0)));
     var tip1: f32 = max(0.0, 1.0 - abs(f1) / 0.30) * (0.30 + 0.70 * h1);
 
-    var cluster: f32 = 0.55 + 0.45 * noise2(vec2f(az * freq * 0.18 + seed * 4.1, seed * 2.3));
+    var cluster: f32 = 0.55 + 0.45 * nm_scenery_noise(vec2f(az * freq * 0.18 + seed * 4.1, seed * 2.3));
     return max(tip0, tip1 * 0.85) * cluster;
 }
 
@@ -354,7 +337,7 @@ fn shadeForestedSpur(az: f32, rdy: f32, ridgeTop: f32, distFactor: f32, texScale
 
     // Individual vertical conifer texture rows breaking up the forested slope into lush trees.
     var canopyBroad: f32 = fbm4(vec2f(az * texScale.x + seed * 5.2, rdy * texScale.y));
-    var treeStipple: f32 = noise2(vec2f(az * texScale.x * 2.8 + canopyBroad * 1.6, rdy * texScale.y * 1.9));
+    var treeStipple: f32 = nm_scenery_noise(vec2f(az * texScale.x * 2.8 + canopyBroad * 1.6, rdy * texScale.y * 1.9));
     var boughDark: f32 = smoothstep(0.18, 0.82, canopyBroad * 0.55 + treeStipple * 0.45);
 
     // Deep moody dark emerald-black alpine Norway spruce colors harmonizing with foreground 3D spruces.
@@ -471,9 +454,9 @@ fn alpineChart(rd: vec3f, t: f32, eye: vec3f, az: f32) -> vec3f {
             var n: vec3f = normalize(vec3f(hL - hR, 2.0 * ep, hD - hU));
 
             // Sharp fractured limestone strata, vertical rock cleavage, and diagonal scree chutes.
-            var strata: f32 = noise2(vec2f(hp.x * 0.28 + hp.y * 0.10, hy * 0.55));
+            var strata: f32 = nm_scenery_noise(vec2f(hp.x * 0.28 + hp.y * 0.10, hy * 0.55));
             var fineCrag: f32 = ridgeFbm4(vec2f(hp.x * 0.16 + hp.y * 0.04, hy * 0.22));
-            var fissure: f32 = 1.0 - smoothstep(0.02, 0.14, abs(noise2(vec2f(hp.x * 0.42 + fineCrag * 1.4, hy * 0.18)) - 0.5));
+            var fissure: f32 = 1.0 - smoothstep(0.02, 0.14, abs(nm_scenery_noise(vec2f(hp.x * 0.42 + fineCrag * 1.4, hy * 0.18)) - 0.5));
             n = normalize(n + vec3f((strata - 0.5) * 0.34, (fineCrag - 0.5) * 0.18, (strata - 0.5) * 0.26));
 
             // Low sunset light from left-back rakes warm coral-orange alpenglow across jagged upper limestone crests.
@@ -656,8 +639,8 @@ fn evalSingleSpruce(eye: vec3f, ray: vec3f, t0: f32, t1: f32, basePos: vec3f, tr
         var branchLobe: f32 = 0.81 + 0.22 * cos(ang * lobes + wTierId * 2.399 + h1 * 6.283);
 
         // Organic 3D needle-cluster breakup carving jagged branch tips and tiny sky gaps.
-        var needle: f32 = noise2(vec2f(ang * 3.6 + ly * 2.4 + h2 * 13.7, r * 4.8 + ly * 2.9 + h1 * 9.1));
-        var fineN: f32 = noise2(vec2f(sp.x * 5.2 + sp.z * 3.7, sp.y * 6.1 + h3 * 7.0));
+        var needle: f32 = nm_scenery_noise(vec2f(ang * 3.6 + ly * 2.4 + h2 * 13.7, r * 4.8 + ly * 2.9 + h1 * 9.1));
+        var fineN: f32 = nm_scenery_noise(vec2f(sp.x * 5.2 + sp.z * 3.7, sp.y * 6.1 + h3 * 7.0));
         var boughR: f32 = envR * tierSkirt * branchLobe + (needle - 0.46) * 0.28 * treeR * (1.0 - 0.55 * u);
         var radialFrac: f32 = r / max(0.08, boughR);
         var crownMask: f32 = (1.0 - smoothstep(boughR - 0.22, boughR + 0.08, r)) * smoothstep(0.02, 0.10, u);
@@ -748,8 +731,8 @@ fn compositeConifers(eye: vec3f, ray: vec3f, bgCol: vec3f, depth: f32, sunDir: v
                 var lo: f32 = max(0.01,mid-halfChord);
                 var hi: f32 = min(farT,mid+halfChord);
                 if (lo<hi) {
-                    var a: f32 = hash21(vec2i(round((cell+vec2f(4.21,1.67))*100.0)));
-                    var b: f32 = hash21(vec2i(round((cell.yx+vec2f(1.92,13.0))*100.0)));
+                    var a: f32 = nm_scenery_hash(vec2i(round((cell+vec2f(4.21,1.67))*100.0)));
+                    var b: f32 = nm_scenery_hash(vec2i(round((cell.yx+vec2f(1.92,13.0))*100.0)));
                     var c: f32 = fract(9.14*a+3.2*b);
                     var tree: vec4f = evalSingleSpruce(eye,ray,lo,hi,vec3f(root.x,root.z,root.y),root.w,radius,a,b,c,sunDir,pAmt,ag,uniforms.mist);
                     col += tree.rgb*trans;
@@ -842,7 +825,7 @@ fn renderPass(uv: vec2f) -> vec3f {
         var wp: vec3f = eye+ray*waterT;
         var bank: f32 = abs(wp.z-3.0*sin(0.14*wp.x+0.8));
         if (waterT<bestT && bank<3.8) {
-            var curl: f32 = noise2(vec2f(wp.x*3.8+0.15*sin(t),wp.z*11.0+0.19*cos(t)));
+            var curl: f32 = nm_scenery_noise(vec2f(wp.x*3.8+0.15*sin(t),wp.z*11.0+0.19*cos(t)));
             var foam: f32 = smoothstep(0.52,0.91,curl)*smoothstep(0.5,1.82,bank);
             var shade: f32 = smoothstep(1.1,4.2,abs(wp.x-viaductX(wp.z)));
             col = (0.41+0.59*shade)*mix(vec3f(0.008,0.026,0.035),vec3f(0.068,0.12,0.16),0.34*curl+0.47*foam);
@@ -873,8 +856,8 @@ fn renderPass(uv: vec2f) -> vec3f {
             if (dw < 0.001) { break; }
             var p: vec3f = eye+ray*(start+(f32(k)+0.5)*dw);
             var field: vec2f = vec2f(0.142*p.x+0.085*p.z,0.45*p.y-0.035*p.z);
-            var air: f32 = noise2(field+vec2f(sin(t),0.43*cos(t)));
-            var eddy: f32 = noise2(field*2.64+vec2f(air+0.8*cos(t),air+0.30*sin(t)));
+            var air: f32 = nm_scenery_noise(field+vec2f(sin(t),0.43*cos(t)));
+            var eddy: f32 = nm_scenery_noise(field*2.64+vec2f(air+0.8*cos(t),air+0.30*sin(t)));
             var fall: f32 = exp(-sq((p.y-2.5-2.0*air)*0.54)-sq((p.z-1.5)*0.12));
             tau += fall*smoothstep(0.31,0.75,air*0.55+0.45*eddy)*(1.0-smoothstep(9.0,24.0,p.x));
         }

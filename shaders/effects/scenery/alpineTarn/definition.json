@@ -1,0 +1,282 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Alpine Tarn",
+    "func": "alpineTarn",
+    "includes": [
+        "shared/sceneryHash.glsl",
+        "shared/sceneryHash.wgsl"
+    ],
+    "description": "Glassy high-altitude glacial tarn with translucent cobble shallows, mossy granite shores, and mirrored dawn alpenglow peaks",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0.0,
+            "max": 1.0,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0.0,
+            "max": 1.0,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0.0,
+            "max": 1.0,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "alpenglow": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0.0,
+            "max": 1.0,
+            "uniform": "alpenglow",
+            "ui": {
+                "label": "alpenglow",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "snow": {
+            "type": "float",
+            "default": 0.6,
+            "min": 0.0,
+            "max": 1.0,
+            "uniform": "snow",
+            "ui": {
+                "label": "snow",
+                "control": "slider"
+            }
+        },
+        "clarity": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0.0,
+            "max": 1.0,
+            "uniform": "clarity",
+            "ui": {
+                "label": "clarity",
+                "control": "slider"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.3,
+            "min": 0.0,
+            "max": 1.0,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.45,
+            "min": 0.0,
+            "max": 1.0,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet tarnGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet shoreDrift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.22)\nlet dawnGlow = osc(type: oscKind.sine, min: 0.52, max: 0.80, speed: 1, offset: 0.41)\nlet breezeRipple = osc(type: oscKind.sine, min: 0.20, max: 0.44, speed: 2, offset: 0.63)\n\nalpineTarn(\n  travel: tarnGlide,\n  drift: shoreDrift,\n  altitude: 0.5,\n  alpenglow: dawnGlow,\n  snow: 0.6,\n  clarity: 0.72,\n  ripples: breezeRipple,\n  mist: 0.45\n)\n  .subchain(name: \"optics\", id: \"alpt\") {\n    .fxaa(strength: 0.50, sharpness: 1.04)\n    .bloom(threshold: 0.78, softKnee: 0.16, radius: 14, intensity: 0.12, taps: 13)\n    .grade(vibrance: 0.06, vignetteAmount: 0.16, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "alpenglow": {
+            "slot": 1,
+            "components": "z"
+        },
+        "snow": {
+            "slot": 1,
+            "components": "w"
+        },
+        "clarity": {
+            "slot": 2,
+            "components": "x"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "y"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_profile": {
+            "width": 1794,
+            "height": 42,
+            "format": "rgba16f"
+        },
+        "_radiance": {
+            "width": 1794,
+            "height": 344,
+            "format": "rgba16f"
+        },
+        "_bed": {
+            "width": 640,
+            "height": 640,
+            "format": "rgba16f"
+        },
+        "worldTex": {
+            "width": {
+                "scale": 0.86
+            },
+            "height": {
+                "scale": 0.86
+            },
+            "format": "rgba16f"
+        },
+        "glowTex": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_grove": {
+            "width": 18,
+            "height": 16,
+            "format": "rgba32f"
+        },
+        "_clasts": {
+            "width": 96,
+            "height": 129,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "profile": {
+            "program": "profile",
+            "inputs": {},
+            "outputs": {
+                "color": "_profile"
+            }
+        },
+        "radiance": {
+            "program": "radiance",
+            "inputs": {
+                "profileTex": "_profile"
+            },
+            "outputs": {
+                "color": "_radiance"
+            }
+        },
+        "clasts": {
+            "program": "clasts",
+            "inputs": {},
+            "outputs": {
+                "color": "_clasts"
+            }
+        },
+        "bed": {
+            "program": "bed",
+            "inputs": {
+                "clastTex": "_clasts"
+            },
+            "outputs": {
+                "color": "_bed"
+            }
+        },
+        "grove": {
+            "program": "grove",
+            "inputs": {
+                "bedTex": "_bed"
+            },
+            "outputs": {
+                "color": "_grove"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "rangeTex": "_radiance",
+                "bedTex": "_bed",
+                "groveTex": "_grove"
+            },
+            "outputs": {
+                "color": "worldTex"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "worldTex"
+            },
+            "outputs": {
+                "color": "glowTex"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "worldTex",
+                "glowTex": "glowTex"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The reflected and refracted rays share the full lake and sky surveys.",
+    "namespace": "scenery"
+}

@@ -71,8 +71,6 @@ fn draw(pixel: vec2f) -> vec4f {
     var reach: f32 = 0.0;
     if (rigChanged()) {
         eye = rigOrigin(eye,right,up,fwd,4.8);
-        eye.x = clamp(eye.x,-2.37,2.37);
-        eye.y = clamp(eye.y,0.045,4.98);
         eye.z = wrapMod(eye.z,PERIOD_Z);
         reach = 0.25;
     }

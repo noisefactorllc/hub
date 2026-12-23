@@ -1,0 +1,309 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Amber Mangrove",
+    "func": "amberMangrove",
+    "description": "Glide at water level down a mirror-dark tannin mangrove lagoon framed by arching prop roots, backlit chartreuse foliage, and morning sunbeams.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sunbeams": {
+            "type": "float",
+            "default": 0.76,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeams",
+            "ui": {
+                "label": "sunbeams",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "canopy": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "canopy",
+            "ui": {
+                "label": "canopy",
+                "control": "slider"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "tannin": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "tannin",
+            "ui": {
+                "label": "tannin",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet kayakGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet channelDrift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 1, offset: 0.0)\nlet bowBob = osc(type: oscKind.sine, min: 0.42, max: 0.58, speed: 2, offset: 0.25)\nlet morningRay = osc(type: oscKind.sine, min: 0.66, max: 0.88, speed: 1, offset: 0.14)\nlet wakePulse = osc(type: oscKind.sine, min: 0.40, max: 0.62, speed: 2, offset: 0.30)\nlet lagoonHaze = osc(type: oscKind.sine, min: 0.38, max: 0.60, speed: 1, offset: 0.46)\n\namberMangrove(\n  travel: kayakGlide,\n  drift: channelDrift,\n  altitude: bowBob,\n  sunbeams: morningRay,\n  canopy: 0.72,\n  ripples: wakePulse,\n  mist: lagoonHaze,\n  tannin: 0.66\n)\n  .subchain(name: \"optics\", id: \"mngv\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 16, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.22, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "sunbeams": {
+            "slot": 1,
+            "components": "z"
+        },
+        "canopy": {
+            "slot": 1,
+            "components": "w"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "x"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "y"
+        },
+        "tannin": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 0.8125
+            },
+            "height": {
+                "scale": 0.8125
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_mirror": {
+            "width": {
+                "scale": 0.515625
+            },
+            "height": {
+                "scale": 0.2578125
+            },
+            "format": "rgba16f"
+        },
+        "_stands": {
+            "width": 72,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_tiles": {
+            "width": 1296,
+            "height": 288,
+            "format": "rgba32f"
+        },
+        "_spans": {
+            "width": 120,
+            "height": 108,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 1728,
+            "height": 4,
+            "format": "rgba32f"
+        },
+        "_branches": {
+            "width": 1728,
+            "height": 4,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "branches": {
+            "program": "branches",
+            "inputs": {},
+            "outputs": {
+                "color": "_branches"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "branchTex": "_branches"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "spans": {
+            "program": "spans",
+            "inputs": {
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_spans"
+            }
+        },
+        "tiles": {
+            "program": "tiles",
+            "inputs": {
+                "spanTex": "_spans"
+            },
+            "outputs": {
+                "color": "_tiles"
+            }
+        },
+        "stands": {
+            "program": "stands",
+            "inputs": {
+                "listTex": "_tiles"
+            },
+            "outputs": {
+                "color": "_stands"
+            }
+        },
+        "mirror": {
+            "program": "mirror",
+            "inputs": {
+                "branchTex": "_branches",
+                "listTex": "_tiles",
+                "standTex": "_stands"
+            },
+            "outputs": {
+                "color": "_mirror"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "branchTex": "_branches",
+                "listTex": "_tiles",
+                "standTex": "_stands",
+                "mirrorTex": "_mirror"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The forest and its reflection share one animated camera.",
+    "namespace": "scenery"
+}

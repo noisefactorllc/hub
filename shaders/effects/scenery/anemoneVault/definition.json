@@ -1,0 +1,349 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Anemone Vault",
+    "func": "anemoneVault",
+    "description": "Enter a living grotto where fluorescent tendrils trail from the ceiling above shallow pools.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+                "label": "veil",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider"
+            }
+        },
+        "curl": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "curl",
+            "ui": {
+                "label": "curl",
+                "control": "slider"
+            }
+        },
+        "pulse": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "pulse",
+            "ui": {
+                "label": "pulse",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet tipCurl = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet sapPulse = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nanemoneVault(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  curl: tipCurl,\n  pulse: sapPulse\n)\n  .subchain(name: \"optics\", id: \"anlt\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "veil": {
+            "slot": 1,
+            "components": "z"
+        },
+        "motes": {
+            "slot": 1,
+            "components": "w"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "x"
+        },
+        "curl": {
+            "slot": 2,
+            "components": "y"
+        },
+        "pulse": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_land": {
+            "width": 514,
+            "height": 1154,
+            "format": "rgba16f"
+        },
+        "_cavity": {
+            "width": 514,
+            "height": 1154,
+            "format": "rgba16f"
+        },
+        "_wave": {
+            "width": 386,
+            "height": 578,
+            "format": "rgba16f"
+        },
+        "_crest": {
+            "width": 386,
+            "height": 578,
+            "format": "rgba16f"
+        },
+        "_beam": {
+            "width": 124,
+            "height": 172,
+            "format": "rgba32f"
+        },
+        "_flux": {
+            "width": 146,
+            "height": 218,
+            "format": "rgba16f"
+        },
+        "_pose": {
+            "width": 65,
+            "height": 480,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 480,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_tiles": {
+            "width": 200,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_solar": {
+            "width": {
+                "scale": 0.596
+            },
+            "height": {
+                "scale": 0.48
+            },
+            "format": "rgba16f"
+        },
+        "_world": {
+            "width": {
+                "scale": 0.954
+            },
+            "height": {
+                "scale": 0.864
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "cavity": {
+            "program": "cavity",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_cavity"
+            }
+        },
+        "wave": {
+            "program": "wave",
+            "inputs": {},
+            "outputs": {
+                "color": "_wave"
+            }
+        },
+        "crest": {
+            "program": "crest",
+            "inputs": {
+                "waveTex": "_wave"
+            },
+            "outputs": {
+                "color": "_crest"
+            }
+        },
+        "beam": {
+            "program": "beam",
+            "inputs": {
+                "waveTex": "_wave"
+            },
+            "outputs": {
+                "color": "_beam"
+            }
+        },
+        "flux": {
+            "program": "flux",
+            "inputs": {
+                "beamTex": "_beam"
+            },
+            "outputs": {
+                "color": "_flux"
+            }
+        },
+        "pose": {
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+                "color": "_pose"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "tiles": {
+            "program": "tiles",
+            "inputs": {
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_tiles"
+            }
+        },
+        "solar": {
+            "program": "solar",
+            "inputs": {
+                "landTex": "_land",
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "tilesTex": "_tiles",
+                "cavityTex": "_cavity"
+            },
+            "outputs": {
+                "color": "_solar"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "landTex": "_land",
+                "waveTex": "_wave",
+                "fluxTex": "_flux",
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "tilesTex": "_tiles",
+                "solarTex": "_solar",
+                "cavityTex": "_cavity",
+                "crestTex": "_crest"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The vault and its reflection share the same perspective and waterline.",
+    "namespace": "scenery"
+}

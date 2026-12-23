@@ -86,15 +86,52 @@ vec3 shadows(vec3 p, float h) {
 }
 // The two offset circles give the intrados a pointed crown.
 // Intersect their upper halves only after crossing the facade.
-vec4 vault(vec3 eye, vec3 rd, float limit) {
-    float signX = sign(rd.x);
-    float vx = max(abs(rd.x),0.000001);
-    float t = (2.64-signX*eye.x)/vx;
-    if (t>limit) { return vec4(0.0,0.0,0.0,limit); }
-    vec3 p = eye+rd*t;
-    vec2 q = vec2(wrapMod(p.z,4.0)-2.0,p.y-2.398);
-    vec3 front = vec3(-signX,0.0,0.0);
-    if (sq(abs(q.x)+0.354)+sq(max(q.y,0.0))>=sq(1.711)) { return vec4(front,t); }
+vec2 archAt(vec3 p) { return vec2(wrapMod(p.z,4.0)-2.0,p.y-2.398); }
+bool underArch(vec2 q) { return sq(abs(q.x)+0.354)+sq(max(q.y,0.0))<sq(1.711); }
+bool indoors(vec3 p) {
+    if (p.y<=0.0 || p.y>=5.38) { return false; }
+    return abs(p.x)<2.64 || (abs(p.x)<4.32 && underArch(archAt(p)));
+}
+// A cutaway can expose the shop before the aisle. Start at the
+// outer slab, clipped to the arch peak. While inside that slab,
+// the next bay centre is always open, even at grazing incidence.
+float shopEntry(vec3 eye, vec3 rd, vec2 inv, float stopT) {
+    float crown = 2.398+sqrt(sq(1.711)-sq(0.354));
+    vec2 a = (vec2(-4.32,0.0)-eye.xy)*inv;
+    vec2 b = (vec2(4.32,crown)-eye.xy)*inv;
+    vec2 lo = min(a,b);
+    vec2 hi = max(a,b);
+    float baseT = max(0.0,max(lo.x,lo.y));
+    float ceilingT = min(stopT,min(hi.x,hi.y))-baseT;
+    if (ceilingT<=0.0) { return stopT; }
+    vec2 q = archAt(eye+rd*baseT);
+    vec2 v = rd.zy;
+    float speed2 = max(dot(v,v),0.0000000001);
+    float along = 2.0*step(0.0,v.x)-1.0;
+    float invZ = along/max(abs(v.x),0.0000001);
+    for (int bay = 0; bay<2; bay++) {
+        vec2 origin = q-vec2(4.0*along*float(bay),0.0);
+        float start = max(0.0,(-1.357*along-origin.x)*invZ);
+        float endT = min(ceilingT,(1.357*along-origin.x)*invZ);
+        if (start>=endT) { continue; }
+        // Above the spring line the opening is the intersection of two disks.
+        if (origin.y+start*v.y>0.0) {
+            for (int i = 0; i<2; i++) {
+                vec2 local = origin+vec2(0.354-0.708*float(i),0.0);
+                float mid = -dot(v,local)/speed2;
+                vec2 foot = local+v*mid;
+                float h = sq(1.711)-dot(foot,foot);
+                if (h<=0.0) { endT = -1.0; break; }
+                float reach = sqrt(h/speed2);
+                start = max(start,mid-reach);
+                endT = min(endT,mid+reach);
+            }
+        }
+        if (start<endT) { return baseT+start; }
+    }
+    return stopT;
+}
+vec4 intrados(vec2 q, vec3 rd) {
     float along = 1.0;
     if (rd.z<0.0) { along = -1.0; }
     float d = (1.357-along*q.x)/max(abs(rd.z),0.0000001);
@@ -118,8 +155,27 @@ vec4 vault(vec3 eye, vec3 rd, float limit) {
         }
         d = best;
     }
-    if (d>1.68/vx) { d = 1.68/vx; normal = front; }
-    return vec4(normal,min(d+t,limit));
+    return vec4(normal,d);
+}
+vec4 vault(vec3 eye, vec3 rd, float limit) {
+    float signX = sign(rd.x);
+    float vx = max(abs(rd.x),0.000001);
+    float t = (2.64-signX*eye.x)/vx;
+    float deep = 1.68/vx;
+    vec3 front = vec3(-signX,0.0,0.0);
+    // An eye in an alcove sees its sides, whether it looks out or in.
+    float way = (-signX*eye.x-2.64)/vx;
+    if (way>0.0) {
+        vec4 side = intrados(archAt(eye),rd);
+        if (side.w<way) { return vec4(side.xyz,min(side.w,limit)); }
+    }
+    if (t<0.0) { deep += t; t = 0.0; }
+    if (t>limit) { return vec4(0.0,0.0,0.0,limit); }
+    vec2 q = archAt(eye+rd*t);
+    if (!underArch(q)) { return vec4(front,t); }
+    vec4 hit = intrados(q,rd);
+    if (hit.w>deep) { hit = vec4(front,deep); }
+    return vec4(hit.xyz,min(hit.w+t,limit));
 }
 vec4 woodBlock(vec3 q, vec3 rd, vec3 r) {
     vec3 inv = (2.0*step(vec3(0.0),rd)-vec3(1.0))/max(abs(rd),vec3(0.000001));
@@ -237,10 +293,9 @@ vec4 lampHull(vec3 q, vec3 v, vec3 r, int kind) {
     return hit;
 }
 // Ring-moulding at the spring line and foot, with cedar rails spanning the stalls.
-vec4 trim(vec3 eye, vec3 rd, float limit) {
+vec4 trim(vec3 eye, vec3 rd, float limit, float sx) {
     vec4 hit = vec4(0.0,0.0,0.0,limit);
-    float sx = sign(rd.x);
-    float t = (2.491-sx*eye.x)/max(abs(rd.x),0.000001);
+    float t = (2.491*sx-eye.x)*sign(rd.x)/max(abs(rd.x),0.000001);
     if (t<limit) {
         vec3 p = eye+rd*t;
         float bay = 4.0*floor(p.z/4.0+0.5);
@@ -473,7 +528,7 @@ vec3 finishMetal(vec3 p, vec3 normal, vec3 ray, vec3 local, float seed, int kind
     return col;
 }
 
-vec4 market(vec3 eye, vec3 rd, float limit, bool mirror) {
+vec4 market(vec3 eye, vec3 rd, float limit, bool mirror, float anchor, float advance) {
     float depth = limit;
     int best = -1;
     vec3 normal = vec3(0.0);
@@ -483,7 +538,11 @@ vec4 market(vec3 eye, vec3 rd, float limit, bool mirror) {
     }
     vec4 wall = vault(eye,rd,depth);
     if (wall.w<depth) { normal = wall.xyz; depth = wall.w; best = -3; }
-    vec4 plinth = trim(eye,rd,depth);
+    vec4 plinth = trim(eye,rd,depth,sign(rd.x));
+    if (eye.x*sign(rd.x)<-2.496) {
+        vec4 jamb = trim(eye,rd,plinth.w,-sign(rd.x));
+        if (jamb.w<plinth.w) { plinth = jamb; }
+    }
     if (plinth.w<depth) { normal = plinth.xyz; depth = plinth.w; best = -3; }
     vec4 beam = rafters(eye,rd,depth);
     if (beam.w<depth) { normal = beam.xyz; depth = beam.w; best = -4; }
@@ -502,9 +561,9 @@ vec4 market(vec3 eye, vec3 rd, float limit, bool mirror) {
         if (on==0u) { continue; }
         float reach = 0.0;
         if (rigChanged()) { reach = 0.25; }
-        float front = 4.0*float(g/2)-wrapMod(eye.z-reach,4.0)-reach-0.43;
-        if (rd.z<0.0) { front = 4.0*float(g/2)+wrapMod(eye.z+reach,4.0)-reach-4.43; }
-        if (front>depth*axial) { break; }
+        float front = 4.0*float(g/2)-wrapMod(anchor-reach,4.0)-reach-0.43;
+        if (rd.z<0.0) { front = 4.0*float(g/2)+wrapMod(anchor+reach,4.0)-reach-4.43; }
+        if (front>(depth+advance)*axial) { break; }
         vec4 masks = texelFetch(gridTex,tile+ivec2(64*g,0),0);
         for (int c = 0; c<4; c++) {
             uint bits = uint(masks[c]);
@@ -559,7 +618,7 @@ vec4 market(vec3 eye, vec3 rd, float limit, bool mirror) {
     return vec4(col,depth);
 }
 
-vec3 zellige(vec3 eye, vec3 rd, vec3 p) {
+vec3 zellige(vec3 eye, vec3 rd, vec3 p, float anchor, float advance) {
     vec4 f = stucco(p.xz);
     vec2 xz = p.xz+vec2(0.0147*f.x,0.0123*f.y);
     vec2 q = vec2(xz.x+xz.y,xz.y-xz.x)*6.5;
@@ -583,7 +642,7 @@ vec3 zellige(vec3 eye, vec3 rd, vec3 p) {
     vec3 lowEye = vec3(eye.x,-eye.y,eye.z);
     vec2 lobe = 0.0091*(vec2(a,b)-vec2(0.5))+0.043*(f.zw-vec2(0.5));
     vec3 bounce = normalize(vec3(rd.x+lobe.x,-rd.y+lobe.y,rd.z));
-    vec4 bounceHit = market(lowEye,bounce,34.0,true);
+    vec4 bounceHit = market(lowEye,bounce,34.0,true,anchor,advance);
     float glint = 0.0;
     float dz = abs(p.z-eye.z);
     for (int k = 0; k<3; k++) {
@@ -711,8 +770,6 @@ vec4 draw(vec2 uv) {
     // Build the view and its mirror from one point in the aisle.
     if (rigChanged()) {
         eye = rigOrigin(eye,right,up,fwd,4.8);
-        eye.x = clamp(eye.x,-2.37,2.37);
-        eye.y = clamp(eye.y,0.045,4.98);
         eye.z = wrapMod(eye.z,PERIOD_Z);
     }
     vec2 plane = (uv-vec2(0.5))*resolution/min(resolution.y,resolution.x*1.24);
@@ -720,10 +777,27 @@ vec4 draw(vec2 uv) {
     if (rigChanged()) {
         rd = rigDirection(normalize(fwd*0.901+rigFov()*(right*plane.x+up*plane.y)),right,up,fwd);
     }
+    // The stock atlas projects from the camera. Move the start of
+    // each visible segment independently, keeping those projections.
+    float anchor = eye.z;
+    float advance = 0.0;
+    if (rigChanged() && !indoors(eye)) {
+        vec2 inv = (2.0*step(vec2(0.0),rd.xy)-vec2(1.0))/max(abs(rd.xy),vec2(0.0000001));
+        vec2 first = (vec2(-2.64,0.0)-eye.xy)*inv;
+        vec2 last = (vec2(2.64,5.38)-eye.xy)*inv;
+        vec2 nearT = min(first,last);
+        vec2 farT = max(first,last);
+        advance = max(0.0,max(nearT.x,nearT.y));
+        if (advance>=min(farT.x,farT.y)) { advance = 1.0e7; }
+        advance = shopEntry(eye,rd,inv,advance)+0.0002;
+        if (advance>=1.0e7 || !indoors(eye+rd*advance)) { return vec4(0.010,0.005,0.002,1.0); }
+        eye = eye+rd*advance;
+    }
     float floorT = eye.y/max(-rd.y,0.0001);
-    vec4 hit = market(eye,rd,min(floorT,42.0),false);
+    if (advance>0.0 && rd.y>=0.0) { floorT = 43.0; }
+    vec4 hit = market(eye,rd,min(floorT,42.0),false,anchor,advance);
     vec3 color = hit.rgb;
-    if (floorT<=hit.w) { color = zellige(eye,rd,eye+rd*floorT); }
+    if (floorT<=hit.w) { color = zellige(eye,rd,eye+rd*floorT,anchor,advance); }
     return vec4(motes(eye,rd,hit.w)+shafts(eye,rd,color,hit.w,hash21(ivec2(floor(uv*resolution)))),1.0);
 }
 

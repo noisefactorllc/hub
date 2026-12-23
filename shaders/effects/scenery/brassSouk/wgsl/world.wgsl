@@ -83,15 +83,52 @@ fn shadows(p: vec3f, h: f32) -> vec3f {
 }
 // The two offset circles give the intrados a pointed crown.
 // Intersect their upper halves only after crossing the facade.
-fn vault(eye: vec3f, rd: vec3f, limit: f32) -> vec4f {
-    var signX: f32 = sign(rd.x);
-    var vx: f32 = max(abs(rd.x),0.000001);
-    var t: f32 = (2.64-signX*eye.x)/vx;
-    if (t>limit) { return vec4f(0.0,0.0,0.0,limit); }
-    var p: vec3f = eye+rd*t;
-    var q: vec2f = vec2f(wrapMod(p.z,4.0)-2.0,p.y-2.398);
-    var front: vec3f = vec3f(-signX,0.0,0.0);
-    if (sq(abs(q.x)+0.354)+sq(max(q.y,0.0))>=sq(1.711)) { return vec4f(front,t); }
+fn archAt(p: vec3f) -> vec2f { return vec2f(wrapMod(p.z,4.0)-2.0,p.y-2.398); }
+fn underArch(q: vec2f) -> bool { return sq(abs(q.x)+0.354)+sq(max(q.y,0.0))<sq(1.711); }
+fn indoors(p: vec3f) -> bool {
+    if (p.y<=0.0 || p.y>=5.38) { return false; }
+    return abs(p.x)<2.64 || (abs(p.x)<4.32 && underArch(archAt(p)));
+}
+// A cutaway can expose the shop before the aisle. Start at the
+// outer slab, clipped to the arch peak. While inside that slab,
+// the next bay centre is always open, even at grazing incidence.
+fn shopEntry(eye: vec3f, rd: vec3f, inv: vec2f, stopT: f32) -> f32 {
+    var crown = 2.398+sqrt(sq(1.711)-sq(0.354));
+    var a = (vec2f(-4.32,0.0)-eye.xy)*inv;
+    var b = (vec2f(4.32,crown)-eye.xy)*inv;
+    var lo = min(a,b);
+    var hi = max(a,b);
+    var baseT = max(0.0,max(lo.x,lo.y));
+    var ceilingT = min(stopT,min(hi.x,hi.y))-baseT;
+    if (ceilingT<=0.0) { return stopT; }
+    var q = archAt(eye+rd*baseT);
+    var v = rd.zy;
+    var speed2 = max(dot(v,v),0.0000000001);
+    var along = 2.0*step(0.0,v.x)-1.0;
+    var invZ = along/max(abs(v.x),0.0000001);
+    for (var bay = 0; bay<2; bay++) {
+        var origin = q-vec2f(4.0*along*f32(bay),0.0);
+        var start = max(0.0,(-1.357*along-origin.x)*invZ);
+        var endT = min(ceilingT,(1.357*along-origin.x)*invZ);
+        if (start>=endT) { continue; }
+        // Above the spring line the opening is the intersection of two disks.
+        if (origin.y+start*v.y>0.0) {
+            for (var i = 0; i<2; i++) {
+                var local = origin+vec2f(0.354-0.708*f32(i),0.0);
+                var mid = -dot(v,local)/speed2;
+                var foot = local+v*mid;
+                var h = sq(1.711)-dot(foot,foot);
+                if (h<=0.0) { endT = -1.0; break; }
+                var reach = sqrt(h/speed2);
+                start = max(start,mid-reach);
+                endT = min(endT,mid+reach);
+            }
+        }
+        if (start<endT) { return baseT+start; }
+    }
+    return stopT;
+}
+fn intrados(q: vec2f, rd: vec3f) -> vec4f {
     var along: f32 = 1.0;
     if (rd.z<0.0) { along = -1.0; }
     var d: f32 = (1.357-along*q.x)/max(abs(rd.z),0.0000001);
@@ -115,8 +152,27 @@ fn vault(eye: vec3f, rd: vec3f, limit: f32) -> vec4f {
         }
         d = best;
     }
-    if (d>1.68/vx) { d = 1.68/vx; normal = front; }
-    return vec4f(normal,min(d+t,limit));
+    return vec4f(normal,d);
+}
+fn vault(eye: vec3f, rd: vec3f, limit: f32) -> vec4f {
+    var signX = sign(rd.x);
+    var vx = max(abs(rd.x),0.000001);
+    var t = (2.64-signX*eye.x)/vx;
+    var deep = 1.68/vx;
+    var front = vec3f(-signX,0.0,0.0);
+    // An eye in an alcove sees its sides, whether it looks out or in.
+    var way = (-signX*eye.x-2.64)/vx;
+    if (way>0.0) {
+        var side = intrados(archAt(eye),rd);
+        if (side.w<way) { return vec4f(side.xyz,min(side.w,limit)); }
+    }
+    if (t<0.0) { deep += t; t = 0.0; }
+    if (t>limit) { return vec4f(0.0,0.0,0.0,limit); }
+    var q = archAt(eye+rd*t);
+    if (!underArch(q)) { return vec4f(front,t); }
+    var hit = intrados(q,rd);
+    if (hit.w>deep) { hit = vec4f(front,deep); }
+    return vec4f(hit.xyz,min(hit.w+t,limit));
 }
 fn woodBlock(q: vec3f, rd: vec3f, r: vec3f) -> vec4f {
     var inv: vec3f = (2.0*step(vec3f(0.0),rd)-vec3f(1.0))/max(abs(rd),vec3f(0.000001));
@@ -234,10 +290,9 @@ fn lampHull(q: vec3f, v: vec3f, r: vec3f, kind: i32) -> vec4f {
     return hit;
 }
 // Ring-moulding at the spring line and foot, with cedar rails spanning the stalls.
-fn trim(eye: vec3f, rd: vec3f, limit: f32) -> vec4f {
+fn trim(eye: vec3f, rd: vec3f, limit: f32, sx: f32) -> vec4f {
     var hit: vec4f = vec4f(0.0,0.0,0.0,limit);
-    var sx: f32 = sign(rd.x);
-    var t: f32 = (2.491-sx*eye.x)/max(abs(rd.x),0.000001);
+    var t: f32 = (2.491*sx-eye.x)*sign(rd.x)/max(abs(rd.x),0.000001);
     if (t<limit) {
         var p: vec3f = eye+rd*t;
         var bay: f32 = 4.0*floor(p.z/4.0+0.5);
@@ -470,7 +525,7 @@ fn finishMetal(p: vec3f, normal: vec3f, ray: vec3f, local: vec3f, seed: f32, kin
     return col;
 }
 
-fn market(eye: vec3f, rd: vec3f, limit: f32, mirror: bool) -> vec4f {
+fn market(eye: vec3f, rd: vec3f, limit: f32, mirror: bool, anchor: f32, advance: f32) -> vec4f {
     var depth: f32 = limit;
     var best: i32 = -1;
     var normal: vec3f = vec3f(0.0);
@@ -480,7 +535,11 @@ fn market(eye: vec3f, rd: vec3f, limit: f32, mirror: bool) -> vec4f {
     }
     var wall: vec4f = vault(eye,rd,depth);
     if (wall.w<depth) { normal = wall.xyz; depth = wall.w; best = -3; }
-    var plinth: vec4f = trim(eye,rd,depth);
+    var plinth: vec4f = trim(eye,rd,depth,sign(rd.x));
+    if (eye.x*sign(rd.x)<-2.496) {
+        let jamb = trim(eye,rd,plinth.w,-sign(rd.x));
+        if (jamb.w<plinth.w) { plinth = jamb; }
+    }
     if (plinth.w<depth) { normal = plinth.xyz; depth = plinth.w; best = -3; }
     var beam: vec4f = rafters(eye,rd,depth);
     if (beam.w<depth) { normal = beam.xyz; depth = beam.w; best = -4; }
@@ -499,9 +558,9 @@ fn market(eye: vec3f, rd: vec3f, limit: f32, mirror: bool) -> vec4f {
         if (on==0u) { continue; }
         var reach: f32 = 0.0;
         if (rigChanged()) { reach = 0.25; }
-        var front: f32 = 4.0*f32(g/2)-wrapMod(eye.z-reach,4.0)-reach-0.43;
-        if (rd.z<0.0) { front = 4.0*f32(g/2)+wrapMod(eye.z+reach,4.0)-reach-4.43; }
-        if (front>depth*axial) { break; }
+        var front: f32 = 4.0*f32(g/2)-wrapMod(anchor-reach,4.0)-reach-0.43;
+        if (rd.z<0.0) { front = 4.0*f32(g/2)+wrapMod(anchor+reach,4.0)-reach-4.43; }
+        if (front>(depth+advance)*axial) { break; }
         var masks: vec4f = textureLoad(gridTex,tile+vec2i(64*g,0),0);
         for (var c: i32 = 0; c<4; c++) {
             var bits: u32 = u32(masks[c]);
@@ -556,7 +615,7 @@ fn market(eye: vec3f, rd: vec3f, limit: f32, mirror: bool) -> vec4f {
     return vec4f(col,depth);
 }
 
-fn zellige(eye: vec3f, rd: vec3f, p: vec3f) -> vec3f {
+fn zellige(eye: vec3f, rd: vec3f, p: vec3f, anchor: f32, advance: f32) -> vec3f {
     var f: vec4f = stucco(p.xz);
     var xz: vec2f = p.xz+vec2f(0.0147*f.x,0.0123*f.y);
     var q: vec2f = vec2f(xz.x+xz.y,xz.y-xz.x)*6.5;
@@ -580,7 +639,7 @@ fn zellige(eye: vec3f, rd: vec3f, p: vec3f) -> vec3f {
     var lowEye: vec3f = vec3f(eye.x,-eye.y,eye.z);
     var lobe: vec2f = 0.0091*(vec2f(a,b)-vec2f(0.5))+0.043*(f.zw-vec2f(0.5));
     var bounce: vec3f = normalize(vec3f(rd.x+lobe.x,-rd.y+lobe.y,rd.z));
-    var bounceHit: vec4f = market(lowEye,bounce,34.0,true);
+    var bounceHit: vec4f = market(lowEye,bounce,34.0,true,anchor,advance);
     var glint: f32 = 0.0;
     var dz: f32 = abs(p.z-eye.z);
     for (var k: i32 = 0; k<3; k++) {
@@ -708,8 +767,6 @@ fn draw(uv: vec2f) -> vec4f {
     // Build the view and its mirror from one point in the aisle.
     if (rigChanged()) {
         eye = rigOrigin(eye,right,up,fwd,4.8);
-        eye.x = clamp(eye.x,-2.37,2.37);
-        eye.y = clamp(eye.y,0.045,4.98);
         eye.z = wrapMod(eye.z,PERIOD_Z);
     }
     var plane: vec2f = (uv-vec2f(0.5))*uniforms.resolution/min(uniforms.resolution.y,uniforms.resolution.x*1.24);
@@ -717,10 +774,27 @@ fn draw(uv: vec2f) -> vec4f {
     if (rigChanged()) {
         rd = rigDirection(normalize(fwd*0.901+rigFov()*(right*plane.x+up*plane.y)),right,up,fwd);
     }
+    // The stock atlas projects from the camera. Move the start of
+    // each visible segment independently, keeping those projections.
+    let anchor: f32 = eye.z;
+    var advance: f32 = 0.0;
+    if (rigChanged() && !indoors(eye)) {
+        let inv: vec2f = (2.0*step(vec2f(0.0),rd.xy)-vec2f(1.0))/max(abs(rd.xy),vec2f(0.0000001));
+        let first: vec2f = (vec2f(-2.64,0.0)-eye.xy)*inv;
+        let last: vec2f = (vec2f(2.64,5.38)-eye.xy)*inv;
+        let nearT: vec2f = min(first,last);
+        let farT: vec2f = max(first,last);
+        advance = max(0.0,max(nearT.x,nearT.y));
+        if (advance>=min(farT.x,farT.y)) { advance = 1.0e7; }
+        advance = shopEntry(eye,rd,inv,advance)+0.0002;
+        if (advance>=1.0e7 || !indoors(eye+rd*advance)) { return vec4f(0.010,0.005,0.002,1.0); }
+        eye = eye+rd*advance;
+    }
     var floorT: f32 = eye.y/max(-rd.y,0.0001);
-    var hit: vec4f = market(eye,rd,min(floorT,42.0),false);
+    if (advance>0.0 && rd.y>=0.0) { floorT = 43.0; }
+    var hit: vec4f = market(eye,rd,min(floorT,42.0),false,anchor,advance);
     var color: vec3f = hit.rgb;
-    if (floorT<=hit.w) { color = zellige(eye,rd,eye+rd*floorT); }
+    if (floorT<=hit.w) { color = zellige(eye,rd,eye+rd*floorT,anchor,advance); }
     return vec4f(motes(eye,rd,hit.w)+shafts(eye,rd,color,hit.w,hash21(vec2i(floor(uv*uniforms.resolution)))),1.0);
 }
 

@@ -3,6 +3,10 @@
     "version": 2,
     "name": "Alpenglow Viaduct",
     "func": "alpenglowViaduct",
+    "includes": [
+        "shared/sceneryHash.glsl",
+        "shared/sceneryHash.wgsl"
+    ],
     "description": "High alpine glide beside a curved masonry stone railway viaduct spanning a misty spruce gorge beneath rosy alpenglow limestone peaks at dusk.",
     "tags": [
         "3d",
