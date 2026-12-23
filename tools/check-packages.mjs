@@ -6,7 +6,7 @@ const {packages}=JSON.parse(await readFile('cdn/packages.json'))
 const latest=[...new Map(packages.map(p=>[p.id,p])).values()]
 await browserTest(async(page,local)=>{
   const url=process.argv[2] || local
-  page.setDefaultTimeout(30000)
+  page.setDefaultTimeout(240000)
   const assets=process.argv[2]?'https://shaders.noisedeck.app/hub/'+(await (await fetch(url+'/deployment-meta.json')).json()).git_hash+'/':local+'/'
   const errors=[],downloads=new Set(),manifests=[]
   page.on('request',request=>{

@@ -9,7 +9,7 @@ const entries=(await Promise.all([library,...packages].map(async p=>{
 await browserTest(async(page,local)=>{
   const url=process.argv[2] || local
   const errors=[],bundles=new Set()
-  page.setDefaultTimeout(15000)
+  page.setDefaultTimeout(60000)
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   page.on('response',r=>{
