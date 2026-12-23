@@ -28754,6 +28754,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/cenoteBeam",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/chalkCliffs",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -28797,6 +28803,12 @@
     },
     {
       "effectId": "scenery/glacierCrevasse",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
+      "effectId": "scenery/glasswingPrairie",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
@@ -28857,6 +28869,12 @@
     },
     {
       "effectId": "scenery/obsidianObservatory",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
+      "effectId": "scenery/ochreMonsoon",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
@@ -295054,6 +295072,7 @@
         }
       },
       "attachments": [
+        "definition.js",
         "glsl/bank.glsl",
         "glsl/beam.glsl",
         "glsl/cave.glsl",
@@ -299427,6 +299446,7 @@
         }
       },
       "attachments": [
+        "definition.js",
         "glsl/alps.glsl",
         "glsl/bounds.glsl",
         "glsl/finish.glsl",
@@ -304980,6 +305000,7 @@
         }
       },
       "attachments": [
+        "definition.js",
         "glsl/bins.glsl",
         "glsl/bounds.glsl",
         "glsl/finish.glsl",
