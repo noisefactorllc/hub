@@ -1,24 +1,18 @@
 // Capture only from the checked package downloads, through the web client's resolver.
-import {readFile,writeFile,mkdir} from 'node:fs/promises'
+import {readFile} from 'node:fs/promises'
 import {browserTest} from './browser.mjs'
-import {sha256,json} from './release-build.mjs'
+import {captureMembers,capturePlan,previewParts} from './preview-parts.mjs'
 import assert from 'node:assert/strict'
 
-const index=JSON.parse(await readFile('cdn/packages.json'))
+const bytes=await readFile('cdn/packages.json')
+const index=JSON.parse(bytes)
 const source=index.library.source
-const selected=process.argv.slice(2)
 const releases=[...index.packages,index.library]
-for(const namespace of selected)assert(releases.some(p=>p.source===source && p.id===namespace))
-for (const release of releases) {
-  assert.equal(release.source,source)
-  if (selected.length && !selected.includes(release.id))continue
-  const folder='cdn/'+release.base+'previews/'
-  await mkdir(folder,{recursive:true})
+for(const release of releases)assert.equal(release.source,source)
+const {packages,includes}=capturePlan(releases,process.argv.slice(2))
+const parts=await previewParts(process.env.HUB_PREVIEW_PARTS,bytes)
+for (const release of packages) {
   const entries=JSON.parse(await readFile('cdn/'+release.base+'manifest.json')).members
-  const receipt='cdn/'+release.base+'previews.json'
-  const results=[]
-  let completed=[]
-  try {completed=JSON.parse(await readFile(receipt))} catch(e){if(e.code!=='ENOENT')throw e}
   await browserTest(async(page,url)=>{
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
@@ -64,23 +58,11 @@ for (const release of releases) {
         return {image,backends}
       }
     },release)
-    for(const entry of entries) {
-      const file=(release.id==='library'?entry.id.replace('/','-'):entry.id.split('/')[1])+'.webp'
-      try {
-        const last=completed.find(r=>r.file==='previews/'+file)
-        if(last?.zip===entry.sha256 && last.client===release.preview.sha256 && last.sha256===sha256(await readFile(folder+file))){
-          results.push(last);continue
-        }
-      } catch(e) {if(e.code!=='ENOENT')throw e}
+    await captureMembers({release,entries,includes,parts},async entry=>{
       const {image,backends}=await page.evaluate(entry=>window.capture(entry),entry).catch(error=>{throw Error(entry.id+' '+error.message.slice(0,600)+' '+errors.join(' ').slice(0,360))})
       assert.deepEqual(errors,[],entry.id+' '+errors.join(' '))
-      const bytes=Buffer.from(image)
-      const result={file:'previews/'+file,sha256:sha256(bytes),zip:entry.sha256,client:release.preview.sha256,backends}
-      await writeFile(folder+file,bytes)
-      results.push(result)
-      await writeFile(receipt,json(results))
-      if(results.length%25===0)console.log(release.id,results.length,new Date().toISOString())
-    }
+      return {image,backends}
+    })
     assert.deepEqual(errors,[])
   })
 }

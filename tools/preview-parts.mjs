@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict'
+import {mkdir,readFile,readdir,writeFile} from 'node:fs/promises'
+import {join} from 'node:path'
+import {json,sha256} from './release-build.mjs'
+
+// Positions are local to a package and follow the order in its manifest.
+export function capturePlan(releases,args) {
+  const selected=[...args]
+  let part=1,total=1
+  if(selected.at(-1)?.includes('/')) {
+    const fraction=selected.pop()
+    assert(selected.length===1 && /^[1-9]\d*\/[1-9]\d*$/.test(fraction),'Expected PACKAGE K/N')
+    const [k,n]=fraction.split('/').map(Number)
+    part=k
+    total=n
+    assert(Number.isSafeInteger(total) && part<=total,'Invalid preview part')
+  }
+  for(const id of selected)assert(releases.some(p=>p.id===id),'Unknown package '+id)
+  return {packages:releases.filter(p=>!selected.length||selected.includes(p.id)),
+    includes:index=>index%total===part-1}
+}
+
+// The catalog digest covers every dependency as well as the preview client.
+export async function previewParts(parts,index) {
+  if(!parts)return []
+  let folders
+  try {folders=await readdir(parts,{withFileTypes:true})}
+  catch(e) {if(e.code==='ENOENT')return [];throw e}
+  const expected=sha256(index)
+  const roots=[]
+  for(const dir of folders) {
+    if(!dir.isDirectory())continue
+    const root=join(parts,dir.name)
+    try {
+      if((await readFile(join(root,'packages.sha256'),'utf8')).trim()===expected) {
+        roots.push(root)
+        continue
+      }
+    } catch(e) {if(e.code!=='ENOENT')throw e}
+    console.log('Ignoring previews for a different or missing catalog',dir.name)
+  }
+  return roots
+}
+
+export async function captureMembers({release,entries,includes,parts=[],root='cdn'},capture) {
+  const output=join(root,release.base)
+  await mkdir(join(output,'previews'),{recursive:true})
+  const receipt=join(output,'previews.json')
+  const completed=new Map(),results=[]
+  for(const folder of [...parts,root]) {
+    const base=join(folder,release.base)
+    try {
+      const frames=JSON.parse(await readFile(join(base,'previews.json')))
+      if(Array.isArray(frames))for(const frame of frames) {
+        if(typeof frame?.file==='string')completed.set(frame.file,{frame,base})
+      }
+    } catch(e) {if(e.code!=='ENOENT' && !(e instanceof SyntaxError))throw e}
+  }
+  for(const [i,entry] of entries.entries()) {
+    if(!includes(i))continue
+    const file='previews/'+(release.id==='library'?entry.id.replace('/','-'):entry.id.split('/')[1])+'.webp'
+    const dest=join(output,file)
+    const saved=completed.get(file)
+    if(saved && saved.frame.zip===entry.sha256 && saved.frame.client===release.preview.sha256 &&
+      Array.isArray(saved.frame.backends) && saved.frame.backends.length===2 && saved.frame.backends[0]==='webgl2' && saved.frame.backends[1]==='webgpu') {
+      try {
+        const bytes=await readFile(join(saved.base,file))
+        if(saved.frame.sha256===sha256(bytes) && bytes.toString('ascii',8,12)==='WEBP'){
+          if(saved.base!==output)await writeFile(dest,bytes)
+          results.push(saved.frame)
+          continue
+        }
+      } catch(e) {if(e.code!=='ENOENT')throw e}
+    }
+    const {image,backends}=await capture(entry)
+    const bytes=Buffer.from(image)
+    await writeFile(dest,bytes)
+    results.push({file,sha256:sha256(bytes),zip:entry.sha256,client:release.preview.sha256,backends})
+    await writeFile(receipt,json(results))
+    if(results.length%25===0)console.log(release.id,results.length,new Date().toISOString())
+  }
+  // Even a complete cache can arrive in a different order from the manifest.
+  await writeFile(receipt,json(results))
+}
