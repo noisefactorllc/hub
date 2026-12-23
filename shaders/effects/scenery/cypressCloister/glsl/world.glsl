@@ -132,12 +132,21 @@ vec4 field(vec2 p) {
 }
 
 
+float ridge(float az) {
+    // Distant sunlit misty Tuscan hillside dotted with slender cypress spires
+    float hillBase = 0.135 + 0.058 * sin(az * 3.1 - 0.55) + 0.022 * cos(az * 7.2 + 0.75);
+    float azW = az + 0.022 * (fbm4(vec2(az * 9.5, 1.7)) - 0.5);
+    float spireNoise = noise2(vec2(azW * 48.0, 3.1)) * 0.65 + noise2(vec2(azW * 96.0, 7.4)) * 0.35;
+    float cypSpires = 0.044 * pow(max(0.0, spireNoise - 0.46) * 1.95, 1.7) * sat(cypress);
+    return hillBase + cypSpires;
+}
+
 vec3 evalTuscanSky(vec3 rd, vec3 sunDir) {
     float sBoost = 0.62 + 0.55 * sat(sunlight);
     float up = sat(rd.y);
     float sunDot = sat(dot(rd, sunDir));
     float az = atan(rd.x, max(rd.z, 0.001));
-    if (rigChanged()) { az = atan(rd.x,rd.z); }
+    if (rigChanged() && dot(rd.xz,rd.xz)>0.0000001) { az = atan(rd.x,rd.z); }
 
     vec3 zenCol = vec3(0.245, 0.52, 0.81);
     vec3 midCol = vec3(0.82, 0.84, 0.79);
@@ -146,14 +155,16 @@ vec3 evalTuscanSky(vec3 rd, vec3 sunDir) {
     sky = mix(sky, zenCol, smoothstep(0.071, 0.433, up));
     sky += vec3(1.12, 0.92, 0.56) * pow(max(1e-4, sunDot), 15.0) * 0.29 * sBoost;
 
-    // Distant sunlit misty Tuscan hillside dotted with slender cypress spires
-    float hillBase = 0.135 + 0.058 * sin(az * 3.1 - 0.55) + 0.022 * cos(az * 7.2 + 0.75);
-    float azW = az + 0.022 * (fbm4(vec2(az * 9.5, 1.7)) - 0.5);
-    float spireNoise = noise2(vec2(azW * 48.0, 3.1)) * 0.65 + noise2(vec2(azW * 96.0, 7.4)) * 0.35;
-    float cypSpires = 0.044 * pow(max(0.0, spireNoise - 0.46) * 1.95, 1.7) * sat(cypress);
-    float ridgeH = hillBase + cypSpires;
+    // Cross-fade two overlapping longitudes before testing the ridge silhouette.
+    float ridgeH = ridge(az);
+    float wrap = 0.0;
+    if (az< -2.57) {
+        wrap = 1.0-smoothstep(-3.14159265,-2.57,az);
+        ridgeH = mix(ridgeH,ridge(az+TAU),wrap);
+    }
     if (rd.y < ridgeH) {
         float hillTex = fbm4(vec2(az * 26.0, rd.y * 34.0));
+        if (wrap>0.0) { hillTex = mix(hillTex,fbm4(vec2((az+TAU)*26.0,rd.y*34.0)),wrap); }
         vec3 hillCol = mix(vec3(0.24, 0.30, 0.18), vec3(0.56, 0.50, 0.34), sat(hillTex * 0.62 + 0.32));
         hillCol = mix(hillCol, vec3(0.88, 0.82, 0.66) * sBoost, 0.54);
         sky = mix(sky, hillCol, 1.0 - smoothstep(ridgeH - 0.004, ridgeH, rd.y));
@@ -479,6 +490,33 @@ vec4 olive(vec3 rel, vec3 rd, float seed, vec3 sunDir, vec4 back) {
 
 // The yard up to a distance. From the walk it reaches 70. Outdoors it
 // reaches further and fades into the hills. Alpha is 0 before a building.
+// Intersect the taper at the actual ray height on each part of the rolled rim.
+float potSection(vec3 o, vec3 d, float origin, float bottom, float top, float lo, float hi) {
+    float rise = (hi-lo)/(top-bottom);
+    float r = 0.359+0.117*o.y+lo+(o.y-bottom)*rise;
+    float slope = d.y*(0.117+rise);
+    float a = dot(d.xz,d.xz)-slope*slope;
+    float b = dot(o.xz,d.xz)-r*slope;
+    float c = dot(o.xz,o.xz)-r*r;
+    float delta = b*b-a*c;
+    if (delta<=0.0) { return 10000.0; }
+    float root = sqrt(delta);
+    float q = -b-root;
+    if (b<0.0) { q = -b+root; }
+    float best = 10000.0;
+    if (abs(a)>0.0000001) {
+        float u = q/a;
+        float y = o.y+d.y*u;
+        if (origin+u>0.001 && y>=bottom && y<=top) { best = origin+u; }
+    }
+    if (abs(q)>0.0000001) {
+        float u = c/q;
+        float y = o.y+d.y*u;
+        if (origin+u>0.001 && y>=bottom && y<=top) { best = min(best,origin+u); }
+    }
+    return best;
+}
+
 vec4 cloisterYard(vec3 eye, vec3 rd, vec3 sunDir, float zScroll, float limit, float reach) {
     vec3 sky = evalTuscanSky(rd,sunDir);
     vec4 result = vec4(sky,limit);
@@ -593,7 +631,7 @@ vec4 cloisterYard(vec3 eye, vec3 rd, vec3 sunDir, float zScroll, float limit, fl
             vec3 base = vec3(9.53+3.31*v,0.0,z-0.92*h);
             float rise = (6.8+2.52*h)*(0.65+0.48*cypress);
             vec3 diff = camera-base;
-            float axial = -dot(diff.xz,rd.xz)/dot(rd.xz,rd.xz);
+            float axial = -dot(diff.xz,rd.xz)/max(0.0000001,dot(rd.xz,rd.xz));
             vec3 aim = diff+rd*axial;
             if (dot(aim.xz,aim.xz)<1.89 && axial<result.w+2.9) {
                 float trunkT = branchT(diff,rd,vec3(0.0,-0.11,0.0),vec3(0.0,rise*0.41,0.0),0.143,0.075);
@@ -627,21 +665,46 @@ vec4 cloisterYard(vec3 eye, vec3 rd, vec3 sunDir, float zScroll, float limit, fl
         }
         vec3 rim = vec3(3.89,0.5,z+0.41);
         vec3 box = camera-rim;
-        float edge = -dot(box.xz,rd.xz)/dot(rd.xz,rd.xz);
-        vec3 at = box+edge*rd;
-        float r = 0.359+0.117*at.y;
-        float lip = smoothstep(0.399,0.442,at.y)*(1.0-smoothstep(0.478,0.517,at.y));
-        r += 0.036*lip;
-        float q = r*r-dot(at.xz,at.xz);
         if (id==1.0 || id==3.0 || id==4.0) {
-            if (q>0.0 && edge>0.0 && abs(at.y)<0.545) {
-                float tp = edge-sqrt(q/dot(rd.xz,rd.xz));
+            float axis = max(0.0,-dot(box,rd));
+            vec3 nearPot = box+axis*rd;
+            float weight = 0.0;
+            if (rigChanged()) {
+                float motion = length(viewMatrix[2].xyz-vec3(0.0,0.0,1.0))
+                    +0.2*length(viewMatrix[3].xyz+vec3(0.0,0.0,5.0))+abs(rigFov()-1.0);
+                weight = smoothstep(0.0,0.12,motion);
+            }
+            if (weight<1.0 || (dot(nearPot,nearPot)<0.53 && axis<result.w+0.74)) {
+                float tp = 10000.0;
+                float level = 0.0;
+                float radial = max(0.0000001,dot(rd.xz,rd.xz));
+                float edge = -dot(box.xz,rd.xz)/radial;
+                vec3 closest = box+edge*rd;
+                if (weight==0.0) {
+                    level = closest.y;
+                    float r = 0.359+0.117*level;
+                    r += 0.036*(smoothstep(0.399,0.442,level)*(1.0-smoothstep(0.478,0.517,level)));
+                    float q = r*r-dot(closest.xz,closest.xz);
+                    if (q>0.0 && edge>0.0 && abs(level)<0.545) { tp = edge-sqrt(q/radial); }
+                } else {
+                    // Shift the sampled height continuously from the shot's
+                    // closest approach to the true intersection in a free view.
+                    vec3 start = vec3(nearPot.x,mix(closest.y,nearPot.y,weight),nearPot.z);
+                    vec3 slope = vec3(rd.x,rd.y*weight,rd.z);
+                    tp = potSection(start,slope,axis,-0.545,0.399,0.0,0.0);
+                    tp = min(tp,potSection(start,slope,axis,0.399,0.442,0.0,0.036));
+                    tp = min(tp,potSection(start,slope,axis,0.442,0.478,0.036,0.036));
+                    tp = min(tp,potSection(start,slope,axis,0.478,0.517,0.036,0.0));
+                    tp = min(tp,potSection(start,slope,axis,0.517,0.545,0.0,0.0));
+                    level = mix(closest.y,box.y+rd.y*tp,weight);
+                }
                 if (tp<result.w) {
                     vec3 atPot = box+rd*tp;
+                    float lip = smoothstep(0.399,0.442,level)*(1.0-smoothstep(0.478,0.517,level));
                     float side = dot(atPot.xz/max(0.0001,length(atPot.xz)),sunDir.xz);
                     float facing = smoothstep(-0.97,0.1,side);
-                    float band = 1.0-smoothstep(0.008,0.018,abs(at.y-0.31));
-                    float rolled = smoothstep(0.427,0.482,at.y)*(1.0-smoothstep(0.488,0.521,at.y));
+                    float band = 1.0-smoothstep(0.008,0.018,abs(level-0.31));
+                    float rolled = smoothstep(0.427,0.482,level)*(1.0-smoothstep(0.488,0.521,level));
                     float clay = field(vec2(atPot.x+atPot.z,atPot.y*1.43)).r;
                     float weather = smoothstep(0.31,0.9,clay);
                     vec3 pot = mix(vec3(0.51,0.141,0.059),vec3(0.785,0.385,0.204),weather);
@@ -926,7 +989,7 @@ vec3 sanctuary(vec2 p) {
 
 vec3 outerFace(vec3 p, vec3 n, vec3 tone, vec3 sunDir) {
     float light = 0.34+0.92*sat(dot(n,sunDir))*(0.4+0.6*sunlight);
-    return tone*light*(0.84+0.32*field(vec2(p.z,p.x+p.y)*0.21).r);
+    return tone*light*(0.84+0.32*field(vec2(p.z*(5.0/PERIOD_Z),(p.x+p.y)*0.21)).r);
 }
 // The scene as the open air shows it. Alpha is the distance at which the
 // ray enters the walk through an arch, with the far haze in the colour, or

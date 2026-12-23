@@ -129,12 +129,21 @@ fn field(p: vec2f) -> vec4f {
 }
 
 
+fn ridge(az: f32) -> f32 {
+    // Distant sunlit misty Tuscan hillside dotted with slender cypress spires
+    var hillBase: f32 = 0.135 + 0.058 * sin(az * 3.1 - 0.55) + 0.022 * cos(az * 7.2 + 0.75);
+    var azW: f32 = az + 0.022 * (fbm4(vec2f(az * 9.5, 1.7)) - 0.5);
+    var spireNoise: f32 = noise2(vec2f(azW * 48.0, 3.1)) * 0.65 + noise2(vec2f(azW * 96.0, 7.4)) * 0.35;
+    var cypSpires: f32 = 0.044 * pow(max(0.0, spireNoise - 0.46) * 1.95, 1.7) * sat(uniforms.cypress);
+    return hillBase + cypSpires;
+}
+
 fn evalTuscanSky(rd: vec3f, sunDir: vec3f) -> vec3f {
     var sBoost: f32 = 0.62 + 0.55 * sat(uniforms.sunlight);
     var up: f32 = sat(rd.y);
     var sunDot: f32 = sat(dot(rd, sunDir));
     var az: f32 = atan2(rd.x, max(rd.z, 0.001));
-    if (rigChanged()) { az = atan2(rd.x,rd.z); }
+    if (rigChanged() && dot(rd.xz,rd.xz)>0.0000001) { az = atan2(rd.x,rd.z); }
 
     var zenCol: vec3f = vec3f(0.245, 0.52, 0.81);
     var midCol: vec3f = vec3f(0.82, 0.84, 0.79);
@@ -143,14 +152,16 @@ fn evalTuscanSky(rd: vec3f, sunDir: vec3f) -> vec3f {
     sky = mix(sky, zenCol, smoothstep(0.071, 0.433, up));
     sky += vec3f(1.12, 0.92, 0.56) * pow(max(1e-4, sunDot), 15.0) * 0.29 * sBoost;
 
-    // Distant sunlit misty Tuscan hillside dotted with slender cypress spires
-    var hillBase: f32 = 0.135 + 0.058 * sin(az * 3.1 - 0.55) + 0.022 * cos(az * 7.2 + 0.75);
-    var azW: f32 = az + 0.022 * (fbm4(vec2f(az * 9.5, 1.7)) - 0.5);
-    var spireNoise: f32 = noise2(vec2f(azW * 48.0, 3.1)) * 0.65 + noise2(vec2f(azW * 96.0, 7.4)) * 0.35;
-    var cypSpires: f32 = 0.044 * pow(max(0.0, spireNoise - 0.46) * 1.95, 1.7) * sat(uniforms.cypress);
-    var ridgeH: f32 = hillBase + cypSpires;
+    // Cross-fade two overlapping longitudes before testing the ridge silhouette.
+    var ridgeH: f32 = ridge(az);
+    var wrap: f32 = 0.0;
+    if (az< -2.57) {
+        wrap = 1.0-smoothstep(-3.14159265,-2.57,az);
+        ridgeH = mix(ridgeH,ridge(az+TAU),wrap);
+    }
     if (rd.y < ridgeH) {
         var hillTex: f32 = fbm4(vec2f(az * 26.0, rd.y * 34.0));
+        if (wrap>0.0) { hillTex = mix(hillTex,fbm4(vec2f((az+TAU)*26.0,rd.y*34.0)),wrap); }
         var hillCol: vec3f = mix(vec3f(0.24, 0.30, 0.18), vec3f(0.56, 0.50, 0.34), sat(hillTex * 0.62 + 0.32));
         hillCol = mix(hillCol, vec3f(0.88, 0.82, 0.66) * sBoost, 0.54);
         sky = mix(sky, hillCol, 1.0 - smoothstep(ridgeH - 0.004, ridgeH, rd.y));
@@ -476,6 +487,33 @@ fn olive(rel: vec3f, rd: vec3f, seed: f32, sunDir: vec3f, back: vec4f) -> vec4f 
 
 // The yard up to a distance. From the walk it reaches 70. Outdoors it
 // reaches further and fades into the hills. Alpha is 0 before a building.
+// Intersect the taper at the actual ray height on each part of the rolled rim.
+fn potSection(o: vec3f, d: vec3f, origin: f32, bottom: f32, top: f32, lo: f32, hi: f32) -> f32 {
+    var rise: f32 = (hi-lo)/(top-bottom);
+    var r: f32 = 0.359+0.117*o.y+lo+(o.y-bottom)*rise;
+    var slope: f32 = d.y*(0.117+rise);
+    var a: f32 = dot(d.xz,d.xz)-slope*slope;
+    var b: f32 = dot(o.xz,d.xz)-r*slope;
+    var c: f32 = dot(o.xz,o.xz)-r*r;
+    var delta: f32 = b*b-a*c;
+    if (delta<=0.0) { return 10000.0; }
+    var root: f32 = sqrt(delta);
+    var q: f32 = -b-root;
+    if (b<0.0) { q = -b+root; }
+    var best: f32 = 10000.0;
+    if (abs(a)>0.0000001) {
+        var u: f32 = q/a;
+        var y: f32 = o.y+d.y*u;
+        if (origin+u>0.001 && y>=bottom && y<=top) { best = origin+u; }
+    }
+    if (abs(q)>0.0000001) {
+        var u: f32 = c/q;
+        var y: f32 = o.y+d.y*u;
+        if (origin+u>0.001 && y>=bottom && y<=top) { best = min(best,origin+u); }
+    }
+    return best;
+}
+
 fn cloisterYard(eye: vec3f, rd: vec3f, sunDir: vec3f, zScroll: f32, limit: f32, reach: f32) -> vec4f {
     var sky: vec3f = evalTuscanSky(rd,sunDir);
     var result: vec4f = vec4f(sky,limit);
@@ -590,7 +628,7 @@ fn cloisterYard(eye: vec3f, rd: vec3f, sunDir: vec3f, zScroll: f32, limit: f32, 
             var base: vec3f = vec3f(9.53+3.31*v,0.0,z-0.92*h);
             var rise: f32 = (6.8+2.52*h)*(0.65+0.48*uniforms.cypress);
             var diff: vec3f = camera-base;
-            var axial: f32 = -dot(diff.xz,rd.xz)/dot(rd.xz,rd.xz);
+            var axial: f32 = -dot(diff.xz,rd.xz)/max(0.0000001,dot(rd.xz,rd.xz));
             var aim: vec3f = diff+rd*axial;
             if (dot(aim.xz,aim.xz)<1.89 && axial<result.w+2.9) {
                 var trunkT: f32 = branchT(diff,rd,vec3f(0.0,-0.11,0.0),vec3f(0.0,rise*0.41,0.0),0.143,0.075);
@@ -624,21 +662,46 @@ fn cloisterYard(eye: vec3f, rd: vec3f, sunDir: vec3f, zScroll: f32, limit: f32, 
         }
         var rim: vec3f = vec3f(3.89,0.5,z+0.41);
         var box: vec3f = camera-rim;
-        var edge: f32 = -dot(box.xz,rd.xz)/dot(rd.xz,rd.xz);
-        var at: vec3f = box+edge*rd;
-        var r: f32 = 0.359+0.117*at.y;
-        var lip: f32 = smoothstep(0.399,0.442,at.y)*(1.0-smoothstep(0.478,0.517,at.y));
-        r += 0.036*lip;
-        var q: f32 = r*r-dot(at.xz,at.xz);
         if (id==1.0 || id==3.0 || id==4.0) {
-            if (q>0.0 && edge>0.0 && abs(at.y)<0.545) {
-                var tp: f32 = edge-sqrt(q/dot(rd.xz,rd.xz));
+            var axis: f32 = max(0.0,-dot(box,rd));
+            var nearPot: vec3f = box+axis*rd;
+            var weight: f32 = 0.0;
+            if (rigChanged()) {
+                var motion: f32 = length(viewMatrix[2].xyz-vec3f(0.0,0.0,1.0))
+                    +0.2*length(viewMatrix[3].xyz+vec3f(0.0,0.0,5.0))+abs(rigFov()-1.0);
+                weight = smoothstep(0.0,0.12,motion);
+            }
+            if (weight<1.0 || (dot(nearPot,nearPot)<0.53 && axis<result.w+0.74)) {
+                var tp: f32 = 10000.0;
+                var level: f32 = 0.0;
+                var radial: f32 = max(0.0000001,dot(rd.xz,rd.xz));
+                var edge: f32 = -dot(box.xz,rd.xz)/radial;
+                var closest: vec3f = box+edge*rd;
+                if (weight==0.0) {
+                    level = closest.y;
+                    var r: f32 = 0.359+0.117*level;
+                    r += 0.036*(smoothstep(0.399,0.442,level)*(1.0-smoothstep(0.478,0.517,level)));
+                    var q: f32 = r*r-dot(closest.xz,closest.xz);
+                    if (q>0.0 && edge>0.0 && abs(level)<0.545) { tp = edge-sqrt(q/radial); }
+                } else {
+                    // Shift the sampled height continuously from the shot's
+                    // closest approach to the true intersection in a free view.
+                    var start: vec3f = vec3f(nearPot.x,mix(closest.y,nearPot.y,weight),nearPot.z);
+                    var slope: vec3f = vec3f(rd.x,rd.y*weight,rd.z);
+                    tp = potSection(start,slope,axis,-0.545,0.399,0.0,0.0);
+                    tp = min(tp,potSection(start,slope,axis,0.399,0.442,0.0,0.036));
+                    tp = min(tp,potSection(start,slope,axis,0.442,0.478,0.036,0.036));
+                    tp = min(tp,potSection(start,slope,axis,0.478,0.517,0.036,0.0));
+                    tp = min(tp,potSection(start,slope,axis,0.517,0.545,0.0,0.0));
+                    level = mix(closest.y,box.y+rd.y*tp,weight);
+                }
                 if (tp<result.w) {
                     var atPot: vec3f = box+rd*tp;
+                    var lip: f32 = smoothstep(0.399,0.442,level)*(1.0-smoothstep(0.478,0.517,level));
                     var side: f32 = dot(atPot.xz/max(0.0001,length(atPot.xz)),sunDir.xz);
                     var facing: f32 = smoothstep(-0.97,0.1,side);
-                    var band: f32 = 1.0-smoothstep(0.008,0.018,abs(at.y-0.31));
-                    var rolled: f32 = smoothstep(0.427,0.482,at.y)*(1.0-smoothstep(0.488,0.521,at.y));
+                    var band: f32 = 1.0-smoothstep(0.008,0.018,abs(level-0.31));
+                    var rolled: f32 = smoothstep(0.427,0.482,level)*(1.0-smoothstep(0.488,0.521,level));
                     var clay: f32 = field(vec2f(atPot.x+atPot.z,atPot.y*1.43)).r;
                     var weather: f32 = smoothstep(0.31,0.9,clay);
                     var pot: vec3f = mix(vec3f(0.51,0.141,0.059),vec3f(0.785,0.385,0.204),weather);
@@ -923,7 +986,7 @@ fn sanctuary(p: vec2f) -> vec3f {
 
 fn outerFace(p: vec3f, n: vec3f, tone: vec3f, sunDir: vec3f) -> vec3f {
     var light = 0.34+0.92*sat(dot(n,sunDir))*(0.4+0.6*uniforms.sunlight);
-    return tone*light*(0.84+0.32*field(vec2f(p.z,p.x+p.y)*0.21).r);
+    return tone*light*(0.84+0.32*field(vec2f(p.z*(5.0/PERIOD_Z),(p.x+p.y)*0.21)).r);
 }
 // The scene as the open air shows it. Alpha is the distance at which the
 // ray enters the walk through an arch, with the far haze in the colour, or

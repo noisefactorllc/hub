@@ -20,13 +20,13 @@ void main() {
     vec2 px = 1.0 / max(resolution, vec2(1.0));
     vec3 acc = vec3(0.0);
     acc += softKey(texture(worldTex, v_texCoord).rgb) * 0.24;
-    acc += softKey(texture(worldTex, v_texCoord + vec2(px.x * 2.5, 0.0)).rgb) * 0.13;
-    acc += softKey(texture(worldTex, v_texCoord - vec2(px.x * 2.5, 0.0)).rgb) * 0.13;
-    acc += softKey(texture(worldTex, v_texCoord + vec2(0.0, px.y * 2.5)).rgb) * 0.13;
-    acc += softKey(texture(worldTex, v_texCoord - vec2(0.0, px.y * 2.5)).rgb) * 0.13;
-    acc += softKey(texture(worldTex, v_texCoord + vec2(px.x * 4.5, px.y * 4.5)).rgb) * 0.06;
-    acc += softKey(texture(worldTex, v_texCoord + vec2(-px.x * 4.5, px.y * 4.5)).rgb) * 0.06;
-    acc += softKey(texture(worldTex, v_texCoord + vec2(px.x * 4.5, -px.y * 4.5)).rgb) * 0.06;
-    acc += softKey(texture(worldTex, v_texCoord + vec2(-px.x * 4.5, -px.y * 4.5)).rgb) * 0.06;
+    acc += softKey(texture(worldTex, clamp(v_texCoord + vec2(px.x * 2.5, 0.0), vec2(0.001), vec2(0.999))).rgb) * 0.13;
+    acc += softKey(texture(worldTex, clamp(v_texCoord - vec2(px.x * 2.5, 0.0), vec2(0.001), vec2(0.999))).rgb) * 0.13;
+    acc += softKey(texture(worldTex, clamp(v_texCoord + vec2(0.0, px.y * 2.5), vec2(0.001), vec2(0.999))).rgb) * 0.13;
+    acc += softKey(texture(worldTex, clamp(v_texCoord - vec2(0.0, px.y * 2.5), vec2(0.001), vec2(0.999))).rgb) * 0.13;
+    acc += softKey(texture(worldTex, clamp(v_texCoord + vec2(px.x * 4.5, px.y * 4.5), vec2(0.001), vec2(0.999))).rgb) * 0.06;
+    acc += softKey(texture(worldTex, clamp(v_texCoord + vec2(-px.x * 4.5, px.y * 4.5), vec2(0.001), vec2(0.999))).rgb) * 0.06;
+    acc += softKey(texture(worldTex, clamp(v_texCoord + vec2(px.x * 4.5, -px.y * 4.5), vec2(0.001), vec2(0.999))).rgb) * 0.06;
+    acc += softKey(texture(worldTex, clamp(v_texCoord + vec2(-px.x * 4.5, -px.y * 4.5), vec2(0.001), vec2(0.999))).rgb) * 0.06;
     fragColor = vec4(acc, 1.0);
 }
