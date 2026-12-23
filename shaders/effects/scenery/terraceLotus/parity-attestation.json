@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/terraceLotus",
+  "sourceHash": "bdd667b57b15c6ac3583ef7e28c765a6cd4cb1dba1e3622f02b73d509aab5f23",
+  "caseHash": "27ff216bdaa6270b92da08d343f74182f0c12f7c55b4823e0ca7154d9054a417",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3492
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3492
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 11,
+    "webgpuTargetPasses": 11
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 1,
+    "meanDiff": 0.00042724609375,
+    "mismatchCount": 7,
+    "mismatchPercent": 0.042724609375
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "dbbb2ce6566cc43b0091900b5a2c1d84bce5601ce1bc88cb6bfa59f757bca83b",
+    "differences": [
+      {
+        "x": 16,
+        "y": 17,
+        "channel": 0,
+        "webgl2": 180,
+        "webgpu": 179,
+        "difference": 1
+      },
+      {
+        "x": 6,
+        "y": 19,
+        "channel": 1,
+        "webgl2": 96,
+        "webgpu": 95,
+        "difference": 1
+      },
+      {
+        "x": 22,
+        "y": 19,
+        "channel": 0,
+        "webgl2": 136,
+        "webgpu": 135,
+        "difference": 1
+      },
+      {
+        "x": 23,
+        "y": 21,
+        "channel": 1,
+        "webgl2": 95,
+        "webgpu": 94,
+        "difference": 1
+      },
+      {
+        "x": 15,
+        "y": 29,
+        "channel": 1,
+        "webgl2": 69,
+        "webgpu": 68,
+        "difference": 1
+      },
+      {
+        "x": 15,
+        "y": 33,
+        "channel": 0,
+        "webgl2": 101,
+        "webgpu": 102,
+        "difference": 1
+      },
+      {
+        "x": 9,
+        "y": 36,
+        "channel": 0,
+        "webgl2": 66,
+        "webgpu": 67,
+        "difference": 1
+      }
+    ]
+  }
+}

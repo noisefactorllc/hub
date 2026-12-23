@@ -1,0 +1,367 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Monolith Steppe",
+    "func": "monolithSteppe",
+    "description": "Sweep low across wind-rippled golden feather grass toward lichen-crusted granite monoliths and megalithic archways beneath storm clouds and a low amber sun.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sunlight": {
+            "type": "float",
+            "default": 0.78,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+                "label": "sunlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "clouds": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "clouds",
+            "ui": {
+                "label": "clouds",
+                "control": "slider"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "lichen": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lichen",
+            "ui": {
+                "label": "lichen",
+                "control": "slider"
+            }
+        },
+        "haze": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "haze",
+            "ui": {
+                "label": "haze",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet steppeGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet ridgeWeave = osc(type: oscKind.sine, min: 0.30, max: 0.70, speed: 1, offset: 0.0)\nlet grassHover = osc(type: oscKind.sine, min: 0.42, max: 0.62, speed: 2, offset: 0.25)\nlet amberBreak = osc(type: oscKind.sine, min: 0.68, max: 0.88, speed: 1, offset: 0.14)\nlet stormRoll = osc(type: oscKind.sine, min: 0.64, max: 0.84, speed: 1, offset: 0.36)\nlet steppeGust = osc(type: oscKind.sine, min: 0.50, max: 0.80, speed: 2, offset: 0.18)\n\nmonolithSteppe(\n  travel: steppeGlide,\n  drift: ridgeWeave,\n  altitude: grassHover,\n  sunlight: amberBreak,\n  clouds: stormRoll,\n  wind: steppeGust,\n  lichen: 0.66,\n  haze: 0.48\n)\n  .subchain(name: \"optics\", id: \"mnst\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 18, intensity: 0.20, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "sunlight": {
+            "slot": 1,
+            "components": "z"
+        },
+        "clouds": {
+            "slot": 1,
+            "components": "w"
+        },
+        "wind": {
+            "slot": 2,
+            "components": "x"
+        },
+        "lichen": {
+            "slot": 2,
+            "components": "y"
+        },
+        "haze": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        },
+        "_weather": {
+            "width": 896,
+            "height": 288,
+            "format": "rgba16f"
+        },
+        "_land": {
+            "width": 768,
+            "height": 576,
+            "format": "rgba16f"
+        },
+        "_pose": {
+            "width": 42,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_roots": {
+            "width": 64,
+            "height": 120,
+            "format": "rgba32f"
+        },
+        "_tops": {
+            "width": 64,
+            "height": 120,
+            "format": "rgba32f"
+        },
+        "_row": {
+            "width": 138,
+            "height": 1,
+            "format": "rgba32f"
+        },
+        "_bins": {
+            "width": 144,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_stone": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba32f"
+        },
+        "_grass": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "weather": {
+            "program": "weather",
+            "inputs": {
+                "vaporTex": "_vapor"
+            },
+            "outputs": {
+                "color": "_weather"
+            }
+        },
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "pose": {
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+                "color": "_pose"
+            }
+        },
+        "roots": {
+            "program": "roots",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_roots"
+            }
+        },
+        "tops": {
+            "program": "tops",
+            "inputs": {
+                "rootsTex": "_roots"
+            },
+            "outputs": {
+                "color": "_tops"
+            }
+        },
+        "row": {
+            "program": "row",
+            "inputs": {},
+            "outputs": {
+                "color": "_row"
+            }
+        },
+        "bins": {
+            "program": "bins",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_bins"
+            }
+        },
+        "stone": {
+            "program": "stone",
+            "inputs": {
+                "poseTex": "_pose",
+                "binsTex": "_bins"
+            },
+            "outputs": {
+                "color": "_stone"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "stoneTex": "_stone",
+                "poseTex": "_pose",
+                "weatherTex": "_weather",
+                "landTex": "_land",
+                "vaporTex": "_vapor"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "grass": {
+            "program": "grass",
+            "inputs": {
+                "worldTex": "_world",
+                "rowTex": "_row",
+                "topsTex": "_tops",
+                "rootsTex": "_roots"
+            },
+            "outputs": {
+                "color": "_grass"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "grassTex": "_grass"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "grassTex": "_grass",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The standing stones, distant horizon and sun are projected from a single viewpoint.",
+    "namespace": "scenery"
+}

@@ -897,18 +897,22 @@
     "scenery/lakeOfBells",
     "scenery/lavenderHills",
     "scenery/lichenTundra",
+    "scenery/monolithSteppe",
     "scenery/neonNarrows",
     "scenery/obsidianCove",
     "scenery/paperLanternCanal",
     "scenery/periapsis",
     "scenery/redLibrary",
     "scenery/romanCistern",
+    "scenery/saguaroElectric",
     "scenery/saltCathedral",
     "scenery/seaStackSquall",
     "scenery/shinyBlackForest",
+    "scenery/singingLoess",
     "scenery/siroccoSteps",
     "scenery/starlightDunes",
     "scenery/sunkenAqueduct",
+    "scenery/terraceLotus",
     "scenery/tidalTorii",
     "synth/bitwise",
     "synth/cell",
@@ -28815,6 +28819,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/monolithSteppe",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/neonNarrows",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -28851,6 +28861,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/saguaroElectric",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/saltCathedral",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -28869,6 +28885,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/singingLoess",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/siroccoSteps",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -28882,6 +28904,12 @@
     },
     {
       "effectId": "scenery/sunkenAqueduct",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
+      "effectId": "scenery/terraceLotus",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
@@ -32463,6 +32491,10 @@
       "instance"
     ],
     [
+      "scenery/monolithSteppe",
+      "instance"
+    ],
+    [
       "scenery/neonNarrows",
       "instance"
     ],
@@ -32487,6 +32519,10 @@
       "instance"
     ],
     [
+      "scenery/saguaroElectric",
+      "instance"
+    ],
+    [
       "scenery/saltCathedral",
       "instance"
     ],
@@ -32499,6 +32535,10 @@
       "instance"
     ],
     [
+      "scenery/singingLoess",
+      "instance"
+    ],
+    [
       "scenery/siroccoSteps",
       "instance"
     ],
@@ -32508,6 +32548,10 @@
     ],
     [
       "scenery/sunkenAqueduct",
+      "instance"
+    ],
+    [
+      "scenery/terraceLotus",
       "instance"
     ],
     [
@@ -300499,6 +300543,550 @@
         "namespace": "scenery"
       }
     },
+    "scenery/monolithSteppe": {
+      "id": "scenery/monolithSteppe",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "monolithSteppe",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "vapor",
+          "vapor",
+          null
+        ],
+        [
+          "weather",
+          "weather",
+          null
+        ],
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "roots",
+          "roots",
+          null
+        ],
+        [
+          "tops",
+          "tops",
+          null
+        ],
+        [
+          "row",
+          "row",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "stone",
+          "stone",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "grass",
+          "grass",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Sweep low across wind-rippled golden feather grass toward lichen-crusted granite monoliths and megalithic archways beneath storm clouds and a low amber sun.",
+        "glsl": {
+          "bins": "combined",
+          "finish": "combined",
+          "glow": "combined",
+          "grass": "combined",
+          "land": "combined",
+          "pose": "combined",
+          "roots": "combined",
+          "row": "combined",
+          "stone": "combined",
+          "tops": "combined",
+          "vapor": "combined",
+          "weather": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bins": 1,
+          "finish": 1,
+          "glow": 1,
+          "grass": 1,
+          "land": 1,
+          "pose": 1,
+          "roots": 1,
+          "row": 1,
+          "stone": 1,
+          "tops": 1,
+          "vapor": 1,
+          "weather": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bins.glsl",
+        "glsl/finish.glsl",
+        "glsl/glow.glsl",
+        "glsl/grass.glsl",
+        "glsl/land.glsl",
+        "glsl/pose.glsl",
+        "glsl/roots.glsl",
+        "glsl/row.glsl",
+        "glsl/stone.glsl",
+        "glsl/tops.glsl",
+        "glsl/vapor.glsl",
+        "glsl/weather.glsl",
+        "glsl/world.glsl",
+        "wgsl/bins.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/grass.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/roots.wgsl",
+        "wgsl/row.wgsl",
+        "wgsl/stone.wgsl",
+        "wgsl/tops.wgsl",
+        "wgsl/vapor.wgsl",
+        "wgsl/weather.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Monolith Steppe",
+        "func": "monolithSteppe",
+        "description": "Sweep low across wind-rippled golden feather grass toward lichen-crusted granite monoliths and megalithic archways beneath storm clouds and a low amber sun.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "sunlight": {
+            "type": "float",
+            "default": 0.78,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+              "label": "sunlight",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "clouds": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "clouds",
+            "ui": {
+              "label": "clouds",
+              "control": "slider"
+            }
+          },
+          "wind": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+              "label": "wind",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "lichen": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lichen",
+            "ui": {
+              "label": "lichen",
+              "control": "slider"
+            }
+          },
+          "haze": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "haze",
+            "ui": {
+              "label": "haze",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet steppeGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet ridgeWeave = osc(type: oscKind.sine, min: 0.30, max: 0.70, speed: 1, offset: 0.0)\nlet grassHover = osc(type: oscKind.sine, min: 0.42, max: 0.62, speed: 2, offset: 0.25)\nlet amberBreak = osc(type: oscKind.sine, min: 0.68, max: 0.88, speed: 1, offset: 0.14)\nlet stormRoll = osc(type: oscKind.sine, min: 0.64, max: 0.84, speed: 1, offset: 0.36)\nlet steppeGust = osc(type: oscKind.sine, min: 0.50, max: 0.80, speed: 2, offset: 0.18)\n\nmonolithSteppe(\n  travel: steppeGlide,\n  drift: ridgeWeave,\n  altitude: grassHover,\n  sunlight: amberBreak,\n  clouds: stormRoll,\n  wind: steppeGust,\n  lichen: 0.66,\n  haze: 0.48\n)\n  .subchain(name: \"optics\", id: \"mnst\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 18, intensity: 0.20, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "drift": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "sunlight": {
+            "slot": 1,
+            "components": "z"
+          },
+          "clouds": {
+            "slot": 1,
+            "components": "w"
+          },
+          "wind": {
+            "slot": 2,
+            "components": "x"
+          },
+          "lichen": {
+            "slot": 2,
+            "components": "y"
+          },
+          "haze": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.5
+            },
+            "height": {
+              "scale": 0.5
+            },
+            "format": "rgba16f"
+          },
+          "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+          },
+          "_weather": {
+            "width": 896,
+            "height": 288,
+            "format": "rgba16f"
+          },
+          "_land": {
+            "width": 768,
+            "height": 576,
+            "format": "rgba16f"
+          },
+          "_pose": {
+            "width": 42,
+            "height": 2,
+            "format": "rgba32f"
+          },
+          "_roots": {
+            "width": 64,
+            "height": 120,
+            "format": "rgba32f"
+          },
+          "_tops": {
+            "width": 64,
+            "height": 120,
+            "format": "rgba32f"
+          },
+          "_row": {
+            "width": 138,
+            "height": 1,
+            "format": "rgba32f"
+          },
+          "_bins": {
+            "width": 144,
+            "height": 96,
+            "format": "rgba32f"
+          },
+          "_stone": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          },
+          "_grass": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "vapor",
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+              "color": "_vapor"
+            }
+          },
+          {
+            "name": "weather",
+            "program": "weather",
+            "inputs": {
+              "vaporTex": "_vapor"
+            },
+            "outputs": {
+              "color": "_weather"
+            }
+          },
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "roots",
+            "program": "roots",
+            "inputs": {
+              "landTex": "_land"
+            },
+            "outputs": {
+              "color": "_roots"
+            }
+          },
+          {
+            "name": "tops",
+            "program": "tops",
+            "inputs": {
+              "rootsTex": "_roots"
+            },
+            "outputs": {
+              "color": "_tops"
+            }
+          },
+          {
+            "name": "row",
+            "program": "row",
+            "inputs": {},
+            "outputs": {
+              "color": "_row"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "stone",
+            "program": "stone",
+            "inputs": {
+              "poseTex": "_pose",
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "_stone"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "stoneTex": "_stone",
+              "poseTex": "_pose",
+              "weatherTex": "_weather",
+              "landTex": "_land",
+              "vaporTex": "_vapor"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "grass",
+            "program": "grass",
+            "inputs": {
+              "worldTex": "_world",
+              "rowTex": "_row",
+              "topsTex": "_tops",
+              "rootsTex": "_roots"
+            },
+            "outputs": {
+              "color": "_grass"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "grassTex": "_grass"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "grassTex": "_grass",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The standing stones, distant horizon and sun are projected from a single viewpoint.",
+        "namespace": "scenery"
+      }
+    },
     "scenery/neonNarrows": {
       "id": "scenery/neonNarrows",
       "namespace": {
@@ -303211,6 +303799,601 @@
         "namespace": "scenery"
       }
     },
+    "scenery/saguaroElectric": {
+      "id": "scenery/saguaroElectric",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "saguaroElectric",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "forks",
+          "forks",
+          null
+        ],
+        [
+          "bed",
+          "bed",
+          null
+        ],
+        [
+          "ribs",
+          "ribs",
+          null
+        ],
+        [
+          "buds",
+          "buds",
+          null
+        ],
+        [
+          "tiles",
+          "tiles",
+          null
+        ],
+        [
+          "density",
+          "density",
+          null
+        ],
+        [
+          "vapor",
+          "vapor",
+          null
+        ],
+        [
+          "squall",
+          "squall",
+          null
+        ],
+        [
+          "ledge",
+          "ledge",
+          null
+        ],
+        [
+          "peak",
+          "peak",
+          null
+        ],
+        [
+          "basin",
+          "basin",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Rise through gold poppies and violet lupines as a Sonoran thunderhead breaks over a valley of giant saguaros.",
+        "glsl": {
+          "basin": "combined",
+          "bed": "combined",
+          "buds": "combined",
+          "density": "combined",
+          "finish": "combined",
+          "forks": "combined",
+          "ledge": "combined",
+          "peak": "combined",
+          "ribs": "combined",
+          "squall": "combined",
+          "tiles": "combined",
+          "vapor": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "basin": 1,
+          "bed": 1,
+          "buds": 1,
+          "density": 1,
+          "finish": 1,
+          "forks": 1,
+          "ledge": 1,
+          "peak": 1,
+          "ribs": 1,
+          "squall": 1,
+          "tiles": 1,
+          "vapor": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/basin.glsl",
+        "glsl/bed.glsl",
+        "glsl/buds.glsl",
+        "glsl/density.glsl",
+        "glsl/finish.glsl",
+        "glsl/forks.glsl",
+        "glsl/ledge.glsl",
+        "glsl/peak.glsl",
+        "glsl/ribs.glsl",
+        "glsl/squall.glsl",
+        "glsl/tiles.glsl",
+        "glsl/vapor.glsl",
+        "glsl/world.glsl",
+        "wgsl/basin.wgsl",
+        "wgsl/bed.wgsl",
+        "wgsl/buds.wgsl",
+        "wgsl/density.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/forks.wgsl",
+        "wgsl/ledge.wgsl",
+        "wgsl/peak.wgsl",
+        "wgsl/ribs.wgsl",
+        "wgsl/squall.wgsl",
+        "wgsl/tiles.wgsl",
+        "wgsl/vapor.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Saguaro Electric",
+        "func": "saguaroElectric",
+        "description": "Rise through gold poppies and violet lupines as a Sonoran thunderhead breaks over a valley of giant saguaros.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "sunset": {
+            "type": "float",
+            "default": 0.516,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunset",
+            "ui": {
+              "label": "sunset",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "lightning": {
+            "type": "float",
+            "default": 0.732,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lightning",
+            "ui": {
+              "label": "lightning",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "rain": {
+            "type": "float",
+            "default": 0.832,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "rain",
+            "ui": {
+              "label": "rain",
+              "control": "slider"
+            }
+          },
+          "spines": {
+            "type": "float",
+            "default": 0.762,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "spines",
+            "ui": {
+              "label": "spines",
+              "control": "slider"
+            }
+          },
+          "wind": {
+            "type": "float",
+            "default": 0.653,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+              "label": "wind",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "blossoms": {
+            "type": "float",
+            "default": 0.776,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "blossoms",
+            "ui": {
+              "label": "blossoms",
+              "control": "slider"
+            }
+          },
+          "petals": {
+            "type": "float",
+            "default": 0.595,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "petals",
+            "ui": {
+              "label": "petals",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.448,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet ridgeSweep = osc(type: oscKind.sine, min: 0.154, max: 0.846, speed: 1, offset: 0.25)\nlet pullback = osc(type: oscKind.sine, min: 0.06, max: 0.69, speed: 1, offset: 0.25)\nlet stemRise = osc(type: oscKind.sine, min: 0.03, max: 0.92, speed: 1, offset: 0.027)\nlet squall = osc(type: oscKind.sine, min: 0.43, max: 0.95, speed: 2, offset: 0.173)\nlet unfurl = osc(type: oscKind.sine, min: 0.43, max: 0.86, speed: 2, offset: 0.261)\nlet rackFocus = osc(type: oscKind.sine, min: 0.156, max: 0.86, speed: 1, offset: 0.153)\n\nsaguaroElectric(\n  travel: ridgeSweep,\n  approach: pullback,\n  altitude: stemRise,\n  sunset: 0.516,\n  lightning: 0.732,\n  rain: 0.832,\n  spines: 0.762,\n  wind: squall,\n  blossoms: unfurl,\n  petals: 0.595,\n  focus: rackFocus\n)\n  .subchain(name: \"optics\", id: \"sagu\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "sunset": {
+            "slot": 1,
+            "components": "z"
+          },
+          "lightning": {
+            "slot": 1,
+            "components": "w"
+          },
+          "rain": {
+            "slot": 2,
+            "components": "x"
+          },
+          "spines": {
+            "slot": 2,
+            "components": "y"
+          },
+          "wind": {
+            "slot": 2,
+            "components": "z"
+          },
+          "blossoms": {
+            "slot": 2,
+            "components": "w"
+          },
+          "petals": {
+            "slot": 3,
+            "components": "x"
+          },
+          "focus": {
+            "slot": 3,
+            "components": "y"
+          }
+        },
+        "textures": {
+          "_forks": {
+            "width": 18,
+            "height": 768,
+            "format": "rgba32f"
+          },
+          "_bed": {
+            "width": 640,
+            "height": 640,
+            "format": "rgba32f"
+          },
+          "_ribs": {
+            "width": 2,
+            "height": 1152,
+            "format": "rgba32f"
+          },
+          "_buds": {
+            "width": 4,
+            "height": 384,
+            "format": "rgba32f"
+          },
+          "_tiles": {
+            "width": 1536,
+            "height": 80,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+          },
+          "_squall": {
+            "width": {
+              "scale": 0.553
+            },
+            "height": {
+              "scale": 0.553
+            },
+            "format": "rgba16f"
+          },
+          "_ledge": {
+            "width": 160,
+            "height": 160,
+            "format": "rgba32f"
+          },
+          "_peak": {
+            "width": 40,
+            "height": 40,
+            "format": "rgba32f"
+          },
+          "_density": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+          },
+          "_basin": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "forks",
+            "program": "forks",
+            "inputs": {},
+            "outputs": {
+              "color": "_forks"
+            }
+          },
+          {
+            "name": "bed",
+            "program": "bed",
+            "inputs": {},
+            "outputs": {
+              "color": "_bed"
+            }
+          },
+          {
+            "name": "ribs",
+            "program": "ribs",
+            "inputs": {
+              "bedTex": "_bed"
+            },
+            "outputs": {
+              "color": "_ribs"
+            }
+          },
+          {
+            "name": "buds",
+            "program": "buds",
+            "inputs": {
+              "bedTex": "_bed"
+            },
+            "outputs": {
+              "color": "_buds"
+            }
+          },
+          {
+            "name": "tiles",
+            "program": "tiles",
+            "inputs": {
+              "ribsTex": "_ribs",
+              "budsTex": "_buds"
+            },
+            "outputs": {
+              "color": "_tiles"
+            }
+          },
+          {
+            "name": "density",
+            "program": "density",
+            "inputs": {},
+            "outputs": {
+              "color": "_density"
+            }
+          },
+          {
+            "name": "vapor",
+            "program": "vapor",
+            "inputs": {
+              "densityTex": "_density"
+            },
+            "outputs": {
+              "color": "_vapor"
+            }
+          },
+          {
+            "name": "squall",
+            "program": "squall",
+            "inputs": {
+              "vaporTex": "_vapor"
+            },
+            "samplerTypes": {
+              "fieldSampler": "default"
+            },
+            "outputs": {
+              "color": "_squall"
+            }
+          },
+          {
+            "name": "ledge",
+            "program": "ledge",
+            "inputs": {
+              "bedTex": "_bed"
+            },
+            "outputs": {
+              "color": "_ledge"
+            }
+          },
+          {
+            "name": "peak",
+            "program": "peak",
+            "inputs": {
+              "ledgeTex": "_ledge"
+            },
+            "outputs": {
+              "color": "_peak"
+            }
+          },
+          {
+            "name": "basin",
+            "program": "basin",
+            "inputs": {
+              "bedTex": "_bed",
+              "peakTex": "_peak",
+              "ledgeTex": "_ledge",
+              "squallTex": "_squall",
+              "forksTex": "_forks"
+            },
+            "outputs": {
+              "color": "_basin"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "basinTex": "_basin",
+              "bedTex": "_bed",
+              "tilesTex": "_tiles",
+              "budsTex": "_buds",
+              "ribsTex": "_ribs"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera rises over desert wildflowers toward a storm crossing a valley of saguaros.",
+        "namespace": "scenery"
+      }
+    },
     "scenery/saltCathedral": {
       "id": "scenery/saltCathedral",
       "namespace": {
@@ -304501,6 +305684,417 @@
         "namespace": "scenery"
       }
     },
+    "scenery/singingLoess": {
+      "id": "scenery/singingLoess",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "singingLoess",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "solar",
+          "solar",
+          null
+        ],
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "walls",
+          "walls",
+          null
+        ],
+        [
+          "ribs",
+          "ribs",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "A trail through wind-carved sandstone. Suspended sheets of ochre rock follow the heave of a buried fault.",
+        "glsl": {
+          "bounds": "combined",
+          "finish": "combined",
+          "land": "combined",
+          "pose": "combined",
+          "ribs": "combined",
+          "solar": "combined",
+          "walls": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bounds": 1,
+          "finish": 1,
+          "land": 1,
+          "pose": 1,
+          "ribs": 1,
+          "solar": 1,
+          "walls": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bounds.glsl",
+        "glsl/finish.glsl",
+        "glsl/land.glsl",
+        "glsl/pose.glsl",
+        "glsl/ribs.glsl",
+        "glsl/solar.glsl",
+        "glsl/walls.glsl",
+        "glsl/world.glsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/ribs.wgsl",
+        "wgsl/solar.wgsl",
+        "wgsl/walls.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Singing Loess",
+        "func": "singingLoess",
+        "description": "A trail through wind-carved sandstone. Suspended sheets of ochre rock follow the heave of a buried fault.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+              "label": "veil",
+              "control": "slider"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "suspension": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "suspension",
+            "ui": {
+              "label": "suspension",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "striation": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "striation",
+            "ui": {
+              "label": "striation",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet faultLift = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet bedTwist = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nsingingLoess(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  suspension: faultLift,\n  striation: bedTwist\n)\n  .subchain(name: \"optics\", id: \"siss\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "veil": {
+            "slot": 1,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 1,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "x"
+          },
+          "suspension": {
+            "slot": 2,
+            "components": "y"
+          },
+          "striation": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_pose": {
+            "width": 4,
+            "height": 49,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 2,
+            "height": 7,
+            "format": "rgba32f"
+          },
+          "_solar": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba32f"
+          },
+          "_land": {
+            "width": 640,
+            "height": 512,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_walls": {
+            "width": 641,
+            "height": 193,
+            "format": "rgba32f"
+          },
+          "_ribs": {
+            "width": 80,
+            "height": 24,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "solar",
+            "program": "solar",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_solar"
+            }
+          },
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "walls",
+            "program": "walls",
+            "inputs": {},
+            "outputs": {
+              "color": "_walls"
+            }
+          },
+          {
+            "name": "ribs",
+            "program": "ribs",
+            "inputs": {
+              "wallsTex": "_walls"
+            },
+            "outputs": {
+              "color": "_ribs"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "solarTex": "_solar",
+              "landTex": "_land",
+              "wallsTex": "_walls",
+              "ribsTex": "_ribs"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The winding canyon walls meet a perspective horizon that does not repeat across the frame.",
+        "namespace": "scenery"
+      }
+    },
     "scenery/siroccoSteps": {
       "id": "scenery/siroccoSteps",
       "namespace": {
@@ -305538,6 +307132,501 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The moving camera follows the canal between the aqueducts.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/terraceLotus": {
+      "id": "scenery/terraceLotus",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "terraceLotus",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "ridge",
+          "ridge",
+          null
+        ],
+        [
+          "range",
+          "range",
+          null
+        ],
+        [
+          "orchard",
+          "orchard",
+          null
+        ],
+        [
+          "groves",
+          "groves",
+          null
+        ],
+        [
+          "rice",
+          "rice",
+          null
+        ],
+        [
+          "sight",
+          "sight",
+          null
+        ],
+        [
+          "canopy",
+          "canopy",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Golden-hour sunrise over cascading curved flooded rice terraces reflecting peach and periwinkle dawn clouds, mossy bunds, drifting valley mist, and a ridge pavilion.",
+        "glsl": {
+          "canopy": "combined",
+          "finish": "combined",
+          "glow": "combined",
+          "groves": "combined",
+          "land": "combined",
+          "orchard": "combined",
+          "range": "combined",
+          "rice": "combined",
+          "ridge": "combined",
+          "sight": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "canopy": 1,
+          "finish": 1,
+          "glow": 1,
+          "groves": 1,
+          "land": 1,
+          "orchard": 1,
+          "range": 1,
+          "rice": 1,
+          "ridge": 1,
+          "sight": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/canopy.glsl",
+        "glsl/finish.glsl",
+        "glsl/glow.glsl",
+        "glsl/groves.glsl",
+        "glsl/land.glsl",
+        "glsl/orchard.glsl",
+        "glsl/range.glsl",
+        "glsl/rice.glsl",
+        "glsl/ridge.glsl",
+        "glsl/sight.glsl",
+        "glsl/world.glsl",
+        "wgsl/canopy.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/groves.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/orchard.wgsl",
+        "wgsl/range.wgsl",
+        "wgsl/rice.wgsl",
+        "wgsl/ridge.wgsl",
+        "wgsl/sight.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Terrace Lotus",
+        "func": "terraceLotus",
+        "description": "Golden-hour sunrise over cascading curved flooded rice terraces reflecting peach and periwinkle dawn clouds, mossy bunds, drifting valley mist, and a ridge pavilion.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "glide": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "glide",
+            "ui": {
+              "label": "glide",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "sunrise": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunrise",
+            "ui": {
+              "label": "sunrise",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "mist": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+              "label": "mist",
+              "control": "slider"
+            }
+          },
+          "ripples": {
+            "type": "float",
+            "default": 0.45,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+              "label": "ripples",
+              "control": "slider"
+            }
+          },
+          "foliage": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "foliage",
+            "ui": {
+              "label": "foliage",
+              "control": "slider"
+            }
+          },
+          "clouds": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "clouds",
+            "ui": {
+              "label": "clouds",
+              "control": "slider"
+            }
+          },
+          "shimmer": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "shimmer",
+            "ui": {
+              "label": "shimmer",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet ridgeGlide = osc(type: oscKind.sine, min: 0.22, max: 0.78, speed: 1, offset: 0.0)\nlet overlookLift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.25)\nlet dawnWarmth = osc(type: oscKind.sine, min: 0.58, max: 0.80, speed: 1, offset: 0.12)\nlet valleyMist = osc(type: oscKind.sine, min: 0.52, max: 0.76, speed: 1, offset: 0.35)\nlet paddyBreeze = osc(type: oscKind.sine, min: 0.32, max: 0.60, speed: 2, offset: 0.18)\nlet cloudDrift = osc(type: oscKind.sine, min: 0.52, max: 0.74, speed: 1, offset: 0.48)\n\nterraceLotus(\n  glide: ridgeGlide,\n  altitude: overlookLift,\n  sunrise: dawnWarmth,\n  mist: valleyMist,\n  ripples: paddyBreeze,\n  foliage: 0.66,\n  clouds: cloudDrift,\n  shimmer: 0.58\n)\n  .subchain(name: \"optics\", id: \"trlt\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.76, softKnee: 0.18, radius: 16, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.18, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "glide": {
+            "slot": 0,
+            "components": "w"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "x"
+          },
+          "sunrise": {
+            "slot": 1,
+            "components": "y"
+          },
+          "mist": {
+            "slot": 1,
+            "components": "z"
+          },
+          "ripples": {
+            "slot": 1,
+            "components": "w"
+          },
+          "foliage": {
+            "slot": 2,
+            "components": "x"
+          },
+          "clouds": {
+            "slot": 2,
+            "components": "y"
+          },
+          "shimmer": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.5
+            },
+            "height": {
+              "scale": 0.5
+            },
+            "format": "rgba16f"
+          },
+          "_land": {
+            "width": 1280,
+            "height": 961,
+            "format": "rgba32f"
+          },
+          "_ridge": {
+            "width": 1280,
+            "height": 120,
+            "format": "rgba32f"
+          },
+          "_range": {
+            "width": 1280,
+            "height": 15,
+            "format": "rgba32f"
+          },
+          "_orchard": {
+            "width": 480,
+            "height": 1,
+            "format": "rgba32f"
+          },
+          "_groves": {
+            "width": 192,
+            "height": 366,
+            "format": "rgba32f"
+          },
+          "_rice": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba32f"
+          },
+          "_sight": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          },
+          "_canopy": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "ridge",
+            "program": "ridge",
+            "inputs": {
+              "landTex": "_land"
+            },
+            "outputs": {
+              "color": "_ridge"
+            }
+          },
+          {
+            "name": "range",
+            "program": "range",
+            "inputs": {
+              "ridgeTex": "_ridge"
+            },
+            "outputs": {
+              "color": "_range"
+            }
+          },
+          {
+            "name": "orchard",
+            "program": "orchard",
+            "inputs": {},
+            "outputs": {
+              "color": "_orchard"
+            }
+          },
+          {
+            "name": "groves",
+            "program": "groves",
+            "inputs": {
+              "orchardTex": "_orchard"
+            },
+            "outputs": {
+              "color": "_groves"
+            }
+          },
+          {
+            "name": "rice",
+            "program": "rice",
+            "inputs": {},
+            "outputs": {
+              "color": "_rice"
+            }
+          },
+          {
+            "name": "sight",
+            "program": "sight",
+            "inputs": {
+              "landTex": "_land",
+              "ridgeTex": "_ridge",
+              "rangeTex": "_range"
+            },
+            "outputs": {
+              "color": "_sight"
+            }
+          },
+          {
+            "name": "canopy",
+            "program": "canopy",
+            "inputs": {
+              "sightTex": "_sight",
+              "orchardTex": "_orchard",
+              "grovesTex": "_groves"
+            },
+            "outputs": {
+              "color": "_canopy"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "landTex": "_land",
+              "sightTex": "_sight",
+              "canopyTex": "_canopy",
+              "riceTex": "_rice"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera overlooks flooded terraces, a pavilion and the mountains beyond the valley.",
         "namespace": "scenery"
       }
     },

@@ -1,0 +1,338 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Terrace Lotus",
+    "func": "terraceLotus",
+    "description": "Golden-hour sunrise over cascading curved flooded rice terraces reflecting peach and periwinkle dawn clouds, mossy bunds, drifting valley mist, and a ridge pavilion.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "glide": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "glide",
+            "ui": {
+                "label": "glide",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sunrise": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunrise",
+            "ui": {
+                "label": "sunrise",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.45,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "foliage": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "foliage",
+            "ui": {
+                "label": "foliage",
+                "control": "slider"
+            }
+        },
+        "clouds": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "clouds",
+            "ui": {
+                "label": "clouds",
+                "control": "slider"
+            }
+        },
+        "shimmer": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "shimmer",
+            "ui": {
+                "label": "shimmer",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet ridgeGlide = osc(type: oscKind.sine, min: 0.22, max: 0.78, speed: 1, offset: 0.0)\nlet overlookLift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.25)\nlet dawnWarmth = osc(type: oscKind.sine, min: 0.58, max: 0.80, speed: 1, offset: 0.12)\nlet valleyMist = osc(type: oscKind.sine, min: 0.52, max: 0.76, speed: 1, offset: 0.35)\nlet paddyBreeze = osc(type: oscKind.sine, min: 0.32, max: 0.60, speed: 2, offset: 0.18)\nlet cloudDrift = osc(type: oscKind.sine, min: 0.52, max: 0.74, speed: 1, offset: 0.48)\n\nterraceLotus(\n  glide: ridgeGlide,\n  altitude: overlookLift,\n  sunrise: dawnWarmth,\n  mist: valleyMist,\n  ripples: paddyBreeze,\n  foliage: 0.66,\n  clouds: cloudDrift,\n  shimmer: 0.58\n)\n  .subchain(name: \"optics\", id: \"trlt\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.76, softKnee: 0.18, radius: 16, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.18, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "glide": {
+            "slot": 0,
+            "components": "w"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "x"
+        },
+        "sunrise": {
+            "slot": 1,
+            "components": "y"
+        },
+        "mist": {
+            "slot": 1,
+            "components": "z"
+        },
+        "ripples": {
+            "slot": 1,
+            "components": "w"
+        },
+        "foliage": {
+            "slot": 2,
+            "components": "x"
+        },
+        "clouds": {
+            "slot": 2,
+            "components": "y"
+        },
+        "shimmer": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_land": {
+            "width": 1280,
+            "height": 961,
+            "format": "rgba32f"
+        },
+        "_ridge": {
+            "width": 1280,
+            "height": 120,
+            "format": "rgba32f"
+        },
+        "_range": {
+            "width": 1280,
+            "height": 15,
+            "format": "rgba32f"
+        },
+        "_orchard": {
+            "width": 480,
+            "height": 1,
+            "format": "rgba32f"
+        },
+        "_groves": {
+            "width": 192,
+            "height": 366,
+            "format": "rgba32f"
+        },
+        "_rice": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_sight": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba32f"
+        },
+        "_canopy": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "ridge": {
+            "program": "ridge",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_ridge"
+            }
+        },
+        "range": {
+            "program": "range",
+            "inputs": {
+                "ridgeTex": "_ridge"
+            },
+            "outputs": {
+                "color": "_range"
+            }
+        },
+        "orchard": {
+            "program": "orchard",
+            "inputs": {},
+            "outputs": {
+                "color": "_orchard"
+            }
+        },
+        "groves": {
+            "program": "groves",
+            "inputs": {
+                "orchardTex": "_orchard"
+            },
+            "outputs": {
+                "color": "_groves"
+            }
+        },
+        "rice": {
+            "program": "rice",
+            "inputs": {},
+            "outputs": {
+                "color": "_rice"
+            }
+        },
+        "sight": {
+            "program": "sight",
+            "inputs": {
+                "landTex": "_land",
+                "ridgeTex": "_ridge",
+                "rangeTex": "_range"
+            },
+            "outputs": {
+                "color": "_sight"
+            }
+        },
+        "canopy": {
+            "program": "canopy",
+            "inputs": {
+                "sightTex": "_sight",
+                "orchardTex": "_orchard",
+                "grovesTex": "_groves"
+            },
+            "outputs": {
+                "color": "_canopy"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "landTex": "_land",
+                "sightTex": "_sight",
+                "canopyTex": "_canopy",
+                "riceTex": "_rice"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera overlooks flooded terraces, a pavilion and the mountains beyond the valley.",
+    "namespace": "scenery"
+}
