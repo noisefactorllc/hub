@@ -15,6 +15,7 @@
  *   node shaders/tests/test_w25_loop_check_render.mjs [--backend webgl2|webgpu|both]
  */
 import assert from 'node:assert/strict'
+import { test } from 'node:test'
 
 import {
     checkEffectLoop,
@@ -24,15 +25,25 @@ import {
 } from '../../scripts/lib/w25-loop-check.mjs'
 
 const backendArg = process.argv.indexOf('--backend')
-const backend = backendArg >= 0 ? process.argv[backendArg + 1] : 'both'
+const requested = backendArg >= 0 ? process.argv[backendArg + 1] : 'both'
+assert.ok(['both', 'webgl2', 'webgpu'].includes(requested), 'Expected --backend webgl2, webgpu or both')
 
-const flight = await checkEffectLoop(REPO_ROOT, 'synth3d/flythrough3d', { backend })
-for (const b of flight.backends) {
-    assert.equal(b.passed, true, JSON.stringify(b))
-    assert.equal(b.motion.kind, 'moving')
-    assert.ok(b.motion.pairs.some(pair => pair.pixelsAbove2 > 0))
-    console.log(`PASS forward flythrough with the downstream camera held still (${b.backend})`)
+// Keep each probe independent so a failed seam cannot hide the next result.
+function check(name, probe) {
+    for (const backend of requested === 'both' ? ['webgl2', 'webgpu'] : [requested]) {
+        test(`${name} (${backend})`, () => probe(backend))
+    }
 }
+
+check('synth3d/flythrough3d forward motion', async backend => {
+    const flight = await checkEffectLoop(REPO_ROOT, 'synth3d/flythrough3d', { backend })
+    for (const b of flight.backends) {
+        assert.equal(b.passed, true, JSON.stringify(b))
+        assert.equal(b.motion.kind, 'moving')
+        assert.ok(b.motion.pairs.some(pair => pair.pixelsAbove2 > 0))
+        console.log(`PASS forward flythrough with the downstream camera held still (${b.backend})`)
+    }
+})
 
 const reverseDsl = [
     'search synth, filter',
@@ -41,23 +52,27 @@ const reverseDsl = [
     'render(o0)',
 ].join('\n')
 for (const measure of [measureExactLoopSeam, measureNoiseLoopSeam]) {
-    const reverse = await measure(reverseDsl, { backend, effectId: 'synth/gradient', frames: 12 })
-    for (const b of reverse.backends) {
-        assert.equal(b.pixelsAbove2, 0)
-        assert.equal(b.motion.kind, 'time-even', JSON.stringify(b))
-        assert.equal(b.motion.passed, false)
-        assert.equal(b.passed, false)
-        console.log(`PASS ${reverse.mode} detects retrace behind an animated filter (${b.backend})`)
-    }
+    check(`synth/gradient retrace with ${measure.name}`, async backend => {
+        const reverse = await measure(reverseDsl, { backend, effectId: 'synth/gradient', frames: 12 })
+        for (const b of reverse.backends) {
+            assert.equal(b.pixelsAbove2, 0)
+            assert.equal(b.motion.kind, 'time-even', JSON.stringify(b))
+            assert.equal(b.motion.passed, false)
+            assert.equal(b.passed, false)
+            console.log(`PASS ${reverse.mode} detects retrace behind an animated filter (${b.backend})`)
+        }
+    })
 }
 
-const still = await measureNoiseLoopSeam('search synth\nnoise(speed: 0).write(o0)\nrender(o0)', {
-    backend, effectId: 'synth/noise',
+check('synth/noise zero speed', async backend => {
+    const still = await measureNoiseLoopSeam('search synth\nnoise(speed: 0).write(o0)\nrender(o0)', {
+        backend, effectId: 'synth/noise',
+    })
+    for (const b of still.backends) {
+        assert.equal(b.motion.kind, 'zero-speed', JSON.stringify(b))
+        assert.equal(b.passed, true)
+    }
 })
-for (const b of still.backends) {
-    assert.equal(b.motion.kind, 'zero-speed', JSON.stringify(b))
-    assert.equal(b.passed, true)
-}
 
 const PHYSICAL_DSL = [
     'search synth, points, render',
@@ -83,39 +98,47 @@ const EXACT_NOISE_DSL = [
     'render(o0)',
 ].join('\n')
 
-const physical = await measureNoiseLoopSeam(PHYSICAL_DSL, { backend, width: 96, height: 96, warmupSteps: 2 })
-assert.equal(physical.passed, true, `points/physical must pass isolated noise loop check: ${JSON.stringify(physical)}`)
-for (const b of physical.backends) {
-    assert.equal(b.hasSimulation, true, `points/physical must run as simulation (${b.backend})`)
-    assert.ok(Number.isInteger(b.stepsPerLoop) && b.stepsPerLoop >= 1, `points/physical must report clock.stepsPerLoop (${b.backend})`)
-    assert.deepEqual(b.probeSteps, [1, 1], `points/physical probe must advance exactly 1 step per phase (${b.backend})`)
-    assert.equal(b.pixelsAbove2, 0, `points/physical must have zero noise seam on ${b.backend}: ${JSON.stringify(b)}`)
-    console.log(`PASS points/physical isolated noise loop holds (${b.backend}): stepsPerLoop=${b.stepsPerLoop}, probeSteps=${JSON.stringify(b.probeSteps)}, pixelsAbove2=${b.pixelsAbove2}, maxDiff=${b.maxDifference}`)
-}
+check('points/physical isolated noise', async backend => {
+    const physical = await measureNoiseLoopSeam(PHYSICAL_DSL, { backend, width: 96, height: 96, warmupSteps: 2 })
+    assert.equal(physical.passed, true, `points/physical must pass isolated noise loop check: ${JSON.stringify(physical)}`)
+    for (const b of physical.backends) {
+        assert.equal(b.hasSimulation, true, `points/physical must run as simulation (${b.backend})`)
+        assert.ok(Number.isInteger(b.stepsPerLoop) && b.stepsPerLoop >= 1, `points/physical must report clock.stepsPerLoop (${b.backend})`)
+        assert.deepEqual(b.probeSteps, [1, 1], `points/physical probe must advance exactly 1 step per phase (${b.backend})`)
+        assert.equal(b.pixelsAbove2, 0, `points/physical must have zero noise seam on ${b.backend}: ${JSON.stringify(b)}`)
+        console.log(`PASS points/physical isolated noise loop holds (${b.backend}): stepsPerLoop=${b.stepsPerLoop}, probeSteps=${JSON.stringify(b.probeSteps)}, pixelsAbove2=${b.pixelsAbove2}, maxDiff=${b.maxDifference}`)
+    }
+})
 
-const nonPeriodic = await measureNoiseLoopSeam(NON_PERIODIC_DSL, { backend, width: 96, height: 96, warmupSteps: 2 })
-assert.equal(nonPeriodic.passed, false, `non-periodic control must fail noise loop check: ${JSON.stringify(nonPeriodic)}`)
-for (const b of nonPeriodic.backends) {
-    assert.equal(b.hasSimulation, true, `non-periodic control must run as simulation (${b.backend})`)
-    assert.ok(Number.isInteger(b.stepsPerLoop) && b.stepsPerLoop >= 1, `non-periodic control must report clock.stepsPerLoop (${b.backend})`)
-    assert.deepEqual(b.probeSteps, [1, 1], `non-periodic control probe must advance exactly 1 step per phase (${b.backend})`)
-    assert.ok(b.pixelsAbove2 > 0, `non-periodic control must show seam on ${b.backend}: ${JSON.stringify(b)}`)
-    console.log(`PASS non-periodic control failure detected (${b.backend}): stepsPerLoop=${b.stepsPerLoop}, probeSteps=${JSON.stringify(b.probeSteps)}, pixelsAbove2=${b.pixelsAbove2}, maxDiff=${b.maxDifference}`)
-}
+check('points/physical non-periodic control', async backend => {
+    const nonPeriodic = await measureNoiseLoopSeam(NON_PERIODIC_DSL, { backend, width: 96, height: 96, warmupSteps: 2 })
+    assert.equal(nonPeriodic.passed, false, `non-periodic control must fail noise loop check: ${JSON.stringify(nonPeriodic)}`)
+    for (const b of nonPeriodic.backends) {
+        assert.equal(b.hasSimulation, true, `non-periodic control must run as simulation (${b.backend})`)
+        assert.ok(Number.isInteger(b.stepsPerLoop) && b.stepsPerLoop >= 1, `non-periodic control must report clock.stepsPerLoop (${b.backend})`)
+        assert.deepEqual(b.probeSteps, [1, 1], `non-periodic control probe must advance exactly 1 step per phase (${b.backend})`)
+        assert.ok(b.pixelsAbove2 > 0, `non-periodic control must show seam on ${b.backend}: ${JSON.stringify(b)}`)
+        console.log(`PASS non-periodic control failure detected (${b.backend}): stepsPerLoop=${b.stepsPerLoop}, probeSteps=${JSON.stringify(b.probeSteps)}, pixelsAbove2=${b.pixelsAbove2}, maxDiff=${b.maxDifference}`)
+    }
+})
 
-const flow = await measureNoiseLoopSeam(FLOW_DSL, { backend, width: 96, height: 96, warmupSteps: 2 })
-assert.equal(flow.passed, true, `points/flow must pass isolated noise loop check: ${JSON.stringify(flow)}`)
-for (const b of flow.backends) {
-    assert.equal(b.hasSimulation, true, `points/flow must run as simulation (${b.backend})`)
-    assert.ok(Number.isInteger(b.stepsPerLoop) && b.stepsPerLoop >= 1, `points/flow must report clock.stepsPerLoop (${b.backend})`)
-    assert.deepEqual(b.probeSteps, [1, 1], `points/flow probe must advance exactly 1 step per phase (${b.backend})`)
-    assert.equal(b.pixelsAbove2, 0, `points/flow must have zero noise seam on ${b.backend}: ${JSON.stringify(b)}`)
-    console.log(`PASS points/flow isolated noise loop holds (${b.backend}): stepsPerLoop=${b.stepsPerLoop}, probeSteps=${JSON.stringify(b.probeSteps)}, pixelsAbove2=${b.pixelsAbove2}, maxDiff=${b.maxDifference}`)
-}
+check('points/flow isolated noise', async backend => {
+    const flow = await measureNoiseLoopSeam(FLOW_DSL, { backend, width: 96, height: 96, warmupSteps: 2 })
+    assert.equal(flow.passed, true, `points/flow must pass isolated noise loop check: ${JSON.stringify(flow)}`)
+    for (const b of flow.backends) {
+        assert.equal(b.hasSimulation, true, `points/flow must run as simulation (${b.backend})`)
+        assert.ok(Number.isInteger(b.stepsPerLoop) && b.stepsPerLoop >= 1, `points/flow must report clock.stepsPerLoop (${b.backend})`)
+        assert.deepEqual(b.probeSteps, [1, 1], `points/flow probe must advance exactly 1 step per phase (${b.backend})`)
+        assert.equal(b.pixelsAbove2, 0, `points/flow must have zero noise seam on ${b.backend}: ${JSON.stringify(b)}`)
+        console.log(`PASS points/flow isolated noise loop holds (${b.backend}): stepsPerLoop=${b.stepsPerLoop}, probeSteps=${JSON.stringify(b.probeSteps)}, pixelsAbove2=${b.pixelsAbove2}, maxDiff=${b.maxDifference}`)
+    }
+})
 
-const exact = await measureExactLoopSeam(EXACT_NOISE_DSL, { backend, width: 96, height: 96, frames: 12 })
-assert.equal(exact.passed, true, `synth/noise exact check must pass: ${JSON.stringify(exact)}`)
-for (const b of exact.backends) {
-    assert.equal(b.pixelsAbove2, 0, `synth/noise must have zero seam on ${b.backend}: ${JSON.stringify(b)}`)
-    console.log(`PASS synth/noise exact loop holds (${b.backend}): pixelsAbove2=${b.pixelsAbove2}, maxDiff=${b.maxDifference}`)
-}
+check('synth/noise exact seam', async backend => {
+    const exact = await measureExactLoopSeam(EXACT_NOISE_DSL, { backend, width: 96, height: 96, frames: 12 })
+    assert.equal(exact.passed, true, `synth/noise exact check must pass: ${JSON.stringify(exact)}`)
+    for (const b of exact.backends) {
+        assert.equal(b.pixelsAbove2, 0, `synth/noise must have zero seam on ${b.backend}: ${JSON.stringify(b)}`)
+        console.log(`PASS synth/noise exact loop holds (${b.backend}): pixelsAbove2=${b.pixelsAbove2}, maxDiff=${b.maxDifference}`)
+    }
+})

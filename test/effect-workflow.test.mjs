@@ -35,7 +35,9 @@ test('every effect gate qualifies the requested engine before publication',()=>{
     assert.match(body,/run: node tools\/prepare-tests\.mjs/)
     if(['gpu-pragma-p3','gpu-prerelease-w25'].includes(name))assert.ok(body.includes("if: github.ref == 'refs/heads/main' && "+release))
     else assert.match(body,/^    if: github\.ref == 'refs\/heads\/main'$/m)
-    if(name!=='gpu-bundles')assert.doesNotMatch(body,/^ {8}if:/m)
+    if(name==='gpu-prerelease-w25') {
+      assert.equal(body.match(/^ {8}if:/gm)?.length,4)
+    } else if(name!=='gpu-bundles')assert.doesNotMatch(body,/^ {8}if:/m)
     if(['contracts','render'].includes(name))continue
     const group=['effects','gpu-bundles'].includes(name)?apple:linux
     assert.ok(body.includes('group: '+group+'\n      labels: ['+group+']'))
@@ -80,7 +82,17 @@ test('effect source, GPU, and release checks retain their original commands',()=
   assert.equal(scripts['test:shaders:pragma:gpu'],'cd engine && node shaders/tests/test_shaders_pragma_p3_render.mjs')
   assert.equal(scripts['test:shaders:pragma:gpu:push'],'npm run test:shaders:pragma:gpu -- --subset push')
   assert.match(job('gpu-prerelease-w25'),/timeout-minutes: 30\n/)
-  const loops=step('gpu-prerelease-w25','Verify W25 loop checks on both GPU backends')
+  const gate='gpu-prerelease-w25'
+  const afterBrowser="if: ${{ !cancelled() && steps.browser.outcome == 'success' }}"
+  assert.ok(step(gate,'Install Playwright browsers').includes('id: browser\n'))
+  for(const suite of ['cell','shape']) {
+    assert.ok(step(gate,'Verify synth/'+suite+' on both GPU backends').includes(afterBrowser))
+  }
+  const buildLoops=step(gate,'Build the effects for the loop probes')
+  assert.ok(buildLoops.includes('id: loop_effects\n'))
+  assert.ok(buildLoops.includes(afterBrowser))
+  const loops=step(gate,'Verify W25 loop checks on both GPU backends')
+  assert.ok(loops.includes("if: ${{ !cancelled() && steps.loop_effects.outcome == 'success' }}"))
   assert.ok(loops.includes('SHADE_EFFECTS_DIR: ${{ github.workspace }}/engine/dist/effects'))
   assert.match(job('gpu-prerelease-w25'),/working-directory: engine\n +run: npm run bundle:effects\n[\s\S]*run: node shaders\/tests\/test_w25_loop_check_render\.mjs/)
   for(const suite of ['noise_render','cell_render','shape_render','loop_check_render']) {
@@ -96,6 +108,7 @@ test('the bundle artifact reaches both backends and the release evidence gates',
   const bundles=job('gpu-bundles')
   assert.match(bundles,/needs: \[test, contracts, effects\]/)
   assert.match(bundles,/name: noisemaker-shaders/)
+  assert.ok(step('gpu-bundles','Unpack the shader bundle').includes('id: bundles\n'))
   assert.ok(bundles.includes("timeout-minutes: ${{ "+release+" && 120 || 20 }}"))
   for(const backend of ['webgl2','webgpu']) {
     const command=step('gpu-bundles','Render the bundles on '+(backend==='webgl2'?'WebGL2':'WebGPU')+' against the pins')
@@ -115,7 +128,7 @@ test('the bundle artifact reaches both backends and the release evidence gates',
       assert.doesNotMatch(command,/^ +if:/m)
       continue
     }
-    assert.ok(command.includes('if: '+release))
+    assert.ok(command.includes("if: ${{ !cancelled() && steps.bundles.outcome == 'success' && "+release+" }}"))
     assert.ok(command.includes('NOISEMAKER_SOURCE_SHA: '+base))
     assert.ok(command.includes('NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence'))
     const script=readFileSync(file,'utf8')

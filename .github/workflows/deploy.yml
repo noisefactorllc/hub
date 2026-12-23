@@ -422,6 +422,7 @@ jobs:
       - name: Prepare the Hub test sources
         run: node tools/prepare-tests.mjs
       - name: Install Playwright browsers
+        id: browser
         working-directory: engine
         run: node node_modules/playwright/cli.js install chromium
       - name: Verify synth/noise on both GPU backends
@@ -429,18 +430,23 @@ jobs:
         run: node shaders/tests/test_w25_noise_render.mjs
 
       - name: Verify synth/cell on both GPU backends
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         working-directory: engine
         run: node shaders/tests/test_w25_cell_render.mjs
 
       - name: Verify synth/shape on both GPU backends
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         working-directory: engine
         run: node shaders/tests/test_w25_shape_render.mjs
 
       - name: Build the effects for the loop probes
+        id: loop_effects
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         working-directory: engine
         run: npm run bundle:effects
 
       - name: Verify W25 loop checks on both GPU backends
+        if: ${{ !cancelled() && steps.loop_effects.outcome == 'success' }}
         env:
           SHADE_EFFECTS_DIR: ${{ github.workspace }}/engine/dist/effects
         working-directory: engine
@@ -496,6 +502,7 @@ jobs:
           path: ${{ runner.temp }}/artifact
 
       - name: Unpack the shader bundle
+        id: bundles
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bundles"
@@ -516,7 +523,7 @@ jobs:
         run: node --test --test-concurrency=1 shaders/tests/test_portable_catalog_bundle_render.mjs
 
       - name: Render the complete Portable catalog
-        if: needs.test.outputs.release == 'true'
+        if: ${{ !cancelled() && steps.bundles.outcome == 'success' && needs.test.outputs.release == 'true' }}
         env:
           NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
           NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles
@@ -525,7 +532,7 @@ jobs:
         run: node --test --test-concurrency=1 shaders/tests/test_portable_full_catalog.mjs
 
       - name: Qualify every supported Portable delivery pairing
-        if: needs.test.outputs.release == 'true'
+        if: ${{ !cancelled() && steps.bundles.outcome == 'success' && needs.test.outputs.release == 'true' }}
         env:
           NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
           NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
