@@ -2,9 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile,readdir} from 'node:fs/promises'
 import {sha256} from '../tools/release-build.mjs'
-import {featured,selectEffects,shaderSource} from '../public/library.js'
+import {featured,selectEffects,shaderSource} from '../public/js/library.js'
 import {sourceFiles,checkEffect,checkCatalogBinding,checkNamespaces} from '../tools/intake.mjs'
 import {existsSync} from 'node:fs'
+
+test('the page loads scripts and styles from fresh addresses',async()=>{
+  const html=await readFile('public/index.html','utf8')
+  assert.doesNotMatch(html,/(?:src|href)=["']\/?(?:(?:app|packages|library)\.js|site\.css)["']/)
+  for(const file of ['/js/app.js','/css/site.css']) {
+    assert(html.includes('"'+file+'"'),file)
+    assert(existsSync('public'+file),file)
+  }
+})
 
 if(existsSync('cdn/packages.json')) {
   const index=JSON.parse(await readFile('cdn/packages.json'))

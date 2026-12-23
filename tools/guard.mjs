@@ -8,7 +8,7 @@ const allowed=[
   /^(?:\.github\/workflows\/[\w-]+\.yml|\.gitignore|LICENSE|package\.json|engine\.json|release\.json)$/,
   /^scripts\/record-portable-performance-reference\.mjs$/,
   /^(?:test|tools)\/[\w.-]+\.(?:mjs|js)$/,
-  /^public\/(?:app\.js|library\.js|packages\.js|index\.html|site\.css)$/,
+  /^public\/(?:js\/(?:app|library|packages)\.js|index\.html|css\/site\.css)$/,
   /^shaders\/shared\/[\w.-]+\.(?:glsl|wgsl)$/,
   /^shaders\/tests\/(?:helpers\/)?[\w-]+\.(?:js|mjs)$/,
   /^shaders\/tests\/pin-(?:cases|baselines)\/[\w.-]+\.json$/,

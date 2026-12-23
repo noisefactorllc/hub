@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {checkRequest,collections,sha256,nextVersion,verifyEvolution} from '../tools/release-build.mjs'
-import {verified} from '../public/packages.js'
+import {verified} from '../public/js/packages.js'
 
 test('the gallery accepts the exact paired prerelease version',()=>{
   const source='a'.repeat(40)

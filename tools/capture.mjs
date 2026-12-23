@@ -19,7 +19,7 @@ for (const release of packages) {
     const pages=capturePages(launchPreview,async(page,expected)=>{
       await page.goto(url+'/fixture')
       await page.evaluate(async({release,expected})=>{
-        const {openPackage}=await import('/packages.js')
+        const {openPackage}=await import('/js/packages.js')
         const pkg=await openPackage(release)
         const canvas=document.createElement('canvas')
         canvas.width=480;canvas.height=300

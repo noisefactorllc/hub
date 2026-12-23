@@ -26,7 +26,7 @@ await browserTest(async(page,url)=>{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   await page.goto(url+'/fixture')
   await page.evaluate(async library=>{
-    const {openPackage}=await import('/packages.js')
+    const {openPackage}=await import('/js/packages.js')
     const pkg=await openPackage(library)
     const previews=[]
     for(const gpu of [false,true]) {
