@@ -371,6 +371,13 @@ fn sand(p: vec3f, ray: vec3f, dist: f32) -> vec3f {
 // Sample the distant ridge lines on world-space rows. Interpolate a
 // sloping face between successive profiles instead of hanging vertical
 // silhouettes from the horizon.
+fn horizonWeight() -> f32 {
+    var pose: vec3f = viewMatrix[3].xyz+vec3f(0.0,0.0,5.0);
+    var lens: f32 = rigFov()-1.0;
+    return smoothstep(0.0,0.005,dot(pose,pose)+lens*lens+
+        max(0.0,3.0-viewMatrix[0].x-viewMatrix[1].y-viewMatrix[2].z));
+}
+
 fn erg(eye: vec3f, ray: vec3f, bg: vec3f) -> vec3f {
     var top: f32 = 0.073;
     var ahead: f32 = 1.0;
@@ -391,8 +398,9 @@ fn erg(eye: vec3f, ray: vec3f, bg: vec3f) -> vec3f {
     var streak: f32 = noise2(vec2f(77.13*yaw,0.39));
     // Only a high eye looks far below the last ridge, into plain mist.
     var lift: f32 = 1.0-smoothstep(1.0,6.0,eye.y-4.5);
-    if (rigChanged()) { streak = mix(0.5,streak,lift*(1.0-smoothstep(0.02,0.09,ridge-slope))); }
-    if (rigChanged()) { streak = mix(0.46,streak,1.0-smoothstep(0.0,0.018,ridge-slope)); }
+    var change: f32 = horizonWeight();
+    if (rigChanged()) { streak = mix(0.5,streak,mix(1.0,lift*(1.0-smoothstep(0.02,0.09,ridge-slope)),change)); }
+    if (rigChanged()) { streak = mix(0.46,streak,1.0-change*smoothstep(0.0,0.018,ridge-slope)); }
     color = mix(color,mix(tint*(0.319+streak*0.319),bg,0.7-0.7*lift),smoothstep(-px,px,ridge-slope));
     var prev: f32 = -0.031;
     var prior: f32 = 0.0;
@@ -419,8 +427,8 @@ fn erg(eye: vec3f, ray: vec3f, bg: vec3f) -> vec3f {
             // surface turns away the next dune shows through the haze.
             var drop: f32 = max(0.0,(height-slope)*z);
             var face: f32 = exp(-drop*(1.39-0.54*tilt));
-            shade = mix(0.22+0.09*sun,shade,face);
-            w *= 1.0-smoothstep(0.44,2.73,drop);
+            shade = mix(0.22+0.09*sun,shade,mix(1.0,face,change));
+            w *= 1.0-change*smoothstep(0.44,2.73,drop);
         }
         color = mix(color,mix(tint*shade,bg,0.171+0.829*haze),w);
         prev = height;
@@ -526,7 +534,7 @@ fn draw(uv: vec2f) -> vec4f {
     if (veil>0.0) {
         var far: vec3f = vec3f(0.0);
         var abeam: f32 = 0.0;
-        if (rigChanged()) { abeam = 1.0-smoothstep(0.57,0.81,abs(ray.z)/max(0.0001,length(ray.xz))); }
+        if (rigChanged()) { abeam = horizonWeight()*(1.0-smoothstep(0.57,0.81,abs(ray.z)/max(0.0001,length(ray.xz)))); }
         if (abeam<1.0) { far = erg(eye,ray,fog); }
         if (abeam>0.0) { far = mix(far,ergAbeam(eye,ray,fog),abeam); }
         fog = mix(fog,far,veil);

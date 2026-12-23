@@ -1,0 +1,375 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Autumn Gorge",
+    "func": "autumnGorge",
+    "description": "Glide down a misty Japanese autumn maple river gorge over foaming rapids, mossy boulders scattered with crimson leaves, and weathered vermilion arched footbridges.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "rapids": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "rapids",
+            "ui": {
+                "label": "rapids",
+                "control": "slider"
+            }
+        },
+        "maple": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "maple",
+            "ui": {
+                "label": "maple",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "sunbeams": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeams",
+            "ui": {
+                "label": "sunbeams",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "leaves": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "leaves",
+            "ui": {
+                "label": "leaves",
+                "control": "slider"
+            }
+        },
+        "warmth": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+                "label": "warmth",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet gorgeGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet riverSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.21)\nlet rapidSurge = osc(type: oscKind.sine, min: 0.56, max: 0.80, speed: 2, offset: 0.37)\nlet autumnShaft = osc(type: oscKind.sine, min: 0.52, max: 0.76, speed: 1, offset: 0.56)\n\nautumnGorge(\n  travel: gorgeGlide,\n  drift: riverSway,\n  rapids: rapidSurge,\n  maple: 0.74,\n  mist: 0.54,\n  sunbeams: autumnShaft,\n  leaves: 0.62,\n  warmth: 0.58\n)\n  .subchain(name: \"optics\", id: \"atgr\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.16, radius: 16, intensity: 0.14, taps: 13)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "rapids": {
+            "slot": 1,
+            "components": "y"
+        },
+        "maple": {
+            "slot": 1,
+            "components": "z"
+        },
+        "mist": {
+            "slot": 1,
+            "components": "w"
+        },
+        "sunbeams": {
+            "slot": 2,
+            "components": "x"
+        },
+        "leaves": {
+            "slot": 2,
+            "components": "y"
+        },
+        "warmth": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 0.71875
+            },
+            "height": {
+                "scale": 0.71875
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.375
+            },
+            "height": {
+                "scale": 0.375
+            },
+            "format": "rgba16f"
+        },
+        "_stands": {
+            "width": 72,
+            "height": 48,
+            "format": "rgba32f"
+        },
+        "_tiles": {
+            "width": 2016,
+            "height": 48,
+            "format": "rgba32f"
+        },
+        "_spans": {
+            "width": 120,
+            "height": 28,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 1792,
+            "height": 1,
+            "format": "rgba32f"
+        },
+        "_branches": {
+            "width": 1792,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_face": {
+            "width": 448,
+            "height": 800,
+            "format": "rgba16f"
+        },
+        "_section": {
+            "width": 448,
+            "height": 800,
+            "format": "rgba16f"
+        },
+        "_current": {
+            "width": 448,
+            "height": 800,
+            "format": "rgba16f"
+        },
+        "_wall": {
+            "width": 448,
+            "height": 800,
+            "format": "rgba16f"
+        },
+        "_bed": {
+            "width": 448,
+            "height": 800,
+            "format": "rgba16f"
+        },
+        "_clasts": {
+            "width": 96,
+            "height": 129,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "clasts": {
+            "program": "clasts",
+            "inputs": {},
+            "outputs": {
+                "color": "_clasts"
+            }
+        },
+        "bed": {
+            "program": "bed",
+            "inputs": {
+                "clastTex": "_clasts"
+            },
+            "outputs": {
+                "color": "_bed"
+            }
+        },
+        "wall": {
+            "program": "wall",
+            "inputs": {
+                "clastTex": "_clasts"
+            },
+            "outputs": {
+                "color": "_wall"
+            }
+        },
+        "current": {
+            "program": "current",
+            "inputs": {
+                "bedTex": "_bed"
+            },
+            "outputs": {
+                "color": "_current"
+            }
+        },
+        "section": {
+            "program": "section",
+            "inputs": {
+                "bedTex": "_bed",
+                "flowTex": "_current"
+            },
+            "outputs": {
+                "color": "_section"
+            }
+        },
+        "face": {
+            "program": "face",
+            "inputs": {
+                "wallTex": "_wall"
+            },
+            "outputs": {
+                "color": "_face"
+            }
+        },
+        "branches": {
+            "program": "branches",
+            "inputs": {},
+            "outputs": {
+                "color": "_branches"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "branchTex": "_branches"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "spans": {
+            "program": "spans",
+            "inputs": {
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_spans"
+            }
+        },
+        "tiles": {
+            "program": "tiles",
+            "inputs": {
+                "spanTex": "_spans"
+            },
+            "outputs": {
+                "color": "_tiles"
+            }
+        },
+        "stands": {
+            "program": "stands",
+            "inputs": {
+                "listTex": "_tiles"
+            },
+            "outputs": {
+                "color": "_stands"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "branchTex": "_branches",
+                "listTex": "_tiles",
+                "standTex": "_stands",
+                "sectionTex": "_section",
+                "faceTex": "_face",
+                "wallTex": "_wall",
+                "bedTex": "_bed",
+                "flowTex": "_current"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The river bends and the crossing share an animated camera.",
+    "namespace": "scenery"
+}

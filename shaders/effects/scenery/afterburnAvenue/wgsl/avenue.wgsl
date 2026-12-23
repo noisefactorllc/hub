@@ -205,6 +205,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var c: vec3f = vec3f(0.002,0.005,0.014);
     var aa: f32 = scaleView();
     if (rigChanged()) { aa *= rigFov()/axial; }
+    var coverage: f32 = max(rigCoverage(),smoothstep(0.0,0.037,length(shift)));
     var m: f32 = mile()+shift.z;
     var roadP: vec2f = p;
     var roadPixel: f32 = aa;
@@ -302,7 +303,7 @@ fn draw(pixel: vec2f) -> vec4f {
         // The distant skyline ends in a layer of neon-lit street haze.
         var streetFog: f32 = smoothstep(0.012,0.059,-roadP.y);
         var mistColor: vec3f = vec3f(0.084,0.009,0.083)+0.66*fog;
-        c = mix(c,mistColor,streetFog);
+        c = mix(c,mistColor,coverage*streetFog);
     }
     p = roadP;
     aa = roadPixel;
@@ -455,6 +456,7 @@ fn draw(pixel: vec2f) -> vec4f {
         var v: vec2f = q-vec2f(0.626,0.926);
         c += mix(vec3f(0.012,0.38,0.98),vec3f(0.89,0.018,0.72),smoothstep(-0.31,0.31,across))*smoothstep(0.48,0.88,z)*(1.0-smoothstep(18.0,20.0,z))*(glow(length(v),0.041)+6.8*glow(length(v*vec2f(0.32,1.0)),0.009)+0.72*glow(length(v*vec2f(0.029,1.0)),0.006)+0.12*glow(length(v),0.18));
     }
+    if (roadP.y< -0.06) { c = mix(vec3f(0.002,0.005,0.014),c,coverage); }
     return vec4f(c,1.0);
 }
 

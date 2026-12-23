@@ -812,7 +812,7 @@ fn crowns(eye: vec3f, ray: vec3f, depth: f32, bg: vec3f, t: f32) -> vec3f {
         var q: vec2f = vec2f(p.x+gust,p.z);
         var bank: f32 = mappedNoise(q*vec2f(0.41,10.0/24.0),10.0);
         var spray: f32 = mappedNoise(q*vec2f(1.97,37.0/24.0)+p.y*0.33,37.0);
-        var high: f32 = 9.72+1.87*bank+0.89*spray-1.97*(1.0-lane);
+        var high: f32 = 11.02+0.98*bank+0.41*spray-1.97*(1.0-lane);
         var fill: f32 = smoothstep(-0.23,0.48,high-p.y);
         if (fill<=0.0) { continue; }
         var tips: vec2f = vec2f(q.x*1.3+q.y*0.25,q.y*1.5-0.34*q.x)+p.y*0.37;

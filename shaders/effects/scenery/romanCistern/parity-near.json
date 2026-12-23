@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/romanCistern",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by at most 1 code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 160.0.8195.19.",
+  "review": "The columns, brick vaults and lights line up. The listed RGB samples differ by one level.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/romanCistern"
+        ],
+        "dsl": "search scenery\n\nromanCistern().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 19,
+          "y": 16,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 86,
+          "webgpu": 85
+        },
+        {
+          "x": 40,
+          "y": 37,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 95,
+          "webgpu": 94
+        },
+        {
+          "x": 30,
+          "y": 38,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 86,
+          "webgpu": 87
+        },
+        {
+          "x": 33,
+          "y": 38,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 98,
+          "webgpu": 97
+        },
+        {
+          "x": 33,
+          "y": 38,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 73,
+          "webgpu": 72
+        },
+        {
+          "x": 26,
+          "y": 45,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 31,
+          "webgpu": 30
+        },
+        {
+          "x": 25,
+          "y": 60,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 22,
+          "webgpu": 23
+        }
+      ]
+    }
+  ]
+}

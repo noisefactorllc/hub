@@ -374,6 +374,13 @@ vec3 sand(vec3 p, vec3 ray, float dist) {
 // Sample the distant ridge lines on world-space rows. Interpolate a
 // sloping face between successive profiles instead of hanging vertical
 // silhouettes from the horizon.
+float horizonWeight() {
+    vec3 pose = viewMatrix[3].xyz+vec3(0.0,0.0,5.0);
+    float lens = rigFov()-1.0;
+    return smoothstep(0.0,0.005,dot(pose,pose)+lens*lens+
+        max(0.0,3.0-viewMatrix[0].x-viewMatrix[1].y-viewMatrix[2].z));
+}
+
 vec3 erg(vec3 eye, vec3 ray, vec3 bg) {
     float top = 0.073;
     float ahead = 1.0;
@@ -394,8 +401,9 @@ vec3 erg(vec3 eye, vec3 ray, vec3 bg) {
     float streak = noise2(vec2(77.13*yaw,0.39));
     // Only a high eye looks far below the last ridge, into plain mist.
     float lift = 1.0-smoothstep(1.0,6.0,eye.y-4.5);
-    if (rigChanged()) { streak = mix(0.5,streak,lift*(1.0-smoothstep(0.02,0.09,ridge-slope))); }
-    if (rigChanged()) { streak = mix(0.46,streak,1.0-smoothstep(0.0,0.018,ridge-slope)); }
+    float change = horizonWeight();
+    if (rigChanged()) { streak = mix(0.5,streak,mix(1.0,lift*(1.0-smoothstep(0.02,0.09,ridge-slope)),change)); }
+    if (rigChanged()) { streak = mix(0.46,streak,1.0-change*smoothstep(0.0,0.018,ridge-slope)); }
     color = mix(color,mix(tint*(0.319+streak*0.319),bg,0.7-0.7*lift),smoothstep(-px,px,ridge-slope));
     float prev = -0.031;
     float prior = 0.0;
@@ -422,8 +430,8 @@ vec3 erg(vec3 eye, vec3 ray, vec3 bg) {
             // surface turns away the next dune shows through the haze.
             float drop = max(0.0,(height-slope)*z);
             float face = exp(-drop*(1.39-0.54*tilt));
-            shade = mix(0.22+0.09*sun,shade,face);
-            w *= 1.0-smoothstep(0.44,2.73,drop);
+            shade = mix(0.22+0.09*sun,shade,mix(1.0,face,change));
+            w *= 1.0-change*smoothstep(0.44,2.73,drop);
         }
         color = mix(color,mix(tint*shade,bg,0.171+0.829*haze),w);
         prev = height;
@@ -529,7 +537,7 @@ vec4 draw(vec2 uv) {
     if (veil>0.0) {
         vec3 far = vec3(0.0);
         float abeam = 0.0;
-        if (rigChanged()) { abeam = 1.0-smoothstep(0.57,0.81,abs(ray.z)/max(0.0001,length(ray.xz))); }
+        if (rigChanged()) { abeam = horizonWeight()*(1.0-smoothstep(0.57,0.81,abs(ray.z)/max(0.0001,length(ray.xz)))); }
         if (abeam<1.0) { far = erg(eye,ray,fog); }
         if (abeam>0.0) { far = mix(far,ergAbeam(eye,ray,fog),abeam); }
         fog = mix(fog,far,veil);

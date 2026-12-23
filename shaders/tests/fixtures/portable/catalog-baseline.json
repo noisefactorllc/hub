@@ -878,8 +878,10 @@
     "scenery/amberClockwork",
     "scenery/amberMangrove",
     "scenery/anemoneVault",
+    "scenery/autumnGorge",
     "scenery/bambooMonsoon",
     "scenery/brassSouk",
+    "scenery/chalkCliffs",
     "scenery/cinnabarGorge",
     "scenery/coralAtoll",
     "scenery/cypressCloister",
@@ -888,8 +890,10 @@
     "scenery/lavenderHills",
     "scenery/obsidianCove",
     "scenery/periapsis",
+    "scenery/romanCistern",
     "scenery/shinyBlackForest",
     "scenery/starlightDunes",
+    "scenery/tidalTorii",
     "synth/bitwise",
     "synth/cell",
     "synth/cellularAutomata",
@@ -28681,6 +28685,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/autumnGorge",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/bambooMonsoon",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -28688,6 +28698,12 @@
     },
     {
       "effectId": "scenery/brassSouk",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
+      "effectId": "scenery/chalkCliffs",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
@@ -28741,6 +28757,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/romanCistern",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/shinyBlackForest",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -28748,6 +28770,12 @@
     },
     {
       "effectId": "scenery/starlightDunes",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
+      "effectId": "scenery/tidalTorii",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
@@ -32247,11 +32275,19 @@
       "instance"
     ],
     [
+      "scenery/autumnGorge",
+      "instance"
+    ],
+    [
       "scenery/bambooMonsoon",
       "instance"
     ],
     [
       "scenery/brassSouk",
+      "instance"
+    ],
+    [
+      "scenery/chalkCliffs",
       "instance"
     ],
     [
@@ -32287,11 +32323,19 @@
       "instance"
     ],
     [
+      "scenery/romanCistern",
+      "instance"
+    ],
+    [
       "scenery/shinyBlackForest",
       "instance"
     ],
     [
       "scenery/starlightDunes",
+      "instance"
+    ],
+    [
+      "scenery/tidalTorii",
       "instance"
     ],
     [
@@ -291011,6 +291055,568 @@
         "namespace": "scenery"
       }
     },
+    "scenery/autumnGorge": {
+      "id": "scenery/autumnGorge",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "autumnGorge",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "clasts",
+          "clasts",
+          null
+        ],
+        [
+          "bed",
+          "bed",
+          null
+        ],
+        [
+          "wall",
+          "wall",
+          null
+        ],
+        [
+          "current",
+          "current",
+          null
+        ],
+        [
+          "section",
+          "section",
+          null
+        ],
+        [
+          "face",
+          "face",
+          null
+        ],
+        [
+          "branches",
+          "branches",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "spans",
+          "spans",
+          null
+        ],
+        [
+          "tiles",
+          "tiles",
+          null
+        ],
+        [
+          "stands",
+          "stands",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Glide down a misty Japanese autumn maple river gorge over foaming rapids, mossy boulders scattered with crimson leaves, and weathered vermilion arched footbridges.",
+        "glsl": {
+          "bed": "combined",
+          "bounds": "combined",
+          "branches": "combined",
+          "clasts": "combined",
+          "current": "combined",
+          "face": "combined",
+          "finish": "combined",
+          "glow": "combined",
+          "section": "combined",
+          "spans": "combined",
+          "stands": "combined",
+          "tiles": "combined",
+          "wall": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bed": 1,
+          "bounds": 1,
+          "branches": 1,
+          "clasts": 1,
+          "current": 1,
+          "face": 1,
+          "finish": 1,
+          "glow": 1,
+          "section": 1,
+          "spans": 1,
+          "stands": 1,
+          "tiles": 1,
+          "wall": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bed.glsl",
+        "glsl/bounds.glsl",
+        "glsl/branches.glsl",
+        "glsl/clasts.glsl",
+        "glsl/current.glsl",
+        "glsl/face.glsl",
+        "glsl/finish.glsl",
+        "glsl/glow.glsl",
+        "glsl/section.glsl",
+        "glsl/spans.glsl",
+        "glsl/stands.glsl",
+        "glsl/tiles.glsl",
+        "glsl/wall.glsl",
+        "glsl/world.glsl",
+        "wgsl/bed.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/branches.wgsl",
+        "wgsl/clasts.wgsl",
+        "wgsl/current.wgsl",
+        "wgsl/face.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/section.wgsl",
+        "wgsl/spans.wgsl",
+        "wgsl/stands.wgsl",
+        "wgsl/tiles.wgsl",
+        "wgsl/wall.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Autumn Gorge",
+        "func": "autumnGorge",
+        "description": "Glide down a misty Japanese autumn maple river gorge over foaming rapids, mossy boulders scattered with crimson leaves, and weathered vermilion arched footbridges.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "rapids": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "rapids",
+            "ui": {
+              "label": "rapids",
+              "control": "slider"
+            }
+          },
+          "maple": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "maple",
+            "ui": {
+              "label": "maple",
+              "control": "slider"
+            }
+          },
+          "mist": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+              "label": "mist",
+              "control": "slider"
+            }
+          },
+          "sunbeams": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeams",
+            "ui": {
+              "label": "sunbeams",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "leaves": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "leaves",
+            "ui": {
+              "label": "leaves",
+              "control": "slider"
+            }
+          },
+          "warmth": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+              "label": "warmth",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet gorgeGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet riverSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.21)\nlet rapidSurge = osc(type: oscKind.sine, min: 0.56, max: 0.80, speed: 2, offset: 0.37)\nlet autumnShaft = osc(type: oscKind.sine, min: 0.52, max: 0.76, speed: 1, offset: 0.56)\n\nautumnGorge(\n  travel: gorgeGlide,\n  drift: riverSway,\n  rapids: rapidSurge,\n  maple: 0.74,\n  mist: 0.54,\n  sunbeams: autumnShaft,\n  leaves: 0.62,\n  warmth: 0.58\n)\n  .subchain(name: \"optics\", id: \"atgr\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.16, radius: 16, intensity: 0.14, taps: 13)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "drift": {
+            "slot": 1,
+            "components": "x"
+          },
+          "rapids": {
+            "slot": 1,
+            "components": "y"
+          },
+          "maple": {
+            "slot": 1,
+            "components": "z"
+          },
+          "mist": {
+            "slot": 1,
+            "components": "w"
+          },
+          "sunbeams": {
+            "slot": 2,
+            "components": "x"
+          },
+          "leaves": {
+            "slot": 2,
+            "components": "y"
+          },
+          "warmth": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 0.71875
+            },
+            "height": {
+              "scale": 0.71875
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.375
+            },
+            "height": {
+              "scale": 0.375
+            },
+            "format": "rgba16f"
+          },
+          "_stands": {
+            "width": 72,
+            "height": 48,
+            "format": "rgba32f"
+          },
+          "_tiles": {
+            "width": 2016,
+            "height": 48,
+            "format": "rgba32f"
+          },
+          "_spans": {
+            "width": 120,
+            "height": 28,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 1792,
+            "height": 1,
+            "format": "rgba32f"
+          },
+          "_branches": {
+            "width": 1792,
+            "height": 2,
+            "format": "rgba32f"
+          },
+          "_face": {
+            "width": 448,
+            "height": 800,
+            "format": "rgba16f"
+          },
+          "_section": {
+            "width": 448,
+            "height": 800,
+            "format": "rgba16f"
+          },
+          "_current": {
+            "width": 448,
+            "height": 800,
+            "format": "rgba16f"
+          },
+          "_wall": {
+            "width": 448,
+            "height": 800,
+            "format": "rgba16f"
+          },
+          "_bed": {
+            "width": 448,
+            "height": 800,
+            "format": "rgba16f"
+          },
+          "_clasts": {
+            "width": 96,
+            "height": 129,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "clasts",
+            "program": "clasts",
+            "inputs": {},
+            "outputs": {
+              "color": "_clasts"
+            }
+          },
+          {
+            "name": "bed",
+            "program": "bed",
+            "inputs": {
+              "clastTex": "_clasts"
+            },
+            "outputs": {
+              "color": "_bed"
+            }
+          },
+          {
+            "name": "wall",
+            "program": "wall",
+            "inputs": {
+              "clastTex": "_clasts"
+            },
+            "outputs": {
+              "color": "_wall"
+            }
+          },
+          {
+            "name": "current",
+            "program": "current",
+            "inputs": {
+              "bedTex": "_bed"
+            },
+            "outputs": {
+              "color": "_current"
+            }
+          },
+          {
+            "name": "section",
+            "program": "section",
+            "inputs": {
+              "bedTex": "_bed",
+              "flowTex": "_current"
+            },
+            "outputs": {
+              "color": "_section"
+            }
+          },
+          {
+            "name": "face",
+            "program": "face",
+            "inputs": {
+              "wallTex": "_wall"
+            },
+            "outputs": {
+              "color": "_face"
+            }
+          },
+          {
+            "name": "branches",
+            "program": "branches",
+            "inputs": {},
+            "outputs": {
+              "color": "_branches"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "branchTex": "_branches"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "spans",
+            "program": "spans",
+            "inputs": {
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_spans"
+            }
+          },
+          {
+            "name": "tiles",
+            "program": "tiles",
+            "inputs": {
+              "spanTex": "_spans"
+            },
+            "outputs": {
+              "color": "_tiles"
+            }
+          },
+          {
+            "name": "stands",
+            "program": "stands",
+            "inputs": {
+              "listTex": "_tiles"
+            },
+            "outputs": {
+              "color": "_stands"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "branchTex": "_branches",
+              "listTex": "_tiles",
+              "standTex": "_stands",
+              "sectionTex": "_section",
+              "faceTex": "_face",
+              "wallTex": "_wall",
+              "bedTex": "_bed",
+              "flowTex": "_current"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The river bends and the crossing share an animated camera.",
+        "namespace": "scenery"
+      }
+    },
     "scenery/bambooMonsoon": {
       "id": "scenery/bambooMonsoon",
       "namespace": {
@@ -291969,6 +292575,472 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The glows and tile reflections use the full view down the arcade.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/chalkCliffs": {
+      "id": "scenery/chalkCliffs",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "chalkCliffs",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "wall",
+          "wall",
+          null
+        ],
+        [
+          "arch",
+          "arch",
+          null
+        ],
+        [
+          "shingle",
+          "shingle",
+          null
+        ],
+        [
+          "wave",
+          "wave",
+          null
+        ],
+        [
+          "weather",
+          "weather",
+          null
+        ],
+        [
+          "cloud",
+          "cloud",
+          null
+        ],
+        [
+          "hit",
+          "hit",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Soar along golden-hour Normandy white chalk cliffs striped with dark flint seams, emerald clifftop turf, carved sea arches, and turquoise Atlantic surf.",
+        "glsl": {
+          "arch": "combined",
+          "cloud": "combined",
+          "finish": "combined",
+          "glow": "combined",
+          "hit": "combined",
+          "shingle": "combined",
+          "wall": "combined",
+          "wave": "combined",
+          "weather": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "arch": 1,
+          "cloud": 1,
+          "finish": 1,
+          "glow": 1,
+          "hit": 1,
+          "shingle": 1,
+          "wall": 1,
+          "wave": 1,
+          "weather": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/arch.glsl",
+        "glsl/cloud.glsl",
+        "glsl/finish.glsl",
+        "glsl/glow.glsl",
+        "glsl/hit.glsl",
+        "glsl/shingle.glsl",
+        "glsl/wall.glsl",
+        "glsl/wave.glsl",
+        "glsl/weather.glsl",
+        "glsl/world.glsl",
+        "wgsl/arch.wgsl",
+        "wgsl/cloud.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/hit.wgsl",
+        "wgsl/shingle.wgsl",
+        "wgsl/wall.wgsl",
+        "wgsl/wave.wgsl",
+        "wgsl/weather.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Chalk Cliffs",
+        "func": "chalkCliffs",
+        "description": "Soar along golden-hour Normandy white chalk cliffs striped with dark flint seams, emerald clifftop turf, carved sea arches, and turquoise Atlantic surf.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "surf": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "surf",
+            "ui": {
+              "label": "surf",
+              "control": "slider"
+            }
+          },
+          "sunlight": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+              "label": "sunlight",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "chalk": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "chalk",
+            "ui": {
+              "label": "chalk",
+              "control": "slider"
+            }
+          },
+          "turf": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "turf",
+            "ui": {
+              "label": "turf",
+              "control": "slider"
+            }
+          },
+          "warmth": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+              "label": "warmth",
+              "control": "slider",
+              "category": "lighting"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet coastGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet cliffDrift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.16)\nlet atlanticSurf = osc(type: oscKind.sine, min: 0.52, max: 0.78, speed: 2, offset: 0.28)\nlet goldenHour = osc(type: oscKind.sine, min: 0.58, max: 0.78, speed: 1, offset: 0.52)\n\nchalkCliffs(\n  travel: coastGlide,\n  drift: cliffDrift,\n  altitude: 0.52,\n  surf: atlanticSurf,\n  sunlight: goldenHour,\n  chalk: 0.62,\n  turf: 0.65,\n  warmth: 0.56\n)\n  .subchain(name: \"optics\", id: \"chcl\") {\n    .fxaa(strength: 0.55, sharpness: 1.04)\n    .bloom(threshold: 0.78, softKnee: 0.16, radius: 16, intensity: 0.11, taps: 13)\n    .grade(vibrance: 0.09, vignetteAmount: 0.16, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "drift": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "surf": {
+            "slot": 1,
+            "components": "z"
+          },
+          "sunlight": {
+            "slot": 1,
+            "components": "w"
+          },
+          "chalk": {
+            "slot": 2,
+            "components": "x"
+          },
+          "turf": {
+            "slot": 2,
+            "components": "y"
+          },
+          "warmth": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 0.75
+            },
+            "height": {
+              "scale": 0.75
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.375
+            },
+            "height": {
+              "scale": 0.375
+            },
+            "format": "rgba16f"
+          },
+          "_hit": {
+            "width": {
+              "scale": 0.75
+            },
+            "height": {
+              "scale": 0.75
+            },
+            "format": "rgba16f"
+          },
+          "_cloud": {
+            "width": 864,
+            "height": 256,
+            "format": "rgba16f"
+          },
+          "_weather": {
+            "width": 512,
+            "height": 384,
+            "format": "rgba16f"
+          },
+          "_wave": {
+            "width": 386,
+            "height": 1538,
+            "format": "rgba16f"
+          },
+          "_shingle": {
+            "width": 384,
+            "height": 1154,
+            "format": "rgba16f"
+          },
+          "_arch": {
+            "width": 576,
+            "height": 320,
+            "format": "rgba16f"
+          },
+          "_wall": {
+            "width": 320,
+            "height": 1538,
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "wall",
+            "program": "wall",
+            "inputs": {},
+            "outputs": {
+              "color": "_wall"
+            }
+          },
+          {
+            "name": "arch",
+            "program": "arch",
+            "inputs": {},
+            "outputs": {
+              "color": "_arch"
+            }
+          },
+          {
+            "name": "shingle",
+            "program": "shingle",
+            "inputs": {},
+            "outputs": {
+              "color": "_shingle"
+            }
+          },
+          {
+            "name": "wave",
+            "program": "wave",
+            "inputs": {},
+            "outputs": {
+              "color": "_wave"
+            }
+          },
+          {
+            "name": "weather",
+            "program": "weather",
+            "inputs": {},
+            "outputs": {
+              "color": "_weather"
+            }
+          },
+          {
+            "name": "cloud",
+            "program": "cloud",
+            "inputs": {
+              "weatherTex": "_weather"
+            },
+            "outputs": {
+              "color": "_cloud"
+            }
+          },
+          {
+            "name": "hit",
+            "program": "hit",
+            "inputs": {
+              "wallTex": "_wall",
+              "archTex": "_arch",
+              "shingleTex": "_shingle",
+              "waveTex": "_wave"
+            },
+            "outputs": {
+              "color": "_hit"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "wallTex": "_wall",
+              "archTex": "_arch",
+              "shingleTex": "_shingle",
+              "waveTex": "_wave",
+              "cloudTex": "_cloud",
+              "hitTex": "_hit"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The moving camera sees the cliffs and the sea.",
         "namespace": "scenery"
       }
     },
@@ -296582,6 +297654,300 @@
         "namespace": "scenery"
       }
     },
+    "scenery/romanCistern": {
+      "id": "scenery/romanCistern",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "romanCistern",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Glide through a flooded subterranean Byzantine-Roman basilica cistern of fluted Corinthian marble columns, brick groin vaults, iron tie rods, warm column uplights, obsidian water reflections, and drifting mist.",
+        "glsl": {
+          "finish": "combined",
+          "glow": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "finish": 1,
+          "glow": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/finish.glsl",
+        "glsl/glow.glsl",
+        "glsl/world.glsl",
+        "wgsl/finish.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Roman Cistern",
+        "func": "romanCistern",
+        "description": "Glide through a flooded subterranean Byzantine-Roman basilica cistern of fluted Corinthian marble columns, brick groin vaults, iron tie rods, warm column uplights, obsidian water reflections, and drifting mist.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "uplights": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "uplights",
+            "ui": {
+              "label": "uplights",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "ripples": {
+            "type": "float",
+            "default": 0.42,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+              "label": "ripples",
+              "control": "slider"
+            }
+          },
+          "mist": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+              "label": "mist",
+              "control": "slider"
+            }
+          },
+          "patina": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "patina",
+            "ui": {
+              "label": "patina",
+              "control": "slider"
+            }
+          },
+          "warmth": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+              "label": "warmth",
+              "control": "slider",
+              "category": "lighting"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet vaultGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.25)\nlet naveSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.0)\nlet eyeLevel = osc(type: oscKind.sine, min: 0.38, max: 0.58, speed: 2, offset: 0.22)\nlet lampPulse = osc(type: oscKind.sine, min: 0.64, max: 0.82, speed: 2, offset: 0.14)\nlet waterDrift = osc(type: oscKind.sine, min: 0.30, max: 0.54, speed: 1, offset: 0.38)\nlet vaporDrift = osc(type: oscKind.sine, min: 0.44, max: 0.68, speed: 1, offset: 0.18)\n\nromanCistern(\n  travel: vaultGlide,\n  drift: naveSway,\n  altitude: eyeLevel,\n  uplights: lampPulse,\n  ripples: waterDrift,\n  mist: vaporDrift,\n  patina: 0.62,\n  warmth: 0.64\n)\n  .subchain(name: \"optics\", id: \"rmcs\") {\n    .fxaa(strength: 0.56, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 18, intensity: 0.18, taps: 13)\n    .grade(vibrance: 0.08, vignetteAmount: 0.24, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "drift": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "uplights": {
+            "slot": 1,
+            "components": "z"
+          },
+          "ripples": {
+            "slot": 1,
+            "components": "w"
+          },
+          "mist": {
+            "slot": 2,
+            "components": "x"
+          },
+          "patina": {
+            "slot": 2,
+            "components": "y"
+          },
+          "warmth": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.4
+            },
+            "height": {
+              "scale": 0.4
+            },
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {},
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The moving camera sees the vaulted hall and its reflections.",
+        "namespace": "scenery"
+      }
+    },
     "scenery/shinyBlackForest": {
       "id": "scenery/shinyBlackForest",
       "namespace": {
@@ -297498,6 +298864,323 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The moving camera sees the full desert and sky.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/tidalTorii": {
+      "id": "scenery/tidalTorii",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "tidalTorii",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "rock",
+          "rock",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Glide down a flooded avenue of vermilion torii gates and glowing stone lanterns at twilight.",
+        "glsl": {
+          "finish": "combined",
+          "glow": "combined",
+          "rock": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "finish": 1,
+          "glow": 1,
+          "rock": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/finish.glsl",
+        "glsl/glow.glsl",
+        "glsl/rock.glsl",
+        "glsl/world.glsl",
+        "wgsl/finish.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/rock.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Tidal Torii",
+        "func": "tidalTorii",
+        "description": "Glide down a flooded avenue of vermilion torii gates and glowing stone lanterns at twilight.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "tide": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "tide",
+            "ui": {
+              "label": "tide",
+              "control": "slider"
+            }
+          },
+          "dusk": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dusk",
+            "ui": {
+              "label": "dusk",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "lanterns": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lanterns",
+            "ui": {
+              "label": "lanterns",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "mist": {
+            "type": "float",
+            "default": 0.44,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+              "label": "mist",
+              "control": "slider"
+            }
+          },
+          "ripple": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripple",
+            "ui": {
+              "label": "ripple",
+              "control": "slider"
+            }
+          },
+          "weathering": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "weathering",
+            "ui": {
+              "label": "weathering",
+              "control": "slider"
+            }
+          },
+          "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet shrineGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet tidalBreath = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.15)\nlet duskShift = osc(type: oscKind.sine, min: 0.44, max: 0.68, speed: 1, offset: 0.08)\nlet candleBreath = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 2, offset: 0.22)\nlet seaMist = osc(type: oscKind.sine, min: 0.34, max: 0.56, speed: 1, offset: 0.40)\nlet bayRipple = osc(type: oscKind.sine, min: 0.38, max: 0.60, speed: 2, offset: 0.10)\nlet boatDrift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 1, offset: 0.25)\n\ntidalTorii(\n  travel: shrineGlide,\n  tide: tidalBreath,\n  dusk: duskShift,\n  lanterns: candleBreath,\n  mist: seaMist,\n  ripple: bayRipple,\n  weathering: 0.56,\n  drift: boatDrift\n)\n  .subchain(name: \"optics\", id: \"torii\") {\n    .fxaa(strength: 0.52, sharpness: 1.02)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 16, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "tide": {
+            "slot": 1,
+            "components": "x"
+          },
+          "dusk": {
+            "slot": 1,
+            "components": "y"
+          },
+          "lanterns": {
+            "slot": 1,
+            "components": "z"
+          },
+          "mist": {
+            "slot": 1,
+            "components": "w"
+          },
+          "ripple": {
+            "slot": 2,
+            "components": "x"
+          },
+          "weathering": {
+            "slot": 2,
+            "components": "y"
+          },
+          "drift": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.5
+            },
+            "height": {
+              "scale": 0.5
+            },
+            "format": "rgba16f"
+          },
+          "_rock": {
+            "width": 24,
+            "height": 6,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "rock",
+            "program": "rock",
+            "inputs": {},
+            "outputs": {
+              "color": "_rock"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "rockTex": "_rock"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The moving camera sees the full bay and sky.",
         "namespace": "scenery"
       }
     },

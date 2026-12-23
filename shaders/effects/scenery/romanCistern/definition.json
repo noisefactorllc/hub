@@ -1,0 +1,217 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Roman Cistern",
+    "func": "romanCistern",
+    "description": "Glide through a flooded subterranean Byzantine-Roman basilica cistern of fluted Corinthian marble columns, brick groin vaults, iron tie rods, warm column uplights, obsidian water reflections, and drifting mist.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "uplights": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "uplights",
+            "ui": {
+                "label": "uplights",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.42,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "patina": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "patina",
+            "ui": {
+                "label": "patina",
+                "control": "slider"
+            }
+        },
+        "warmth": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+                "label": "warmth",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet vaultGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.25)\nlet naveSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.0)\nlet eyeLevel = osc(type: oscKind.sine, min: 0.38, max: 0.58, speed: 2, offset: 0.22)\nlet lampPulse = osc(type: oscKind.sine, min: 0.64, max: 0.82, speed: 2, offset: 0.14)\nlet waterDrift = osc(type: oscKind.sine, min: 0.30, max: 0.54, speed: 1, offset: 0.38)\nlet vaporDrift = osc(type: oscKind.sine, min: 0.44, max: 0.68, speed: 1, offset: 0.18)\n\nromanCistern(\n  travel: vaultGlide,\n  drift: naveSway,\n  altitude: eyeLevel,\n  uplights: lampPulse,\n  ripples: waterDrift,\n  mist: vaporDrift,\n  patina: 0.62,\n  warmth: 0.64\n)\n  .subchain(name: \"optics\", id: \"rmcs\") {\n    .fxaa(strength: 0.56, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 18, intensity: 0.18, taps: 13)\n    .grade(vibrance: 0.08, vignetteAmount: 0.24, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "uplights": {
+            "slot": 1,
+            "components": "z"
+        },
+        "ripples": {
+            "slot": 1,
+            "components": "w"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "x"
+        },
+        "patina": {
+            "slot": 2,
+            "components": "y"
+        },
+        "warmth": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.4
+            },
+            "height": {
+                "scale": 0.4
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "world": {
+            "program": "world",
+            "inputs": {},
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera sees the vaulted hall and its reflections.",
+    "namespace": "scenery"
+}

@@ -1,0 +1,109 @@
+#version 300 es
+// SPDX-FileCopyrightText: 2026 Noise Factor LLC
+// SPDX-License-Identifier: MIT
+
+precision highp float;
+precision highp int;
+uniform vec2 resolution;
+uniform float time;
+uniform float travel;
+uniform float drift;
+uniform float altitude;
+uniform float surf;
+uniform float sunlight;
+uniform float chalk;
+uniform float turf;
+uniform float warmth;
+out vec4 fragColor;
+
+const float TAU = 6.28318530718;
+const float PERIOD_Z = 48.0;
+float wrapMod(float x, float m) { return x-m*floor(x/m); }
+float hash21(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    return float(h ^ (h >> 16u)) * 2.32830643654e-10;
+}
+
+float noise2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f*f*(vec2(3.0)-2.0*f);
+    return mix(mix(hash21(ivec2(i)),hash21(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hash21(ivec2(i+vec2(0.0,1.0))),hash21(ivec2(i+vec2(1.0))),f.x),f.y);
+}
+
+float fbm(vec2 q) {
+    vec2 p = q;
+    float a = 0.51;
+    float v = 0.0;
+    for (int i = 0; i < 4; i++) {
+        v += a*noise2(p);
+        p = vec2(1.63*p.x-1.25*p.y,1.25*p.x+1.63*p.y)+vec2(8.31,3.17);
+        a *= 0.5;
+    }
+    return v;
+}
+
+float sat(float a) { return clamp(a,0.0,1.0); }
+float sq(float a) { return a*a; }
+vec2 turn(vec2 p, float a) {
+    return p*cos(a)+vec2(-p.y,p.x)*sin(a);
+}
+
+float tau() { return 6.28318530718*fract(time); }
+float bell(float x) { return exp(-x*x); }
+
+float mappedNoise(vec2 p, float period) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f*f*(vec2(3.0)-2.0*f);
+    float y0 = wrapMod(i.y,period);
+    float y1 = wrapMod(i.y+1.0,period);
+    return mix(mix(hash21(ivec2(vec2(i.x,y0))),hash21(ivec2(vec2(i.x+1.0,y0))),u.x),
+               mix(hash21(ivec2(vec2(i.x,y1))),hash21(ivec2(vec2(i.x+1.0,y1))),u.x),u.y);
+}
+
+
+float alongNoise(vec2 p, float cycles) {
+    return mappedNoise(p*(cycles/PERIOD_Z),cycles);
+}
+float cove(float z) { return wrapMod(z+9.0,PERIOD_Z)-24.0; }
+float strata(vec3 p) {
+    float z = TAU*(p.z/PERIOD_Z);
+    return p.y+0.187*sin(z*2.0+0.241*p.x)+0.016*p.x+0.056*sin(0.91*p.x+3.0*z);
+}
+float inshore(float z) {
+    float a = z*(TAU/PERIOD_Z);
+    return 0.17+0.89*sin(3.0*a-1.1)+1.11*sin(2.0*a+0.13)-1.171*bell(0.61*(cove(z)-13.0))-3.971*bell(0.41*(cove(z)+10.5));
+}
+// The rim and the faces are separate fields. Successive chalk beds
+// fracture at different depths and the tunnel narrows toward its vault.
+vec4 draw(vec2 pixel) {
+    vec2 p = (pixel-vec2(432.0,32.0))/32.0;
+    float x = p.x;
+    float y = p.y;
+    float seam = 0.157*noise2(p*1.21)+0.17*noise2(p*0.941);
+    float split = noise2(vec2(x*2.31+0.111*y+seam,y*0.231));
+    float gap = 1.0-smoothstep(0.013,0.173,abs(split-0.571));
+    float flint = strata(vec3(x,y,13.49));
+    float bed = noise2(vec2(x*0.619,flint*8.571));
+    float w = 0.32*(fbm(p*1.17)-0.5)+0.061*(bed-0.5)+0.121*(noise2(p*7.39)-0.5);
+    float cap = 6.871+0.151*(x+6.37)+0.131*sin(1.077*x-1.611)+0.49*w+0.147*split;
+    float foot = 0.179*bell(3.73*(y-0.41))-0.317*bell(y*3.31);
+    float face = -10.061+0.161*y+0.651*smoothstep(3.17,5.39,y)+foot;
+    float frame = max(face-x,y-cap);
+    float narrow = 2.081-0.421*smoothstep(0.0,2.31,y);
+    float center = -5.637-0.144*y+0.131*cos(1.311*y);
+    vec2 arch = vec2((x-center)/narrow,max(0.0,y-1.227)/2.511);
+    float bore = (1.0-length(arch))*1.57+0.147*bell(3.171*(y-0.411));
+    float edge = max(frame,bore)+w*(0.771+0.37*chalk);
+    float thrust = 0.183*(x+8.73)+0.131*sin(x*1.77+0.091*y);
+    float recessed = 0.461*gap*smoothstep(2.871,5.81,y);
+    float front = -1.697-thrust+0.231*split+recessed+foot*0.87+0.051*y;
+    float back = 1.697+0.231*(x+7.17)+0.31*sin(x*2.11);
+    return vec4(edge,front+w,back-w,cap-y);
+}
+
+void main() { fragColor = draw(gl_FragCoord.xy); }

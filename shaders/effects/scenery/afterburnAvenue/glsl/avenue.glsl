@@ -206,6 +206,7 @@ vec4 draw(vec2 pixel) {
     vec3 c = vec3(0.002,0.005,0.014);
     float aa = scaleView();
     if (rigChanged()) { aa *= rigFov()/axial; }
+    float coverage = max(rigCoverage(),smoothstep(0.0,0.037,length(shift)));
     float m = mile()+shift.z;
     vec2 roadP = p;
     float roadPixel = aa;
@@ -303,7 +304,7 @@ vec4 draw(vec2 pixel) {
         // The distant skyline ends in a layer of neon-lit street haze.
         float streetFog = smoothstep(0.012,0.059,-roadP.y);
         vec3 mistColor = vec3(0.084,0.009,0.083)+0.66*fog;
-        c = mix(c,mistColor,streetFog);
+        c = mix(c,mistColor,coverage*streetFog);
     }
     p = roadP;
     aa = roadPixel;
@@ -456,6 +457,7 @@ vec4 draw(vec2 pixel) {
         vec2 v = q-vec2(0.626,0.926);
         c += mix(vec3(0.012,0.38,0.98),vec3(0.89,0.018,0.72),smoothstep(-0.31,0.31,across))*smoothstep(0.48,0.88,z)*(1.0-smoothstep(18.0,20.0,z))*(glow(length(v),0.041)+6.8*glow(length(v*vec2(0.32,1.0)),0.009)+0.72*glow(length(v*vec2(0.029,1.0)),0.006)+0.12*glow(length(v),0.18));
     }
+    if (roadP.y< -0.06) { c = mix(vec3(0.002,0.005,0.014),c,coverage); }
     return vec4(c,1.0);
 }
 

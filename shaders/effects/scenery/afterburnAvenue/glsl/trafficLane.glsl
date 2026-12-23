@@ -627,6 +627,7 @@ vec4 draw(vec2 pixel) {
     float m = mile()+shift.z;
     float aa = scaleView();
     if (rigChanged()) { aa *= rigFov()/axial; }
+    float coverage = max(rigCoverage(),smoothstep(0.0,0.037,length(shift)));
     vec3 c = texelFetch(sceneTex,ivec2(pixel),0).rgb;
     float z = (0.3+shift.y)/max(-p.y,0.0005);
     float x = (rayX-centre(z,turn))*z+camera;
@@ -724,7 +725,7 @@ vec4 draw(vec2 pixel) {
                 clearance = ink(z-firstWall,max(0.001,a*1.1));
                 onTrack *= clearance;
             }
-            c = mix(c,walk,clearance*(1.0-smoothstep(14.0,32.0,z)));
+            c = mix(c,walk,coverage*clearance*(1.0-smoothstep(14.0,32.0,z)));
         }
         c = mix(c,road,onTrack);
     }

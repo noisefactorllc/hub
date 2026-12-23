@@ -815,7 +815,7 @@ vec3 crowns(vec3 eye, vec3 ray, float depth, vec3 bg, float t) {
         vec2 q = vec2(p.x+gust,p.z);
         float bank = mappedNoise(q*vec2(0.41,10.0/24.0),10.0);
         float spray = mappedNoise(q*vec2(1.97,37.0/24.0)+p.y*0.33,37.0);
-        float high = 9.72+1.87*bank+0.89*spray-1.97*(1.0-lane);
+        float high = 11.02+0.98*bank+0.41*spray-1.97*(1.0-lane);
         float fill = smoothstep(-0.23,0.48,high-p.y);
         if (fill<=0.0) { continue; }
         vec2 tips = vec2(q.x*1.3+q.y*0.25,q.y*1.5-0.34*q.x)+p.y*0.37;

@@ -1,0 +1,319 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Chalk Cliffs",
+    "func": "chalkCliffs",
+    "description": "Soar along golden-hour Normandy white chalk cliffs striped with dark flint seams, emerald clifftop turf, carved sea arches, and turquoise Atlantic surf.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "surf": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "surf",
+            "ui": {
+                "label": "surf",
+                "control": "slider"
+            }
+        },
+        "sunlight": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+                "label": "sunlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "chalk": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "chalk",
+            "ui": {
+                "label": "chalk",
+                "control": "slider"
+            }
+        },
+        "turf": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "turf",
+            "ui": {
+                "label": "turf",
+                "control": "slider"
+            }
+        },
+        "warmth": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+                "label": "warmth",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet coastGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet cliffDrift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.16)\nlet atlanticSurf = osc(type: oscKind.sine, min: 0.52, max: 0.78, speed: 2, offset: 0.28)\nlet goldenHour = osc(type: oscKind.sine, min: 0.58, max: 0.78, speed: 1, offset: 0.52)\n\nchalkCliffs(\n  travel: coastGlide,\n  drift: cliffDrift,\n  altitude: 0.52,\n  surf: atlanticSurf,\n  sunlight: goldenHour,\n  chalk: 0.62,\n  turf: 0.65,\n  warmth: 0.56\n)\n  .subchain(name: \"optics\", id: \"chcl\") {\n    .fxaa(strength: 0.55, sharpness: 1.04)\n    .bloom(threshold: 0.78, softKnee: 0.16, radius: 16, intensity: 0.11, taps: 13)\n    .grade(vibrance: 0.09, vignetteAmount: 0.16, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "surf": {
+            "slot": 1,
+            "components": "z"
+        },
+        "sunlight": {
+            "slot": 1,
+            "components": "w"
+        },
+        "chalk": {
+            "slot": 2,
+            "components": "x"
+        },
+        "turf": {
+            "slot": 2,
+            "components": "y"
+        },
+        "warmth": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 0.75
+            },
+            "height": {
+                "scale": 0.75
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.375
+            },
+            "height": {
+                "scale": 0.375
+            },
+            "format": "rgba16f"
+        },
+        "_hit": {
+            "width": {
+                "scale": 0.75
+            },
+            "height": {
+                "scale": 0.75
+            },
+            "format": "rgba16f"
+        },
+        "_cloud": {
+            "width": 864,
+            "height": 256,
+            "format": "rgba16f"
+        },
+        "_weather": {
+            "width": 512,
+            "height": 384,
+            "format": "rgba16f"
+        },
+        "_wave": {
+            "width": 386,
+            "height": 1538,
+            "format": "rgba16f"
+        },
+        "_shingle": {
+            "width": 384,
+            "height": 1154,
+            "format": "rgba16f"
+        },
+        "_arch": {
+            "width": 576,
+            "height": 320,
+            "format": "rgba16f"
+        },
+        "_wall": {
+            "width": 320,
+            "height": 1538,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "wall": {
+            "program": "wall",
+            "inputs": {},
+            "outputs": {
+                "color": "_wall"
+            }
+        },
+        "arch": {
+            "program": "arch",
+            "inputs": {},
+            "outputs": {
+                "color": "_arch"
+            }
+        },
+        "shingle": {
+            "program": "shingle",
+            "inputs": {},
+            "outputs": {
+                "color": "_shingle"
+            }
+        },
+        "wave": {
+            "program": "wave",
+            "inputs": {},
+            "outputs": {
+                "color": "_wave"
+            }
+        },
+        "weather": {
+            "program": "weather",
+            "inputs": {},
+            "outputs": {
+                "color": "_weather"
+            }
+        },
+        "cloud": {
+            "program": "cloud",
+            "inputs": {
+                "weatherTex": "_weather"
+            },
+            "outputs": {
+                "color": "_cloud"
+            }
+        },
+        "hit": {
+            "program": "hit",
+            "inputs": {
+                "wallTex": "_wall",
+                "archTex": "_arch",
+                "shingleTex": "_shingle",
+                "waveTex": "_wave"
+            },
+            "outputs": {
+                "color": "_hit"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "wallTex": "_wall",
+                "archTex": "_arch",
+                "shingleTex": "_shingle",
+                "waveTex": "_wave",
+                "cloudTex": "_cloud",
+                "hitTex": "_hit"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera sees the cliffs and the sea.",
+    "namespace": "scenery"
+}

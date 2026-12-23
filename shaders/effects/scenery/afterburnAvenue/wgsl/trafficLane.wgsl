@@ -625,6 +625,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var m: f32 = mile()+shift.z;
     var aa: f32 = scaleView();
     if (rigChanged()) { aa *= rigFov()/axial; }
+    var coverage: f32 = max(rigCoverage(),smoothstep(0.0,0.037,length(shift)));
     var c: vec3f = textureLoad(sceneTex,vec2i(pixel),0).rgb;
     var z: f32 = (0.3+shift.y)/max(-p.y,0.0005);
     var x: f32 = (rayX-centre(z,turn))*z+camera;
@@ -722,7 +723,7 @@ fn draw(pixel: vec2f) -> vec4f {
                 clearance = ink(z-firstWall,max(0.001,a*1.1));
                 onTrack *= clearance;
             }
-            c = mix(c,walk,clearance*(1.0-smoothstep(14.0,32.0,z)));
+            c = mix(c,walk,coverage*clearance*(1.0-smoothstep(14.0,32.0,z)));
         }
         c = mix(c,road,onTrack);
     }
