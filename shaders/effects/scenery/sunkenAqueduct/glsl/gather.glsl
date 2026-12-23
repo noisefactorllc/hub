@@ -5,8 +5,8 @@
 precision highp float;
 precision highp int;
 precision highp sampler2D;
-uniform highp sampler2D lightTex;
-uniform highp sampler2D faceTex;
+uniform sampler2D lightTex;
+uniform sampler2D faceTex;
 out vec4 fragColor;
 
 // The guide is in stone space. Its screen right is along the canal.

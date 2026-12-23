@@ -17,8 +17,8 @@ uniform float motes;
 uniform float focus;
 uniform sampler2D wavesTex;
 uniform sampler2D reliefTex;
-uniform highp sampler2D lightTex;
-uniform highp sampler2D faceTex;
+uniform sampler2D lightTex;
+uniform sampler2D faceTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
