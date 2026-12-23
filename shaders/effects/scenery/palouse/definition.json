@@ -1,0 +1,310 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Palouse",
+    "func": "palouse",
+    "description": "Ride a squall across wind-combed wheat, under the revolving cloud shelves of a prairie supercell.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "twist": {
+            "type": "float",
+            "default": 0.57,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "twist",
+            "ui": {
+                "label": "twist",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "lightning": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lightning",
+            "ui": {
+                "label": "lightning",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "sunbreak": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbreak",
+            "ui": {
+                "label": "sunbreak",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.63,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet cycloneWidth = osc(type: oscKind.sine, min: 0.31, max: 0.84, speed: 2, offset: 0.15)\nlet wheatGust = osc(type: oscKind.sine, min: 0.31, max: 0.89, speed: 3, offset: 0.16)\nlet lateSun = osc(type: oscKind.sine, min: 0.47, max: 0.91, speed: 1, offset: 0.12)\n\npalouse(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  twist: cycloneWidth,\n  lightning: 0.68,\n  sunbreak: lateSun,\n  wind: wheatGust,\n  focus: 0.46,\n  motes: 0.63\n)\n  .subchain(name: \"optics\", id: \"plse\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "twist": {
+            "slot": 1,
+            "components": "z"
+        },
+        "lightning": {
+            "slot": 1,
+            "components": "w"
+        },
+        "sunbreak": {
+            "slot": 2,
+            "components": "x"
+        },
+        "wind": {
+            "slot": 2,
+            "components": "y"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "z"
+        },
+        "motes": {
+            "slot": 2,
+            "components": "w"
+        }
+    },
+    "textures": {
+        "_hills": {
+            "width": 512,
+            "height": 384,
+            "format": "rgba32f"
+        },
+        "_storm": {
+            "width": {
+                "scale": 0.81
+            },
+            "height": {
+                "scale": 0.81
+            },
+            "format": "rgba16f"
+        },
+        "_seeds": {
+            "width": 5,
+            "height": 52,
+            "format": "rgba32f"
+        },
+        "_crop": {
+            "width": 128,
+            "height": 192,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        },
+        "_peak": {
+            "width": 64,
+            "height": 48,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "hills": {
+            "program": "hills",
+            "inputs": {},
+            "outputs": {
+                "color": "_hills"
+            }
+        },
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "storm": {
+            "program": "storm",
+            "inputs": {
+                "vaporTex": "_vapor"
+            },
+            "outputs": {
+                "color": "_storm"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "seeds": {
+            "program": "seeds",
+            "inputs": {
+                "hillsTex": "_hills"
+            },
+            "outputs": {
+                "color": "_seeds"
+            }
+        },
+        "crop": {
+            "program": "crop",
+            "inputs": {
+                "hillsTex": "_hills"
+            },
+            "outputs": {
+                "color": "_crop"
+            }
+        },
+        "peak": {
+            "program": "peak",
+            "inputs": {
+                "hillsTex": "_hills"
+            },
+            "outputs": {
+                "color": "_peak"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "hillsTex": "_hills",
+                "stormTex": "_storm",
+                "seedsTex": "_seeds",
+                "cropTex": "_crop",
+                "peakTex": "_peak"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera travels through windblown wheat and rolling fields beneath a rotating storm.",
+    "namespace": "scenery"
+}

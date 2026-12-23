@@ -1,0 +1,63 @@
+#version 300 es
+// SPDX-FileCopyrightText: 2026 Noise Factor LLC
+// SPDX-License-Identifier: MIT
+
+precision highp float;
+precision highp int;
+uniform vec2 resolution;
+uniform float time;
+uniform float travel;
+uniform float approach;
+uniform float altitude;
+uniform float twist;
+uniform float lightning;
+uniform float sunbreak;
+uniform float wind;
+uniform float focus;
+uniform float motes;
+out vec4 fragColor;
+
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    return float(h ^ (h >> 16u)) * 2.32830643654e-10;
+}
+
+// In each tile RG hold adjacent density slices. BA hold their
+// vertical slopes for shading the underside of a rising curl.
+vec2 layer(vec2 a, vec2 b, vec2 u, float z) {
+    vec2 shift = vec2(193.0*z,73.0*z);
+    float x = mix(hashCell(ivec2(a+shift)),hashCell(ivec2(vec2(b.x,a.y)+shift)),u.x);
+    float y = mix(hashCell(ivec2(vec2(a.x,b.y)+shift)),hashCell(ivec2(b+shift)),u.x);
+    return vec2(mix(x,y,u.y),y-x);
+}
+
+vec2 rolling(vec3 p, float rate) {
+    vec3 q = fract(p)*rate;
+    vec3 a = floor(q);
+    vec3 b = a+vec3(1.0);
+    b -= rate*floor(b/rate);
+    vec3 f = fract(q);
+    vec3 v = f*f*(vec3(3.0)-2.0*f);
+    vec2 bits = mix(layer(a.xy,b.xy,v.xy,a.z),layer(a.xy,b.xy,v.xy,b.z),v.z);
+    return vec2(bits.x,bits.y*f.y*(1.0-f.y)*6.0*rate);
+}
+
+vec2 sampleField(vec3 p) {
+    vec2 base = rolling(p,4.0);
+    vec2 mid = rolling(p+vec3(0.311,0.741,0.157),8.0);
+    vec2 fine = rolling(p+vec3(0.112,0.471,0.719),16.0);
+    vec2 ridge = rolling(p+vec3(0.217,0.357,0.633),32.0);
+    return base*0.471+mid*0.283+fine*0.157+ridge*0.089;
+}
+
+vec4 draw(vec2 pixel) {
+    vec2 tile = floor(pixel/65.0);
+    vec3 p = vec3(floor(pixel)-tile*65.0,tile.x+8.0*tile.y)/64.0;
+    vec2 a = sampleField(p);
+    vec2 b = sampleField(p+vec3(0.0,0.0,1.0/64.0));
+    return vec4(a.x,b.x,a.y,b.y);
+}
+
+void main() { fragColor = draw(gl_FragCoord.xy); }

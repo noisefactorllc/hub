@@ -1,0 +1,297 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Obsidian Observatory",
+    "func": "obsidianObservatory",
+    "description": "Orbit inside a midnight Victorian bronze observatory dome as a brass refractor tracks the Milky Way above inlaid marble floors.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "orbit": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "orbit",
+            "ui": {
+                "label": "orbit",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "track": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "track",
+            "ui": {
+                "label": "track",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "starlight": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "starlight",
+            "ui": {
+                "label": "starlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "lamps": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lamps",
+            "ui": {
+                "label": "lamps",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "brass": {
+            "type": "float",
+            "default": 0.7,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "brass",
+            "ui": {
+                "label": "brass",
+                "control": "slider"
+            }
+        },
+        "polish": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "polish",
+            "ui": {
+                "label": "polish",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.42,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet gallerySweep = osc(type: oscKind.sine, min: 0.16, max: 0.84, speed: 1, offset: 0.0)\nlet domeTrack = osc(type: oscKind.sine, min: 0.24, max: 0.76, speed: 1, offset: 0.25)\nlet lensLift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 2, offset: 0.15)\nlet milkyWay = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 1, offset: 0.10)\nlet lampBreath = osc(type: oscKind.sine, min: 0.66, max: 0.84, speed: 2, offset: 0.30)\nlet dustGlow = osc(type: oscKind.sine, min: 0.32, max: 0.56, speed: 1, offset: 0.45)\n\nobsidianObservatory(\n  orbit: gallerySweep,\n  track: domeTrack,\n  altitude: lensLift,\n  starlight: milkyWay,\n  lamps: lampBreath,\n  brass: 0.70,\n  polish: 0.66,\n  motes: dustGlow\n)\n  .subchain(name: \"optics\", id: \"obs\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 16, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.20, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "orbit": {
+            "slot": 0,
+            "components": "w"
+        },
+        "track": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "starlight": {
+            "slot": 1,
+            "components": "z"
+        },
+        "lamps": {
+            "slot": 1,
+            "components": "w"
+        },
+        "brass": {
+            "slot": 2,
+            "components": "x"
+        },
+        "polish": {
+            "slot": 2,
+            "components": "y"
+        },
+        "motes": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_pose": {
+            "width": 4,
+            "height": 768,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 5,
+            "height": 768,
+            "format": "rgba32f"
+        },
+        "_bins": {
+            "width": 640,
+            "height": 144,
+            "format": "rgba32f"
+        },
+        "_hall": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_moon": {
+            "width": 640,
+            "height": 384,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "pose": {
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+                "color": "_pose"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "bins": {
+            "program": "bins",
+            "inputs": {
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_bins"
+            }
+        },
+        "moon": {
+            "program": "moon",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "binsTex": "_bins"
+            },
+            "outputs": {
+                "color": "_moon"
+            }
+        },
+        "hall": {
+            "program": "hall",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "binsTex": "_bins",
+                "moonTex": "_moon"
+            },
+            "outputs": {
+                "color": "_hall"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "hallTex": "_hall",
+                "moonTex": "_moon"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The gallery wraps around a clockwork telescope, with an open slit in the dome.",
+    "namespace": "scenery"
+}

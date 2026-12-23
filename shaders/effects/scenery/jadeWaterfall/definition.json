@@ -1,0 +1,329 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Jade Waterfall",
+    "func": "jadeWaterfall",
+    "description": "Glide through a sunlit tropical limestone gorge past mossy river boulders, emerald-jade plunge pools, tiered bridal-veil waterfalls, and golden canopy sunbeams.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "cascades": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "cascades",
+            "ui": {
+                "label": "cascades",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "emerald": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "emerald",
+            "ui": {
+                "label": "emerald",
+                "control": "slider"
+            }
+        },
+        "sunbeams": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeams",
+            "ui": {
+                "label": "sunbeams",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "moss": {
+            "type": "float",
+            "default": 0.7,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "moss",
+            "ui": {
+                "label": "moss",
+                "control": "slider"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "warmth": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+                "label": "warmth",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet gorgeGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet streamSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.19)\nlet cascadeFlow = osc(type: oscKind.sine, min: 0.60, max: 0.84, speed: 2, offset: 0.31)\nlet canopyShaft = osc(type: oscKind.sine, min: 0.54, max: 0.78, speed: 1, offset: 0.54)\n\njadeWaterfall(\n  travel: gorgeGlide,\n  drift: streamSway,\n  cascades: cascadeFlow,\n  emerald: 0.68,\n  sunbeams: canopyShaft,\n  moss: 0.7,\n  mist: 0.55,\n  warmth: 0.55\n)\n  .subchain(name: \"optics\", id: \"jdwf\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.16, radius: 16, intensity: 0.14, taps: 13)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "cascades": {
+            "slot": 1,
+            "components": "y"
+        },
+        "emerald": {
+            "slot": 1,
+            "components": "z"
+        },
+        "sunbeams": {
+            "slot": 1,
+            "components": "w"
+        },
+        "moss": {
+            "slot": 2,
+            "components": "x"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "y"
+        },
+        "warmth": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.375
+            },
+            "height": {
+                "scale": 0.375
+            },
+            "format": "rgba16f"
+        },
+        "_land": {
+            "width": 1184,
+            "height": 576,
+            "format": "rgba32f"
+        },
+        "_quad": {
+            "width": 1184,
+            "height": 576,
+            "format": "rgba32f"
+        },
+        "_peak": {
+            "width": 148,
+            "height": 72,
+            "format": "rgba32f"
+        },
+        "_mirror": {
+            "width": {
+                "scale": 0.39
+            },
+            "height": {
+                "scale": 0.39
+            },
+            "format": "rgba16f"
+        },
+        "_stems": {
+            "width": 1536,
+            "height": 3,
+            "format": "rgba32f"
+        },
+        "_tiles": {
+            "width": 896,
+            "height": 42,
+            "format": "rgba32f"
+        },
+        "_contact": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "quad": {
+            "program": "quad",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_quad"
+            }
+        },
+        "peak": {
+            "program": "peak",
+            "inputs": {
+                "quadTex": "_quad"
+            },
+            "outputs": {
+                "color": "_peak"
+            }
+        },
+        "mirror": {
+            "program": "mirror",
+            "inputs": {
+                "quadTex": "_quad",
+                "peakTex": "_peak"
+            },
+            "outputs": {
+                "color": "_mirror"
+            }
+        },
+        "stems": {
+            "program": "stems",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_stems"
+            }
+        },
+        "tiles": {
+            "program": "tiles",
+            "inputs": {
+                "stemTex": "_stems"
+            },
+            "outputs": {
+                "color": "_tiles"
+            }
+        },
+        "contact": {
+            "program": "contact",
+            "inputs": {
+                "quadTex": "_quad",
+                "peakTex": "_peak"
+            },
+            "outputs": {
+                "color": "_contact"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "landTex": "_land",
+                "contactTex": "_contact",
+                "mirrorTex": "_mirror",
+                "stemTex": "_stems",
+                "tileTex": "_tiles"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera moves through a gorge, looking through ferns and spray into a rippling river.",
+    "namespace": "scenery"
+}

@@ -1,0 +1,392 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Caldera",
+    "func": "caldera",
+    "description": "A handheld view from the lip of a lava field. Raise the fountain, send charged ash downwind and control the heat haze above the molten channels.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "eruption": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "eruption",
+            "ui": {
+                "label": "eruption",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.42,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "charge": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "charge",
+            "ui": {
+                "label": "charge",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "river": {
+            "type": "float",
+            "default": 0.535,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "river",
+            "ui": {
+                "label": "river",
+                "control": "slider"
+            }
+        },
+        "shimmer": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "shimmer",
+            "ui": {
+                "label": "shimmer",
+                "control": "slider"
+            }
+        },
+        "embers": {
+            "type": "float",
+            "default": 0.625,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "embers",
+            "ui": {
+                "label": "embers",
+                "control": "slider",
+                "category": "motion"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.04)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.09, max: 0.91, speed: 1, offset: 0.28)\nlet cameraLift = osc(type: oscKind.sine, min: 0.21, max: 0.79, speed: 2, offset: 0.42)\nlet ventPressure = osc(type: oscKind.sine, min: 0.18, max: 0.94, speed: 3, offset: 0.09)\nlet plumeDrift = osc(type: oscKind.sine, min: 0.07, max: 0.77, speed: 1, offset: 0.16)\nlet ashLightning = osc(type: oscKind.sine, min: 0.21, max: 0.91, speed: 3, offset: 0.18)\nlet magmaFlow = osc(type: oscKind.sine, min: 0.22, max: 0.85, speed: 2, offset: 0.47)\nlet heatHaze = osc(type: oscKind.sine, min: 0.12, max: 0.94, speed: 3, offset: 0.67)\nlet fireDrift = osc(type: oscKind.sine, min: 0.33, max: 0.92, speed: 2, offset: 0.29)\nlet earthRoll = osc(type: oscKind.noise, min: 0.493, max: 0.507, seed: 6107)\n\ncaldera(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  eruption: ventPressure,\n  wind: plumeDrift,\n  charge: ashLightning,\n  river: magmaFlow,\n  shimmer: heatHaze,\n  embers: fireDrift\n)\n  .subchain(name: \"seismic camera\", id: \"la7a\") {\n    .rotate(rotation: earthRoll)\n    .wobble(speed: 4.4, range: 0.22)\n    .scale(x: 1.11, y: 1.11)\n    .bloom(threshold: 0.49, softKnee: 0.19, radius: 27, intensity: 0.164, taps: 15)\n    .grade(exposure: -0.02, vibrance: 0.09, curveMidtones: 0.04, vignetteAmount: 0.18, vigHiProtect: 0.83)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "eruption": {
+            "slot": 1,
+            "components": "z"
+        },
+        "wind": {
+            "slot": 1,
+            "components": "w"
+        },
+        "charge": {
+            "slot": 2,
+            "components": "x"
+        },
+        "river": {
+            "slot": 2,
+            "components": "y"
+        },
+        "shimmer": {
+            "slot": 2,
+            "components": "z"
+        },
+        "embers": {
+            "slot": 2,
+            "components": "w"
+        }
+    },
+    "textures": {
+        "_plume": {
+            "width": {
+                "scale": 0.731
+            },
+            "height": {
+                "scale": 0.731
+            },
+            "format": "rgba16f"
+        },
+        "_trajectories": {
+            "width": 72,
+            "height": 2,
+            "format": "rgba16f"
+        },
+        "_eruptionCone": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_crests": {
+            "width": 1408,
+            "height": 32,
+            "format": "rgba32f"
+        },
+        "_basin": {
+            "width": 1408,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_light": {
+            "width": 1024,
+            "height": 768,
+            "format": "rgba16f"
+        },
+        "_density": {
+            "width": 1024,
+            "height": 768,
+            "format": "rgba16f"
+        },
+        "_cells": {
+            "width": 32,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_field": {
+            "width": 129,
+            "height": 17,
+            "format": "rgba16f"
+        },
+        "_prefix": {
+            "width": 1408,
+            "height": 8,
+            "format": "rgba32f"
+        },
+        "_sparks": {
+            "width": 64,
+            "height": 64,
+            "format": "rgba32f"
+        },
+        "_silhouette": {
+            "width": 1408,
+            "height": 3,
+            "format": "rgba32f"
+        },
+        "_rim": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "field": {
+            "program": "field",
+            "inputs": {},
+            "outputs": {
+                "color": "_field"
+            }
+        },
+        "cells": {
+            "program": "cells",
+            "inputs": {},
+            "outputs": {
+                "color": "_cells"
+            }
+        },
+        "density": {
+            "program": "density",
+            "inputs": {
+                "fieldTex": "_field",
+                "cellsTex": "_cells"
+            },
+            "outputs": {
+                "color": "_density"
+            }
+        },
+        "light": {
+            "program": "light",
+            "inputs": {
+                "densityTex": "_density"
+            },
+            "outputs": {
+                "color": "_light"
+            }
+        },
+        "basin": {
+            "program": "basin",
+            "inputs": {},
+            "outputs": {
+                "color": "_basin"
+            }
+        },
+        "crests": {
+            "program": "crests",
+            "inputs": {
+                "basinTex": "_basin"
+            },
+            "outputs": {
+                "color": "_crests"
+            }
+        },
+        "trajectories": {
+            "program": "trajectories",
+            "inputs": {},
+            "outputs": {
+                "color": "_trajectories"
+            }
+        },
+        "prefix": {
+            "program": "prefix",
+            "inputs": {
+                "crestTex": "_crests"
+            },
+            "outputs": {
+                "color": "_prefix"
+            }
+        },
+        "silhouette": {
+            "program": "silhouette",
+            "inputs": {},
+            "outputs": {
+                "color": "_silhouette"
+            }
+        },
+        "sparks": {
+            "program": "sparks",
+            "inputs": {
+                "fountainTex": "_trajectories"
+            },
+            "outputs": {
+                "color": "_sparks"
+            }
+        },
+        "rim": {
+            "program": "rim",
+            "inputs": {
+                "basinTex": "_basin",
+                "crestTex": "_crests",
+                "prefixTex": "_prefix",
+                "silhouetteTex": "_silhouette"
+            },
+            "outputs": {
+                "color": "_rim"
+            }
+        },
+        "plume": {
+            "program": "plume",
+            "inputs": {
+                "lightTex": "_light",
+                "rimTex": "_rim"
+            },
+            "outputs": {
+                "color": "_plume"
+            }
+        },
+        "eruptionCone": {
+            "program": "eruptionCone",
+            "inputs": {
+                "sceneTex": "_plume",
+                "fountainTex": "_trajectories",
+                "sparkTex": "_sparks",
+                "rimTex": "_rim"
+            },
+            "outputs": {
+                "color": "_eruptionCone"
+            }
+        },
+        "cinders": {
+            "program": "cinders",
+            "inputs": {
+                "sceneTex": "_eruptionCone"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera moves over basalt around a volcanic vent and through its rising ash plume.",
+    "namespace": "scenery"
+}
