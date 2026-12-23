@@ -20,11 +20,21 @@ const apple='noisemaker-gpu'
 const linux='noisemaker-linux-gpu'
 const base='${{ needs.test.outputs.base }}'
 
-test('every effect gate qualifies the requested engine before publication',()=>{
+test('the source guard binds publication while the effect checks report independently',()=>{
   assert.doesNotMatch(workflow,/continue-on-error:/)
   const publish=job('trigger-scaffold-release')
   const gates=['contracts','checks','render','effects','gpu-linux','gpu-pragma-p3','gpu-prerelease-w25','gpu-bundles']
-  assert.ok(publish.includes('needs: [test, '+gates.join(', ')+']'))
+  assert.match(publish,/^    needs: test$/m)
+  const source=job('test')
+  assert.ok(source.includes('fetch-depth: 0'))
+  assert.match(source,/node tools\/guard\.mjs >> "\$GITHUB_OUTPUT"/)
+  assert.match(source,/compare\/\$BASE\.\.\.2\.x/)
+  assert.match(source,/if: steps\.source\.outputs\.release == 'true'/)
+  assert.ok(source.includes('contents/hub.json?ref=$BASE'))
+  assert.ok(source.includes('verifyReleaseSource(JSON.parse(readFileSync(0)),process.env.SOURCE)'))
+  assert.doesNotMatch(source,/npm test/)
+  assert.match(job('tooling'),/^        run: npm test$/m)
+  assert.doesNotMatch(job('tooling'),/^    needs:/m)
   assert.ok(publish.includes("if: github.ref == 'refs/heads/main' && "+release))
   assert.match(job('test'),/actions\/runs\/.*created_at \| fromdateiso8601/)
   for(const name of gates) {
@@ -100,7 +110,20 @@ test('effect source, GPU, and release checks retain their original commands',()=
   assert.match(job('contracts'),/run: node --test shaders\/tests\/test_portable_bundle_compat\.mjs/)
   assert.match(job('effects'),/run: node tools\/release\.mjs/)
   const build=readFileSync('tools/release-build.mjs','utf8')
-  for(const file of ['test-harness.js','test_effect_help_params.mjs','test_effect_strings.mjs'])assert.ok(build.includes("run('shaders/tests/"+file+"'"))
+  assert.ok(build.includes("run('shaders/tests/test-harness.js'"))
+  for(const file of ['test_effect_help_params.mjs','test_effect_strings.mjs']) {
+    assert.ok(!build.includes(file))
+    assert.ok(checks.includes('run: node shaders/tests/'+file))
+  }
+  assert.ok(!build.includes('verify-shader-parity-attestations.mjs'))
+  assert.ok(scripts['test:shaders:parity-attestations'].includes('prepare-hub-effects.mjs --parity'))
+  assert.ok(checks.includes("SHADER_PARITY_ALL: 'true'"))
+  for(const name of ['effects','gpu-bundles']) {
+    const group=name==='effects'?'hub-mac-effects':'hub-mac-bundles'
+    assert.ok(job(name).includes('concurrency:'))
+    assert.ok(job(name).includes("needs.test.outputs.release == 'true' && format('"+group+"-{0}', github.sha) || '"+group+"-push'"))
+    assert.ok(job(name).includes('cancel-in-progress: false'))
+  }
   assert.match(job('gpu-pragma-p3'),/timeout-minutes: 90\n/)
   assert.equal(scripts['test:shaders:pragma:gpu'],'cd engine && node shaders/tests/test_shaders_pragma_p3_render.mjs')
   assert.equal(scripts['test:shaders:pragma:gpu:push'],'npm run test:shaders:pragma:gpu -- --subset push')

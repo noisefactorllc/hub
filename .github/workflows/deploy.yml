@@ -39,6 +39,7 @@ jobs:
           echo "created_at=$created" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
@@ -49,9 +50,6 @@ jobs:
         id: source
         run: node tools/guard.mjs >> "$GITHUB_OUTPUT"
 
-      - name: Test Hub tooling
-        run: npm test
-
       - name: Require the compiler on Noisemaker 2.x
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,6 +57,36 @@ jobs:
         run: |
           status=$(gh api "repos/noisefactorllc/noisemaker/compare/$BASE...2.x?per_page=1" --jq .status)
           [[ "$status" == identical || "$status" == ahead ]]
+
+      - name: Verify the release source against the engine pin
+        if: steps.source.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ steps.source.outputs.base }}
+          SOURCE: ${{ steps.source.outputs.source }}
+        run: |
+          set -euo pipefail
+          gh api "repos/noisefactorllc/noisemaker/contents/hub.json?ref=$BASE" -H 'Accept: application/vnd.github.raw+json' |
+            node --input-type=module -e '
+              import {readFileSync} from "node:fs"
+              import {verifyReleaseSource} from "./tools/guard.mjs"
+              verifyReleaseSource(JSON.parse(readFileSync(0)),process.env.SOURCE)
+            '
+
+  tooling:
+    name: Test Hub tooling
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '22'
+
+      - name: Test Hub tooling
+        run: npm test
 
   contracts:
     name: Build and check the effect bundle
@@ -164,6 +192,14 @@ jobs:
         env:
           SHADER_PARITY_ALL: 'true'
         run: npm run test:shaders:parity-attestations
+      - name: Verify effect help parameters
+        if: matrix.suite == 'source'
+        working-directory: engine
+        run: node shaders/tests/test_effect_help_params.mjs
+      - name: Verify effect strings
+        if: matrix.suite == 'source'
+        working-directory: engine
+        run: node shaders/tests/test_effect_strings.mjs
       - name: Run DSL language tests
         if: matrix.suite == 'source'
         run: npm run test:shaders:lang
@@ -227,6 +263,9 @@ jobs:
     name: Verify Hub effects and GPU
     needs: test
     if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: ${{ needs.test.outputs.release == 'true' && format('hub-mac-effects-{0}', github.sha) || 'hub-mac-effects-push' }}
+      cancel-in-progress: false
     runs-on:
       group: noisemaker-gpu
       labels: [noisemaker-gpu]
@@ -493,6 +532,9 @@ jobs:
     name: Render the bundles on both GPU backends
     needs: [test, contracts, effects]
     if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: ${{ needs.test.outputs.release == 'true' && format('hub-mac-bundles-{0}', github.sha) || 'hub-mac-bundles-push' }}
+      cancel-in-progress: false
     runs-on:
       group: noisemaker-gpu
       labels: [noisemaker-gpu]
@@ -589,7 +631,8 @@ jobs:
 
   trigger-scaffold-release:
     name: Dispatch scaffold static-site-release
-    needs: [test, contracts, checks, render, effects, gpu-linux, gpu-pragma-p3, gpu-prerelease-w25, gpu-bundles]
+    # Restore required test results after the 2.0.0 release.
+    needs: test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
 

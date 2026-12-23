@@ -48,11 +48,6 @@ export async function buildRelease() {
     .split('\n').filter(file=>file.endsWith('/definition.json')).map(file=>file.split('/').slice(1,3).join('/'))
   const run=(...args)=>execFileSync(process.execPath,args,{cwd,stdio:'inherit'})
   run('shaders/tests/test-harness.js','--structure-only','--backend','webgl2')
-  run('shaders/tests/test_effect_help_params.mjs')
-  run('shaders/tests/test_effect_strings.mjs')
-  execFileSync(process.execPath,['scripts/verify-shader-parity-attestations.mjs'],{
-    cwd,env:{...process.env,SHADER_PARITY_ALL:'1'},stdio:'inherit'
-  })
   const assets=new Map()
   process.env.TZ='UTC'
   const {entries}=await intake(cwd,'.',source,(id,bytes)=>assets.set(id,bytes),collections)

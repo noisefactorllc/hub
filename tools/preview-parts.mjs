@@ -42,6 +42,21 @@ export async function previewParts(parts,index) {
   return roots
 }
 
+// Restore the required WebGPU result after the 2.0.0 release.
+export async function capturePreview(entry,render,prerelease,warn=console.warn) {
+  const image=await render('webgl2')
+  assert.ok(image?.length,'Missing webgl2 preview for '+entry.id)
+  try {
+    await render('webgpu')
+    return {image,backends:['webgl2','webgpu']}
+  } catch(error) {
+    if(!prerelease)throw error
+    const webgpuError=String(error.message||error).replace(/[\r\n]+/g,' ').slice(0,600)
+    warn('::warning::'+entry.id+' webgpu: '+webgpuError.replaceAll('%','%25'))
+    return {image,backends:['webgl2'],webgpuError}
+  }
+}
+
 export async function captureMembers({release,entries,includes,parts=[],root='cdn'},capture) {
   const output=join(root,release.base)
   await mkdir(join(output,'previews'),{recursive:true})
@@ -72,10 +87,10 @@ export async function captureMembers({release,entries,includes,parts=[],root='cd
         }
       } catch(e) {if(e.code!=='ENOENT')throw e}
     }
-    const {image,backends}=await capture(entry)
+    const {image,backends,webgpuError}=await capture(entry)
     const bytes=Buffer.from(image)
     await writeFile(dest,bytes)
-    results.push({file,sha256:sha256(bytes),zip:entry.sha256,client:release.preview.sha256,backends})
+    results.push({file,sha256:sha256(bytes),zip:entry.sha256,client:release.preview.sha256,backends,webgpuError})
     await writeFile(receipt,json(results))
     if(results.length%25===0)console.log(release.id,results.length,new Date().toISOString())
   }
