@@ -45917,6 +45917,153 @@
         }
       }
     },
+    "scenery/aeolianFurnace": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/aeolianFurnace"
+      ],
+      "dsl": "search scenery\n\naeolianFurnace().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 15.6
+        },
+        "webgpu": {
+          "budgetMs": 13.5
+        }
+      }
+    },
+    "scenery/afterburnAvenue": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/afterburnAvenue"
+      ],
+      "dsl": "search scenery\n\nafterburnAvenue().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 3.6
+        },
+        "webgpu": {
+          "budgetMs": 3.15
+        }
+      }
+    },
+    "scenery/alpenglowViaduct": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/alpenglowViaduct"
+      ],
+      "dsl": "search scenery\n\nalpenglowViaduct().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 8.7
+        },
+        "webgpu": {
+          "budgetMs": 13.05
+        }
+      }
+    },
     "scenery/brassSouk": {
       "source": "parity-case",
       "effects": [

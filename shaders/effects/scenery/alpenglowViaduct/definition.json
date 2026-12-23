@@ -1,0 +1,247 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Alpenglow Viaduct",
+    "func": "alpenglowViaduct",
+    "description": "High alpine glide beside a curved masonry stone railway viaduct spanning a misty spruce gorge beneath rosy alpenglow limestone peaks at dusk.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "alpenglow": {
+            "type": "float",
+            "default": 0.76,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "alpenglow",
+            "ui": {
+                "label": "alpenglow",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "lamps": {
+            "type": "float",
+            "default": 0.78,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lamps",
+            "ui": {
+                "label": "lamps",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "pines": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "pines",
+            "ui": {
+                "label": "pines",
+                "control": "slider"
+            }
+        },
+        "dusk": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dusk",
+            "ui": {
+                "label": "dusk",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet railGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.35)\nlet valleyDrift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.0)\nlet ridgeLift = osc(type: oscKind.sine, min: 0.42, max: 0.62, speed: 2, offset: 0.25)\nlet peakFlush = osc(type: oscKind.sine, min: 0.66, max: 0.88, speed: 1, offset: 0.14)\nlet gorgeFog = osc(type: oscKind.sine, min: 0.50, max: 0.74, speed: 1, offset: 0.36)\nlet duskTone = osc(type: oscKind.sine, min: 0.48, max: 0.70, speed: 1, offset: 0.22)\n\nalpenglowViaduct(\n  travel: railGlide,\n  drift: valleyDrift,\n  altitude: ridgeLift,\n  alpenglow: peakFlush,\n  lamps: 0.78,\n  mist: gorgeFog,\n  pines: 0.72,\n  dusk: duskTone\n)\n  .subchain(name: \"optics\", id: \"alpv\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.78, softKnee: 0.18, radius: 16, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "alpenglow": {
+            "slot": 1,
+            "components": "z"
+        },
+        "lamps": {
+            "slot": 1,
+            "components": "w"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "x"
+        },
+        "pines": {
+            "slot": 2,
+            "components": "y"
+        },
+        "dusk": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_gorge": {
+            "width": 704,
+            "height": 480,
+            "format": "rgba16f"
+        },
+        "_world": {
+            "width": {
+                "scale": 0.8
+            },
+            "height": {
+                "scale": 0.8
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_stand": {
+            "width": 76,
+            "height": 56,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "gorge": {
+            "program": "gorge",
+            "inputs": {},
+            "outputs": {
+                "color": "_gorge"
+            }
+        },
+        "stand": {
+            "program": "stand",
+            "inputs": {
+                "gorgeTex": "_gorge"
+            },
+            "outputs": {
+                "color": "_stand"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "gorgeTex": "_gorge",
+                "standTex": "_stand"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The gorge, moving canopy and viaduct share one camera frustum.",
+    "namespace": "scenery"
+}

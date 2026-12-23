@@ -1,0 +1,200 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Afterburn Avenue",
+    "func": "afterburnAvenue",
+    "description": "An automated night race on a rain-soaked city circuit. Follow the open bends, close the gap to the coupe and watch the pack trade places under the lights.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "neon": {
+            "type": "float",
+            "default": 0.595,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "neon",
+            "ui": {
+                "label": "neon",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "traffic": {
+            "type": "float",
+            "default": 0.49,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "traffic",
+            "ui": {
+                "label": "traffic",
+                "control": "slider"
+            }
+        },
+        "rain": {
+            "type": "float",
+            "default": 0.635,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "rain",
+            "ui": {
+                "label": "rain",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.51,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.04)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.09, max: 0.91, speed: 1, offset: 0.28)\nlet cameraLift = osc(type: oscKind.sine, min: 0.21, max: 0.79, speed: 2, offset: 0.42)\nlet signVoltage = osc(type: oscKind.sine, min: 0.36, max: 0.83, speed: 3, offset: 0.21)\nlet followGap = osc(type: oscKind.sine, min: 0.06, max: 0.92, speed: 2, offset: 0.41)\nlet cloudburst = osc(type: oscKind.sine, min: 0.33, max: 0.94, speed: 2, offset: 0.73)\nlet glassFocus = osc(type: oscKind.sine, min: 0.13, max: 0.89, speed: 3, offset: 0.39)\nlet chassisRoll = osc(type: oscKind.noise, min: 0.484, max: 0.516, seed: 4328)\n\nafterburnAvenue(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  neon: signVoltage,\n  traffic: followGap,\n  rain: cloudburst,\n  focus: glassFocus\n)\n  .subchain(name: \"dash camera\", id: \"ra9n\") {\n    .rotate(rotation: chassisRoll)\n    .wobble(speed: 4, range: 0.31)\n    .scale(x: 1.18, y: 1.18)\n    .chromaticAberration(aberration: 2.9)\n    .fxaa(strength: 0.66, sharpness: 1.04)\n    .bloom(threshold: 0.61, softKnee: 0.15, radius: 22, intensity: 0.145, taps: 15)\n    .grade(exposure: -0.02, vibrance: 0.09, curveMidtones: 0.04, vignetteAmount: 0.18, vigHiProtect: 0.83)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "neon": {
+            "slot": 1,
+            "components": "z"
+        },
+        "traffic": {
+            "slot": 1,
+            "components": "w"
+        },
+        "rain": {
+            "slot": 2,
+            "components": "x"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "y"
+        }
+    },
+    "textures": {
+        "_avenue": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_trafficLane": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "avenue": {
+            "program": "avenue",
+            "inputs": {},
+            "outputs": {
+                "color": "_avenue"
+            }
+        },
+        "trafficLane": {
+            "program": "trafficLane",
+            "inputs": {
+                "sceneTex": "_avenue"
+            },
+            "outputs": {
+                "color": "_trafficLane"
+            }
+        },
+        "windscreen": {
+            "program": "windscreen",
+            "inputs": {
+                "sceneTex": "_trafficLane"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The road, its reflections and the windscreen use the whole camera frame.",
+    "namespace": "scenery"
+}

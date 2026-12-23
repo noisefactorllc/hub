@@ -1,0 +1,272 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Aeolian Furnace",
+    "func": "aeolianFurnace",
+    "description": "The wind turns banks of copper vanes across a lava field. The seams in the basalt and the hot edges of the rotors pulse in sympathy.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+                "label": "veil",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "pitch": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "pitch",
+            "ui": {
+                "label": "pitch",
+                "control": "slider"
+            }
+        },
+        "heat": {
+            "type": "float",
+            "default": 0.685,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "heat",
+            "ui": {
+                "label": "heat",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet vanePitch = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet lavaSurge = osc(type: oscKind.sine, min: 0.38, max: 0.99, speed: 3, offset: 0.17)\n\naeolianFurnace(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  pitch: vanePitch,\n  heat: lavaSurge\n)\n  .subchain(name: \"optics\", id: \"aefn\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "veil": {
+            "slot": 1,
+            "components": "z"
+        },
+        "motes": {
+            "slot": 1,
+            "components": "w"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "x"
+        },
+        "pitch": {
+            "slot": 2,
+            "components": "y"
+        },
+        "heat": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_pose": {
+            "width": 4,
+            "height": 247,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 2,
+            "height": 13,
+            "format": "rgba32f"
+        },
+        "_solar": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba32f"
+        },
+        "_land": {
+            "width": 640,
+            "height": 640,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 0.86
+            },
+            "height": {
+                "scale": 0.86
+            },
+            "format": "rgba16f"
+        },
+        "_thermal": {
+            "width": 256,
+            "height": 272,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "pose": {
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+                "color": "_pose"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "solar": {
+            "program": "solar",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_solar"
+            }
+        },
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "thermal": {
+            "program": "thermal",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_thermal"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "solarTex": "_solar",
+                "landTex": "_land",
+                "thermalTex": "_thermal"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The lava field and wind turbines share one camera frustum.",
+    "namespace": "scenery"
+}
