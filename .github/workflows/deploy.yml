@@ -61,30 +61,34 @@ jobs:
           [[ "$status" == identical || "$status" == ahead ]]
 
   contracts:
-    name: Check the effect contracts and bundle
+    name: Build and check the effect bundle
     needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    env:
+    env: &contract-env
       NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
       NOISEMAKER_HUB_REPO: ${{ github.workspace }}
       NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
     steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - &checkout-hub
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+      - &setup-node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: '22'
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - &checkout-engine
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           repository: noisefactorllc/noisemaker
           ref: ${{ needs.test.outputs.base }}
           path: engine
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify engine history for the catalog and pixel checks
+      - &check-history
+        name: Verify engine history for the catalog and pixel checks
         working-directory: engine
         run: |
           test "$(git rev-parse --is-shallow-repository)" = false
@@ -92,32 +96,17 @@ jobs:
           git show-ref --verify refs/remotes/origin/2.x
           git merge-base HEAD origin/main
           git merge-base --is-ancestor HEAD origin/2.x
-      - name: Install dependencies
+      - &install-engine
+        name: Install dependencies
         working-directory: engine
         run: npm ci --ignore-scripts --no-bin-links
-      - name: Build the engine bundle from the clean checkout
+      - &build-engine
+        name: Build the engine bundle from the clean checkout
         working-directory: engine
         run: npm run bundle:shaders:engine
-      - name: Prepare the Hub test sources
+      - &prepare-tests
+        name: Prepare the Hub test sources
         run: node tools/prepare-tests.mjs
-      - name: Install Playwright browsers
-        working-directory: engine
-        run: node node_modules/playwright/cli.js install chromium
-      - name: Run effect JavaScript tests
-        run: npm run test:js -- --skip-parity --skip-docs
-      - name: Verify shader parity attestations (CPU only)
-        env:
-          SHADER_PARITY_ALL: 'true'
-        run: npm run test:shaders:parity-attestations
-      - name: Run DSL language tests
-        run: npm run test:shaders:lang
-      - name: Run renderer sink and frame export tests
-        run: npm run test:shaders:runtime
-      - name: Run the Portable migration baseline tests
-        run: npm run test:shaders:portable
-      - name: Compile and render a shader on software WebGL2
-        working-directory: engine
-        run: node shaders/tests/test-harness.js --effects synth/noise --backend webgl2
       - name: Build effect bundles
         working-directory: engine
         run: npm run bundle:effects
@@ -136,6 +125,54 @@ jobs:
           name: noisemaker-shaders
           path: engine/dist/release/noisemaker-shaders.tar.gz
           retention-days: 7
+
+  checks:
+    name: Check effects (${{ matrix.suite }}${{ matrix.suite == 'javascript' && format(' {0}', matrix.shard) || '' }})
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: javascript, shard: 0}
+          - {suite: javascript, shard: 1}
+          - {suite: source}
+          - {suite: portable}
+    env: *contract-env
+    steps:
+      - *checkout-hub
+      - *setup-node
+      - *checkout-engine
+      - *check-history
+      - *install-engine
+      - *build-engine
+      - *prepare-tests
+      - name: Install Playwright browsers
+        working-directory: engine
+        run: node node_modules/playwright/cli.js install chromium
+      - name: Run effect JavaScript tests
+        if: matrix.suite == 'javascript'
+        env:
+          # The runner applies sharding only during path selection. Its own path selects every module.
+          NM_CHANGED_FILES: scripts/run-js-tests.js
+          NM_SHARD_COUNT: '2'
+          NM_SHARD_INDEX: ${{ matrix.shard }}
+        run: npm run test:js -- --skip-parity --skip-docs
+      - name: Verify shader parity attestations (CPU only)
+        if: matrix.suite == 'source'
+        env:
+          SHADER_PARITY_ALL: 'true'
+        run: npm run test:shaders:parity-attestations
+      - name: Run DSL language tests
+        if: matrix.suite == 'source'
+        run: npm run test:shaders:lang
+      - name: Run renderer sink and frame export tests
+        if: matrix.suite == 'source'
+        run: npm run test:shaders:runtime
+      - name: Run the Portable migration baseline tests
+        if: matrix.suite == 'portable'
+        run: npm run test:shaders:portable
 
   render:
     name: Verify effect rendering on software WebGL2
@@ -552,7 +589,7 @@ jobs:
 
   trigger-scaffold-release:
     name: Dispatch scaffold static-site-release
-    needs: [test, contracts, render, effects, gpu-linux, gpu-pragma-p3, gpu-prerelease-w25, gpu-bundles]
+    needs: [test, contracts, checks, render, effects, gpu-linux, gpu-pragma-p3, gpu-prerelease-w25, gpu-bundles]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
 

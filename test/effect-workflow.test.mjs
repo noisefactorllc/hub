@@ -23,12 +23,20 @@ const base='${{ needs.test.outputs.base }}'
 test('every effect gate qualifies the requested engine before publication',()=>{
   assert.doesNotMatch(workflow,/continue-on-error:/)
   const publish=job('trigger-scaffold-release')
-  const gates=['contracts','render','effects','gpu-linux','gpu-pragma-p3','gpu-prerelease-w25','gpu-bundles']
+  const gates=['contracts','checks','render','effects','gpu-linux','gpu-pragma-p3','gpu-prerelease-w25','gpu-bundles']
   assert.ok(publish.includes('needs: [test, '+gates.join(', ')+']'))
   assert.ok(publish.includes("if: github.ref == 'refs/heads/main' && "+release))
   assert.match(job('test'),/actions\/runs\/.*created_at \| fromdateiso8601/)
   for(const name of gates) {
     const body=job(name)
+    if(name==='checks') {
+      assert.match(body,/^    env: \*contract-env$/m)
+      assert.match(body,/^    if: github\.ref == 'refs\/heads\/main'$/m)
+      const anchors=[...job('contracts').matchAll(/^      - &([\w-]+)/gm)].map(m=>m[1])
+      assert.ok(anchors.length>0)
+      assert.deepEqual([...body.matchAll(/^      - \*([\w-]+)/gm)].map(m=>m[1]),anchors)
+      continue
+    }
     assert.ok(body.includes('ref: '+base+'\n          path: engine\n          fetch-depth: 0\n          persist-credentials: false'))
     assert.ok(body.includes('NOISEMAKER_SOURCE_SHA: '+base))
     assert.ok(body.includes('NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}'))
@@ -59,7 +67,7 @@ test('build the clean engine before adding Hub suites and bundle the selected ef
 
 test('effect source, GPU, and release checks retain their original commands',()=>{
   const suites={
-    contracts:['parity-attestations','lang','runtime','portable'],
+    checks:['parity-attestations','lang','runtime','portable'],
     render:['render:webgl2'],
     effects:['render:webgpu','visual','pins','portable:gpu','alpha','orientation','classic-effects','particles'],
     'gpu-linux':['landscape','pragma:gpu:push'],
@@ -72,8 +80,23 @@ test('effect source, GPU, and release checks retain their original commands',()=
       assert.ok(scripts['test:shaders:'+suite],suite)
     }
   }
-  assert.match(job('contracts'),/run: npm run test:js -- --skip-parity --skip-docs/)
-  assert.match(job('contracts'),/run: node shaders\/tests\/test-harness\.js --effects synth\/noise --backend webgl2/)
+  const checks=job('checks')
+  assert.match(checks,/fail-fast: false/)
+  assert.deepEqual([...checks.matchAll(/- \{suite: javascript, shard: (\d+)\}/g)].map(m=>m[1]),['0','1'])
+  const js=step('checks','Run effect JavaScript tests')
+  assert.ok(js.includes("if: matrix.suite == 'javascript'"))
+  assert.ok(js.includes('NM_CHANGED_FILES: scripts/run-js-tests.js'))
+  assert.ok(js.includes("NM_SHARD_COUNT: '2'"))
+  assert.ok(js.includes("NM_SHARD_INDEX: ${{ matrix.shard }}"))
+  assert.ok(js.includes('run: npm run test:js -- --skip-parity --skip-docs'))
+  for(const suite of ['portable','source']) assert.ok(checks.includes('- {suite: '+suite+'}'))
+  for(const suite of suites.checks) {
+    const part=checks.split('      - name: ').find(block=>block.includes('run: npm run test:shaders:'+suite+'\n'))
+    assert.ok(part.includes("if: matrix.suite == '"+(suite==='portable'?'portable':'source')+"'"),suite)
+  }
+  const probe='node shaders/tests/test-harness.js --effects synth/noise --backend webgl2'
+  assert.ok(scripts['test:shaders:render:webgl2'].includes(probe))
+  assert.ok(!workflow.includes(probe))
   assert.match(job('contracts'),/run: node --test shaders\/tests\/test_portable_bundle_compat\.mjs/)
   assert.match(job('effects'),/run: node tools\/release\.mjs/)
   const build=readFileSync('tools/release-build.mjs','utf8')

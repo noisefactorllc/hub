@@ -43,7 +43,7 @@ test('a tracked shader tree runs the gates without dispatching a release',t=>{
   const source=effects()
   assert.deepEqual(guard(),{base,source,release:'false'})
   const workflow=readFileSync('.github/workflows/deploy.yml','utf8').split('  trigger-scaffold-release:')[1]
-  assert.match(workflow,/needs: \[test, contracts, render, effects, gpu-linux, gpu-pragma-p3, gpu-prerelease-w25, gpu-bundles\]/)
+  assert.match(workflow,/needs: \[test, contracts, checks, render, effects, gpu-linux, gpu-pragma-p3, gpu-prerelease-w25, gpu-bundles\]/)
   assert.match(workflow,/if: github.ref == 'refs\/heads\/main' && needs.test.outputs.release == 'true'/)
   put('shaders/effects/demo/a/definition.json',{changed:true},false)
   assert.throws(guard,/Dirty Hub inputs/)
