@@ -1,0 +1,246 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Starlight Dunes",
+    "func": "starlightDunes",
+    "description": "Glide along knife-edged wind-rippled Sahara dune crests beneath a sweeping Milky Way core, dark galactic dust rifts, emerald horizon airglow, and crisp desert starlight.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "milkyway": {
+            "type": "float",
+            "default": 0.82,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "milkyway",
+            "ui": {
+                "label": "milkyway",
+                "control": "slider"
+            }
+        },
+        "stars": {
+            "type": "float",
+            "default": 0.84,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "stars",
+            "ui": {
+                "label": "stars",
+                "control": "slider"
+            }
+        },
+        "airglow": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "airglow",
+            "ui": {
+                "label": "airglow",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.78,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "moonlight": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "moonlight",
+            "ui": {
+                "label": "moonlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet duneGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet crestSway = osc(type: oscKind.sine, min: 0.40, max: 0.60, speed: 1, offset: 0.18)\nlet ridgeLift = osc(type: oscKind.sine, min: 0.44, max: 0.58, speed: 1, offset: 0.56)\nlet starBreath = osc(type: oscKind.sine, min: 0.76, max: 0.90, speed: 1, offset: 0.25)\n\nstarlightDunes(\n  travel: duneGlide,\n  drift: crestSway,\n  altitude: ridgeLift,\n  milkyway: starBreath,\n  stars: 0.84,\n  airglow: 0.72,\n  ripples: 0.78,\n  moonlight: 0.68\n)\n  .subchain(name: \"optics\", id: \"sdun\") {\n    .fxaa(strength: 0.50, sharpness: 1.0)\n    .bloom(threshold: 0.82, softKnee: 0.16, radius: 16, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "milkyway": {
+            "slot": 1,
+            "components": "z"
+        },
+        "stars": {
+            "slot": 1,
+            "components": "w"
+        },
+        "airglow": {
+            "slot": 2,
+            "components": "x"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "y"
+        },
+        "moonlight": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_land": {
+            "width": 512,
+            "height": 384,
+            "format": "rgba32f"
+        },
+        "_peak": {
+            "width": 64,
+            "height": 48,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "peak": {
+            "program": "peak",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_peak"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "landTex": "_land",
+                "peakTex": "_peak"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The moving camera sees the full desert and sky.",
+    "namespace": "scenery"
+}

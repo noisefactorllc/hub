@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/starlightDunes",
+  "sourceHash": "31567d5d6f6b866efc9e4dd9b724c6b99c24ce8c02dc7205ff7ec3d98608889b",
+  "caseHash": "03ab4f8fad3eebd888ec7b843d2e79852fe6e07379b1314486ae1b33bb3c230a",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 2112
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 2112
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 5,
+    "webgpuTargetPasses": 5
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
+  }
+}

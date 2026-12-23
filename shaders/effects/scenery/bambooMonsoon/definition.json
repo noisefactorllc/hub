@@ -1,0 +1,368 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Bamboo Monsoon",
+    "func": "bambooMonsoon",
+    "description": "Follow a rain-slicked Kyoto stone path through a towering emerald bamboo forest. Mossy stone shrine lanterns glow softly amber along wet flagstones beneath layered silver mountain mist.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "rain": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "rain",
+            "ui": {
+                "label": "rain",
+                "control": "slider"
+            }
+        },
+        "lanterns": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lanterns",
+            "ui": {
+                "label": "lanterns",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet pathDrift = osc(type: oscKind.sine, min: 0.24, max: 0.76, speed: 1, offset: 0.0)\nlet groveGlide = osc(type: oscKind.sine, min: 0.20, max: 0.80, speed: 1, offset: 0.75)\nlet stepLift = osc(type: oscKind.sine, min: 0.36, max: 0.68, speed: 2, offset: 0.16)\nlet showerPulse = osc(type: oscKind.sine, min: 0.44, max: 0.84, speed: 2, offset: 0.30)\nlet toroGlow = osc(type: oscKind.sine, min: 0.52, max: 0.88, speed: 3, offset: 0.44)\nlet valleyMist = osc(type: oscKind.sine, min: 0.36, max: 0.72, speed: 1, offset: 0.60)\n\nbambooMonsoon(\n  travel: pathDrift,\n  approach: groveGlide,\n  altitude: stepLift,\n  rain: showerPulse,\n  lanterns: toroGlow,\n  mist: valleyMist,\n  wind: 0.48,\n  focus: 0.54\n)\n  .subchain(name: \"optics\", id: \"bmbm\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.22, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "rain": {
+            "slot": 1,
+            "components": "z"
+        },
+        "lanterns": {
+            "slot": 1,
+            "components": "w"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "x"
+        },
+        "wind": {
+            "slot": 2,
+            "components": "y"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 0.765625
+            },
+            "height": {
+                "scale": 0.765625
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.25
+            },
+            "height": {
+                "scale": 0.25
+            },
+            "format": "rgba16f"
+        },
+        "_mirror": {
+            "width": {
+                "scale": 0.314
+            },
+            "height": {
+                "scale": 0.314
+            },
+            "format": "rgba16f"
+        },
+        "_stands": {
+            "width": 72,
+            "height": 192,
+            "format": "rgba32f"
+        },
+        "_tiles": {
+            "width": 1152,
+            "height": 384,
+            "format": "rgba32f"
+        },
+        "_planes": {
+            "width": 2048,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_spans": {
+            "width": 120,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 2048,
+            "height": 4,
+            "format": "rgba32f"
+        },
+        "_stems": {
+            "width": 2048,
+            "height": 4,
+            "format": "rgba32f"
+        },
+        "_toros": {
+            "width": 14,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_patches": {
+            "width": 640,
+            "height": 960,
+            "format": "rgba16f"
+        },
+        "_bed": {
+            "width": 640,
+            "height": 960,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "bed": {
+            "program": "bed",
+            "inputs": {},
+            "outputs": {
+                "color": "_bed"
+            }
+        },
+        "patches": {
+            "program": "patches",
+            "inputs": {
+                "bedTex": "_bed"
+            },
+            "outputs": {
+                "color": "_patches"
+            }
+        },
+        "toros": {
+            "program": "toros",
+            "inputs": {},
+            "outputs": {
+                "color": "_toros"
+            }
+        },
+        "stems": {
+            "program": "stems",
+            "inputs": {
+                "patchTex": "_patches"
+            },
+            "outputs": {
+                "color": "_stems"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "stemTex": "_stems"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "spans": {
+            "program": "spans",
+            "inputs": {
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_spans"
+            }
+        },
+        "planes": {
+            "program": "planes",
+            "inputs": {
+                "stemTex": "_stems"
+            },
+            "outputs": {
+                "color": "_planes"
+            }
+        },
+        "tiles": {
+            "program": "tiles",
+            "inputs": {
+                "spanTex": "_spans",
+                "planeTex": "_planes"
+            },
+            "outputs": {
+                "color": "_tiles"
+            }
+        },
+        "stands": {
+            "program": "stands",
+            "inputs": {
+                "listTex": "_tiles"
+            },
+            "outputs": {
+                "color": "_stands"
+            }
+        },
+        "mirror": {
+            "program": "mirror",
+            "inputs": {
+                "stemTex": "_stems",
+                "listTex": "_tiles",
+                "standTex": "_stands",
+                "stationTex": "_toros"
+            },
+            "outputs": {
+                "color": "_mirror"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "stemTex": "_stems",
+                "listTex": "_tiles",
+                "standTex": "_stands",
+                "stationTex": "_toros",
+                "bedTex": "_bed",
+                "patchTex": "_patches",
+                "mirrorTex": "_mirror"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The forest and its reflection share one animated camera.",
+    "namespace": "scenery"
+}

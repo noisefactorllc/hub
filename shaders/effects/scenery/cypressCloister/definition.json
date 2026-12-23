@@ -1,0 +1,232 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Cypress Cloister",
+    "func": "cypressCloister",
+    "description": "Walk through a sunlit Tuscan groin-vaulted travertine cloister colonnade where golden afternoon sunbars cross herringbone terracotta tiles beside an olive and cypress courtyard.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sunlight": {
+            "type": "float",
+            "default": 0.8,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+                "label": "sunlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "sunAngle": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "sunAngle",
+            "ui": {
+                "label": "sunAngle",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "cypress": {
+            "type": "float",
+            "default": 0.78,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "cypress",
+            "ui": {
+                "label": "cypress",
+                "control": "slider"
+            }
+        },
+        "patina": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "patina",
+            "ui": {
+                "label": "patina",
+                "control": "slider"
+            }
+        },
+        "warmth": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+                "label": "warmth",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet walkGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet naveSway = osc(type: oscKind.sine, min: 0.42, max: 0.58, speed: 1, offset: 0.12)\nlet stepLift = osc(type: oscKind.sine, min: 0.46, max: 0.55, speed: 2, offset: 0.30)\nlet lateSun = osc(type: oscKind.sine, min: 0.72, max: 0.88, speed: 1, offset: 0.24)\n\ncypressCloister(\n  travel: walkGlide,\n  drift: naveSway,\n  altitude: stepLift,\n  sunlight: lateSun,\n  sunAngle: 0.54,\n  cypress: 0.78,\n  patina: 0.66,\n  warmth: 0.72\n)\n  .subchain(name: \"optics\", id: \"cypc\") {\n    .fxaa(strength: 0.52, sharpness: 1.0)\n    .bloom(threshold: 0.82, softKnee: 0.16, radius: 16, intensity: 0.14, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "sunlight": {
+            "slot": 1,
+            "components": "z"
+        },
+        "sunAngle": {
+            "slot": 1,
+            "components": "w"
+        },
+        "cypress": {
+            "slot": 2,
+            "components": "x"
+        },
+        "patina": {
+            "slot": 2,
+            "components": "y"
+        },
+        "warmth": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_aggregate": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "aggregate": {
+            "program": "aggregate",
+            "inputs": {},
+            "outputs": {
+                "color": "_aggregate"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "aggregateTex": "_aggregate"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The nave, garden and end wall share one perspective.",
+    "namespace": "scenery"
+}
