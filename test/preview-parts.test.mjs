@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {EventEmitter} from 'node:events'
 import {mkdtemp,readFile,readdir,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {captureMembers,capturePlan,capturePreview,previewParts} from '../tools/preview-parts.mjs'
+import {captureMembers,capturePages,capturePlan,capturePreview,previewParts} from '../tools/preview-parts.mjs'
 import {json,sha256} from '../tools/release-build.mjs'
 
 const release={id:'flows',base:'assets/packages/flows/version/',preview:{sha256:'client'}}
@@ -109,4 +110,46 @@ test('a prerelease keeps a verified WebGL2 image if WebGPU fails and retries tha
   const next=await receipt()
   assert.deepEqual(next.backends,['webgl2','webgpu'])
   assert.ok(!('webgpuError' in next))
+})
+
+test('a delayed WebGPU device loss cannot invalidate the next WebGL2 picture',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'preview-pages-'))
+  t.after(()=>rm(root,{recursive:true,force:true}))
+  const created=[],closed=[],warnings=[]
+  const image=Buffer.from('RIFF....WEBPpicture')
+  const mock=()=>Object.assign(new EventEmitter(),{
+    close:async function(){closed.push(this)},
+    context:()=>({browser:()=>({newPage:async()=>{
+      const gpu=mock()
+      created.push(gpu)
+      return gpu
+    }})}),
+    viewportSize:()=>({width:480,height:300})
+  })
+  const primary=mock()
+  const pages=capturePages(primary,async(page,backend)=>{
+    if(backend==='webgl2')assert.equal(page,primary)
+    else assert.notEqual(page,primary)
+    return async entry=>{
+      if(page===created[0])throw Error('Blank webgpu '+entry.id)
+      if(page===primary && entry===entries[1]) {
+        await new Promise(resolve=>setImmediate(resolve))
+        created[0].emit('pageerror',Error('WebGPU device lost'))
+      }
+      return image
+    }
+  },true,line=>warnings.push(line))
+  await captureMembers({release,entries:entries.slice(0,2),includes:()=>true,root},pages.capture)
+  await pages.close()
+  const frames=JSON.parse(await readFile(join(root,release.base,'previews.json')))
+  assert.deepEqual(frames.map(f=>f.backends),[['webgl2'],['webgl2','webgpu']])
+  assert.equal(created.length,2)
+  assert.deepEqual(closed,created)
+  assert.equal(warnings.length,1)
+  assert.match(warnings[0],/Blank webgpu/)
+  const failed=capturePages(primary,async page=>async()=>{
+    page.emit('pageerror',Error('Broken WebGL2 image'))
+    return image
+  },true)
+  await assert.rejects(failed.capture(entries[0]),/Broken WebGL2 image/)
 })

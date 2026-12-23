@@ -42,6 +42,49 @@ export async function previewParts(parts,index) {
   return roots
 }
 
+// A lost device can report errors after its render call has returned.
+// Keep the listeners on the page that owns the device, including during close.
+export function capturePages(primary,prepare,prerelease,warn=console.warn) {
+  const sessions=new Map()
+  const discard=async backend=>{
+    const session=sessions.get(backend)
+    sessions.delete(backend)
+    if(session && session.page!==primary)await session.page.close().catch(()=>{})
+  }
+  async function render(entry,backend) {
+    let session=sessions.get(backend)
+    try {
+      if(!session) {
+        const page=backend==='webgl2'?primary:await primary.context().browser().newPage({viewport:primary.viewportSize()})
+        const errors=[]
+        page.on('pageerror',error=>errors.push(error.message))
+        page.on('console',message=>{if(message.type()==='error')errors.push(message.text().slice(0,400))})
+        session={page,errors}
+        sessions.set(backend,session)
+        session.render=await prepare(page,backend)
+      }
+      const image=await session.render(entry)
+      assert.deepEqual(session.errors,[],entry.id+' '+session.errors.join(' '))
+      return image
+    } catch(error) {
+      await discard(backend)
+      throw Error(entry.id+' '+backend+' '+error.message.slice(0,600)+' '+(session?.errors.join(' ').slice(0,360)||''))
+    }
+  }
+  return {
+    capture:entry=>capturePreview(entry,backend=>render(entry,backend),prerelease,warn),
+    async close() {
+      const gpu=sessions.get('webgpu')
+      await discard('webgpu')
+      assert.deepEqual(sessions.get('webgl2')?.errors||[],[])
+      if(gpu?.errors.length) {
+        if(!prerelease)assert.deepEqual(gpu.errors,[])
+        warn('::warning::Late webgpu error: '+gpu.errors.join(' ').replace(/[\r\n]+/g,' ').slice(0,600))
+      }
+    }
+  }
+}
+
 // Restore the required WebGPU result after the 2.0.0 release.
 export async function capturePreview(entry,render,prerelease,warn=console.warn) {
   const image=await render('webgl2')
