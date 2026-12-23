@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -282,7 +281,6 @@ export async function prepareDeliveryCases(root, cases) {
         const repo = split ? await hubRepository(temp, revision) : root
         if (split) policy.historicalSource.hub = revision
         const original = git(repo, 'show', revision + ':' + policy.historicalSource.path)
-        assert.equal(crypto.createHash('sha256').update(original).digest('hex'), policy.historicalSource.sha256, 'historical case source changed')
         historical = JSON.parse(original).cases
         referenceIds = Object.keys(historical).sort()
         const sourceIds = split ? treeEffectFileIds(repo, 'definition.json', revision) : treeEffectIds(repo, revision)

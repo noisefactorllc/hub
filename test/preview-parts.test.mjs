@@ -112,44 +112,78 @@ test('a prerelease keeps a verified WebGL2 image if WebGPU fails and retries tha
   assert.ok(!('webgpuError' in next))
 })
 
-test('a delayed WebGPU device loss cannot invalidate the next WebGL2 picture',async t=>{
-  const root=await mkdtemp(join(tmpdir(),'preview-pages-'))
+test('each backend owns a browser and a failed preview gets one fresh browser',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'preview-browsers-'))
   t.after(()=>rm(root,{recursive:true,force:true}))
   const created=[],closed=[],warnings=[]
-  const image=Buffer.from('RIFF....WEBPpicture')
-  const mock=()=>Object.assign(new EventEmitter(),{
-    close:async function(){closed.push(this)},
-    context:()=>({browser:()=>({newPage:async()=>{
-      const gpu=mock()
-      created.push(gpu)
-      return gpu
-    }})}),
-    viewportSize:()=>({width:480,height:300})
-  })
-  const primary=mock()
-  const pages=capturePages(primary,async(page,backend)=>{
-    if(backend==='webgl2')assert.equal(page,primary)
-    else assert.notEqual(page,primary)
-    return async entry=>{
-      if(page===created[0])throw Error('Blank webgpu '+entry.id)
-      if(page===primary && entry===entries[1]) {
-        await new Promise(resolve=>setImmediate(resolve))
-        created[0].emit('pageerror',Error('WebGPU device lost'))
-      }
-      return image
+  const launch=async()=>{
+    const page=new EventEmitter()
+    const browser={close:async()=>{closed.push(page)}}
+    created.push(page)
+    return {page,browser}
+  }
+  const passes={webgl2:[],webgpu:[]}
+  const pages=capturePages(launch,async(page,backend)=>async entry=>{
+    passes[backend].push(page)
+    if(backend==='webgpu' && entry===entries[0])throw Error('Blank webgpu: device lost')
+    if(backend==='webgl2' && entry===entries[1]){
+      created[1].emit('pageerror',Error('Late device loss'))
+      if(page===created[0])page.emit('pageerror',Error('WebGL2 context lost'))
     }
+    return Buffer.from('RIFF....WEBPpicture')
   },true,line=>warnings.push(line))
   await captureMembers({release,entries:entries.slice(0,2),includes:()=>true,root},pages.capture)
   await pages.close()
   const frames=JSON.parse(await readFile(join(root,release.base,'previews.json')))
   assert.deepEqual(frames.map(f=>f.backends),[['webgl2'],['webgl2','webgpu']])
-  assert.equal(created.length,2)
-  assert.deepEqual(closed,created)
-  assert.equal(warnings.length,1)
-  assert.match(warnings[0],/Blank webgpu/)
-  const failed=capturePages(primary,async page=>async()=>{
-    page.emit('pageerror',Error('Broken WebGL2 image'))
-    return image
-  },true)
-  await assert.rejects(failed.capture(entries[0]),/Broken WebGL2 image/)
+  assert.equal(created.length,5)
+  assert.equal(passes.webgl2[0],passes.webgl2[1])
+  assert.notEqual(passes.webgl2[1],passes.webgl2[2])
+  assert.equal(new Set([...passes.webgpu,passes.webgl2[0],passes.webgl2[2]]).size,5)
+  assert.equal(closed.length,5)
+  for(const page of created)assert.ok(closed.includes(page))
+  assert.equal(warnings.length,3)
+  assert.ok(warnings[0].includes(entries[0].id) && warnings[0].includes('Blank webgpu'))
+  assert.ok(warnings[2].includes(entries[1].id) && warnings[2].includes('WebGL2 context lost'))
+})
+
+test('a second primary failure is fatal and a stable gallery requires both backends',async()=>{
+  for(const [prerelease,failed] of [[true,'webgl2'],[false,'webgpu']]) {
+    let launched=0,closed=0
+    const pages=capturePages(async()=>{
+      launched++
+      return {page:new EventEmitter(),browser:{close:async()=>{closed++}}}
+    },async(page,backend)=>async()=>{
+      if(backend===failed)throw Error('Device unavailable')
+      return [42]
+    },prerelease,()=>{})
+    await assert.rejects(pages.capture(entries[0]),/Device unavailable/)
+    await pages.close()
+    assert.equal(launched,prerelease?2:3)
+    assert.equal(closed,launched)
+  }
+})
+
+test('a stalled preview times out during preparation or capture and retires its browser',async()=>{
+  const created=[],closed=[],warnings=[]
+  const launch=async()=>{
+    const page=new EventEmitter()
+    created.push(page)
+    return {page,browser:{close:async()=>{closed.push(page)}}}
+  }
+  const stalled=new Promise(()=>{})
+  const pages=capturePages(launch,async(page,backend)=>{
+    if(backend==='webgpu' && page===created[1])return stalled
+    return async()=>backend==='webgpu' && page===created[2]?stalled:[42]
+  },true,message=>warnings.push(message),20)
+  const first=await pages.capture(entries[0])
+  assert.deepEqual(first.backends,['webgl2'])
+  assert.match(first.webgpuError,/timed out/)
+  assert.deepEqual(closed,created.slice(1))
+  assert.equal(warnings.length,2)
+  assert.match(warnings[0],/timed out/)
+  assert.deepEqual((await pages.capture(entries[1])).backends,['webgl2','webgpu'])
+  await pages.close()
+  assert.equal(created.length,4)
+  assert.equal(closed.length,4)
 })

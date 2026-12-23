@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {extname,resolve,sep} from 'node:path'
 import {createRequire} from 'node:module'
 const {chromium} = createRequire(resolve(process.env.NOISEMAKER_SOURCE_DIR || '.build/engine','package.json'))('playwright')
-export async function browserTest(callback) {
+export async function withPreviewServer(callback) {
   const types={'.js':'text/javascript','.json':'application/json','.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp'}
   const server=createServer(async(req,res)=>{
     try{
@@ -19,10 +19,25 @@ export async function browserTest(callback) {
     }catch{res.writeHead(404);res.end()}
   })
   await new Promise(r=>server.listen(0,'127.0.0.1', r))
-  let browser
   try {
-    browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-webgpu',...(process.platform==='darwin'?['--use-angle=metal']:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader'])]})
+    await callback('http://127.0.0.1:'+server.address().port)
+  }finally{server.closeAllConnections();server.close()}
+}
+
+export async function launchPreview() {
+  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-webgpu',...(process.platform==='darwin'?['--use-angle=metal']:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader'])]})
+  try {
     const page=await browser.newPage({viewport:{width:1440,height:920}})
-    await callback(page,'http://127.0.0.1:'+server.address().port)
-  }finally{await browser?.close();server.closeAllConnections();server.close()}
+    return {browser,page}
+  } catch(error) {
+    await browser.close()
+    throw error
+  }
+}
+
+export async function browserTest(callback) {
+  await withPreviewServer(async url=>{
+    const {browser,page}=await launchPreview()
+    try {await callback(page,url)} finally {await browser.close()}
+  })
 }
