@@ -28839,6 +28839,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/lavaDelta",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/lavenderHills",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -301878,7 +301884,37 @@
           "world": 1
         }
       },
-      "attachments": [],
+      "attachments": [
+        "definition.js",
+        "glsl/bench.glsl",
+        "glsl/bins.glsl",
+        "glsl/bounds.glsl",
+        "glsl/crest.glsl",
+        "glsl/depth.glsl",
+        "glsl/finish.glsl",
+        "glsl/mist.glsl",
+        "glsl/pillow.glsl",
+        "glsl/sea.glsl",
+        "glsl/sparks.glsl",
+        "glsl/surround.glsl",
+        "glsl/swell.glsl",
+        "glsl/vapor.glsl",
+        "glsl/world.glsl",
+        "wgsl/bench.wgsl",
+        "wgsl/bins.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/crest.wgsl",
+        "wgsl/depth.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/mist.wgsl",
+        "wgsl/pillow.wgsl",
+        "wgsl/sea.wgsl",
+        "wgsl/sparks.wgsl",
+        "wgsl/surround.wgsl",
+        "wgsl/swell.wgsl",
+        "wgsl/vapor.wgsl",
+        "wgsl/world.wgsl"
+      ],
       "definition": {
         "name": "Lava Delta",
         "func": "lavaDelta",
