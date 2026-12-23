@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/dystopia",
+  "sourceHash": "bd06ed0aaae7d100e90dd0a78dfa8fed643a7a2ac6d49198e9eb2aa3279cba0e",
+  "caseHash": "20fff93c67af4dcf8b7f60ff6d81d1d758d212725562afb84d835cdea9f6a7e7",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3343
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3342
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 12,
+    "webgpuTargetPasses": 12
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 1,
+    "meanDiff": 0.00030517578125,
+    "mismatchCount": 5,
+    "mismatchPercent": 0.030517578125
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "6a46b5cff2e066f8a37d12decceefe071f5b50a1f1bef4123dd4c0b5cbe277f9",
+    "differences": [
+      {
+        "x": 49,
+        "y": 2,
+        "channel": 0,
+        "webgl2": 62,
+        "webgpu": 61,
+        "difference": 1
+      },
+      {
+        "x": 48,
+        "y": 52,
+        "channel": 0,
+        "webgl2": 112,
+        "webgpu": 111,
+        "difference": 1
+      },
+      {
+        "x": 46,
+        "y": 59,
+        "channel": 2,
+        "webgl2": 24,
+        "webgpu": 23,
+        "difference": 1
+      },
+      {
+        "x": 61,
+        "y": 61,
+        "channel": 0,
+        "webgl2": 112,
+        "webgpu": 111,
+        "difference": 1
+      },
+      {
+        "x": 50,
+        "y": 62,
+        "channel": 0,
+        "webgl2": 151,
+        "webgpu": 150,
+        "difference": 1
+      }
+    ]
+  }
+}

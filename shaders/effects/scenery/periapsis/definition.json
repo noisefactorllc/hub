@@ -1,0 +1,613 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Periapsis",
+    "func": "periapsis",
+    "description": "Skim a storm giant and its ice rings. Storm shear drives opposing jets and vortices in a periodic fluid solve. Eclipse reveals the star while focus follows the tumbling rocks.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "inclination": {
+            "type": "float",
+            "default": 0.495,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "inclination",
+            "ui": {
+                "label": "inclination",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "bank": {
+            "type": "float",
+            "default": 0.495,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "bank",
+            "ui": {
+                "label": "bank",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "eclipse": {
+            "type": "float",
+            "default": 0.545,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "eclipse",
+            "ui": {
+                "label": "eclipse",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "shear": {
+            "type": "float",
+            "default": 0.535,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "shear",
+            "ui": {
+                "label": "shear",
+                "control": "slider"
+            }
+        },
+        "ice": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ice",
+            "ui": {
+                "label": "ice",
+                "control": "slider"
+            }
+        },
+        "debris": {
+            "type": "float",
+            "default": 0.635,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "debris",
+            "ui": {
+                "label": "debris",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.495,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "corona": {
+            "type": "float",
+            "default": 0.645,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "corona",
+            "ui": {
+                "label": "corona",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "halo": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "halo",
+            "ui": {
+                "label": "halo",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.18)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.07, max: 0.93, speed: 1, offset: 0.88)\nlet ringTilt = osc(type: oscKind.sine, min: 0.12, max: 0.87, speed: 1, offset: 0.42)\nlet horizonRoll = osc(type: oscKind.sine, min: 0.16, max: 0.83, speed: 1, offset: 0.8)\nlet solarTransit = osc(type: oscKind.sine, min: 0.15, max: 0.94, speed: 2, offset: 0.25)\nlet stormShear = osc(type: oscKind.sine, min: 0.18, max: 0.89, speed: 2, offset: 0.36)\nlet iceScatter = osc(type: oscKind.sine, min: 0.34, max: 0.74, speed: 2, offset: 0.65)\nlet rubbleDrift = osc(type: oscKind.sine, min: 0.36, max: 0.91, speed: 2, offset: 0.12)\nlet focalDepth = osc(type: oscKind.sine, min: 0.14, max: 0.85, speed: 3, offset: 0.65)\nlet coronalLight = osc(type: oscKind.sine, min: 0.36, max: 0.93, speed: 3, offset: 0.22)\nlet lensBloom = osc(type: oscKind.sine, min: 0.41, max: 0.91, speed: 2, offset: 0.14)\n\nperiapsis(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  inclination: ringTilt,\n  bank: horizonRoll,\n  eclipse: solarTransit,\n  shear: stormShear,\n  ice: iceScatter,\n  debris: rubbleDrift,\n  focus: focalDepth,\n  corona: coronalLight,\n  halo: lensBloom\n)\n  .subchain(name: \"orbital optics\", id: \"or8t\") {\n    .chromaticAberration(aberration: 1.65)\n    .grade(exposure: 0.02, vibrance: 0.12, curveMidtones: 0.08, highlights: -0.04, vignetteAmount: 0.14, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "inclination": {
+            "slot": 1,
+            "components": "y"
+        },
+        "bank": {
+            "slot": 1,
+            "components": "z"
+        },
+        "eclipse": {
+            "slot": 1,
+            "components": "w"
+        },
+        "shear": {
+            "slot": 2,
+            "components": "x"
+        },
+        "ice": {
+            "slot": 2,
+            "components": "y"
+        },
+        "debris": {
+            "slot": 2,
+            "components": "z"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "w"
+        },
+        "corona": {
+            "slot": 3,
+            "components": "x"
+        },
+        "halo": {
+            "slot": 3,
+            "components": "y"
+        }
+    },
+    "textures": {
+        "_giant": {
+            "width": {
+                "scale": 1
+            },
+            "height": {
+                "scale": 1
+            },
+            "format": "rgba16f"
+        },
+        "_drift": {
+            "width": {
+                "scale": 1
+            },
+            "height": {
+                "scale": 1
+            },
+            "format": "rgba16f"
+        },
+        "_scatter": {
+            "width": {
+                "scale": 0.25
+            },
+            "height": {
+                "scale": 0.25
+            },
+            "format": "rgba16f"
+        },
+        "_diffraction": {
+            "width": {
+                "scale": 0.25
+            },
+            "height": {
+                "scale": 0.25
+            },
+            "format": "rgba16f"
+        },
+        "_jets": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_advect1": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_divergence2": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax3": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax4": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax5": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax6": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_project7": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_advect8": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_divergence9": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax10": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax11": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax12": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax13": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_project14": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_advect15": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_divergence16": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax17": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax18": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax19": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_relax20": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_project21": {
+            "width": 512,
+            "height": 128,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "jets": {
+            "program": "jets",
+            "inputs": {},
+            "outputs": {
+                "color": "_jets"
+            }
+        },
+        "advect1": {
+            "program": "advect",
+            "inputs": {
+                "flowTex": "_jets"
+            },
+            "outputs": {
+                "color": "_advect1"
+            }
+        },
+        "divergence2": {
+            "program": "divergence",
+            "inputs": {
+                "flowTex": "_advect1"
+            },
+            "outputs": {
+                "color": "_divergence2"
+            }
+        },
+        "relax3": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_divergence2"
+            },
+            "outputs": {
+                "color": "_relax3"
+            }
+        },
+        "relax4": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_relax3"
+            },
+            "outputs": {
+                "color": "_relax4"
+            }
+        },
+        "relax5": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_relax4"
+            },
+            "outputs": {
+                "color": "_relax5"
+            }
+        },
+        "relax6": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_relax5"
+            },
+            "outputs": {
+                "color": "_relax6"
+            }
+        },
+        "project7": {
+            "program": "project",
+            "inputs": {
+                "flowTex": "_relax6"
+            },
+            "outputs": {
+                "color": "_project7"
+            }
+        },
+        "advect8": {
+            "program": "advect",
+            "inputs": {
+                "flowTex": "_project7"
+            },
+            "outputs": {
+                "color": "_advect8"
+            }
+        },
+        "divergence9": {
+            "program": "divergence",
+            "inputs": {
+                "flowTex": "_advect8"
+            },
+            "outputs": {
+                "color": "_divergence9"
+            }
+        },
+        "relax10": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_divergence9"
+            },
+            "outputs": {
+                "color": "_relax10"
+            }
+        },
+        "relax11": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_relax10"
+            },
+            "outputs": {
+                "color": "_relax11"
+            }
+        },
+        "relax12": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_relax11"
+            },
+            "outputs": {
+                "color": "_relax12"
+            }
+        },
+        "relax13": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_relax12"
+            },
+            "outputs": {
+                "color": "_relax13"
+            }
+        },
+        "project14": {
+            "program": "project",
+            "inputs": {
+                "flowTex": "_relax13"
+            },
+            "outputs": {
+                "color": "_project14"
+            }
+        },
+        "advect15": {
+            "program": "advect",
+            "inputs": {
+                "flowTex": "_project14"
+            },
+            "outputs": {
+                "color": "_advect15"
+            }
+        },
+        "divergence16": {
+            "program": "divergence",
+            "inputs": {
+                "flowTex": "_advect15"
+            },
+            "outputs": {
+                "color": "_divergence16"
+            }
+        },
+        "relax17": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_divergence16"
+            },
+            "outputs": {
+                "color": "_relax17"
+            }
+        },
+        "relax18": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_relax17"
+            },
+            "outputs": {
+                "color": "_relax18"
+            }
+        },
+        "relax19": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_relax18"
+            },
+            "outputs": {
+                "color": "_relax19"
+            }
+        },
+        "relax20": {
+            "program": "relax",
+            "inputs": {
+                "flowTex": "_relax19"
+            },
+            "outputs": {
+                "color": "_relax20"
+            }
+        },
+        "project21": {
+            "program": "project",
+            "inputs": {
+                "flowTex": "_relax20"
+            },
+            "outputs": {
+                "color": "_project21"
+            }
+        },
+        "giant": {
+            "program": "giant",
+            "inputs": {
+                "flowTex": "_project21"
+            },
+            "outputs": {
+                "color": "_giant"
+            }
+        },
+        "drift": {
+            "program": "drift",
+            "inputs": {
+                "planetTex": "_giant"
+            },
+            "outputs": {
+                "color": "_drift"
+            }
+        },
+        "scatter": {
+            "program": "scatter",
+            "inputs": {
+                "sceneTex": "_drift"
+            },
+            "outputs": {
+                "color": "_scatter"
+            }
+        },
+        "diffraction": {
+            "program": "diffraction",
+            "inputs": {
+                "glowTex": "_scatter"
+            },
+            "outputs": {
+                "color": "_diffraction"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "sceneTex": "_drift",
+                "glowTex": "_scatter",
+                "flareTex": "_diffraction"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The orbit, diffraction and relay use the full camera frame.",
+    "namespace": "scenery"
+}

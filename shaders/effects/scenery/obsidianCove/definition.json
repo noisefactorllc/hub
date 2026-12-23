@@ -1,0 +1,345 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Obsidian Cove",
+    "func": "obsidianCove",
+    "description": "Glide through vaulted hexagonal black basalt sea-cave arches onto mirror-wet volcanic sand, foaming Atlantic surf rollers, silhouette sea stacks, and an amber storm horizon break.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "surf": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "surf",
+            "ui": {
+                "label": "surf",
+                "control": "slider"
+            }
+        },
+        "foam": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "foam",
+            "ui": {
+                "label": "foam",
+                "control": "slider"
+            }
+        },
+        "basalt": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "basalt",
+            "ui": {
+                "label": "basalt",
+                "control": "slider"
+            }
+        },
+        "horizonGlow": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "horizonGlow",
+            "ui": {
+                "label": "horizon glow",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "mist": {
+            "type": "float",
+            "default": 0.45,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+                "label": "mist",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "exposure": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "exposure",
+            "ui": {
+                "label": "exposure",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet coveGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet archSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.17)\nlet tidePulse = osc(type: oscKind.sine, min: 0.50, max: 0.76, speed: 2, offset: 0.33)\nlet sunsetBreak = osc(type: oscKind.sine, min: 0.54, max: 0.78, speed: 1, offset: 0.52)\n\nobsidianCove(\n  travel: coveGlide,\n  drift: archSway,\n  surf: tidePulse,\n  foam: 0.66,\n  basalt: 0.68,\n  horizonGlow: sunsetBreak,\n  mist: 0.45,\n  exposure: 0.55\n)\n  .subchain(name: \"optics\", id: \"obcv\") {\n    .fxaa(strength: 0.52, sharpness: 1.05)\n    .bloom(threshold: 0.74, softKnee: 0.16, radius: 16, intensity: 0.14, taps: 13)\n    .grade(vibrance: 0.07, vignetteAmount: 0.20, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "drift": {
+            "slot": 1,
+            "components": "x"
+        },
+        "surf": {
+            "slot": 1,
+            "components": "y"
+        },
+        "foam": {
+            "slot": 1,
+            "components": "z"
+        },
+        "basalt": {
+            "slot": 1,
+            "components": "w"
+        },
+        "horizonGlow": {
+            "slot": 2,
+            "components": "x"
+        },
+        "mist": {
+            "slot": 2,
+            "components": "y"
+        },
+        "exposure": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.375
+            },
+            "height": {
+                "scale": 0.375
+            },
+            "format": "rgba16f"
+        },
+        "_field": {
+            "width": 48,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_grain": {
+            "width": 576,
+            "height": 576,
+            "format": "rgba32f"
+        },
+        "_cloud": {
+            "width": 1024,
+            "height": 208,
+            "format": "rgba32f"
+        },
+        "_tide": {
+            "width": 513,
+            "height": 576,
+            "format": "rgba32f"
+        },
+        "_crest": {
+            "width": 512,
+            "height": 1152,
+            "format": "rgba32f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        },
+        "_peak": {
+            "width": 64,
+            "height": 72,
+            "format": "rgba32f"
+        },
+        "_ring": {
+            "width": 256,
+            "height": 37,
+            "format": "rgba32f"
+        },
+        "_gate": {
+            "width": 256,
+            "height": 128,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "field": {
+            "program": "field",
+            "inputs": {},
+            "outputs": {
+                "color": "_field"
+            }
+        },
+        "ring": {
+            "program": "ring",
+            "inputs": {
+                "fieldTex": "_field"
+            },
+            "outputs": {
+                "color": "_ring"
+            }
+        },
+        "gate": {
+            "program": "gate",
+            "inputs": {
+                "ringTex": "_ring"
+            },
+            "outputs": {
+                "color": "_gate"
+            }
+        },
+        "grain": {
+            "program": "grain",
+            "inputs": {},
+            "outputs": {
+                "color": "_grain"
+            }
+        },
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "cloud": {
+            "program": "cloud",
+            "inputs": {
+                "vaporTex": "_vapor"
+            },
+            "outputs": {
+                "color": "_cloud"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "tide": {
+            "program": "tide",
+            "inputs": {},
+            "outputs": {
+                "color": "_tide"
+            }
+        },
+        "crest": {
+            "program": "crest",
+            "inputs": {
+                "tideTex": "_tide"
+            },
+            "outputs": {
+                "color": "_crest"
+            }
+        },
+        "peak": {
+            "program": "peak",
+            "inputs": {
+                "tideTex": "_tide"
+            },
+            "outputs": {
+                "color": "_peak"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "fieldTex": "_field",
+                "grainTex": "_grain",
+                "cloudTex": "_cloud",
+                "crestTex": "_crest",
+                "peakTex": "_peak",
+                "gateTex": "_gate"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The cove, cliff reflections and glow use the full camera frame.",
+    "namespace": "scenery"
+}

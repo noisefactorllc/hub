@@ -1,0 +1,261 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Cinnabar Gorge",
+    "func": "cinnabarGorge",
+    "description": "Wind through a sculpted Navajo sandstone slot canyon glowing with stratified cinnabar-apricot bounce light, violet shadows, and a midday sunbeam illuminating dust motes.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sway": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sway",
+            "ui": {
+                "label": "sway",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sunbeam": {
+            "type": "float",
+            "default": 0.78,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeam",
+            "ui": {
+                "label": "sunbeam",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "bounce": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "bounce",
+            "ui": {
+                "label": "bounce",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "strata": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "strata",
+            "ui": {
+                "label": "strata",
+                "control": "slider"
+            }
+        },
+        "dust": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dust",
+            "ui": {
+                "label": "dust",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "shadows": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "shadows",
+            "ui": {
+                "label": "shadows",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet slotGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet pathWeave = osc(type: oscKind.sine, min: 0.32, max: 0.68, speed: 1, offset: 0.0)\nlet eyeBob = osc(type: oscKind.sine, min: 0.42, max: 0.60, speed: 2, offset: 0.25)\nlet noonShaft = osc(type: oscKind.sine, min: 0.68, max: 0.88, speed: 1, offset: 0.14)\nlet warmBounce = osc(type: oscKind.sine, min: 0.64, max: 0.82, speed: 1, offset: 0.35)\nlet moteDrift = osc(type: oscKind.sine, min: 0.50, max: 0.74, speed: 2, offset: 0.18)\n\ncinnabarGorge(\n  travel: slotGlide,\n  sway: pathWeave,\n  altitude: eyeBob,\n  sunbeam: noonShaft,\n  bounce: warmBounce,\n  strata: 0.68,\n  dust: moteDrift,\n  shadows: 0.58\n)\n  .subchain(name: \"optics\", id: \"cnbg\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 18, intensity: 0.20, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "sway": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "sunbeam": {
+            "slot": 1,
+            "components": "z"
+        },
+        "bounce": {
+            "slot": 1,
+            "components": "w"
+        },
+        "strata": {
+            "slot": 2,
+            "components": "x"
+        },
+        "dust": {
+            "slot": 2,
+            "components": "y"
+        },
+        "shadows": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_world": {
+            "width": {
+                "scale": 0.8125
+            },
+            "height": {
+                "scale": 0.8125
+            },
+            "format": "rgba16f"
+        },
+        "_glow": {
+            "width": {
+                "scale": 0.5
+            },
+            "height": {
+                "scale": 0.5
+            },
+            "format": "rgba16f"
+        },
+        "_sun": {
+            "width": 124,
+            "height": 578,
+            "format": "rgba16f"
+        },
+        "_sand": {
+            "width": 512,
+            "height": 962,
+            "format": "rgba16f"
+        },
+        "_wall": {
+            "width": 352,
+            "height": 1154,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "wall": {
+            "program": "wall",
+            "inputs": {},
+            "outputs": {
+                "color": "_wall"
+            }
+        },
+        "sand": {
+            "program": "sand",
+            "inputs": {},
+            "outputs": {
+                "color": "_sand"
+            }
+        },
+        "sun": {
+            "program": "sun",
+            "inputs": {
+                "wallTex": "_wall"
+            },
+            "outputs": {
+                "color": "_sun"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "wallTex": "_wall",
+                "sandTex": "_sand",
+                "sunTex": "_sun"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "glow": {
+            "program": "glow",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "glowTex": "_glow"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The canyon rays and their glow use the full camera frame.",
+    "namespace": "scenery"
+}

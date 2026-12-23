@@ -1,0 +1,439 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Dystopia",
+    "func": "dystopia",
+    "description": "A travelling view across a moving salt basin. Unfold drives the monuments. Upheaval lifts the ground. Focus and aperture shape the airborne ash.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "rift": {
+            "type": "float",
+            "default": 0.45,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "rift",
+            "ui": {
+                "label": "rift",
+                "control": "slider"
+            }
+        },
+        "sunHeight": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunHeight",
+            "ui": {
+                "label": "sun height",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "dust": {
+            "type": "float",
+            "default": 0.45,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dust",
+            "ui": {
+                "label": "dust",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "ash": {
+            "type": "float",
+            "default": 0.06,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ash",
+            "ui": {
+                "label": "ash",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "unfold": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "unfold",
+            "ui": {
+                "label": "unfold",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "upheaval": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "upheaval",
+            "ui": {
+                "label": "upheaval",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "particles": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "particles",
+            "ui": {
+                "label": "particles",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.67,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "aperture": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "aperture",
+            "ui": {
+                "label": "aperture",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.045, max: 0.955, speed: 1, offset: 0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.06, max: 0.94, speed: 1, offset: 0.75)\nlet towerGap = osc(type: oscKind.sine, min: 0.19, max: 0.76, speed: 1, offset: 0.12)\nlet sunElevation = osc(type: oscKind.sine, min: 0.38, max: 0.64, speed: 1, offset: 0.4)\nlet dustDensity = osc(type: oscKind.sine, min: 0.22, max: 0.68, speed: 2, offset: 0.33)\nlet windDrift = osc(type: oscKind.sine, min: 0.1, max: 0.9, speed: 1, offset: 0.22)\nlet cameraLift = osc(type: oscKind.sine, min: 0.14, max: 0.74, speed: 2, offset: 0.27)\nlet monumentPulse = osc(type: oscKind.sine, min: 0.34, max: 0.94, speed: 2, offset: 0.15)\nlet groundSwell = osc(type: oscKind.sine, min: 0.28, max: 0.84, speed: 3, offset: 0.39)\nlet ashSwarm = osc(type: oscKind.sine, min: 0.48, max: 0.91, speed: 3, offset: 0.12)\nlet focalDepth = osc(type: oscKind.sine, min: 0.22, max: 0.87, speed: 2, offset: 0.38)\n\ndystopia(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  rift: towerGap,\n  sunHeight: sunElevation,\n  dust: dustDensity,\n  wind: windDrift,\n  altitude: cameraLift,\n  unfold: monumentPulse,\n  upheaval: groundSwell,\n  particles: ashSwarm,\n  focus: focalDepth\n).write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "rift": {
+            "slot": 1,
+            "components": "z"
+        },
+        "sunHeight": {
+            "slot": 1,
+            "components": "w"
+        },
+        "dust": {
+            "slot": 2,
+            "components": "x"
+        },
+        "wind": {
+            "slot": 2,
+            "components": "y"
+        },
+        "ash": {
+            "slot": 2,
+            "components": "z"
+        },
+        "unfold": {
+            "slot": 2,
+            "components": "w"
+        },
+        "upheaval": {
+            "slot": 3,
+            "components": "x"
+        },
+        "particles": {
+            "slot": 3,
+            "components": "y"
+        },
+        "focus": {
+            "slot": 3,
+            "components": "z"
+        },
+        "aperture": {
+            "slot": 3,
+            "components": "w"
+        }
+    },
+    "textures": {
+        "_fields": {
+            "width": 768,
+            "height": 768,
+            "format": "rgba16f"
+        },
+        "_scene": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_blocks": {
+            "width": 4,
+            "height": 160,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 2,
+            "height": 16,
+            "format": "rgba32f"
+        },
+        "_sun": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba16f"
+        },
+        "_halation": {
+            "width": {
+                "scale": 0.125
+            },
+            "height": {
+                "scale": 0.125
+            },
+            "format": "rgba16f"
+        },
+        "_veil": {
+            "width": {
+                "scale": 0.125
+            },
+            "height": {
+                "scale": 0.125
+            },
+            "format": "rgba16f"
+        },
+        "_ranges": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": 15,
+            "format": "rgba32f"
+        },
+        "_crests": {
+            "width": 96,
+            "height": 96,
+            "format": "rgba16f"
+        },
+        "_envelope": {
+            "width": 96,
+            "height": 96,
+            "format": "rgba16f"
+        },
+        "_cells": {
+            "width": 768,
+            "height": 1024,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "fields": {
+            "program": "fields",
+            "inputs": {},
+            "outputs": {
+                "color": "_fields"
+            }
+        },
+        "architecture": {
+            "program": "architecture",
+            "inputs": {},
+            "outputs": {
+                "color": "_blocks"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "blockTex": "_blocks"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "sunlight": {
+            "program": "sunlight",
+            "inputs": {
+                "blockTex": "_blocks",
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_sun"
+            }
+        },
+        "ranges": {
+            "program": "ranges",
+            "inputs": {},
+            "outputs": {
+                "color": "_ranges"
+            }
+        },
+        "crests": {
+            "program": "crests",
+            "inputs": {
+                "fieldTex": "_fields"
+            },
+            "outputs": {
+                "color": "_crests"
+            }
+        },
+        "envelope": {
+            "program": "envelope",
+            "inputs": {
+                "blockTex": "_crests"
+            },
+            "outputs": {
+                "color": "_envelope"
+            }
+        },
+        "cells": {
+            "program": "cells",
+            "inputs": {
+                "fieldTex": "_fields",
+                "sunTex": "_sun"
+            },
+            "outputs": {
+                "color": "_cells"
+            }
+        },
+        "main": {
+            "program": "dystopia",
+            "inputs": {
+                "fieldTex": "_fields",
+                "blockTex": "_blocks",
+                "boundsTex": "_bounds",
+                "rangeTex": "_ranges",
+                "peakTex": "_envelope",
+                "cellTex": "_cells"
+            },
+            "outputs": {
+                "color": "_scene"
+            }
+        },
+        "halation": {
+            "program": "halation",
+            "inputs": {
+                "sceneTex": "_scene"
+            },
+            "outputs": {
+                "color": "_halation"
+            }
+        },
+        "veil": {
+            "program": "veil",
+            "inputs": {
+                "hotTex": "_halation"
+            },
+            "outputs": {
+                "color": "_veil"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "sceneTex": "_scene",
+                "veilTex": "_veil",
+                "sunTex": "_sun"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The sun shadow map, projected terrain and lens veil cover the full camera view.",
+    "namespace": "scenery"
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/dystopia",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 160.0.8195.19.",
+  "review": "Side by side, the monoliths, sun and desert horizon align. No change in color or orientation was visible.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/dystopia"
+        ],
+        "dsl": "search scenery\n\ndystopia().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 49,
+          "y": 2,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 62,
+          "webgpu": 61
+        },
+        {
+          "x": 48,
+          "y": 52,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 112,
+          "webgpu": 111
+        },
+        {
+          "x": 46,
+          "y": 59,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 24,
+          "webgpu": 23
+        },
+        {
+          "x": 61,
+          "y": 61,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 112,
+          "webgpu": 111
+        },
+        {
+          "x": 50,
+          "y": 62,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 151,
+          "webgpu": 150
+        }
+      ]
+    }
+  ]
+}
