@@ -300,7 +300,8 @@ await test('a refused frame of a scene with simulation state advances nothing an
 
 await test('a scene cubemap export checks the camera only once it holds the export guard', async () => {
     const { renderer } = bareRenderer()
-    Object.assign(renderer, { _isScene: true, _sceneRenderer: {}, _sceneTree: {} })
+    // Before it checks the camera, an export takes the scene to its time and counts the views of a face.
+    Object.assign(renderer, { _isScene: true, _sceneRenderer: { checkCubemapBudget() {} }, _sceneTree: { updateWorldMatrices() {} } })
     renderer._commitProgramCamera(cameraOf(`${H}camera(pos: vec3(osc(type: oscKind.saw), 0, 5))`))
     assert(renderer._preflightCamera(0.25) === null, 'the camera commits at 0.25')
     assertClose(renderer.camera.pos[0], -50, 'pos x at 0.25')
