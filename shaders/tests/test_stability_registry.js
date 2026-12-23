@@ -406,7 +406,7 @@ const cases = (problems, kase) => problems.filter((problem) => problem.startsWit
 const everyExperimental = Object.fromEntries(Object.keys(FEATURES).map((id) => [id, 'experimental']))
 const fixture = generateFrom(texts, prose, everyExperimental)
 const sceneRegions = findRegions(fixture.get('docs/shaders/scene.rst'))
-for (const id of ['scene.fog', 'scene.gi', 'scene.hierarchy2']) {
+for (const id of ['scene.fog', 'scene.gi', 'scene.shadow', 'scene.hierarchy2']) {
     const region = sceneRegions.find(r => r.key === id)
     assert.ok(region, id)
     assert.equal(region.body.join('').trim(), '', id)
@@ -437,7 +437,7 @@ const withoutRegion = (text, key) => {
     const problems = cases(documentationProblems({ features: everyExperimental, texts: broken, prose }), 'F2')
     assert.deepEqual(problems, ['F2 docs/shaders/language.rst [gltf]: the feature has no callout region on its page'])
 }
-for (const id of ['scene.fog', 'scene.gi', 'scene.hierarchy2']) {
+for (const id of ['scene.fog', 'scene.gi', 'scene.shadow', 'scene.hierarchy2']) {
     const file = 'docs/shaders/scene.rst'
     const begin = '.. stability:begin ' + id
     const broken = withText(file, text => text.replace(begin, begin + '\n\n' + CALLOUT))
