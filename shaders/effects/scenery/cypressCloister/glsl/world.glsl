@@ -991,48 +991,6 @@ vec3 outerFace(vec3 p, vec3 n, vec3 tone, vec3 sunDir) {
     float light = 0.34+0.92*sat(dot(n,sunDir))*(0.4+0.6*sunlight);
     return tone*light*(0.84+0.32*field(vec2(p.z*(5.0/PERIOD_Z),(p.x+p.y)*0.21)).r);
 }
-// The scene as the open air shows it. Alpha is the distance at which the
-// ray enters the walk through an arch, with the far haze in the colour, or
-// -1 when the colour is final. The arches need eye.z = 0.
-vec4 outdoors(vec3 eye, vec3 ray, vec3 sunDir, float scroll, float reach) {
-    vec2 inv = (2.0*step(vec2(0.0),ray.xy)-vec2(1.0))/max(abs(ray.xy),vec2(0.0000001));
-    vec2 a = (vec2(-2.86,-1.0)-eye.xy)*inv;
-    vec2 b = (vec2(2.46,5.31)-eye.xy)*inv;
-    vec2 lo = min(a,b);
-    vec2 hi = max(a,b);
-    float t = max(lo.x,lo.y);
-    float leave = min(hi.x,hi.y);
-    vec3 color = vec3(0.0);
-    float limit = reach;
-    float inside = -1.0;
-    bool arcade = eye.x>1.84 && eye.x<2.46 && clearance(eye,scroll)>0.0;
-    if (!arcade && t<=0.0 && leave>0.0) {
-        // The eye stands in the masonry. It sees the walk, or the open air.
-        inside = walkEntry(eye,ray,scroll);
-        if (inside>=0.0) { return vec4(0.0,0.0,0.0,inside); }
-    } else if (!arcade && t>0.0 && t<min(leave,reach)) {
-        limit = t;
-        vec3 p = eye+ray*t;
-        p.z += scroll;
-        if (lo.y>lo.x) { color = outerFace(p,vec3(0.0,1.0,0.0),vec3(0.49,0.216,0.101),sunDir); }
-        else if (ray.x>0.0) { color = outerFace(p,vec3(-1.0,0.0,0.0),vec3(0.62,0.42,0.23),sunDir); }
-        else { arcade = true; }
-    }
-    if (arcade) {
-        // Shafts, coping and arches are the same from both sides of x = 2.15.
-        float side = 2.0*step(0.0,ray.x)-1.0;
-        vec4 hit = colonnade(vec3(2.15+side*(eye.x-2.15),eye.yz),vec3(side*ray.x,ray.yz),scroll,100.0);
-        if (hit.x<99.0) {
-            limit = hit.x;
-            color = shadeCloister(eye+ray*hit.x,vec3(side*hit.y,hit.zw),3.0,ray,scroll,sunDir);
-        } else if (side<0.0) { inside = (1.839-eye.x)/ray.x; limit = inside; }
-    }
-    vec4 yard = cloisterYard(eye,ray,sunDir,scroll,limit,reach);
-    if (yard.a>0.5) { return vec4(yard.rgb,-1.0); }
-    if (inside>=0.0) { return vec4(yard.rgb,inside); }
-    return vec4(mix(color,yard.rgb,smoothstep(45.0,reach,limit)),-1.0);
-}
-
 vec4 draw(vec2 coord) {
     vec2 res = max(resolution, vec2(1.0));
     vec2 uv = (coord - vec2(0.5)) * res / min(res.y, res.x * 1.24);
@@ -1050,68 +1008,137 @@ vec4 draw(vec2 coord) {
     float sAng = mix(0.304, 0.772, sat(sunAngle));
     vec3 sunDir = normalize(vec3(0.826, sAng, 0.873));
 
+    // The garden and the stone are each asked at one place below, for a ray
+    // from the open air as well as for one from inside the walk.
     vec3 air = vec3(0.0);
     float veil = 0.0;
+    vec3 col = vec3(0.0);
+    vec3 dark = vec3(0.042,0.027,0.018);
+    vec4 best = vec4(0.0);
+    float matId = 0.0;
+    bool walk = true;
+    bool garden = false;
+    vec3 gate = eye;
+    float gateScroll = zScroll;
+    float limit = 100.0;
+    float reach = 70.0;
     if (rigChanged()) {
         eye = rigOrigin(eye,right,up,fwd,4.8);
         ray = rigDirection(normalize(fwd*0.879+rigFov()*(right*uv.x+up*uv.y)),right,up,fwd);
         // Rebase the periodic walk on the eye and then on the visible entry.
         // Bay indices, the arches, the orchard, plaster grain and cast
-        // shadows use the same phase.
+        // shadows use the same phase. The arches need eye.z = 0.
         zScroll = wrapMod(zScroll+eye.z,PERIOD_Z);
         eye.z = 0.0;
         bool indoors = eye.y>0.0 && eye.x> -2.2 && eye.x<1.84 && roofGap(eye,zScroll)>0.0;
         if (!indoors) {
             if (eye.y<=0.0) { return vec4(0.014,0.010,0.007,1.0); }
-            float reach = 110.0+2.0*eye.y;
-            vec4 view = outdoors(eye,ray,sunDir,zScroll,reach);
-            if (view.a<0.0) { return vec4(view.rgb,1.0); }
-            air = view.rgb;
-            veil = smoothstep(45.0,reach,view.a);
-            eye += ray*view.a;
-            zScroll = wrapMod(zScroll+eye.z,PERIOD_Z);
-            eye.z = 0.0;
+            // The open air shows the outer masonry, the shafts and the garden,
+            // or the walk behind an arch.
+            walk = false;
+            garden = true;
+            gate = eye;
+            gateScroll = zScroll;
+            reach = 110.0+2.0*eye.y;
+            limit = reach;
+            vec2 inv = (2.0*step(vec2(0.0),ray.xy)-vec2(1.0))/max(abs(ray.xy),vec2(0.0000001));
+            vec2 a = (vec2(-2.86,-1.0)-eye.xy)*inv;
+            vec2 b = (vec2(2.46,5.31)-eye.xy)*inv;
+            vec2 lo = min(a,b);
+            vec2 hi = max(a,b);
+            float enter = max(lo.x,lo.y);
+            float leave = min(hi.x,hi.y);
+            bool arcade = eye.x>1.84 && eye.x<2.46 && clearance(eye,zScroll)>0.0;
+            if (!arcade && enter<=0.0 && leave>0.0) {
+                // The eye stands in the masonry. It sees the walk, or the open air.
+                float entry = walkEntry(eye,ray,zScroll);
+                if (entry>=0.0) {
+                    limit = entry;
+                    walk = true;
+                    garden = false;
+                }
+            } else if (!arcade && enter>0.0 && enter<min(leave,reach)) {
+                limit = enter;
+                vec3 p = eye+ray*enter;
+                p.z += zScroll;
+                if (lo.y>lo.x) { col = outerFace(p,vec3(0.0,1.0,0.0),vec3(0.49,0.216,0.101),sunDir); }
+                else if (ray.x>0.0) { col = outerFace(p,vec3(-1.0,0.0,0.0),vec3(0.62,0.42,0.23),sunDir); }
+                else { arcade = true; }
+            }
+            if (arcade) {
+                // Shafts, coping and arches are the same from both sides of x = 2.15.
+                float side = 2.0*step(0.0,ray.x)-1.0;
+                vec4 hit = colonnade(vec3(2.15+side*(eye.x-2.15),eye.yz),vec3(side*ray.x,ray.yz),zScroll,100.0);
+                if (hit.x<99.0) {
+                    limit = hit.x;
+                    best = vec4(hit.x,side*hit.y,hit.zw);
+                    matId = 3.0;
+                } else if (side<0.0) {
+                    limit = (1.839-eye.x)/ray.x;
+                    walk = true;
+                }
+            }
+            veil = smoothstep(45.0,reach,limit);
+            if (walk) {
+                eye += ray*limit;
+                zScroll = wrapMod(zScroll+eye.z,PERIOD_Z);
+                eye.z = 0.0;
+            }
         }
     }
-
-
-
-    float maxDist = 38.0;
-    vec4 best = vault(eye,ray,zScroll);
-    float matId = 2.0;
-    if (ray.y< -0.0001) {
-        float tFloor = -eye.y/ray.y;
-        if (tFloor<best.x) { best = vec4(tFloor,0.0,1.0,0.0); matId = 1.0; }
-    }
-    if (ray.x< -0.0001) {
-        vec4 west = aisle(eye,ray,zScroll);
-        // At an open doorway the sill and the walk share one plane.
-        bool onWalk = matId==1.0 && west.z>0.5 && west.x>best.x-0.0001 && rigChanged();
-        if (west.x<best.x && !onWalk) {
-            best = west;
-            matId = 2.0;
-            if (eye.x+west.x*ray.x< -2.508) { matId = 8.0; }
+    if (walk) {
+        float maxDist = 38.0;
+        best = vault(eye,ray,zScroll);
+        matId = 2.0;
+        if (ray.y< -0.0001) {
+            float tFloor = -eye.y/ray.y;
+            if (tFloor<best.x) { best = vec4(tFloor,0.0,1.0,0.0); matId = 1.0; }
         }
-        vec4 surround = frameHit(eye,ray,zScroll,min(best.x,maxDist));
-        if (surround.x<best.x) { best = surround; matId = 3.0; }
+        if (ray.x< -0.0001) {
+            vec4 west = aisle(eye,ray,zScroll);
+            // At an open doorway the sill and the walk share one plane.
+            bool onWalk = matId==1.0 && west.z>0.5 && west.x>best.x-0.0001 && rigChanged();
+            if (west.x<best.x && !onWalk) {
+                best = west;
+                matId = 2.0;
+                if (eye.x+west.x*ray.x< -2.508) { matId = 8.0; }
+            }
+            vec4 surround = frameHit(eye,ray,zScroll,min(best.x,maxDist));
+            if (surround.x<best.x) { best = surround; matId = 3.0; }
+        }
+        bool outlook = false;
+        if (ray.x>0.0001 && eye.x+min(maxDist,best.x)*ray.x>1.84) {
+            vec4 east = colonnade(eye,ray,zScroll,min(maxDist,best.x));
+            if (east.x<best.x) { best = east; matId = 3.0; }
+            if (eye.x+min(maxDist,best.x)*ray.x>2.46 && east.x>=99.0) { outlook = true; }
+        }
+        float deep = (20.88+1.2*cos(t))/max(0.01,abs(ray.z));
+        vec3 nave = eye+ray*deep;
+        if (deep<best.x && nave.x<2.23) {
+            col = sanctuary(nave.xy);
+            matId = 0.0;
+        } else if (outlook) {
+            garden = true;
+            gate = eye;
+            gateScroll = zScroll;
+            limit = 100.0;
+            reach = 70.0;
+        } else if (best.x>=maxDist) {
+            col = dark;
+            matId = 0.0;
+        }
     }
-    bool garden = false;
-    if (ray.x>0.0001 && eye.x+min(maxDist,best.x)*ray.x>1.84) {
-        vec4 east = colonnade(eye,ray,zScroll,min(maxDist,best.x));
-        if (east.x<best.x) { best = east; matId = 3.0; }
-        if (eye.x+min(maxDist,best.x)*ray.x>2.46 && east.x>=99.0) { garden = true; }
+    if (garden) {
+        vec4 yard = cloisterYard(gate,ray,sunDir,gateScroll,limit,reach);
+        if (yard.a>0.5) { return vec4(yard.rgb,1.0); }
+        air = yard.rgb;
     }
-    float deep = (20.88+1.2*cos(t))/max(0.01,abs(ray.z));
-    vec3 nave = eye+ray*deep;
-    if (deep<best.x && nave.x<2.23) { return vec4(mix(sanctuary(nave.xy),air,veil),1.0); }
-    vec3 col = vec3(0.0);
-    if (garden) { return cloisterYard(eye,ray,sunDir,zScroll,100.0,70.0); }
-    vec3 hp = eye+ray*min(maxDist,best.x);
-    vec3 dark = vec3(0.042,0.027,0.018);
-    if (best.x>=maxDist) { return vec4(mix(dark,air,veil),1.0); }
-    col = shadeCloister(hp,best.yzw,matId,ray,zScroll,sunDir);
-    col = mix(col,dark,smoothstep(8.34,24.0,abs(hp.z)));
-    return vec4(mix(max(col,vec3(0.0)),air,veil),1.0);
+    if (matId>0.0) {
+        vec3 hp = eye+ray*best.x;
+        col = shadeCloister(hp,best.yzw,matId,ray,zScroll,sunDir);
+        if (walk) { col = max(mix(col,dark,smoothstep(8.34,24.0,abs(hp.z))),vec3(0.0)); }
+    }
+    return vec4(mix(col,air,veil),1.0);
 }
 
 void main() { fragColor = draw(v_texCoord); }

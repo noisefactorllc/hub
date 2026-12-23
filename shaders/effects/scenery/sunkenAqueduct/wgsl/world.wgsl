@@ -20,6 +20,8 @@ struct Uniforms {
 
 @group(0) @binding(4) var<uniform> viewMatrix: mat4x4f;
 @group(0) @binding(5) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(6) var lightTex: texture_2d<f32>;
+@group(0) @binding(7) var faceTex: texture_2d<f32>;
 
 // Apply the program view relative to the animated shot. Leave its original
 // camera and lens arithmetic intact when the program view is at rest.
@@ -418,6 +420,18 @@ fn lit(p: vec3f, sun: vec2f, softness: f32) -> f32 {
     if (p.x< -4.721) { leave = 1.0; }
     return enter*leave;
 }
+// The guide is in stone space. Its screen right is along the canal.
+const BAY_LENS: f32 = 1.5;
+fn nm_gi_size() -> vec2i { return vec2i(textureDimensions(lightTex,0)); }
+fn nm_gi_texel(p: vec2i) -> vec4f { return textureLoad(lightTex,p,0); }
+fn nm_gi_normal(p: vec2i) -> vec3f { return textureLoad(faceTex,p,0).xyz; }
+fn nm_gi_parallel() -> bool { return false; }
+fn nm_gi_forward() -> vec3f { return vec3f(-1.0,0.0,0.0); }
+fn nm_gi_right() -> vec3f { return vec3f(0.0,0.0,BAY_LENS); }
+fn nm_gi_up() -> vec3f { return vec3f(0.0,BAY_LENS,0.0); }
+#include "shared/gi.wgsl"
+const BAY_EYE: vec3f = vec3f(-2.2,2.1,0.0);
+
 // Switch to radial bed joints through the arch ring. Inside the
 // vault carry each voussoir along the barrel to the outside face.
 fn travertine(p: vec3f, rd: vec3f, hit: vec4f) -> vec3f {
@@ -526,10 +540,23 @@ fn travertine(p: vec3f, rd: vec3f, hit: vec4f) -> vec3f {
     var access: f32 = 0.693+0.307*seam;
     if (inside) { access *= 0.627+0.293*sky; }
     if (p.y<2.1) { access *= 0.69+0.31*smoothstep(0.0,0.513,abs(p.y-2.067)); }
-    var light: vec3f = vec3f(0.083,0.079,0.079)+vec3f(0.321,0.351,0.399)*sky;
-    light += vec3f(0.127,0.069,0.031)*sat(-n.y+0.41);
+    // The wall repeats every bay. Keep the painted contribution from
+    // the opposite arcade and leaves outside the guide.
+    var bayZ: f32 = centerAt(p.z-1.91,5.4);
+    var within: bool = (hit.y==3.0 || hit.y==5.0 || hit.y==6.0) && p.x<0.0 && p.y<4.3 && abs(bayZ)<2.05 && abs(n.x)<0.4;
+    var painted: f32 = 1.0;
+    if (within) { painted = 0.35; }
+    var light: vec3f = vec3f(0.083,0.079,0.079)*painted+vec3f(0.321,0.351,0.399)*sky;
+    light += vec3f(0.127,0.069,0.031)*sat(-n.y+0.41)*painted;
     light *= access*(0.69+0.31*smoothstep(0.0,0.73,p.y));
     light += vec3f(1.93,1.197,0.603)*(0.17+0.99*uniforms.sunlight)*direct;
+    if (BAY==1) { return stone*light; }
+    if (BAY==2) { return n; }
+    if (within) {
+        var delta: vec3f = vec3f(p.xy,bayZ)-BAY_EYE;
+        var uv: vec2f = delta.zy/(-delta.x*BAY_LENS)*0.5+vec2f(0.5);
+        light += nm_gi_upsample(uv,-delta.x,n);
+    }
     var halfDir: vec3f = (sun-rd)/max(0.00001,length(sun-rd));
     var spec: f32 = pow(sat(dot(halfDir,relief)),24.0);
     var sparkle: f32 = smoothstep(0.009,0.027,p.y)*(1.0-smoothstep(0.029,0.061,p.y+0.019*(b.y-0.5)));
@@ -960,6 +987,22 @@ fn buried(eye: vec3f) -> bool {
     return min(max(a.x,max(a.y,a.z)),max(b.x,max(b.y,b.z)))<0.0;
 }
 
+// Use the same intersections and material for the guide and the visible wall.
+fn guide(uv: vec2f) -> vec4f {
+    var film: vec2f = (uv*2.0-vec2f(1.0))*BAY_LENS;
+    var ray: vec3f = normalize(vec3f(-1.0,film.y,film.x));
+    var eye: vec3f = BAY_EYE+vec3f(0.0,0.0,1.91);
+    var o: vec3f = vec3f(-eye.x,eye.yz);
+    var v: vec3f = vec3f(-ray.x,ray.yz);
+    var hit: vec4f = flank(o,v,safeInv(v),vec2f(1.91,8.1),vec4f(59.0,0.0,0.0,0.0));
+    if (ray.y<0.0 && -eye.y/ray.y<hit.x) {
+        if (BAY==2) { return vec4f(0.0,1.0,0.0,0.0); }
+        return vec4f(0.0,0.0,0.0,eye.y*ray.x/ray.y);
+    }
+    if (hit.y<0.5) { return vec4f(0.0); }
+    return vec4f(travertine(eye+ray*hit.x,ray,hit),-hit.x*ray.x);
+}
+
 fn draw(uv: vec2f) -> vec4f {
     var t: f32 = phase();
     var eye: vec3f = station(t)+vec3f(0.0,0.0,scroll());
@@ -996,5 +1039,6 @@ fn draw(uv: vec2f) -> vec4f {
 
 @fragment
 fn main(@location(0) uv: vec2f) -> @location(0) vec4f {
+    if (BAY!=0) { return guide(vec2f(uv.x,1.0-uv.y)); }
     return draw(vec2f(uv.x,1.0-uv.y));
 }

@@ -171,7 +171,7 @@ function createFakeBackend() {
         programs: new Map(),
         textures: new Map(),
         getName() { return 'webgl2' },
-        compileProgram() { return { id: 'prog' } },
+        buildProgram(id) { return { id } },
         releaseProgram() {},
         recycleProgram() {},
         createTexture(id) { this.textures.set(id, { id }); return { id } },
@@ -601,8 +601,7 @@ test('scoped lifecycle: A -> rejected B -> fixed B, A -> B -> A, destroy-only, r
     renderer._createRuntime = async (_dsl, opts) => {
         const backend = createFakeBackend()
         const pipeline = new Pipeline(opts.graph, backend, { width: 16, height: 16 })
-        pipeline.compilePrograms = async () => {}
-        pipeline.restorePrograms = () => {}
+        await pipeline.compilePrograms()
         pipeline.setLoopDuration = () => {}
         pipeline.setLoopRunning = () => {}
         pipeline.setMidiState = () => {}
@@ -628,25 +627,34 @@ test('scoped lifecycle: A -> rejected B -> fixed B, A -> B -> A, destroy-only, r
     assert.deepEqual(events, ['A:init'])
     assert.throws(() => scopeA.dispose(), err => err.code === 'scope-in-use')
 
-    // Reject B during swapGraph (after B.onInit ran via runPendingLifecycleInits, simulate texture failure)
-    const origCompilePrograms = renderer._pipeline.compilePrograms
-    let failSwap = true
-    renderer._pipeline.compilePrograms = async (graph) => {
-        if (failSwap) {
-            // Simulate runPendingLifecycleInits running B.onInit before swap fails
-            renderer._pipeline.runPendingLifecycleInits(graph)
-            throw new Error('simulated link failure')
-        }
-    }
+    const accepted = renderer._pipeline
+    const programs = new Map(accepted.backend.programs)
+    const build = accepted.backend.buildProgram
+    accepted.backend.buildProgram = () => { throw new Error('simulated link failure') }
     await assert.rejects(() => renderer.compile(wsB.composition.dsl, { scope: scopeB }), /simulated link failure/)
-    // A stays accepted, A NOT destroyed, B's ref released
+    accepted.backend.buildProgram = build
+    assert.equal(renderer._pipeline, accepted)
+    assert.equal(renderer._currentScope, scopeA)
+    assert.deepEqual(events, ['A:init'])
+
+    // Refuse the swap after B initializes. The real takeover must restore A.
+    const initialize = accepted.runPendingLifecycleInits
+    accepted.runPendingLifecycleInits = function (graph) {
+        initialize.call(this, graph)
+        throw new Error('simulated swap failure')
+    }
+    await assert.rejects(() => renderer.compile(wsB.composition.dsl, { scope: scopeB }), /simulated swap failure/)
+    accepted.runPendingLifecycleInits = initialize
+    assert.equal(renderer._pipeline, accepted)
+    assert.equal(renderer._currentScope, scopeA)
+    assert.ok(programs.size > 0)
+    for (const [id, program] of programs) assert.equal(accepted.backend.programs.get(id), program)
     assert.deepEqual(events, ['A:init', 'B:init'])
     assert.throws(() => scopeA.dispose(), err => err.code === 'scope-in-use')
 
     // Fixed B accepted: B onInit stays once total, A onDestroy runs once
-    failSwap = false
-    renderer._pipeline.compilePrograms = origCompilePrograms
     await renderer.compile(wsB.composition.dsl, { scope: scopeB })
+    assert.equal(renderer._pipeline, accepted)
     assert.deepEqual(events, ['A:init', 'B:init', 'A:destroy'])
     // Now A can be disposed only if we don't reuse it; verify B is locked and reuse A for A -> B -> A!
     assert.throws(() => scopeB.dispose(), err => err.code === 'scope-in-use')
@@ -694,10 +702,39 @@ test('scoped lifecycle: A -> rejected B -> fixed B, A -> B -> A, destroy-only, r
     scopeD.dispose()
 })
 
-test('context restore paths forward active composition scope', () => {
-    const src = fs.readFileSync(path.join(REPO_ROOT, 'shaders/src/renderer/canvas.js'), 'utf8')
-    assert.match(src, /this\.compile\(this\._currentDsl,\s*this\._currentScope\s*\?\s*\{\s*scope:\s*this\._currentScope\s*\}\s*:\s*\{\s*\}\)/)
-    assert.match(src, /this\._compile\(this\._currentDsl,\s*this\._currentScope\s*\?\s*\{\s*scope:\s*this\._currentScope\s*\}\s*:\s*\{\s*\}\)/)
+test('context restore paths forward active composition scope', async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    for (const queued of [false, true]) {
+        const renderer = new CanvasRenderer()
+        const scope = {}
+        renderer._currentScope = scope
+        renderer._acceptedDsl = 'accepted'
+        renderer._currentDsl = 'pending edit'
+        renderer._canvas = new EventTarget()
+        renderer._replaceCanvas = () => {}
+        renderer._setupContextLossHandlers()
+        const calls = []
+        for (const method of ['compile', '_compile']) {
+            renderer[method] = async (source, options) => {
+                calls.push({ method, source, scope: options.scope })
+                renderer._currentDsl = source
+            }
+        }
+        if (queued) {
+            renderer._isContextLost = true
+            renderer._scheduleContextRecovery()
+            t.mock.timers.runAll()
+            await renderer._compileQueue
+        } else {
+            await renderer._boundContextRestored()
+        }
+        assert.equal(calls.length, 1)
+        assert.equal(calls[0].method, queued ? '_compile' : 'compile')
+        assert.equal(calls[0].source, 'accepted')
+        assert.equal(calls[0].scope, scope)
+        assert.equal(renderer._currentDsl, 'pending edit')
+        renderer._removeContextLossHandlers()
+    }
 })
 
 test('applyCompositionMedia refuses missing step or non-image asset before any upload', async () => {

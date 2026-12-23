@@ -632,17 +632,6 @@ fn canopy(direction: vec3f, drift: vec2f, footprint: f32, phase: f32, focal: f32
     }
     return result;
 }
-
-fn cloudLight(n: vec3f, axis: vec3f, solar: vec3f, phase: f32, facing: f32, angle: f32, cone: f32) -> vec3f {
-    var surface: vec3f = atmosphere(n,axis,solar,phase,facing,angle,cone);
-    if (abs(angle)>2.70526034) {
-        var other: f32 = angle-sign(angle)*6.28318530718;
-        var crossfade: f32 = 0.5*smoothstep(2.70526034,3.14159265,abs(angle));
-        surface = mix(surface,atmosphere(n,axis,solar,phase,facing,other,cone),crossfade);
-    }
-    return surface;
-}
-
 fn draw(pixel: vec2f) -> vec4f {
     var phase: f32 = fract(uniforms.time)*6.28318530718;
     var px: f32 = max(1.0,1.19*uniforms.resolution.y/uniforms.resolution.x)/uniforms.resolution.y;
@@ -800,14 +789,30 @@ fn draw(pixel: vec2f) -> vec4f {
             facing = abs(dot(n,bodyRay));
             angle = meridian(n,axis);
         }
-        var surface: vec3f = cloudLight(n,axis,solar,phase,facing,angle,cone);
         // A ray facing into the planet still sees the local cloud,
         // not the far side of the sphere when the lens first dips inside.
-        if (localLayer>0.0 && localLayer<1.0) {
-            let localN: vec3f = normalize(q+nearT*bodyRay);
-            let localAngle: f32 = meridian(localN,axis);
-            let bankLight: vec3f = cloudLight(localN,axis,solar,phase,abs(dot(localN,bodyRay)),localAngle,cone);
-            surface = mix(surface,bankLight,localLayer);
+        // Both fade over the seam at the back. All of them take one call.
+        // Direct3D would write out a loop whose length it knows.
+        var local: bool = localLayer>0.0 && localLayer<1.0;
+        var surface: vec3f = vec3f(0.0);
+        var bank: vec3f = vec3f(0.0);
+        for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<4; i++) {
+            if (i==2) {
+                if (!local) { break; }
+                n = normalize(q+nearT*bodyRay);
+                facing = abs(dot(n,bodyRay));
+                angle = meridian(n,axis);
+            }
+            var seam: bool = i%2==1;
+            if (!seam || abs(angle)>2.70526034) {
+                var bearing: f32 = angle;
+                if (seam) { bearing = angle-sign(angle)*6.28318530718; }
+                var cloud: vec3f = atmosphere(n,axis,solar,phase,facing,bearing,cone);
+                if (seam) { cloud = mix(bank,cloud,0.5*smoothstep(2.70526034,3.14159265,abs(angle))); }
+                bank = cloud;
+            }
+            if (i==1) { surface = bank; }
+            if (i==3) { surface = mix(surface,bank,localLayer); }
         }
         color = mix(color,surface,cloudCover*(1.0-smoothstep(1.0-aa,1.0+aa,radius)));
     }

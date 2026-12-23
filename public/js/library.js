@@ -27,3 +27,15 @@ export function shaderSource(shaders, lang) {
     )
   ).join('\n\n')
 }
+
+export function packageLink(p) {
+  return 'packages/'+p.id+'/'+p.version
+}
+export function packageRedirect(hash,latest) {
+  const match=/^packages\/([^/]+)\/\d+\.\d+\.\d+(?:-pre\.\d+)?(?:\/([^/]+))?$/.exec(hash)
+  const pkg=match&&latest.get(match[1])
+  if(!pkg)throw Error('Unknown package')
+  const link=packageLink(pkg.release)
+  const name=match[2]
+  return name&&pkg.entries.find(entry=>entry.link===link+'/'+name)?.link||link
+}

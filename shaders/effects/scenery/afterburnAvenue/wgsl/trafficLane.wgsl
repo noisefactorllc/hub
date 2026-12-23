@@ -548,8 +548,9 @@ fn finishCar(p: vec3f, n: vec3f, rd: vec3f, a: f32, r: f32, pulse: f32) -> vec3f
 }
 // Start a ray at the tail plane and clip it to the car. A second eye
 // below the tarmac resolves the underside and wheel contacts in puddles.
-fn marchCoupe(src: vec3f, origin: vec3f, ray: vec3f, start: f32, stop: f32, a: f32, r: f32, pulse: f32, gloss: f32) -> vec3f {
-    if (start>stop) { return src; }
+// Paint in rgb, coverage in alpha.
+fn marchCoupe(origin: vec3f, ray: vec3f, start: f32, stop: f32, a: f32, r: f32, pulse: f32, gloss: f32) -> vec4f {
+    if (start>stop) { return vec4f(0.0); }
     var invLength: f32 = inverseSqrt(dot(ray,ray));
     var at: f32 = start;
     var closest: f32 = 12.0;
@@ -565,15 +566,15 @@ fn marchCoupe(src: vec3f, origin: vec3f, ray: vec3f, start: f32, stop: f32, a: f
         at += max(0.003,0.82*h)*invLength;
         if (at>stop) { break; }
     }
-    if (closest>width+0.002) { return src; }
+    if (closest>width+0.002) { return vec4f(0.0); }
     var pos: vec3f = origin+best*ray;
     var normal: vec3f = bodyNormal(pos,r);
     var coverage: f32 = 1.0-smoothstep(0.0018,width+0.002,closest);
     var paint: vec3f = finishCar(pos,normal,ray*invLength,min(0.051,a),r,pulse);
-    return mix(src,paint*gloss,coverage);
+    return vec4f(paint*gloss,coverage);
 }
 
-fn clipCoupe(src: vec3f, origin: vec3f, ray: vec3f, a: f32, r: f32, pulse: f32, gloss: f32) -> vec3f {
+fn clipSpan(origin: vec3f, ray: vec3f) -> vec2f {
     var inv: vec3f = mix(vec3f(-1.0),vec3f(1.0),step(vec3f(0.0),ray))/max(abs(ray),vec3f(0.000001));
     var lo: vec3f = (vec3f(-1.121,-0.024,0.0)-origin)*inv;
     var hi: vec3f = (vec3f(1.121,1.026,3.57)-origin)*inv;
@@ -581,12 +582,10 @@ fn clipCoupe(src: vec3f, origin: vec3f, ray: vec3f, a: f32, r: f32, pulse: f32, 
     var exitT: vec3f = max(lo,hi);
     var firstT: f32 = max(0.0,max(max(entryT.x,entryT.y),entryT.z));
     var lastT: f32 = min(min(exitT.x,exitT.y),exitT.z);
-    return marchCoupe(src,origin,ray,firstT,lastT,a,r,pulse,gloss);
+    return vec2f(firstT,lastT);
 }
 
-fn coupe(src: vec3f, q: vec2f, a: f32, r: f32, pulse: f32, gloss: f32, lens: vec2f, eye: f32) -> vec3f {
-    var origin: vec3f = vec3f(q.x,q.y+0.12973,0.0);
-    var ray: vec3f = vec3f(q.x*lens.y-lens.x,(origin.y-eye)*lens.y,1.0);
+fn tailSpan(origin: vec3f, ray: vec3f) -> vec2f {
     var inv: vec2f = mix(vec2f(-1.0),vec2f(1.0),step(vec2f(0.0),ray.xy))/max(abs(ray.xy),vec2f(0.00001));
     var nearPlane: vec2f = (vec2f(-1.121,-0.024)-origin.xy)*inv;
     var farPlane: vec2f = (vec2f(1.121,1.026)-origin.xy)*inv;
@@ -594,7 +593,7 @@ fn coupe(src: vec3f, q: vec2f, a: f32, r: f32, pulse: f32, gloss: f32, lens: vec
     var leave: vec2f = max(nearPlane,farPlane);
     var start: f32 = max(0.0,max(enter.x,enter.y));
     var stop: f32 = min(3.57,min(leave.x,leave.y));
-    return marchCoupe(src,origin,ray,start,stop,a,r,pulse,gloss);
+    return vec2f(start,stop);
 }
 fn draw(pixel: vec2f) -> vec4f {
     var t: f32 = 6.2831853*fract(uniforms.time);
@@ -819,38 +818,89 @@ fn draw(pixel: vec2f) -> vec4f {
         var sightline: vec3f = streetRay;
         sightline.x -= tangent*streetRay.z;
         var carAA: f32 = 0.0;
-        var mirror: vec3f = c;
-        if (nearCar>0.0) {
-            carAA = scaleView()*rigFov()*max(0.12,length(origin-vec3f(0.0,0.47,1.77)));
-            if (streetRay.y<0.0 && origin.y>0.0) {
-                var mirrorEye: vec3f = origin*vec3f(1.0,-1.0,1.0);
-                var mirrorDir: vec3f = sightline*vec3f(1.0,-1.0,1.0);
-                mirrorDir.y += 0.021*slope;
-                var mirrorCar: vec3f = clipCoupe(c,mirrorEye,mirrorDir,carAA+0.008,r,approachLight,0.42+0.42*wet);
-                mirror = mix(c,mirrorCar,alpha*(0.52+0.35*wet+0.116*uniforms.rain));
-            }
-        }
+        if (nearCar>0.0) { carAA = scaleView()*rigFov()*max(0.12,length(origin-vec3f(0.0,0.47,1.77))); }
         var below: f32 = contact-q.y;
         var rx: f32 = abs(q.x);
-        if (nearCar<1.0 && below> -1.622*(1.0-shrink)) {
+        var mirrors: bool = nearCar>0.0 && streetRay.y<0.0 && origin.y>0.0;
+        var echoes: bool = nearCar<1.0 && below> -1.622*(1.0-shrink) && below<1.29 && rx<1.27+extension;
+        var shows: bool = nearCar<1.0 && below<0.15 && rx<1.23+extension && q.y<1.0+roofReach;
+        var mirrored: vec2f = q;
+        var blur: f32 = 0.0;
+        var clarity: f32 = 0.0;
+        var echo: f32 = 0.0;
+        if (echoes) {
             // A virtual car below the road shares the original wheel contacts.
             // Long ripples bend the reflected body, shorter waves split its lights.
-            if (below<1.29 && rx<1.27+extension) {
-                var distanceFade: f32 = smoothstep(0.0,0.86,max(below,0.47*extension*smoothstep(0.87,1.41,rx)));
-                var puddle: f32 = smoothstep(0.1,0.76,wet);
-                var jitter: f32 = (0.73+0.55*uniforms.rain)*(0.39+0.99*(1.0-puddle))*distanceFade;
-                var rippleY: f32 = aggregate(asphalt*vec2f(24.0,84.0),1512.0)-0.5;
-                var corrugation: vec2f = vec2f(0.071*(wet-0.5)+0.033*rippleY,0.177*slope+0.12*rippleY);
-                var mirrored: vec2f = vec2f(q.x,contact+below)+jitter*corrugation;
-                var blur: f32 = pixelWidth+distanceFade*(0.008+0.031*(1.0-puddle));
-                var fresnel: f32 = 0.42+0.14*sat((depth-1.0)*0.39)+0.42*puddle;
-                var clarity: f32 = (0.71+0.29*uniforms.rain)*fresnel*(1.0-0.31*distanceFade);
-                var fade: f32 = ink(rx-1.16-extension,0.109)*ink(below-1.04,0.25);
-                var layer: f32 = (0.52+0.35*puddle+0.116*uniforms.rain)*(1.0-0.27*smoothstep(0.89,1.32,rx));
-                var imageCar: vec3f = coupe(c,mirrored,blur,r,approachLight,clarity,lens,-(1.62162+shift.y/0.185));
-                c = mix(c,imageCar,alpha*layer*fade);
-            }
+            var distanceFade: f32 = smoothstep(0.0,0.86,max(below,0.47*extension*smoothstep(0.87,1.41,rx)));
+            var puddle: f32 = smoothstep(0.1,0.76,wet);
+            var jitter: f32 = (0.73+0.55*uniforms.rain)*(0.39+0.99*(1.0-puddle))*distanceFade;
+            var rippleY: f32 = aggregate(asphalt*vec2f(24.0,84.0),1512.0)-0.5;
+            var corrugation: vec2f = vec2f(0.071*(wet-0.5)+0.033*rippleY,0.177*slope+0.12*rippleY);
+            mirrored = vec2f(q.x,contact+below)+jitter*corrugation;
+            blur = pixelWidth+distanceFade*(0.008+0.031*(1.0-puddle));
+            var fresnel: f32 = 0.42+0.14*sat((depth-1.0)*0.39)+0.42*puddle;
+            clarity = (0.71+0.29*uniforms.rain)*fresnel*(1.0-0.31*distanceFade);
+            var fade: f32 = ink(rx-1.16-extension,0.109)*ink(below-1.04,0.25);
+            var layer: f32 = (0.52+0.35*puddle+0.116*uniforms.rain)*(1.0-0.27*smoothstep(0.89,1.32,rx));
+            echo = alpha*layer*fade;
         }
+        // Integrate the bright filaments and the thin aerofoil in car
+        // space. A single wide footprint suffices for distant traffic.
+        var offset: vec2f = vec2f(0.241,0.269)*pixelWidth*(1.0-smoothstep(4.1,5.4,depth));
+        // The road and the air each show the car, by the projection of its tail
+        // and by the clipped ray. One search and one paint serve all five views.
+        // Direct3D would write out a loop whose length it knows.
+        var echoCar: vec4f = vec4f(0.0);
+        var leftBody: vec4f = vec4f(0.0);
+        var rightBody: vec4f = vec4f(0.0);
+        var mirrorCar: vec4f = vec4f(0.0);
+        var closeBody: vec4f = vec4f(0.0);
+        for (var view: i32 = select(0,1,uniforms.resolution.x<0.0); view<5; view++) {
+            if (view==0 && !echoes) { continue; }
+            if (view==1 && !shows) { continue; }
+            if (view==2 && (!shows || depth>=5.4)) { continue; }
+            if (view==3 && !mirrors) { continue; }
+            if (view==4 && nearCar<=0.0) { continue; }
+            var begin: vec3f = origin;
+            var along: vec3f = sightline;
+            var width: f32 = carAA;
+            var gloss: f32 = 1.0;
+            var span: vec2f = vec2f(0.0);
+            if (view<3) {
+                var at: vec2f = mirrored;
+                var rise: f32 = -(1.62162+shift.y/0.185);
+                width = blur;
+                gloss = clarity;
+                if (view>0) {
+                    at = q-offset;
+                    if (view==2) { at = q+offset; }
+                    rise = 1.62162+shift.y/0.185;
+                    width = pixelWidth;
+                    gloss = 1.0;
+                }
+                begin = vec3f(at.x,at.y+0.12973,0.0);
+                along = vec3f(at.x*lens.y-lens.x,(begin.y-rise)*lens.y,1.0);
+                span = tailSpan(begin,along);
+            } else {
+                if (view==3) {
+                    begin = origin*vec3f(1.0,-1.0,1.0);
+                    along = sightline*vec3f(1.0,-1.0,1.0);
+                    along.y += 0.021*slope;
+                    width = carAA+0.008;
+                    gloss = 0.42+0.42*wet;
+                }
+                span = clipSpan(begin,along);
+            }
+            var car: vec4f = marchCoupe(begin,along,span.x,span.y,width,r,approachLight,gloss);
+            if (view==0) { echoCar = car; }
+            if (view==1) { leftBody = car; }
+            if (view==2) { rightBody = car; }
+            if (view==3) { mirrorCar = car; }
+            if (view==4) { closeBody = car; }
+        }
+        var mirror: vec3f = c;
+        if (mirrors) { mirror = mix(c,mix(c,mirrorCar.rgb,mirrorCar.a),alpha*(0.52+0.35*wet+0.116*uniforms.rain)); }
+        if (echoes) { c = mix(c,mix(c,echoCar.rgb,echoCar.a),echo); }
         if (nearCar>0.0) { c = mix(c,mirror,nearCar); }
         if (axleDepth>0.0 && below>0.0) {
             var streak: f32 = smoothstep(0.0,0.12,below)*glow(rx-0.654+0.088*slope,0.17+0.106*wet)*exp(-0.78*below);
@@ -896,20 +946,12 @@ fn draw(pixel: vec2f) -> vec4f {
         var spray: f32 = glow(tyreX-1.01,0.12+0.12*wet)*glow(tyreY,0.182)*smoothstep(0.03,0.15,heading*(depth+0.1221));
         c += alpha*uniforms.rain*spray*vec3f(0.15,0.061,0.23)*sq(0.31+wet);
         var baseCar: vec3f = c;
-        if (nearCar<1.0 && below<0.15 && rx<1.23+extension && q.y<1.0+roofReach) {
-            // Integrate the bright filaments and the thin aerofoil in car
-            // space. A single wide footprint suffices for distant traffic.
-            var offset: vec2f = vec2f(0.241,0.269)*pixelWidth*(1.0-smoothstep(4.1,5.4,depth));
-            var body: vec3f = coupe(c,q-offset,pixelWidth,r,approachLight,1.0,lens,(1.62162+shift.y/0.185));
-            if (depth<5.4) {
-                body = 0.5*(body+coupe(c,q+offset,pixelWidth,r,approachLight,1.0,lens,(1.62162+shift.y/0.185)));
-            }
+        if (shows) {
+            var body: vec3f = mix(c,leftBody.rgb,leftBody.a);
+            if (depth<5.4) { body = 0.5*(body+mix(c,rightBody.rgb,rightBody.a)); }
             c = mix(c,body,alpha);
         }
-        if (nearCar>0.0) {
-            var closeBody: vec3f = clipCoupe(baseCar,origin,sightline,carAA,r,approachLight,1.0);
-            c = mix(c,closeBody,alpha*nearCar);
-        }
+        if (nearCar>0.0) { c = mix(c,mix(baseCar,closeBody.rgb,closeBody.a),alpha*nearCar); }
         // Lift turbulent rooster-tail spray and crisp flying droplets off the rear tyres.
         if (axleDepth<6.1 && tyreY> -0.58 && below<1.55 && rx<2.85) {
             var mist: f32 = 0.0;

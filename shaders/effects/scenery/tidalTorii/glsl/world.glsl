@@ -376,8 +376,16 @@ vec4 avenue(vec3 eye,vec3 way,float near,vec4 under) {
     float s = handed(d.x);
     vec4 hit = under;
     // An eye outside the avenue meets the near row first.
-    if (moved) { hit = lampRow(eye,d,low,hit,-s,-4.191-s*eye.x); }
-    return lampRow(eye,d,low,hit,s,4.191-s*eye.x);
+    for (int i = moved ? 0 : 1; i<2; i++) {
+        float side = s;
+        float x = 4.191-s*eye.x;
+        if (i==0) {
+            side = -s;
+            x = -4.191-s*eye.x;
+        }
+        hit = lampRow(eye,d,low,hit,side,x);
+    }
+    return hit;
 }
 // A shelf of wind-sheared cloud with a lit underside, above the
 // tree line on successively more distant promontories.
@@ -614,12 +622,18 @@ vec3 archColor(vec3 p,vec3 n,float id,vec3 d,float z) {
     if (moved) { f = max(0.001,rigFov()*(trail+z*paces(d))/resolution.y); }
     vec3 c = vec3(0.0);
     if (id<4.5) {
-        c = lacquer(p,n,d,id,end,axial,f,0.0);
-        if (moved && (id==1.0 || id==3.0)) {
-            // The wood grain meets itself at the back of the post.
-            float a = atan(abs(p.x)-2.087+0.033*p.y,-end);
-            float back = smoothstep(2.86,3.1415927,abs(a));
-            if (back>0.0) { c = mix(c,lacquer(p,n,d,id,end,axial,f,-6.28318530718*handed(a)),0.5*back); }
+        // The wood grain meets itself at the back of the post.
+        float a = atan(abs(p.x)-2.087+0.033*p.y,-end);
+        float back = 0.0;
+        if (moved && (id==1.0 || id==3.0)) { back = smoothstep(2.86,3.1415927,abs(a)); }
+        for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+            if (i==0 || back>0.0) {
+                float seam = 0.0;
+                if (i==1) { seam = -6.28318530718*handed(a); }
+                vec3 coat = lacquer(p,n,d,id,end,axial,f,seam);
+                if (i==1) { coat = mix(c,coat,0.5*back); }
+                c = coat;
+            }
         }
     } else {
         float localZ = wrap(axial-5.693+1.18125,2.3625)-1.18125;
@@ -764,16 +778,20 @@ vec3 steam(vec3 color,vec3 origin,vec3 d,float near,float stop) {
     return mix(color,glow,1.0-exp(-0.191*mist*vapor));
 }
 // The colour, and how far away it is.
-vec4 scene(vec3 eye,vec3 d,float low,float top) {
+vec4 scene(vec3 eye,vec3 d,float low,float top,float fog,bool sky) {
     vec4 hit = portals(eye,d,low,vec4(0.0,0.0,0.0,top));
     hit = avenue(eye,d,low,hit);
     hit = stones(eye,d,low,hit);
-    if (hit.w>=top) { return vec4(duskSky(d),top); }
-    float id = floor(length(hit.xyz)+0.5);
-    vec3 n = normalize(vec3(hit.xy,heading*hit.z));
-    vec3 p = eye+d*hit.w;
-    vec3 c = archColor(p,n,id,d,hit.w);
-    return vec4(steam(saltyAir(c,d,gone(d,hit.w)),eye,d,low,hit.w),hit.w);
+    vec4 seen = vec4(0.0,0.0,0.0,top);
+    if (hit.w<top) {
+        float id = floor(length(hit.xyz)+0.5);
+        vec3 n = normalize(vec3(hit.xy,heading*hit.z));
+        vec3 c = archColor(eye+d*hit.w,n,id,d,hit.w);
+        seen = vec4(steam(saltyAir(c,d,gone(d,hit.w)),eye,d,fog,hit.w),hit.w);
+    } else if (sky) {
+        seen = vec4(duskSky(d),top);
+    }
+    return seen;
 }
 vec4 draw(vec2 uv) {
     vec3 eye = eyePoint();
@@ -805,59 +823,78 @@ vec4 draw(vec2 uv) {
     }
     float t = min(far,(eye.y-waterline())/max(0.0001,-d.y));
     vec3 mistCol = mix(vec3(0.071,0.061,0.091),vec3(0.279,0.179,0.147),sat(aside(d)+0.511));
-    if (t>=far) {
-        vec4 c = scene(eye,d,low,far);
-        if (veil>0.0 && d.y<0.0) { c = mix(c,vec4(mistCol,0.0),veil*smoothstep(0.0,0.02,-d.y/length(d))*smoothstep(0.55,1.0,c.a/far)); }
-        return vec4(c.rgb,1.0);
-    }
+    // The view and the three rays that the water mirrors meet the avenue by
+    // the same call. Direct3D would write out a loop whose length it knows.
+    bool sea = t<far;
     vec3 p = eye+d*t;
-    vec4 hit = portals(eye,d,low,vec4(0.0,0.0,0.0,t));
-    hit = avenue(eye,d,low,hit);
-    hit = stones(eye,d,low,hit);
-    if (hit.w<t) {
-        vec3 c = archColor(eye+d*hit.w,normalize(vec3(hit.xy,heading*hit.z)),floor(length(hit.xyz)+0.5),d,hit.w);
-        c = steam(saltyAir(c,d,gone(d,hit.w)),eye,d,0.0,hit.w);
-        if (veil>0.0) { c = mix(c,mistCol,veil*smoothstep(0.55,1.0,hit.w/far)); }
-        return vec4(c,1.0);
-    }
     float away = t;
     if (moved) { away = t*paces(d); }
-    vec3 n = waves(p,away);
-    vec3 reflection = reflect(d,n);
-    float along = max(0.0001,heading*reflection.z);
-    vec3 r = vec3(reflection.x,max(0.001,reflection.y),heading*along)/along;
-    // Integrate the reflected edge over a small anisotropic footprint.
-    float width = 0.0021+0.0047*ripple+0.0037*smoothstep(3.0,15.0,away);
+    vec3 n = vec3(0.0,1.0,0.0);
+    vec3 r = d;
+    float width = 0.0;
     float left = 97.0;
-    if (moved) {
-        // Start the image at the water. The path to it still counts.
-        already = gone(d,t);
-        left = max(9.0,97.0-already);
-        trail = away;
-        shift += p.z;
-        width *= paces(r);
-    }
-    // From steeply above the image is faint. One ray will do.
-    bool plain = moved && dot(normalize(d),n)<-0.54;
+    bool plain = false;
     float height = lift;
-    lift = 0.0;
+    vec4 seen = vec4(0.0);
     vec3 image = vec3(0.0);
-    for (int i = 0; i<3; i++) {
-        if (plain && i!=1) { continue; }
-        vec3 ray = r+vec3(0.523*width,1.31*width,0.0)*(float(i)-1.0);
-        ray.y = max(0.001,ray.y);
-        float weight = 0.291;
-        if (i==1) { weight = 0.418; }
-        if (plain) { weight = 1.0; }
-        vec3 root = p-t*ray;
-        float start = t+0.0001;
-        float stop = 97.0;
-        if (moved) {
-            root = vec3(p.xy,0.0);
-            start = 0.0001/length(ray);
-            stop = left/paces(ray);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
+        if (i==0 || !plain || i==2) {
+            vec3 root = eye;
+            vec3 ray = d;
+            float start = low;
+            float stop = t;
+            float fog = low;
+            if (sea) { fog = 0.0; }
+            if (i>0) {
+                ray = r+vec3(0.523*width,1.31*width,0.0)*(float(i)-2.0);
+                ray.y = max(0.001,ray.y);
+                root = p-t*ray;
+                start = t+0.0001;
+                stop = 97.0;
+                if (moved) {
+                    root = vec3(p.xy,0.0);
+                    start = 0.0001/length(ray);
+                    stop = left/paces(ray);
+                }
+                fog = start;
+            }
+            vec4 c = scene(root,ray,start,stop,fog,i>0 || !sea);
+            if (i>0) {
+                float weight = 0.291;
+                if (i==2) { weight = 0.418; }
+                if (plain) { weight = 1.0; }
+                image += weight*c.rgb;
+            } else {
+                seen = c;
+                if (!sea || c.w<t) { break; }
+                n = waves(p,away);
+                vec3 reflection = reflect(d,n);
+                float along = max(0.0001,heading*reflection.z);
+                r = vec3(reflection.x,max(0.001,reflection.y),heading*along)/along;
+                // Integrate the reflected edge over a small anisotropic footprint.
+                width = 0.0021+0.0047*ripple+0.0037*smoothstep(3.0,15.0,away);
+                if (moved) {
+                    // Start the image at the water. The path to it still counts.
+                    already = gone(d,t);
+                    left = max(9.0,97.0-already);
+                    trail = away;
+                    shift += p.z;
+                    width *= paces(r);
+                }
+                // From steeply above the image is faint. One ray will do.
+                plain = moved && dot(normalize(d),n)<-0.54;
+                lift = 0.0;
+            }
         }
-        image += weight*scene(root,ray,start,stop).rgb;
+    }
+    if (!sea) {
+        if (veil>0.0 && d.y<0.0) { seen = mix(seen,vec4(mistCol,0.0),veil*smoothstep(0.0,0.02,-d.y/length(d))*smoothstep(0.55,1.0,seen.a/far)); }
+        return vec4(seen.rgb,1.0);
+    }
+    if (seen.w<t) {
+        vec3 c = seen.rgb;
+        if (veil>0.0) { c = mix(c,mistCol,veil*smoothstep(0.55,1.0,seen.w/far)); }
+        return vec4(c,1.0);
     }
     if (moved) {
         already = 0.0;

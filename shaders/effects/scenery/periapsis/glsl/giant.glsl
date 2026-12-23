@@ -62,7 +62,7 @@ float turbulence(vec2 start) {
     vec2 p = start;
     float f = 0.0;
     float gain = 0.53;
-    for (int i = 0; i < 6; i++) {
+    for (int i = resolution.x<0.0 ? 1 : 0; i < 6; i++) {
         f += gain*noise2(p);
         p = vec2(1.61*p.x-1.27*p.y,1.27*p.x+1.61*p.y)+vec2(16.7,35.8);
         gain *= 0.5;
@@ -78,7 +78,7 @@ vec3 starfield(vec2 p, float aa, float phase) {
     float lane = exp(-1.3*abs(sky.y+0.94-1.8*drift));
     vec3 col = vec3(0.004,0.006,0.014)+vec3(0.08,0.164,0.33)*lane*pow(nebula,2.6);
     col += vec3(0.23,0.095,0.16)*pow(drift,4.5)*(0.3+lane);
-    for (int i = 0; i < 3; i++) {
+    for (int i = resolution.x<0.0 ? 1 : 0; i < 3; i++) {
         float k = float(i);
         float freq = 13.0*pow(3.1,k);
         vec2 g = p*freq;
@@ -293,7 +293,7 @@ vec3 atmosphere(vec3 n, vec3 axis, vec3 solar, float phase, float facing, float 
     vec2 pos = vec2(255.5+77.0*x,63.5+53.0*lat);
     vec2 path = pos;
     vec2 young = pos;
-    for (int i = 0;i<9;i++) {
+    for (int i = resolution.x<0.0 ? 1 : 0;i<9;i++) {
         vec2 stepV = velocity(path);
         path -= 0.88*velocity(path-0.44*stepV);
         if (i==2) { young = path; }
@@ -634,17 +634,6 @@ vec3 canopy(vec3 direction, vec2 drift, float footprint, float phase, float foca
     }
     return result;
 }
-
-vec3 cloudLight(vec3 n, vec3 axis, vec3 solar, float phase, float facing, float angle, float cone) {
-    vec3 surface = atmosphere(n,axis,solar,phase,facing,angle,cone);
-    if (abs(angle)>2.70526034) {
-        float other = angle-sign(angle)*6.28318530718;
-        float crossfade = 0.5*smoothstep(2.70526034,3.14159265,abs(angle));
-        surface = mix(surface,atmosphere(n,axis,solar,phase,facing,other,cone),crossfade);
-    }
-    return surface;
-}
-
 vec4 draw(vec2 pixel) {
     float phase = fract(time)*6.28318530718;
     float px = max(1.0,1.19*resolution.y/resolution.x)/resolution.y;
@@ -802,14 +791,30 @@ vec4 draw(vec2 pixel) {
             facing = abs(dot(n,bodyRay));
             angle = meridian(n,axis);
         }
-        vec3 surface = cloudLight(n,axis,solar,phase,facing,angle,cone);
         // A ray facing into the planet still sees the local cloud,
         // not the far side of the sphere when the lens first dips inside.
-        if (localLayer>0.0 && localLayer<1.0) {
-            vec3 localN = normalize(q+nearT*bodyRay);
-            float localAngle = meridian(localN,axis);
-            vec3 bankLight = cloudLight(localN,axis,solar,phase,abs(dot(localN,bodyRay)),localAngle,cone);
-            surface = mix(surface,bankLight,localLayer);
+        // Both fade over the seam at the back. All of them take one call.
+        // Direct3D would write out a loop whose length it knows.
+        bool local = localLayer>0.0 && localLayer<1.0;
+        vec3 surface = vec3(0.0);
+        vec3 bank = vec3(0.0);
+        for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
+            if (i==2) {
+                if (!local) { break; }
+                n = normalize(q+nearT*bodyRay);
+                facing = abs(dot(n,bodyRay));
+                angle = meridian(n,axis);
+            }
+            bool seam = i%2==1;
+            if (!seam || abs(angle)>2.70526034) {
+                float bearing = angle;
+                if (seam) { bearing = angle-sign(angle)*6.28318530718; }
+                vec3 cloud = atmosphere(n,axis,solar,phase,facing,bearing,cone);
+                if (seam) { cloud = mix(bank,cloud,0.5*smoothstep(2.70526034,3.14159265,abs(angle))); }
+                bank = cloud;
+            }
+            if (i==1) { surface = bank; }
+            if (i==3) { surface = mix(surface,bank,localLayer); }
         }
         color = mix(color,surface,cloudCover*(1.0-smoothstep(1.0-aa,1.0+aa,radius)));
     }

@@ -25,6 +25,10 @@ uniform sampler2D coverTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
+// Direct3D writes out every loop whose length it can work out, with all that
+// the loop calls. So the loops start at a zero that no compiler knows.
+int loopStart() { return resolution.x<0.0 ? 1 : 0; }
+
 float hashCell(ivec2 p) {
     uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
@@ -44,7 +48,7 @@ float fbm(vec2 q) {
     vec2 p = q;
     float a = 0.51;
     float v = 0.0;
-    for (int i = 0; i < 6; i++) {
+    for (int i = loopStart(); i < 6; i++) {
         v += a*noise2(p);
         p = vec2(1.63*p.x-1.25*p.y,1.25*p.x+1.63*p.y)+vec2(8.31,3.17);
         a *= 0.5;
@@ -220,7 +224,7 @@ vec3 skyLayer(vec3 rd, vec2 uv, float x) {
     }
     if (h<0.169) {
         vec2 p = vec2(x,h);
-        for (int i = 0; i<4; i++) {
+        for (int i = loopStart(); i<4; i++) {
             float k = float(i);
             vec4 ripple = clouds(vec2(0.176*x,0.329*k+0.318));
             float edge = 0.064-0.027*k+0.022*cos(x*4.677-2.961*k+2.67);
@@ -255,11 +259,14 @@ vec3 skyLayer(vec3 rd, vec2 uv, float x) {
 // continuous around the back of the panorama.
 vec3 skyColor(vec3 rd,vec2 uv) {
     float x = atan(rd.x,rd.z);
-    vec3 color = skyLayer(rd,uv,x);
-    if (abs(x)>2.66) {
-        float shift = 6.28318530718*sign(x);
-        float blend = smoothstep(2.66,3.62318530718,abs(x));
-        color = mix(color,skyLayer(rd,uv,x-shift),blend);
+    vec3 color = vec3(0.0);
+    for (int i = loopStart(); i<2; i++) {
+        if (i==1 && abs(x)<=2.66) { break; }
+        float bearing = x;
+        if (i==1) { bearing = x-6.28318530718*sign(x); }
+        vec3 layer = skyLayer(rd,uv,bearing);
+        if (i==1) { layer = mix(color,layer,smoothstep(2.66,3.62318530718,abs(x))); }
+        color = layer;
     }
     return color;
 }
@@ -412,7 +419,7 @@ vec4 loggia(vec3 eye, vec3 rd, vec4 old) {
             if (length(vec2(back.x-bx,max(0.0,back.y-0.343)))>radius) {
                 float a = wall.x;
                 float b = wall.y;
-                for (int i = 0; i<5; i++) {
+                for (int i = loopStart(); i<5; i++) {
                     float u = 0.5*(a+b);
                     vec3 q = ro+u*rd;
                     if (length(vec2(q.x-bx,max(0.0,q.y-0.343)))>radius) { b = u; }
@@ -432,10 +439,10 @@ vec4 village(vec3 origin, vec3 rd, vec4 hit) {
     result = lodge(origin,rd,result,vec3(-1.417,0.294,-0.381),vec3(0.891,0.807,0.931),0.341,1.0);
     result = lodge(origin,rd,result,vec3(1.683,0.321,-0.071),vec3(0.617,0.947,0.719),0.427,2.0);
     result = lodge(origin,rd,result,vec3(0.829,1.864,-0.093),vec3(0.063,0.251,0.067),0.0,4.0);
-    for (int j = -1; j<=1; j++) {
+    for (int j = loopStart()-1; j<=1; j++) {
         vec3 c = vec3(float(j)*0.677,1.268,-0.838);
         result = joinery(origin,rd,result,c-vec3(0.0,0.167,0.0),vec3(0.143,0.023,0.053),vec3(0.396,0.323,0.23));
-        for (int i = -1; i<=1; i+=2) {
+        for (int i = loopStart()-1; i<=1; i+=2) {
             vec3 offset = vec3(0.123*float(i),0.0,-0.017);
             result = joinery(origin,rd,result,c+offset,vec3(0.034,0.149,0.026),vec3(0.067,0.087,0.074));
         }
@@ -493,7 +500,7 @@ vec4 tree(vec3 ro, vec3 ray, vec4 old, vec3 base, float h, float id, bool narrow
     float seed = hashCell(ivec2(vec2(id,31.0)));
     float silver = 0.17;
     if (id==4.0) { silver = 0.677; }
-    for (int j = 0; j<12; j++) {
+    for (int j = loopStart(); j<12; j++) {
         float i = float(j);
         float a = 2.399*i+seed*8.01;
         float s = hashCell(ivec2(vec2(i,id)));
@@ -568,7 +575,7 @@ vec4 groves(vec3 eye, vec3 ray, vec4 old) {
     slopeCover *= smoothstep(17.8-3.2*rear,20.9-3.2*rear,support);
     if (slopeCover<=0.0) { return old; }
     vec4 hit = old;
-    for (int j = 0; j<3; j++) {
+    for (int j = loopStart(); j<3; j++) {
         float g = float(j);
         float z = 19.147+g*6.917+shiftZ-2.7*rear;
         // Project the entire canopy slab before rejecting this row.
@@ -583,7 +590,7 @@ vec4 groves(vec3 eye, vec3 ray, vec4 old) {
         float x0 = eye.x+z*bearing.x/bearing.z;
         float unit = 1.19+0.31*g;
         float cell = floor(x0/unit);
-        for (int i = -2; i<=2; i++) {
+        for (int i = loopStart()-2; i<=2; i++) {
             float id = cell+float(i)+rear*97.0;
             float a = hashCell(ivec2(vec2(id,31.0+g)));
             float b = hashCell(ivec2(vec2(id,55.0+g)));
@@ -732,6 +739,8 @@ vec4 draw(vec2 uv) {
         col = pasture.rgb;
         d = cover.x;
     } else {
+        // Beyond the land there is only sky.
+        float fade = 1.0;
         if (d<91.0) {
             col = garden(eye+d*ray,ray,d);
             // Keep the planted bank all the way to the tree line. Beyond
@@ -746,12 +755,12 @@ vec4 draw(vec2 uv) {
             }
             float rowsBack = (floor(eye.z*32.0)-anchor())/32.0;
             float extent = mix(rowsBack,23.7-rowsBack,step(0.0,ray.z));
-            float fade = smoothstep(max(0.0,extent-4.0),max(0.01,extent),d*abs(ray.z))*smoothstep(0.0,5.4,d);
+            fade = smoothstep(max(0.0,extent-4.0),max(0.01,extent),d*abs(ray.z))*smoothstep(0.0,5.4,d);
             // Once the field extends past the cache, the last real bank
             // is in front of the horizon, even where it rises above the eye.
             fade *= 1.0-attenuation;
-            if (fade>0.0) { col = mix(col,skyColor(ray,uv),fade); }
-        } else { col = skyColor(ray,uv); }
+        }
+        if (fade>0.0) { col = mix(col,skyColor(ray,uv),fade); }
         if (attenuation>0.0) {
             col = mix(col*cover.y,pasture.rgb,pasture.a);
             d = cover.x;

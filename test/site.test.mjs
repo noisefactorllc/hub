@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile,readdir} from 'node:fs/promises'
 import {sha256} from '../tools/release-build.mjs'
-import {featured,selectEffects,shaderSource} from '../public/js/library.js'
+import {featured,packageRedirect,selectEffects,shaderSource} from '../public/js/library.js'
 import {sourceFiles,checkEffect,checkCatalogBinding,checkNamespaces} from '../tools/intake.mjs'
 import {existsSync} from 'node:fs'
 
@@ -12,6 +12,30 @@ test('the page loads scripts and styles from fresh addresses',async()=>{
   for(const file of ['/js/app.js','/css/site.css']) {
     assert(html.includes('"'+file+'"'),file)
     assert(existsSync('public'+file),file)
+  }
+})
+
+const scenery={release:{id:'scenery',version:'2.0.0-pre.34'},entries:[
+  {link:'packages/scenery/2.0.0-pre.34/dystopia'}
+]}
+const latest=new Map([['scenery',scenery]])
+
+test('a retired collection link opens the current collection',()=>{
+  assert.equal(packageRedirect('packages/scenery/2.0.0-pre.31',latest),'packages/scenery/2.0.0-pre.34')
+})
+
+test('a retired effect link keeps the same effect in the current collection',()=>{
+  assert.equal(packageRedirect('packages/scenery/2.0.0-pre.31/dystopia',latest),scenery.entries[0].link)
+})
+
+test('a retired link to a removed effect falls back to its collection',()=>{
+  assert.equal(packageRedirect('packages/scenery/2.0.0-pre.31/removed',latest),'packages/scenery/2.0.0-pre.34')
+})
+
+test('an unknown collection or malformed route remains an error',()=>{
+  for(const hash of ['packages/unknown/2.0.0-pre.31','packages/scenery','packages/scenery/not-a-version',
+    'packages/scenery/2.0.0-pre.31/dystopia/extra']) {
+    assert.throws(()=>packageRedirect(hash,latest),/Unknown package/)
   }
 })
 

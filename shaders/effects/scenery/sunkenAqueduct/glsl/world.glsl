@@ -17,6 +17,8 @@ uniform float motes;
 uniform float focus;
 uniform sampler2D wavesTex;
 uniform sampler2D reliefTex;
+uniform highp sampler2D lightTex;
+uniform highp sampler2D faceTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
@@ -61,8 +63,13 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
-               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
+    // The four corners at once. Direct3D copies this into every place that calls it.
+    vec2 j = i+vec2(1.0);
+    uvec4 h = (uvec4(ivec4(vec4(i.x,j.x,i.x,j.x)))*1597334677u) ^ (uvec4(ivec4(vec4(i.y,i.y,j.y,j.y)))*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    vec4 v = vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 float sat(float a) { return clamp(a,0.0,1.0); }
@@ -358,23 +365,34 @@ vec4 arcade(vec3 eye,vec3 ray,float endT) {
     vec3 crossO = eye.zyx;
     vec3 crossV = ray.zyx;
     vec3 crossInv = safeInv(crossV);
-    if (eye.z<z+1.157 || rigChanged()) {
-        vec3 bridge = slabs(crossO,crossInv,vec3(z,3.53,0.0),vec3(1.157,3.732,4.91));
+    // The two bridges, then the two walls, each by one call.
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        float at = z;
+        if (i==0) {
+            if (eye.z>=z+1.157 && !rigChanged()) { continue; }
+        } else {
+            if (hit.x*ray.z+eye.z<=z+8.19 && !rigChanged()) { break; }
+            at = z+9.41;
+        }
+        vec3 bridge = slabs(crossO,crossInv,vec3(at,3.53,0.0),vec3(1.157,3.732,4.91));
         hit = barrel(crossO,crossV,crossInv,bridge,1.0,hit);
-        hit = box(o,inv,vec3(0.0,5.047,z),vec3(4.859,0.115,1.281),7.0,z,hit);
-        hit = box(o,inv,vec3(0.0,7.247,z),vec3(4.859,0.089,1.297),7.0,z,hit);
-    }
-    if (hit.x*ray.z+eye.z>z+8.19 || rigChanged()) {
-        vec3 second = slabs(crossO,crossInv,vec3(z+9.41,3.53,0.0),vec3(1.157,3.732,4.91));
-        hit = barrel(crossO,crossV,crossInv,second,1.0,hit);
+        if (i==0) {
+            hit = box(o,inv,vec3(0.0,5.047,z),vec3(4.859,0.115,1.281),7.0,z,hit);
+            hit = box(o,inv,vec3(0.0,7.247,z),vec3(4.859,0.089,1.297),7.0,z,hit);
+        }
     }
     vec2 run = vec2(scroll()+18.0,24.0);
+    bool behind = false;
     if (rigChanged()) {
         // The walls run on both ways, as far as the eye can see.
         run = mix(run,vec2(eye.z,62.0*sight(eye)),leaving());
-        if (o.x< -2.8) { hit = flank(vec3(-o.x,o.yz),vec3(-v.x,v.yz),vec3(-inv.x,inv.yz),run,hit); }
+        behind = o.x< -2.8;
     }
-    hit = flank(o,v,inv,run,hit);
+    for (int i = behind ? 0 : 1; i<2; i++) {
+        vec3 turned = vec3(1.0);
+        if (i==0) { turned.x = -1.0; }
+        hit = flank(o*turned,v*turned,inv*turned,run,hit);
+    }
     return hit;
 }
 
@@ -421,6 +439,18 @@ float lit(vec3 p,vec2 sun,float softness) {
     if (p.x< -4.721) { leave = 1.0; }
     return enter*leave;
 }
+// The guide is in stone space. Its screen right is along the canal.
+const float BAY_LENS = 1.5;
+ivec2 nm_gi_size() { return textureSize(lightTex,0); }
+vec4 nm_gi_texel(ivec2 p) { return texelFetch(lightTex,p,0); }
+vec3 nm_gi_normal(ivec2 p) { return texelFetch(faceTex,p,0).xyz; }
+bool nm_gi_parallel() { return false; }
+vec3 nm_gi_forward() { return vec3(-1.0,0.0,0.0); }
+vec3 nm_gi_right() { return vec3(0.0,0.0,BAY_LENS); }
+vec3 nm_gi_up() { return vec3(0.0,BAY_LENS,0.0); }
+#include "shared/gi.glsl"
+const vec3 BAY_EYE = vec3(-2.2,2.1,0.0);
+
 // Switch to radial bed joints through the arch ring. Inside the
 // vault carry each voussoir along the barrel to the outside face.
 vec3 travertine(vec3 p,vec3 rd,vec4 hit) {
@@ -529,10 +559,23 @@ vec3 travertine(vec3 p,vec3 rd,vec4 hit) {
     float access = 0.693+0.307*seam;
     if (inside) { access *= 0.627+0.293*sky; }
     if (p.y<2.1) { access *= 0.69+0.31*smoothstep(0.0,0.513,abs(p.y-2.067)); }
-    vec3 light = vec3(0.083,0.079,0.079)+vec3(0.321,0.351,0.399)*sky;
-    light += vec3(0.127,0.069,0.031)*sat(-n.y+0.41);
+    // The wall repeats every bay. Keep the painted contribution from
+    // the opposite arcade and leaves outside the guide.
+    float bayZ = centerAt(p.z-1.91,5.4);
+    bool within = (hit.y==3.0 || hit.y==5.0 || hit.y==6.0) && p.x<0.0 && p.y<4.3 && abs(bayZ)<2.05 && abs(n.x)<0.4;
+    float painted = 1.0;
+    if (within) { painted = 0.35; }
+    vec3 light = vec3(0.083,0.079,0.079)*painted+vec3(0.321,0.351,0.399)*sky;
+    light += vec3(0.127,0.069,0.031)*sat(-n.y+0.41)*painted;
     light *= access*(0.69+0.31*smoothstep(0.0,0.73,p.y));
     light += vec3(1.93,1.197,0.603)*(0.17+0.99*sunlight)*direct;
+    if (BAY==1) { return stone*light; }
+    if (BAY==2) { return n; }
+    if (within) {
+        vec3 delta = vec3(p.xy,bayZ)-BAY_EYE;
+        vec2 uv = delta.zy/(-delta.x*BAY_LENS)*0.5+vec2(0.5);
+        light += nm_gi_upsample(uv,-delta.x,n);
+    }
     vec3 halfDir = (sun-rd)/max(0.00001,length(sun-rd));
     float spec = pow(sat(dot(halfDir,relief)),24.0);
     float sparkle = smoothstep(0.009,0.027,p.y)*(1.0-smoothstep(0.029,0.061,p.y+0.019*(b.y-0.5)));
@@ -556,6 +599,9 @@ vec4 canopy(vec3 eye,vec3 rd,vec3 pos,vec3 radius,float seed,vec4 prior) {
         vec2 plane = vec2(q.x+q.z*(0.671*slant),q.y-0.293*q.z);
         vec4 grain = mineral(plane*radius.xy*0.379+vec2(seed));
         float density = 0.79*grain.x+0.41*grain.y;
+        // Samples that no fringe can make a leaf need no noise.
+        float least = dot(q,q)-0.689;
+        if (density<0.361 || least>density*1.173+0.061) { continue; }
         vec2 sprig = (plane+vec2(0.41*slant,0.41)*q.zy)*radius.xy;
         float fringe = noise2(sprig*13.773+vec2(seed))+0.371*noise2(sprig*37.317)-0.672;
         float edge = dot(q,q)+0.811*fringe;
@@ -563,7 +609,7 @@ vec4 canopy(vec3 eye,vec3 rd,vec3 pos,vec3 radius,float seed,vec4 prior) {
             edge += max(0.0,q.y)*(0.33+dot(q.xz,q.xz)*1.33);
             edge += 0.143*sin(9.0*q.y+7.71*seed);
         }
-        if (edge>density*1.173+0.061 || density<0.361) { continue; }
+        if (edge>density*1.173+0.061) { continue; }
         vec3 normQ = normalize(q/radius+vec3(grain.zw*3.74,0.0));
         float key = sat(0.263+0.947*dot(normQ,sun));
         float gold = pow(sat(dot(rd,sun)),12.0)*smoothstep(0.147,0.971,edge);
@@ -669,76 +715,93 @@ vec2 within(vec2 span,float o,float inv,float low,float high) {
     float b = (high-o)*inv;
     return vec2(max(span.x,min(a,b)),min(span.y,max(a,b)));
 }
-// A turned view meets the planting on both walls and banks from any side.
-// Walk the bays along the ray.
-vec4 around(vec3 eye,vec3 ray,vec3 inv,float side,vec4 old) {
-    vec4 c = creeper(eye,ray,side,old);
-    float ahead = 2.0*step(0.0,ray.z)-1.0;
-    // Carry the planting to the same far fade as its masonry.
-    float reach = min(c.w,41.0*sight(eye));
-    vec2 span = within(vec2(0.0,reach),eye.y,inv.y,mix(7.267,5.4,smoothstep(3.0,5.0,eye.y)),15.6);
-    vec2 beside = within(span,eye.x,inv.x,side*1.8,side*5.9);
-    if (abs(eye.x)<2.2) { beside.x = span.x; }
-    if (beside.x<beside.y) {
-        float z = eye.z+beside.x*ray.z;
-        float end = eye.z+beside.y*ray.z;
-        // The tree of the bay behind reaches forward into this one.
-        z -= course(z)+5.4*step(0.0,ray.z)*step(1.0,leaving());
-        for (int i = 0; i<64; i++) {
-            float root = z+5.4*ahead*float(i);
-            if (ahead*(root+1.6-end)>2.1) { break; }
-            c = crown(eye,ray,side,root,c);
-        }
-    }
-    span = within(vec2(0.0,reach),eye.y,inv.y,-0.8,3.4);
-    span = within(span,eye.x,inv.x,side*4.6,side*10.9);
-    if (span.x<span.y) {
-        float z = eye.z+span.x*ray.z;
-        float end = eye.z+span.y*ray.z;
-        z -= course(z)+5.4*step(0.0,ray.z);
-        for (int i = 0; i<64; i++) {
-            float key = z+5.4*ahead*float(i);
-            if (ahead*(key+2.2-end)>3.2) { break; }
-            c = bush(eye,ray,side,key,c);
-        }
-    }
-    return c;
-}
 
+// The free view meets the planting of every bay, the shot only that of the
+// bays it shows. Both walk the same way: the bank behind the eye, the one
+// ahead, then the stand between the bridges. Only the transition needs both.
 vec4 grove(vec3 eye,vec3 ray,vec4 old) {
     vec3 inv = safeInv(ray);
     float side = 2.0*step(0.0,ray.x)-1.0;
-    // Only the transition needs both crown walks.
+    float ahead = 2.0*step(0.0,ray.z)-1.0;
     float blend = leaving();
     vec4 near = old;
-    if (blend>0.0) {
-        if (side*eye.x< -1.8) { near = around(eye,ray,inv,-side,near); }
-        near = around(eye,ray,inv,side,near);
-        vec2 span = within(vec2(0.0,near.w),eye.z,inv.z,spanZ()+0.3,spanZ()+17.6);
-        span = within(within(span,eye.y,inv.y,-1.6,5.9),eye.x,inv.x,-6.4,6.4);
-        if (span.x<span.y) {
-            near = canopy(eye,ray,vec3(0.69,0.367,spanZ()+14.7),vec3(2.07,1.341,2.81),0.731,near);
-            near = stand(eye,ray,side,near);
-            if (side*eye.x< -0.5) { near = stand(eye,ray,-side,near); }
+    vec4 c = old;
+    for (int walk = blend>0.0 ? 0 : 1; walk<2; walk++) {
+        bool shot = walk==1;
+        if (shot && blend>=1.0) { break; }
+        c = old;
+        for (int b = !shot && side*eye.x< -1.8 ? 0 : 1; b<2; b++) {
+            float bank = side;
+            if (b==0) { bank = -side; }
+            c = creeper(eye,ray,bank,c);
+            // Carry the planting to the same far fade as its masonry.
+            float reach = min(c.w,41.0*sight(eye));
+            float pace = 5.4*ahead;
+            // The trees on the wall, from the first bay to the last.
+            float root = 0.0;
+            float last = -1.0;
+            if (shot) {
+                pace = 5.4;
+                float top = eye.z+max(0.0,(7.267-eye.y)*inv.y)*ray.z;
+                if (ray.y>0.0 && top<spanZ()+8.1 && eye.y+c.w*ray.y>7.23) {
+                    root = top-course(top);
+                    last = 3.0;
+                }
+            } else {
+                vec2 span = within(vec2(0.0,reach),eye.y,inv.y,mix(7.267,5.4,smoothstep(3.0,5.0,eye.y)),15.6);
+                vec2 beside = within(span,eye.x,inv.x,bank*1.8,bank*5.9);
+                if (abs(eye.x)<2.2) { beside.x = span.x; }
+                if (beside.x<beside.y) {
+                    root = eye.z+beside.x*ray.z;
+                    // The tree of the bay behind reaches forward into this one.
+                    root -= course(root)+5.4*step(0.0,ray.z)*step(1.0,leaving());
+                    last = min(63.0,floor((2.1-ahead*(root+1.6-eye.z-beside.y*ray.z))/5.4));
+                }
+            }
+            for (int i = 0; i<64; i++) {
+                if (float(i)>last) { break; }
+                c = crown(eye,ray,bank,root+pace*float(i),c);
+            }
+            // The bushes at its foot.
+            last = -1.0;
+            if (shot) {
+                if (abs(eye.x+ray.x*c.w)>4.74 && ray.y<0.451) {
+                    root = eye.z+(side*6.63-eye.x)*inv.x*ray.z;
+                    root -= course(root)+5.4;
+                    last = 2.0;
+                }
+            } else {
+                vec2 span = within(vec2(0.0,reach),eye.y,inv.y,-0.8,3.4);
+                span = within(span,eye.x,inv.x,bank*4.6,bank*10.9);
+                if (span.x<span.y) {
+                    root = eye.z+span.x*ray.z;
+                    root -= course(root)+5.4*step(0.0,ray.z);
+                    last = min(63.0,floor((3.2-ahead*(root+2.2-eye.z-span.y*ray.z))/5.4));
+                }
+            }
+            for (int i = 0; i<64; i++) {
+                if (float(i)>last) { break; }
+                c = bush(eye,ray,bank,root+pace*float(i),c);
+            }
         }
-        if (blend>=1.0) { return near; }
+        bool between = eye.z+c.w*ray.z>spanZ()-1.0 && abs(ray.x)<0.31;
+        if (!shot) {
+            vec2 span = within(vec2(0.0,c.w),eye.z,inv.z,spanZ()+0.3,spanZ()+17.6);
+            span = within(within(span,eye.y,inv.y,-1.6,5.9),eye.x,inv.x,-6.4,6.4);
+            between = span.x<span.y;
+        }
+        if (between) {
+            c = canopy(eye,ray,vec3(0.69,0.367,spanZ()+14.7),vec3(2.07,1.341,2.81),0.731,c);
+            for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+                if (i==1 && (shot || side*eye.x>= -0.5)) { break; }
+                float bank = side;
+                if (i==1) { bank = -side; }
+                c = stand(eye,ray,bank,c);
+            }
+        }
+        if (!shot) { near = c; }
     }
-    vec4 c = creeper(eye,ray,side,old);
-    float reach = eye.z+max(0.0,(7.267-eye.y)*inv.y)*ray.z;
-    if (ray.y>0.0 && reach<spanZ()+8.1 && eye.y+c.w*ray.y>7.23) {
-        float first = reach-course(reach);
-        for (int i = 0; i<4; i++) { c = crown(eye,ray,side,first+5.4*float(i),c); }
-    }
-    if (abs(eye.x+ray.x*c.w)>4.74 && ray.y<0.451) {
-        float t = (side*6.63-eye.x)*inv.x;
-        float z = eye.z+t*ray.z;
-        float first = z-course(z);
-        for (int i = -1; i<=1; i++) { c = bush(eye,ray,side,first+float(i)*5.4,c); }
-    }
-    if (eye.z+c.w*ray.z>spanZ()-1.0 && abs(ray.x)<0.31) {
-        c = canopy(eye,ray,vec3(0.69,0.367,spanZ()+14.7),vec3(2.07,1.341,2.81),0.731,c);
-        c = stand(eye,ray,side,c);
-    }
+    if (blend>=1.0) { return near; }
     if (blend>0.0) { return mix(c,near,blend); }
     return c;
 }
@@ -874,12 +937,12 @@ vec3 scatter(vec3 col,vec3 eye,vec3 ray,float depth) {
     return mix(tint,col,extinction)+shaft;
 }
 
-vec3 bankLight(vec3 eye,vec3 ray,vec4 hit) {
-    if (hit.y<0.5) { return beyond(eye,ray); }
+vec3 bankLight(vec3 eye,vec3 ray,vec4 hit,vec3 open) {
+    if (hit.y<0.5) { return open; }
     float far = sight(eye);
     vec3 p = eye+ray*hit.x;
     vec3 c = travertine(p,ray,hit);
-    if (hit.x>32.0*far) { c = mix(c,beyond(eye,ray),smoothstep(32.0*far,41.0*far,hit.x)); }
+    if (hit.x>32.0*far) { c = mix(c,open,smoothstep(32.0*far,41.0*far,hit.x)); }
     return c;
 }
 
@@ -912,12 +975,7 @@ float poolLight(vec3 q,vec3 sun,float depth) {
     return mix(low,high,f.y);
 }
 
-vec3 surface(vec3 p,vec3 rd,vec3 surf) {
-    vec3 up = normalize(vec3(-surf.y,1.0,-surf.z));
-    vec3 refRay = reflect(rd,up);
-    vec3 start = p+0.003*up;
-    vec4 bounce = arcade(start,refRay,55.0);
-    vec4 reflection = grove(start,refRay,vec4(bankLight(start,refRay,bounce),bounce.x));
+vec3 surface(vec3 p,vec3 rd,vec3 surf,vec3 up,vec3 refRay,vec4 reflection) {
     vec3 mirror = reflection.rgb;
     float lengthW = min(reflection.w,29.0);
     mirror = mix(mirror*vec3(1.209,1.093,0.963),vec3(0.431,0.357,0.226),1.0-exp(-lengthW*(0.003+0.009*mist)));
@@ -958,38 +1016,92 @@ bool buried(vec3 eye) {
     return min(max(a.x,max(a.y,a.z)),max(b.x,max(b.y,b.z)))<0.0;
 }
 
+// Use the same intersections and material for the guide and the visible wall.
+vec4 guide(vec2 uv) {
+    vec2 film = (uv*2.0-vec2(1.0))*BAY_LENS;
+    vec3 ray = normalize(vec3(-1.0,film.y,film.x));
+    vec3 eye = BAY_EYE+vec3(0.0,0.0,1.91);
+    vec3 o = vec3(-eye.x,eye.yz);
+    vec3 v = vec3(-ray.x,ray.yz);
+    vec4 hit = flank(o,v,safeInv(v),vec2(1.91,8.1),vec4(59.0,0.0,0.0,0.0));
+    if (ray.y<0.0 && -eye.y/ray.y<hit.x) {
+        if (BAY==2) { return vec4(0.0,1.0,0.0,0.0); }
+        return vec4(0.0,0.0,0.0,eye.y*ray.x/ray.y);
+    }
+    if (hit.y<0.5) { return vec4(0.0); }
+    return vec4(travertine(eye+ray*hit.x,ray,hit),-hit.x*ray.x);
+}
+
 vec4 draw(vec2 uv) {
     float t = phase();
     vec3 eye = station(t)+vec3(0.0,0.0,scroll());
     vec3 ray = gaze(uv,t);
     float far = sight(eye);
     vec3 surf = water(eye,ray);
-    vec4 hit = arcade(eye,ray,min(59.0*far,surf.x));
-    if (rigChanged()) {
-        // One dark tone in the stone, in the ground and under the water.
-        if (eye.y<0.0 || (hit.y>0.5 && hit.x<=0.0) || buried(eye)) { return vec4(0.012,0.014,0.010,0.0); }
-        // The canal ends at its banks. The wood begins there.
-        float x = eye.x+ray.x*surf.x;
-        float z = eye.z+ray.z*surf.x;
-        float bank = 8.0-leaving()*(0.1+1.1*mineral(vec2(0.137,z*0.0617283951)).x);
-        if (hit.y<0.5 && surf.x<59.0*far && abs(x)>bank) {
-            hit.x = mix(59.0*far,surf.x,outside(eye));
-            surf.x = 10000.0;
+    // What the view meets, then what the water mirrors, by one call.
+    // Direct3D would write out a loop whose length it knows.
+    vec3 start = eye;
+    vec3 refRay = ray;
+    vec3 up = vec3(0.0,1.0,0.0);
+    vec4 hit = vec4(0.0);
+    vec4 bounce = vec4(0.0);
+    bool wet = false;
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        float end = 55.0;
+        if (i==0) { end = min(59.0*far,surf.x); }
+        bounce = arcade(start,refRay,end);
+        if (i==1) { break; }
+        hit = bounce;
+        if (rigChanged()) {
+            // One dark tone in the stone, in the ground and under the water.
+            if (eye.y<0.0 || (hit.y>0.5 && hit.x<=0.0) || buried(eye)) { return vec4(0.012,0.014,0.010,0.0); }
+            // The canal ends at its banks. The wood begins there.
+            float x = eye.x+ray.x*surf.x;
+            float z = eye.z+ray.z*surf.x;
+            float bank = 8.0-leaving()*(0.1+1.1*mineral(vec2(0.137,z*0.0617283951)).x);
+            if (hit.y<0.5 && surf.x<59.0*far && abs(x)>bank) {
+                hit.x = mix(59.0*far,surf.x,outside(eye));
+                surf.x = 10000.0;
+            }
         }
+        wet = hit.y<0.5 && surf.x<59.0*far;
+        if (!wet) { break; }
+        up = normalize(vec3(-surf.y,1.0,-surf.z));
+        refRay = reflect(ray,up);
+        start = eye+ray*surf.x+0.003*up;
     }
+    // First the light of what the water mirrors, then of the view itself.
     vec3 color = vec3(0.0);
-    if (hit.y<0.5 && surf.x<59.0*far) {
-        color = surface(eye+ray*surf.x,ray,surf);
-        if (rigChanged() && surf.x>38.0*far) { color = mix(color,beyond(eye,ray),leaving()*smoothstep(38.0*far,57.0*far,surf.x)); }
-    } else {
-        color = bankLight(eye,ray,hit);
+    vec3 open = vec3(0.0);
+    vec4 litScene = vec4(0.0);
+    for (int i = wet ? 0 : 1; i<2; i++) {
+        vec3 origin = eye;
+        vec3 along = ray;
+        vec4 wall = hit;
+        if (i==0) {
+            origin = start;
+            along = refRay;
+            wall = bounce;
+        }
+        // The open land lies behind the walls. In the distance the walls, the
+        // water and the planting fade to it.
+        bool built = i==0 || !wet;
+        bool land = built && (wall.y<0.5 || wall.x>32.0*sight(origin));
+        if (i==1 && rigChanged()) { land = land || hit.x>32.0*far || (wet && surf.x>38.0*far); }
+        if (land) { open = beyond(origin,along); }
+        if (built) { color = bankLight(origin,along,wall,open); }
+        else if (rigChanged() && surf.x>38.0*far) { color = mix(color,open,leaving()*smoothstep(38.0*far,57.0*far,surf.x)); }
+        litScene = grove(origin,along,vec4(color,wall.x));
+        if (i==0) { color = surface(eye+ray*surf.x,ray,surf,up,refRay,litScene); }
     }
-    vec4 litScene = grove(eye,ray,vec4(color,hit.x));
     if (rigChanged() && litScene.w<hit.x && litScene.w>32.0*far) {
         // Planting goes with the wall that carries it.
-        litScene = vec4(mix(litScene.rgb,beyond(eye,ray),leaving()*smoothstep(32.0*far,41.0*far,litScene.w)),litScene.w);
+        litScene = vec4(mix(litScene.rgb,open,leaving()*smoothstep(32.0*far,41.0*far,litScene.w)),litScene.w);
     }
     return vec4(scatter(litScene.rgb,eye,ray,litScene.w),litScene.w);
 }
 
-void main() { fragColor = draw(v_texCoord); }
+void main() {
+    if (BAY!=0) { fragColor = guide(v_texCoord); }
+    else { fragColor = draw(v_texCoord); }
+}

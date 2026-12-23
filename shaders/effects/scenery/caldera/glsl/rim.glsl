@@ -309,12 +309,23 @@ vec3 skyColor(vec2 screen, float t) {
         p = mix(p,arc,sweep);
     }
     // Crossfade radiance. Interpolating coordinates folds the cloud sheet at the pole.
-    vec3 sky = ashVeil(p,t);
-    if (wrap>0.0) {
-        vec2 offset = vec2(sign(p.x)*6.28318530718*sweep,0.0);
-        sky = mix(sky,ashVeil(p-offset,t),wrap);
+    vec3 sky = vec3(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<3; i++) {
+        vec2 place = p;
+        float share = 1.0;
+        if (i==1) {
+            place = p-vec2(sign(p.x)*6.28318530718*sweep,0.0);
+            share = wrap;
+        } else if (i==2) {
+            place = pole;
+            share = overhead;
+        }
+        if (share>0.0) {
+            vec3 veil = ashVeil(place,t);
+            if (i>0) { veil = mix(sky,veil,share); }
+            sky = veil;
+        }
     }
-    if (overhead>0.0) { sky = mix(sky,ashVeil(pole,t),overhead); }
     for (int j = 0; j<3; j++) {
         float k = float(j);
         float x = clamp(screen.x*493.0+703.5,0.0,1406.99);
@@ -356,47 +367,54 @@ vec4 terrain(vec2 p, float t, float power) {
             if (mix(l[mid%4],r[mid%4],f)<p.y) { start = mid+1; }
             else { stop = mid; }
         }
-        for (int j = start; j<32; j++) {
+        // Find the crest first, then shade it once outside the loops.
+        int row = -1;
+        vec4 lo = vec4(0.0);
+        vec4 hi = vec4(0.0);
+        vec4 data = vec4(0.0);
+        for (int j = start; j<32 && row<0; j++) {
             vec4 a = texelFetch(crestTex,ivec2(col,j),0);
             vec4 b = texelFetch(crestTex,ivec2(col+1,j),0);
             vec4 line = mix(a,b,f)-vec4(p.y);
-            if (max(max(line.x,line.y),max(line.z,line.w))<0.0) { continue; }
-            for (int k = 0; k<16; k++) {
-                if (line[k/4]<0.0) { continue; }
-                int row = j*16+k;
-                ivec2 ij = ivec2(col,row);
-                vec4 lo = texelFetch(basinTex,ij,0);
-                vec4 hi = texelFetch(basinTex,ij+ivec2(1,0),0);
-                vec4 data = mix(lo,hi,f);
-                if (data.x<p.y) { continue; }
-                if (row==0 && moved && data.x>=eye.y) { return vec4(0.001,0.001,0.002,-1.0); }
-                int prev = max(row-1,64);
-                if (moved) { prev = max(row-1,0); }
-                vec4 l = texelFetch(basinTex,ivec2(col,prev),0);
-                vec4 r = texelFetch(basinTex,ivec2(col+1,prev),0);
-                vec4 old = mix(l,r,f);
-                float u = sat((p.y-old.x)/max(data.x-old.x,0.0000001));
-                if (moved) {
-                    // A linear height segment is hyperbolic in projected elevation.
-                    float a0 = sectionDepth(float(prev)-64.0)-rimOrigin.z;
-                    float a1 = sectionDepth(float(row)-64.0)-rimOrigin.z;
-                    float along = u*a0/max(0.000001,mix(a1,a0,u));
-                    u = mix(u,along,sweep);
+            if (max(max(line.x,line.y),max(line.z,line.w))>=0.0) {
+                for (int k = resolution.x<0.0 ? 1 : 0; k<16 && row<0; k++) {
+                    if (line[k/4]>=0.0) {
+                        lo = texelFetch(basinTex,ivec2(col,j*16+k),0);
+                        hi = texelFetch(basinTex,ivec2(col+1,j*16+k),0);
+                        data = mix(lo,hi,f);
+                        if (data.x>=p.y) { row = j*16+k; }
+                    }
                 }
-                vec4 surface = mix(old,data,u);
-                float y = max(-64.0,float(row)-65.0+u);
-                vec3 point = terrainPoint(eye,x,y,p.y);
-                vec3 side = terrainPoint(eye,x,float(row)-64.0,data.x)-terrainPoint(eye,x,float(prev)-64.0,old.x);
-                vec3 east = vec3((point.z-eye.z)/((1.0-rimOrigin.z)*493.0),mix(r.x-l.x,hi.x-lo.x,u)*(point.z-eye.z)/(1.0-rimOrigin.z),0.0);
-                if (moved) {
-                    float rise = mix(r.x-l.x,hi.x-lo.x,u);
-                    east = terrainPoint(eye,x+0.5,y,p.y+0.5*rise)-terrainPoint(eye,x-0.5,y,p.y-0.5*rise);
-                }
-                vec3 n = normalize(cross(side,east)+vec3(0.0,0.000000001,0.0));
-                vec3 shade = clinker(point,n,surface,t,power);
-                if (moved) { return vec4(shade,sectionDepth(y)); }
-                return vec4(shade,point.z);
             }
+        }
+        if (row>=0) {
+            if (row==0 && moved && data.x>=eye.y) { return vec4(0.001,0.001,0.002,-1.0); }
+            int prev = max(row-1,64);
+            if (moved) { prev = max(row-1,0); }
+            vec4 l = texelFetch(basinTex,ivec2(col,prev),0);
+            vec4 r = texelFetch(basinTex,ivec2(col+1,prev),0);
+            vec4 old = mix(l,r,f);
+            float u = sat((p.y-old.x)/max(data.x-old.x,0.0000001));
+            if (moved) {
+                // A linear height segment is hyperbolic in projected elevation.
+                float a0 = sectionDepth(float(prev)-64.0)-rimOrigin.z;
+                float a1 = sectionDepth(float(row)-64.0)-rimOrigin.z;
+                float along = u*a0/max(0.000001,mix(a1,a0,u));
+                u = mix(u,along,sweep);
+            }
+            vec4 surface = mix(old,data,u);
+            float y = max(-64.0,float(row)-65.0+u);
+            vec3 point = terrainPoint(eye,x,y,p.y);
+            vec3 side = terrainPoint(eye,x,float(row)-64.0,data.x)-terrainPoint(eye,x,float(prev)-64.0,old.x);
+            vec3 east = vec3((point.z-eye.z)/((1.0-rimOrigin.z)*493.0),mix(r.x-l.x,hi.x-lo.x,u)*(point.z-eye.z)/(1.0-rimOrigin.z),0.0);
+            if (moved) {
+                float rise = mix(r.x-l.x,hi.x-lo.x,u);
+                east = terrainPoint(eye,x+0.5,y,p.y+0.5*rise)-terrainPoint(eye,x-0.5,y,p.y-0.5*rise);
+            }
+            vec3 n = normalize(cross(side,east)+vec3(0.0,0.000000001,0.0));
+            vec3 shade = clinker(point,n,surface,t,power);
+            if (moved) { return vec4(shade,sectionDepth(y)); }
+            return vec4(shade,point.z);
         }
     }
     float farZ = 2.3;
@@ -416,19 +434,29 @@ vec4 draw(vec2 pixel) {
     vec2 p = sheet(film);
     float t = 6.2831853*fract(time);
     float power = blast(t);
-    vec4 nearHit = terrain(p,t,power);
-    if (nearHit.a<0.0) { return nearHit; }
     float x = clamp(p.x*493.0+703.5,1.0,1405.99);
     float l = texelFetch(prefixTex,ivec2(int(x),7),0).w;
     float r = texelFetch(prefixTex,ivec2(int(x)+1,7),0).w;
     float dist = p.y-mix(l,r,fract(x));
     float aa = scaleView()/(0.85+0.34*approach);
     if (moved) { aa *= lensRatio; }
-    if (abs(dist)<aa+abs(r-l)) {
-        vec4 a = terrain(sheet(film+aa*vec2(0.227,0.394)),t,power);
-        vec4 b = terrain(sheet(film-aa*vec2(0.227,0.394)),t,power);
-        nearHit = vec4((a.rgb+b.rgb+nearHit.rgb)*0.33333333,nearHit.a);
+    // The three samples of an edge take the same call. Direct3D would write
+    // out a loop whose length it knows.
+    bool edge = abs(dist)<aa+abs(r-l);
+    vec4 nearHit = vec4(0.0);
+    vec3 beside = vec3(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<3; i++) {
+        vec2 place = p;
+        if (i>0) { place = sheet(film+aa*(3.0-2.0*float(i))*vec2(0.227,0.394)); }
+        vec4 hit = terrain(place,t,power);
+        if (i>0) {
+            beside += hit.rgb;
+        } else {
+            nearHit = hit;
+            if (hit.a<0.0 || !edge) { break; }
+        }
     }
+    if (edge && nearHit.a>=0.0) { nearHit = vec4((beside+nearHit.rgb)*0.33333333,nearHit.a); }
     return nearHit;
 }
 

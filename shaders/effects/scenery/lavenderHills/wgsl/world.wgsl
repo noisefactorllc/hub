@@ -250,11 +250,14 @@ fn skyLayer(rd: vec3f, uv: vec2f, x: f32) -> vec3f {
 // continuous around the back of the panorama.
 fn skyColor(rd: vec3f, uv: vec2f) -> vec3f {
     var x: f32 = atan2(rd.x,rd.z);
-    var color: vec3f = skyLayer(rd,uv,x);
-    if (abs(x)>2.66) {
-        var shift: f32 = 6.28318530718*sign(x);
-        var blend: f32 = smoothstep(2.66,3.62318530718,abs(x));
-        color = mix(color,skyLayer(rd,uv,x-shift),blend);
+    var color: vec3f = vec3f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        if (i==1 && abs(x)<=2.66) { break; }
+        var bearing: f32 = x;
+        if (i==1) { bearing = x-6.28318530718*sign(x); }
+        var layer: vec3f = skyLayer(rd,uv,bearing);
+        if (i==1) { layer = mix(color,layer,smoothstep(2.66,3.62318530718,abs(x))); }
+        color = layer;
     }
     return color;
 }
@@ -727,6 +730,8 @@ fn draw(uv: vec2f) -> vec4f {
         col = pasture.rgb;
         d = cover.x;
     } else {
+        // Beyond the land there is only sky.
+        var fade: f32 = 1.0;
         if (d<91.0) {
             col = garden(eye+d*ray,ray,d);
             // Keep the planted bank all the way to the tree line. Beyond
@@ -741,12 +746,12 @@ fn draw(uv: vec2f) -> vec4f {
             }
             var rowsBack: f32 = (floor(eye.z*32.0)-anchor())/32.0;
             var extent: f32 = mix(rowsBack,23.7-rowsBack,step(0.0,ray.z));
-            var fade: f32 = smoothstep(max(0.0,extent-4.0),max(0.01,extent),d*abs(ray.z))*smoothstep(0.0,5.4,d);
+            fade = smoothstep(max(0.0,extent-4.0),max(0.01,extent),d*abs(ray.z))*smoothstep(0.0,5.4,d);
             // Once the field extends past the cache, the last real bank
             // is in front of the horizon, even where it rises above the eye.
             fade *= 1.0-attenuation;
-            if (fade>0.0) { col = mix(col,skyColor(ray,uv),fade); }
-        } else { col = skyColor(ray,uv); }
+        }
+        if (fade>0.0) { col = mix(col,skyColor(ray,uv),fade); }
         if (attenuation>0.0) {
             col = mix(col*cover.y,pasture.rgb,pasture.a);
             d = cover.x;

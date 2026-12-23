@@ -32,8 +32,13 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
-               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
+    // The four corners at once. Direct3D copies this into every place that calls it.
+    var j: vec2f = i+vec2f(1.0);
+    var h: vec4u = (vec4u(vec4i(vec4f(i.x,j.x,i.x,j.x)))*1597334677u) ^ (vec4u(vec4i(vec4f(i.y,i.y,j.y,j.y)))*3812015801u);
+    h = (h ^ (h >> vec4u(16u)))*2246822519u;
+    h = (h ^ (h >> vec4u(13u)))*3266489917u;
+    var v: vec4f = vec4f(h ^ (h >> vec4u(16u))) * 2.32830643654e-10;
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -120,7 +125,6 @@ fn gaze(uv: vec2f) -> vec3f {
     var ray: vec3f = viewRay((uv-vec2f(0.5))*rigFov()+vec2f(0.5));
     return rigDirection(ray,right,vec3f(0.0,1.0,0.0),ahead);
 }
-
 
 fn wrap(x: f32, period: f32) -> f32 { return period*(fract(x/period+0.5)-0.5); }
 fn stripe(x: f32, period: f32) -> f32 { return abs(wrap(x,period)); }
@@ -211,61 +215,76 @@ fn acrossVault(eye: vec3f, rd: vec3f, span: vec4f) -> vec4f {
     if (b.a<a.a) { return b; }
     return a;
 }
-fn outsideVault(eye: vec3f, rd: vec3f, q: vec2f) -> vec4f {
-    var outer: vec4f = profileSpan(q,rd.xy,0.599);
-    var start: f32 = max(0.0,outer.z);
-    if (outer.w<start) { return vec4f(0.0,0.0,0.0,200.0); }
-    var inner: vec4f = profileSpan(q,rd.xy,0.0);
-    if (inner.z>=inner.w || inner.w<=start || inner.z>=outer.w) {
-        return acrossVault(eye,rd,vec4f(outer.xy,start,outer.w));
-    }
-    if (inner.z>start) {
-        var rib: vec4f = acrossVault(eye,rd,vec4f(outer.xy,start,inner.z));
-        if (rib.a<180.0) { return rib; }
-    }
-    var reverseSpan: vec4f = profileSpan(q,-rd.xy,0.0);
-    return acrossVault(eye,rd,vec4f(-reverseSpan.xy,inner.w,outer.w));
-}
 
 fn arcade(eye: vec3f, rd: vec3f) -> vec4f {
     var q: vec2f = eye.xy-vec2f(2.31,0.0);
+    var inside: bool = true;
     if (rigChanged()) {
         var corner: vec2f = max(vec2f(abs(q.x)-3.656,q.y-5.801),vec2f(0.0));
-        if (q.y< -3.72 || dot(corner,corner)>2.77 || abs(q.x)*0.891+q.y*0.454>=7.57) {
-            return outsideVault(eye,rd,q);
-        }
+        inside = q.y>= -3.72 && dot(corner,corner)<=2.77 && abs(q.x)*0.891+q.y*0.454<7.57;
     }
+    // The stretches of the ray inside the shell: one from within, up to two from outside.
     var h: vec4f = vec4f(0.0,0.0,200.0,200.0);
-    h = bound(q,rd.xy,vec2f(0.0,1.0),7.481,0.599,h);
-    for (var j: i32 = 0; j < 2; j++) {
-        var s: f32 = 2.0*f32(j)-1.0;
-        h = bound(q,rd.xy,vec2f(s*0.891,0.454),7.572,0.599,h);
-        // Exact tangent fillet between the inclined wall and the soffit.
-        var delta: vec2f = q-vec2f(3.656*s,5.801);
-        var vv: f32 = max(0.0000001,dot(rd.xy,rd.xy));
-        var mid: f32 = -dot(delta,rd.xy)/vv;
-        var foot: vec2f = delta+rd.xy*mid;
-        for (var j2: i32 = 0; j2 < 2; j2++) {
-            var r: f32 = 1.68+0.599*f32(j2);
-            var disc: f32 = r*r-dot(foot,foot);
-            if (disc < 0.0) { continue; }
-            var at: f32 = mid+sqrt(disc/vv);
-            var n: vec2f = (delta+rd.xy*at)/r;
-            if (n.y <= 0.454 || n.x*s < 0.0 || at < 0.0) { continue; }
-            if (j2 == 0 && at < h.z) { h = vec4f(-n,at,h.w); }
-            if (j2 == 1) { h.w = min(h.w,at); }
+    var second: vec4f = vec4f(0.0);
+    var twice: bool = false;
+    if (inside) {
+        h = bound(q,rd.xy,vec2f(0.0,1.0),7.481,0.599,h);
+        for (var j: i32 = 0; j < 2; j++) {
+            var s: f32 = 2.0*f32(j)-1.0;
+            h = bound(q,rd.xy,vec2f(s*0.891,0.454),7.572,0.599,h);
+            // Exact tangent fillet between the inclined wall and the soffit.
+            var delta: vec2f = q-vec2f(3.656*s,5.801);
+            var vv: f32 = max(0.0000001,dot(rd.xy,rd.xy));
+            var mid: f32 = -dot(delta,rd.xy)/vv;
+            var foot: vec2f = delta+rd.xy*mid;
+            for (var j2: i32 = 0; j2 < 2; j2++) {
+                var r: f32 = 1.68+0.599*f32(j2);
+                var disc: f32 = r*r-dot(foot,foot);
+                if (disc < 0.0) { continue; }
+                var at: f32 = mid+sqrt(disc/vv);
+                var n: vec2f = (delta+rd.xy*at)/r;
+                if (n.y <= 0.454 || n.x*s < 0.0 || at < 0.0) { continue; }
+                if (j2 == 0 && at < h.z) { h = vec4f(-n,at,h.w); }
+                if (j2 == 1) { h.w = min(h.w,at); }
+            }
+        }
+        if (rd.y < -0.00001) { h.w = min(h.w,(-3.72-eye.y)/rd.y); }
+    } else {
+        // From outside: the outer profile, the inner one, and the inner one
+        // from behind. Direct3D would write out a loop whose length it knows.
+        var outer: vec4f = vec4f(0.0);
+        var inner: vec4f = vec4f(0.0);
+        for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<3; i++) {
+            var dir: vec2f = rd.xy;
+            var extra: f32 = 0.0;
+            if (i==0) { extra = 0.599; }
+            if (i==2) { dir = -rd.xy; }
+            var slice: vec4f = profileSpan(q,dir,extra);
+            if (i==0) {
+                outer = slice;
+                h = vec4f(outer.xy,max(0.0,outer.z),outer.w);
+                if (h.w<h.z) { break; }
+            } else if (i==1) {
+                inner = slice;
+                if (inner.z>=inner.w || inner.w<=h.z || inner.z>=outer.w) { break; }
+                // The ray crosses the shell twice, or starts below it.
+                h.w = -1.0;
+                if (inner.z>h.z) { h.w = inner.z; }
+            } else {
+                second = vec4f(-slice.xy,inner.w,outer.w);
+                twice = true;
+            }
         }
     }
-    if (rd.y < -0.00001) { h.w = min(h.w,(-3.72-eye.y)/rd.y); }
-    if (h.z > h.w || h.z >= 177.0) { return vec4f(0.0,0.0,0.0,200.0); }
-    var a: vec4f = family(eye,rd,h,0.797,0.0);
-    var b: vec4f = family(eye,rd,h,-0.869,5.18);
-    if (b.a < a.a) { return b; }
-    return a;
-}
-fn awning(p: vec3f) -> f32 {
-    var k: f32 = arcade(p,sunRay()).a;
-    return smoothstep(121.0,169.0,k);
+    var found: vec4f = vec4f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        if (i==1) {
+            if (found.a<180.0 || !twice) { break; }
+            h = second;
+        }
+        found = acrossVault(eye,rd,h);
+    }
+    return found;
 }
 
 fn casting(q: vec2f, span: f32, cone: f32) -> f32 {
@@ -463,19 +482,22 @@ fn lake(p: vec3f, rd: vec3f, bank: vec4f) -> vec3f {
     return mix(water,salt,smoothstep(0.006,0.019,wet))*shadow;
 }
 fn panorama(eye: vec3f, rd: vec3f) -> vec4f {
-    if (rd.y>=-0.021) { return vec4f(mesas(rd,0.0),186.0); }
-    var d: f32 = (-3.68-eye.y)/rd.y;
-    var shore: vec4f = shoreHit(eye,rd,d);
-    var p: vec3f = eye+shore.x*rd;
-    var sea: vec3f = lake(p,rd,shore);
+    var above: bool = rd.y>=-0.021;
+    var d: f32 = 0.0;
+    if (!above) { d = (-3.68-eye.y)/rd.y; }
     // Lift the extinction range with the eye. At grazing angles keep the
     // salt pans below the mesas instead of cutting to an opaque veil.
     var lift: f32 = smoothstep(3.0,11.0,eye.y);
     var span: f32 = 1.0+0.071*max(0.0,eye.y-3.0);
+    var hazy: bool = lift>0.0 && d>121.0*span;
+    var rim: vec3f = vec3f(0.0);
+    if (above || hazy) { rim = mesas(vec3f(rd.x,max(-0.021,rd.y),rd.z),0.0); }
+    if (above) { return vec4f(rim,186.0); }
+    var shore: vec4f = shoreHit(eye,rd,d);
+    var p: vec3f = eye+shore.x*rd;
+    var sea: vec3f = lake(p,rd,shore);
     var haze: vec3f = vec3f(0.69,0.791,0.991);
-    if (lift>0.0 && d>121.0*span) {
-        haze = mix(haze,mesas(vec3f(rd.x,max(-0.021,rd.y),rd.z),0.0),lift*smoothstep(-0.091,-0.021,rd.y));
-    }
+    if (hazy) { haze = mix(haze,rim,lift*smoothstep(-0.091,-0.021,rd.y)); }
     sea = mix(sea,haze,smoothstep(121.0*span,225.0*span,d));
     return vec4f(sea,min(183.0,shore.x));
 }
@@ -614,7 +636,18 @@ fn railbed(eye: vec3f, rd: vec3f, other: vec4f) -> vec4f {
     }
     if (surface == 0) { return other; }
     var p: vec3f = eye+rd*hit.a;
-    var solar: f32 = awning(p);
+    // The vault towards the sun, then in the polish, by one call.
+    // Direct3D would write out a loop whose length it knows.
+    var polished: bool = surface==4 || surface==7 || surface==8 || (surface>=15 && surface<=19 && surface!=16) || surface==22 || surface==23;
+    var mirrored: vec4f = vec4f(0.0);
+    var solar: f32 = 0.0;
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        if (i==1 && !polished) { break; }
+        var way: vec3f = sunRay();
+        if (i==1) { way = reflect(rd,n); }
+        mirrored = arcade(p,way);
+        if (i==0) { solar = smoothstep(121.0,169.0,mirrored.a); }
+    }
     if (surface==11 || surface==31 || surface==32) {
         var lit: vec3f = p+sunRay()*((-0.326-p.y)/sunRay().y);
         var gap: f32 = max(abs(lit.x-5.18)-1.462,stripe(lit.z,2.25)-0.183);
@@ -665,7 +698,7 @@ fn railbed(eye: vec3f, rd: vec3f, other: vec4f) -> vec4f {
         color *= 0.47+0.53*sat(n.y);
     } else if (surface == 15 || surface == 17 || surface == 19) {
         var polishRay: vec3f = reflect(rd,n);
-        var frame: vec4f = arcade(p,polishRay);
+        var frame: vec4f = mirrored;
         var reflectedSpan: vec3f = air(polishRay)*0.47;
         if (frame.a<120.0) {
             reflectedSpan = vec3f(1.04,0.91,0.84)*(0.19+1.493*sat(dot(sunRay(),frame.xyz)));
@@ -718,7 +751,7 @@ fn railbed(eye: vec3f, rd: vec3f, other: vec4f) -> vec4f {
         var track: f32 = abs(stripe(p.x-4.161,2.038));
         var groove: f32 = 1.0-smoothstep(0.029,0.041,track);
         var r: vec3f = reflect(rd,n);
-        var canopy: vec4f = arcade(p,r);
+        var canopy: vec4f = mirrored;
         var sky: vec3f = air(r);
         if (canopy.a<148.0) { sky = mix(vec3f(0.481,0.41,0.311)*(0.42+sat(dot(sunRay(),canopy.xyz))),sky,smoothstep(56.0,148.0,canopy.a)); }
         color = 0.224*color+0.389*mix(sky,vec3f(dot(sky,vec3f(0.21,0.61,0.18))),0.536);
@@ -791,7 +824,7 @@ fn railbed(eye: vec3f, rd: vec3f, other: vec4f) -> vec4f {
     }
     if (surface == 18) {
         var rr: vec3f = reflect(rd,n);
-        var span: vec4f = arcade(p,rr);
+        var span: vec4f = mirrored;
         var bright: f32 = 0.34+1.47*sat(dot(span.xyz,sunRay()));
         if (span.a < 111.0) { color = mix(color,vec3f(1.0,0.93,0.85)*bright,0.761); }
         color *= 0.53+0.91*smoothstep(0.28,0.51,abs(rr.y));
@@ -832,9 +865,8 @@ fn hullNormal(p: vec3f) -> vec3f {
     return normalize(vec3f(hull(p+k.xyy)-hull(p-k.xyy),hull(p+k.yxy)-hull(p-k.yxy),hull(p+k.yyx)-hull(p-k.yyx)));
 }
 
-fn reflected(p: vec3f, rd: vec3f, n: vec3f) -> vec3f {
+fn reflected(p: vec3f, rd: vec3f, n: vec3f, vault: vec4f) -> vec3f {
     var r: vec3f = reflect(rd, n);
-    var vault: vec4f = arcade(p, r);
     var hue: f32 = smoothstep(-0.03, 0.067, r.y);
     var env: vec3f = mix(mix(vec3f(0.32, 0.34, 0.40), vec3f(0.10, 0.58, 0.78), uniforms.brine), air(r), hue);
     env += vec3f(0.94, 0.86, 0.74) * smoothstep(0.02, 0.24, abs(r.y)) * step(0.0, -r.y);
@@ -858,7 +890,7 @@ fn reflected(p: vec3f, rd: vec3f, n: vec3f) -> vec3f {
     return env;
 }
 
-fn shadeExpressFinish(shell: vec3f, p: vec3f, q: vec3f, rd: vec3f, n: vec3f, z: f32, u: f32, high: f32, glass: f32, enamel: f32, mullion: f32, light: f32, coupling: f32) -> vec3f {
+fn shadeExpressFinish(shell: vec3f, p: vec3f, q: vec3f, rd: vec3f, n: vec3f, z: f32, u: f32, high: f32, glass: f32, enamel: f32, mullion: f32, light: f32, coupling: f32, vault: vec4f) -> vec3f {
     var sun: vec3f = sunRay();
     var diffuse: f32 = sat(dot(sun, n));
     var r: vec3f = reflect(rd, n);
@@ -868,7 +900,7 @@ fn shadeExpressFinish(shell: vec3f, p: vec3f, q: vec3f, rd: vec3f, n: vec3f, z: 
     var coat: f32 = 0.28 + 0.78 * uniforms.polish;
     var deepRed: vec3f = mix(shell * vec3f(0.62, 0.58, 0.76), shell * vec3f(1.01, 0.80, 0.86), sat(0.22 + 0.78 * diffuse));
     var bodyCol: vec3f = mix(deepRed, shell, glass);
-    var env: vec3f = reflected(p, rd, n);
+    var env: vec3f = reflected(p, rd, n, vault);
     var glint: f32 = sat(dot(sun, r));
     var bounce: vec3f = normalize(vec3f(0.36, 0.78, 0.51));
     var catchlight: f32 = sat(dot(bounce, r));
@@ -956,7 +988,15 @@ fn paint(p: vec3f, q: vec3f, rd: vec3f) -> vec3f {
     var brow: f32 = z-2.131-0.791*sq(u);
     var pane: f32 = min(min(high-1.665-0.271*u,3.881-high),min(brow,5.97-z));
     glass = max(glass,smoothstep(-0.041,0.019,pane));
-    var light: f32 = awning(p);
+    // The vault towards the sun, then in the paint, by one call.
+    var light: f32 = 0.0;
+    var vault: vec4f = vec4f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        var way: vec3f = sunRay();
+        if (i==1) { way = reflect(rd,n); }
+        vault = arcade(p,way);
+        if (i==0) { light = smoothstep(121.0,169.0,vault.a); }
+    }
     var facing: f32 = sat(-dot(n,rd));
     // Integrate the clearcoat grain when its projected wavelength drops below one pixel.
     var footprint: f32 = length(p-carriageEye())*rigFov()/(max(0.13,facing)*uniforms.resolution.y);
@@ -992,7 +1032,7 @@ fn paint(p: vec3f, q: vec3f, rd: vec3f) -> vec3f {
     if (access < 0.041 && service > 0.0) { shell *= 1.27; }
     if (bevel < 0.019 || (abs(coupling-1.531) < 0.014 && z>6.8) || abs(pane) < 0.037 || abs(mask) < 0.047) { shell *= 0.21; }
     if (bevel < 0.043 && bevel > 0.019) { shell *= 1.31; }
-    return shadeExpressFinish(shell,p,q,rd,n,z,u,high,glass,enamel,mullion,light,coupling);
+    return shadeExpressFinish(shell,p,q,rd,n,z,u,high,glass,enamel,mullion,light,coupling,vault);
 }
 
 // The coach is a constant fourth-power cross-section. Its derivative along the
@@ -1041,11 +1081,15 @@ fn express(eye: vec3f, rd: vec3f, other: vec4f) -> vec4f {
     var aft: f32 = (105.59-q.z)/along;
     var beginCabin: f32 = min(fore,aft);
     var endCabin: f32 = max(fore,aft);
+    var found: f32 = -1.0;
     for (var i: i32 = 0; i < 200; i++) {
         if (d >= stop) { break; }
         if (d >= beginCabin && d < endCabin) {
             var nearHit: f32 = carriage(q,rd,d,min(endCabin,stop));
-            if (nearHit < stop) { return vec4f(paint(eye+rd*nearHit,q+rd*nearHit,rd),nearHit); }
+            if (nearHit < stop) {
+                found = nearHit;
+                break;
+            }
             d = endCabin;
             if (d >= stop) { break; }
         }
@@ -1053,12 +1097,14 @@ fn express(eye: vec3f, rd: vec3f, other: vec4f) -> vec4f {
         if ((rd.z>0.0 && at.z>112.0) || (rd.z<0.0 && at.z<0.0)) { break; }
         var stepSize: f32 = hull(at);
         if (stepSize < 0.001+0.00014*d) {
-            return vec4f(paint(eye+rd*d,at,rd),d);
+            found = d;
+            break;
         }
         var advance: f32 = max(0.00071,0.69*stepSize);
         if (d < beginCabin) { d = min(beginCabin,d+advance); }
         else { d += advance; }
     }
+    if (found >= 0.0) { return vec4f(paint(eye+rd*found,q+rd*found,rd),found); }
     if (car.a < other.a && car.a < 159.0) {
         var place: vec3f = q+car.a*rd;
         var skirting: vec3f = vec3f(0.023,0.024,0.036)*(0.371+sq(sin(53.71*place.z)));
@@ -1077,18 +1123,16 @@ fn trace(uv: vec2f) -> vec4f {
     var hit: vec4f = railbed(eye,rd,vec4f(0.0,0.0,0.0,rib.a));
     var fixedDepth: f32 = hit.a;
     hit = express(eye,rd,hit);
-    if (hit.a >= 180.0) { return panorama(eye,rd); }
-    if (eye.y+hit.a*rd.y< -3.32) {
-        var sea: vec4f = panorama(eye,rd);
-        if (sea.a<hit.a) { return sea; }
-    }
+    var low: bool = eye.y+hit.a*rd.y< -3.32;
+    var fading: bool = hit.a<fixedDepth && hit.a>150.0 && fixedDepth>=180.0;
+    var beyond: vec4f = vec4f(0.0);
+    if (hit.a >= 180.0 || low || fading) { beyond = panorama(eye,rd); }
+    if (hit.a >= 180.0 || (low && beyond.a<hit.a)) { return beyond; }
     if (hit.a == rib.a) { hit = vec4f(concrete(eye+rd*rib.a,rib.xyz,rd),rib.a); }
     var veil: vec3f = vec3f(0.683,0.777,1.097);
     var extinction: f32 = smoothstep(41.0,155.0,hit.a);
     var col: vec3f = mix(hit.rgb,veil,extinction);
-    if (hit.a<fixedDepth && hit.a>150.0 && fixedDepth>=180.0) {
-        col = mix(col,panorama(eye,rd).rgb,smoothstep(150.0,159.0,hit.a));
-    }
+    if (fading) { col = mix(col,beyond.rgb,smoothstep(150.0,159.0,hit.a)); }
     return vec4f(col,hit.a);
 }
 

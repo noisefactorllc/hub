@@ -188,6 +188,31 @@
             "width": 768,
             "height": 768,
             "format": "rgba16f"
+        },
+        "_bay": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_bayFace": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_gather": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_settle": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_spread": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
         }
     },
     "passes": {
@@ -214,17 +239,97 @@
                 "color": "_relief"
             }
         },
+        "bay": {
+            "program": "world",
+            "inputs": {
+                "wavesTex": "_waves",
+                "reliefTex": "_relief",
+                "lightTex": "_waves",
+                "faceTex": "_relief"
+            },
+            "outputs": {
+                "color": "_bay"
+            },
+            "samplerTypes": {
+                "fieldSampler": "repeat"
+            },
+            "defines": {
+                "BAY": 1
+            }
+        },
+        "bayFace": {
+            "program": "world",
+            "inputs": {
+                "wavesTex": "_waves",
+                "reliefTex": "_relief",
+                "lightTex": "_waves",
+                "faceTex": "_relief"
+            },
+            "outputs": {
+                "color": "_bayFace"
+            },
+            "samplerTypes": {
+                "fieldSampler": "repeat"
+            },
+            "defines": {
+                "BAY": 2
+            }
+        },
+        "gather": {
+            "program": "gather",
+            "defines": {
+                "FILTER_STEP": 0
+            },
+            "inputs": {
+                "lightTex": "_bay",
+                "faceTex": "_bayFace"
+            },
+            "outputs": {
+                "color": "_gather"
+            }
+        },
+        "settle": {
+            "program": "gather",
+            "defines": {
+                "FILTER_STEP": 1
+            },
+            "inputs": {
+                "lightTex": "_gather",
+                "faceTex": "_bayFace"
+            },
+            "outputs": {
+                "color": "_settle"
+            }
+        },
+        "spread": {
+            "program": "gather",
+            "defines": {
+                "FILTER_STEP": 4
+            },
+            "inputs": {
+                "lightTex": "_settle",
+                "faceTex": "_bayFace"
+            },
+            "outputs": {
+                "color": "_spread"
+            }
+        },
         "world": {
             "program": "world",
             "inputs": {
                 "wavesTex": "_waves",
-                "reliefTex": "_relief"
+                "reliefTex": "_relief",
+                "lightTex": "_spread",
+                "faceTex": "_bayFace"
             },
             "outputs": {
                 "color": "_world"
             },
             "samplerTypes": {
                 "fieldSampler": "repeat"
+            },
+            "defines": {
+                "BAY": 0
             }
         },
         "glow": {
@@ -257,5 +362,9 @@
     "loopLevel": "exact",
     "tiling": "none",
     "tilingReason": "The moving camera follows the canal between the aqueducts.",
-    "namespace": "scenery"
+    "namespace": "scenery",
+    "includes": [
+        "shared/gi.glsl",
+        "shared/gi.wgsl"
+    ]
 }

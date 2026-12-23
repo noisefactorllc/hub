@@ -373,8 +373,16 @@ fn avenue(eye: vec3f, way: vec3f, near: f32, under: vec4f) -> vec4f {
     var s: f32 = handed(d.x);
     var hit: vec4f = under;
     // An eye outside the avenue meets the near row first.
-    if (moved) { hit = lampRow(eye,d,low,hit,-s,-4.191-s*eye.x); }
-    return lampRow(eye,d,low,hit,s,4.191-s*eye.x);
+    for (var i: i32 = select(1,0,moved); i<2; i++) {
+        var side: f32 = s;
+        var x: f32 = 4.191-s*eye.x;
+        if (i==0) {
+            side = -s;
+            x = -4.191-s*eye.x;
+        }
+        hit = lampRow(eye,d,low,hit,side,x);
+    }
+    return hit;
 }
 // A shelf of wind-sheared cloud with a lit underside, above the
 // tree line on successively more distant promontories.
@@ -611,12 +619,18 @@ fn archColor(p: vec3f, n: vec3f, id: f32, d: vec3f, z: f32) -> vec3f {
     if (moved) { f = max(0.001,rigFov()*(trail+z*paces(d))/uniforms.resolution.y); }
     var c: vec3f = vec3f(0.0);
     if (id<4.5) {
-        c = lacquer(p,n,d,id,end,axial,f,0.0);
-        if (moved && (id==1.0 || id==3.0)) {
-            // The wood grain meets itself at the back of the post.
-            var a: f32 = atan2(abs(p.x)-2.087+0.033*p.y,-end);
-            var back: f32 = smoothstep(2.86,3.1415927,abs(a));
-            if (back>0.0) { c = mix(c,lacquer(p,n,d,id,end,axial,f,-6.28318530718*handed(a)),0.5*back); }
+        // The wood grain meets itself at the back of the post.
+        var a: f32 = atan2(abs(p.x)-2.087+0.033*p.y,-end);
+        var back: f32 = 0.0;
+        if (moved && (id==1.0 || id==3.0)) { back = smoothstep(2.86,3.1415927,abs(a)); }
+        for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+            if (i==0 || back>0.0) {
+                var seam: f32 = 0.0;
+                if (i==1) { seam = -6.28318530718*handed(a); }
+                var coat: vec3f = lacquer(p,n,d,id,end,axial,f,seam);
+                if (i==1) { coat = mix(c,coat,0.5*back); }
+                c = coat;
+            }
         }
     } else {
         var localZ: f32 = wrap(axial-5.693+1.18125,2.3625)-1.18125;
@@ -760,16 +774,20 @@ fn steam(color: vec3f, origin: vec3f, d: vec3f, near: f32, stop: f32) -> vec3f {
     var glow: vec3f = vec3f(0.431,0.319,0.319)+vec3f(0.161,0.071,0.019)*uniforms.lanterns*warmth/max(vapor,0.01);
     return mix(color,glow,1.0-exp(-0.191*uniforms.mist*vapor));
 }
-fn scene(eye: vec3f, d: vec3f, low: f32, top: f32) -> vec4f {
+fn scene(eye: vec3f, d: vec3f, low: f32, top: f32, fog: f32, sky: bool) -> vec4f {
     var hit: vec4f = portals(eye,d,low,vec4f(0.0,0.0,0.0,top));
     hit = avenue(eye,d,low,hit);
     hit = stones(eye,d,low,hit);
-    if (hit.w>=top) { return vec4f(duskSky(d),top); }
-    var id: f32 = floor(length(hit.xyz)+0.5);
-    var n: vec3f = normalize(vec3f(hit.xy,heading*hit.z));
-    var p: vec3f = eye+d*hit.w;
-    var c: vec3f = archColor(p,n,id,d,hit.w);
-    return vec4f(steam(saltyAir(c,d,gone(d,hit.w)),eye,d,low,hit.w),hit.w);
+    var seen: vec4f = vec4f(0.0,0.0,0.0,top);
+    if (hit.w<top) {
+        var id: f32 = floor(length(hit.xyz)+0.5);
+        var n: vec3f = normalize(vec3f(hit.xy,heading*hit.z));
+        var c: vec3f = archColor(eye+d*hit.w,n,id,d,hit.w);
+        seen = vec4f(steam(saltyAir(c,d,gone(d,hit.w)),eye,d,fog,hit.w),hit.w);
+    } else if (sky) {
+        seen = vec4f(duskSky(d),top);
+    }
+    return seen;
 }
 fn draw(uv: vec2f) -> vec4f {
     var eye: vec3f = eyePoint();
@@ -801,59 +819,78 @@ fn draw(uv: vec2f) -> vec4f {
     }
     var t: f32 = min(far,(eye.y-waterline())/max(0.0001,-d.y));
     var mistCol: vec3f = mix(vec3f(0.071,0.061,0.091),vec3f(0.279,0.179,0.147),sat(aside(d)+0.511));
-    if (t>=far) {
-        var c: vec4f = scene(eye,d,low,far);
-        if (veil>0.0 && d.y<0.0) { c = mix(c,vec4f(mistCol,0.0),veil*smoothstep(0.0,0.02,-d.y/length(d))*smoothstep(0.55,1.0,c.a/far)); }
-        return vec4f(c.rgb,1.0);
-    }
+    // The view and the three rays that the water mirrors meet the avenue by
+    // the same call. Direct3D would write out a loop whose length it knows.
+    var sea: bool = t<far;
     var p: vec3f = eye+d*t;
-    var hit: vec4f = portals(eye,d,low,vec4f(0.0,0.0,0.0,t));
-    hit = avenue(eye,d,low,hit);
-    hit = stones(eye,d,low,hit);
-    if (hit.w<t) {
-        var c: vec3f = archColor(eye+d*hit.w,normalize(vec3f(hit.xy,heading*hit.z)),floor(length(hit.xyz)+0.5),d,hit.w);
-        c = steam(saltyAir(c,d,gone(d,hit.w)),eye,d,0.0,hit.w);
-        if (veil>0.0) { c = mix(c,mistCol,veil*smoothstep(0.55,1.0,hit.w/far)); }
-        return vec4f(c,1.0);
-    }
     var away: f32 = t;
     if (moved) { away = t*paces(d); }
-    var n: vec3f = waves(p,away);
-    var reflection: vec3f = reflect(d,n);
-    var along: f32 = max(0.0001,heading*reflection.z);
-    var r: vec3f = vec3f(reflection.x,max(0.001,reflection.y),heading*along)/along;
-    // Integrate the reflected edge over a small anisotropic footprint.
-    var width: f32 = 0.0021+0.0047*uniforms.ripple+0.0037*smoothstep(3.0,15.0,away);
+    var n: vec3f = vec3f(0.0,1.0,0.0);
+    var r: vec3f = d;
+    var width: f32 = 0.0;
     var left: f32 = 97.0;
-    if (moved) {
-        // Start the image at the water. The path to it still counts.
-        already = gone(d,t);
-        left = max(9.0,97.0-already);
-        trail = away;
-        shift += p.z;
-        width *= paces(r);
-    }
-    // From steeply above the image is faint. One ray will do.
-    var plain: bool = moved && dot(normalize(d),n)<-0.54;
+    var plain: bool = false;
     var height: f32 = lift;
-    lift = 0.0;
+    var seen: vec4f = vec4f(0.0);
     var image: vec3f = vec3f(0.0);
-    for (var i: i32 = 0; i<3; i++) {
-        if (plain && i!=1) { continue; }
-        var ray: vec3f = r+vec3f(0.523*width,1.31*width,0.0)*(f32(i)-1.0);
-        ray.y = max(0.001,ray.y);
-        var weight: f32 = 0.291;
-        if (i==1) { weight = 0.418; }
-        if (plain) { weight = 1.0; }
-        var root: vec3f = p-t*ray;
-        var start: f32 = t+0.0001;
-        var stop: f32 = 97.0;
-        if (moved) {
-            root = vec3f(p.xy,0.0);
-            start = 0.0001/length(ray);
-            stop = left/paces(ray);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<4; i++) {
+        if (i==0 || !plain || i==2) {
+            var root: vec3f = eye;
+            var ray: vec3f = d;
+            var start: f32 = low;
+            var stop: f32 = t;
+            var fog: f32 = low;
+            if (sea) { fog = 0.0; }
+            if (i>0) {
+                ray = r+vec3f(0.523*width,1.31*width,0.0)*(f32(i)-2.0);
+                ray.y = max(0.001,ray.y);
+                root = p-t*ray;
+                start = t+0.0001;
+                stop = 97.0;
+                if (moved) {
+                    root = vec3f(p.xy,0.0);
+                    start = 0.0001/length(ray);
+                    stop = left/paces(ray);
+                }
+                fog = start;
+            }
+            var c: vec4f = scene(root,ray,start,stop,fog,i>0 || !sea);
+            if (i>0) {
+                var weight: f32 = 0.291;
+                if (i==2) { weight = 0.418; }
+                if (plain) { weight = 1.0; }
+                image += weight*c.rgb;
+            } else {
+                seen = c;
+                if (!sea || c.w<t) { break; }
+                n = waves(p,away);
+                var reflection: vec3f = reflect(d,n);
+                var along: f32 = max(0.0001,heading*reflection.z);
+                r = vec3f(reflection.x,max(0.001,reflection.y),heading*along)/along;
+                // Integrate the reflected edge over a small anisotropic footprint.
+                width = 0.0021+0.0047*uniforms.ripple+0.0037*smoothstep(3.0,15.0,away);
+                if (moved) {
+                    // Start the image at the water. The path to it still counts.
+                    already = gone(d,t);
+                    left = max(9.0,97.0-already);
+                    trail = away;
+                    shift += p.z;
+                    width *= paces(r);
+                }
+                // From steeply above the image is faint. One ray will do.
+                plain = moved && dot(normalize(d),n)<-0.54;
+                lift = 0.0;
+            }
         }
-        image += weight*scene(root,ray,start,stop).rgb;
+    }
+    if (!sea) {
+        if (veil>0.0 && d.y<0.0) { seen = mix(seen,vec4f(mistCol,0.0),veil*smoothstep(0.0,0.02,-d.y/length(d))*smoothstep(0.55,1.0,seen.a/far)); }
+        return vec4f(seen.rgb,1.0);
+    }
+    if (seen.w<t) {
+        var c: vec3f = seen.rgb;
+        if (veil>0.0) { c = mix(c,mistCol,veil*smoothstep(0.55,1.0,seen.w/far)); }
+        return vec4f(c,1.0);
     }
     if (moved) {
         already = 0.0;

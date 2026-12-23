@@ -35,8 +35,13 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
-               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
+    // The four corners at once. Direct3D copies this into every place that calls it.
+    vec2 j = i+vec2(1.0);
+    uvec4 h = (uvec4(ivec4(vec4(i.x,j.x,i.x,j.x)))*1597334677u) ^ (uvec4(ivec4(vec4(i.y,i.y,j.y,j.y)))*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    vec4 v = vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -123,7 +128,6 @@ vec3 gaze(vec2 uv) {
     vec3 ray = viewRay((uv-vec2(0.5))*rigFov()+vec2(0.5));
     return rigDirection(ray,right,vec3(0.0,1.0,0.0),ahead);
 }
-
 
 float wrap(float x, float period) { return period*(fract(x/period+0.5)-0.5); }
 float stripe(float x, float period) { return abs(wrap(x,period)); }
@@ -214,61 +218,76 @@ vec4 acrossVault(vec3 eye, vec3 rd, vec4 span) {
     if (b.a<a.a) { return b; }
     return a;
 }
-vec4 outsideVault(vec3 eye, vec3 rd, vec2 q) {
-    vec4 outer = profileSpan(q,rd.xy,0.599);
-    float start = max(0.0,outer.z);
-    if (outer.w<start) { return vec4(0.0,0.0,0.0,200.0); }
-    vec4 inner = profileSpan(q,rd.xy,0.0);
-    if (inner.z>=inner.w || inner.w<=start || inner.z>=outer.w) {
-        return acrossVault(eye,rd,vec4(outer.xy,start,outer.w));
-    }
-    if (inner.z>start) {
-        vec4 rib = acrossVault(eye,rd,vec4(outer.xy,start,inner.z));
-        if (rib.a<180.0) { return rib; }
-    }
-    vec4 reverseSpan = profileSpan(q,-rd.xy,0.0);
-    return acrossVault(eye,rd,vec4(-reverseSpan.xy,inner.w,outer.w));
-}
 
 vec4 arcade(vec3 eye, vec3 rd) {
     vec2 q = eye.xy-vec2(2.31,0.0);
+    bool inside = true;
     if (rigChanged()) {
         vec2 corner = max(vec2(abs(q.x)-3.656,q.y-5.801),vec2(0.0));
-        if (q.y< -3.72 || dot(corner,corner)>2.77 || abs(q.x)*0.891+q.y*0.454>=7.57) {
-            return outsideVault(eye,rd,q);
-        }
+        inside = q.y>= -3.72 && dot(corner,corner)<=2.77 && abs(q.x)*0.891+q.y*0.454<7.57;
     }
+    // The stretches of the ray inside the shell: one from within, up to two from outside.
     vec4 h = vec4(0.0,0.0,200.0,200.0);
-    h = bound(q,rd.xy,vec2(0.0,1.0),7.481,0.599,h);
-    for (int j = 0; j < 2; j++) {
-        float s = 2.0*float(j)-1.0;
-        h = bound(q,rd.xy,vec2(s*0.891,0.454),7.572,0.599,h);
-        // Exact tangent fillet between the inclined wall and the soffit.
-        vec2 delta = q-vec2(3.656*s,5.801);
-        float vv = max(0.0000001,dot(rd.xy,rd.xy));
-        float mid = -dot(delta,rd.xy)/vv;
-        vec2 foot = delta+rd.xy*mid;
-        for (int j2 = 0; j2 < 2; j2++) {
-            float r = 1.68+0.599*float(j2);
-            float disc = r*r-dot(foot,foot);
-            if (disc < 0.0) { continue; }
-            float at = mid+sqrt(disc/vv);
-            vec2 n = (delta+rd.xy*at)/r;
-            if (n.y <= 0.454 || n.x*s < 0.0 || at < 0.0) { continue; }
-            if (j2 == 0 && at < h.z) { h = vec4(-n,at,h.w); }
-            if (j2 == 1) { h.w = min(h.w,at); }
+    vec4 second = vec4(0.0);
+    bool twice = false;
+    if (inside) {
+        h = bound(q,rd.xy,vec2(0.0,1.0),7.481,0.599,h);
+        for (int j = 0; j < 2; j++) {
+            float s = 2.0*float(j)-1.0;
+            h = bound(q,rd.xy,vec2(s*0.891,0.454),7.572,0.599,h);
+            // Exact tangent fillet between the inclined wall and the soffit.
+            vec2 delta = q-vec2(3.656*s,5.801);
+            float vv = max(0.0000001,dot(rd.xy,rd.xy));
+            float mid = -dot(delta,rd.xy)/vv;
+            vec2 foot = delta+rd.xy*mid;
+            for (int j2 = 0; j2 < 2; j2++) {
+                float r = 1.68+0.599*float(j2);
+                float disc = r*r-dot(foot,foot);
+                if (disc < 0.0) { continue; }
+                float at = mid+sqrt(disc/vv);
+                vec2 n = (delta+rd.xy*at)/r;
+                if (n.y <= 0.454 || n.x*s < 0.0 || at < 0.0) { continue; }
+                if (j2 == 0 && at < h.z) { h = vec4(-n,at,h.w); }
+                if (j2 == 1) { h.w = min(h.w,at); }
+            }
+        }
+        if (rd.y < -0.00001) { h.w = min(h.w,(-3.72-eye.y)/rd.y); }
+    } else {
+        // From outside: the outer profile, the inner one, and the inner one
+        // from behind. Direct3D would write out a loop whose length it knows.
+        vec4 outer = vec4(0.0);
+        vec4 inner = vec4(0.0);
+        for (int i = resolution.x<0.0 ? 1 : 0; i<3; i++) {
+            vec2 dir = rd.xy;
+            float extra = 0.0;
+            if (i==0) { extra = 0.599; }
+            if (i==2) { dir = -rd.xy; }
+            vec4 slice = profileSpan(q,dir,extra);
+            if (i==0) {
+                outer = slice;
+                h = vec4(outer.xy,max(0.0,outer.z),outer.w);
+                if (h.w<h.z) { break; }
+            } else if (i==1) {
+                inner = slice;
+                if (inner.z>=inner.w || inner.w<=h.z || inner.z>=outer.w) { break; }
+                // The ray crosses the shell twice, or starts below it.
+                h.w = -1.0;
+                if (inner.z>h.z) { h.w = inner.z; }
+            } else {
+                second = vec4(-slice.xy,inner.w,outer.w);
+                twice = true;
+            }
         }
     }
-    if (rd.y < -0.00001) { h.w = min(h.w,(-3.72-eye.y)/rd.y); }
-    if (h.z > h.w || h.z >= 177.0) { return vec4(0.0,0.0,0.0,200.0); }
-    vec4 a = family(eye,rd,h,0.797,0.0);
-    vec4 b = family(eye,rd,h,-0.869,5.18);
-    if (b.a < a.a) { return b; }
-    return a;
-}
-float awning(vec3 p) {
-    float k = arcade(p,sunRay()).a;
-    return smoothstep(121.0,169.0,k);
+    vec4 found = vec4(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        if (i==1) {
+            if (found.a<180.0 || !twice) { break; }
+            h = second;
+        }
+        found = acrossVault(eye,rd,h);
+    }
+    return found;
 }
 
 float casting(vec2 q, float span, float cone) {
@@ -466,19 +485,22 @@ vec3 lake(vec3 p, vec3 rd, vec4 bank) {
     return mix(water,salt,smoothstep(0.006,0.019,wet))*shadow;
 }
 vec4 panorama(vec3 eye, vec3 rd) {
-    if (rd.y>=-0.021) { return vec4(mesas(rd,0.0),186.0); }
-    float d = (-3.68-eye.y)/rd.y;
-    vec4 shore = shoreHit(eye,rd,d);
-    vec3 p = eye+shore.x*rd;
-    vec3 sea = lake(p,rd,shore);
+    bool above = rd.y>=-0.021;
+    float d = 0.0;
+    if (!above) { d = (-3.68-eye.y)/rd.y; }
     // Lift the extinction range with the eye. At grazing angles keep the
     // salt pans below the mesas instead of cutting to an opaque veil.
     float lift = smoothstep(3.0,11.0,eye.y);
     float span = 1.0+0.071*max(0.0,eye.y-3.0);
+    bool hazy = lift>0.0 && d>121.0*span;
+    vec3 rim = vec3(0.0);
+    if (above || hazy) { rim = mesas(vec3(rd.x,max(-0.021,rd.y),rd.z),0.0); }
+    if (above) { return vec4(rim,186.0); }
+    vec4 shore = shoreHit(eye,rd,d);
+    vec3 p = eye+shore.x*rd;
+    vec3 sea = lake(p,rd,shore);
     vec3 haze = vec3(0.69,0.791,0.991);
-    if (lift>0.0 && d>121.0*span) {
-        haze = mix(haze,mesas(vec3(rd.x,max(-0.021,rd.y),rd.z),0.0),lift*smoothstep(-0.091,-0.021,rd.y));
-    }
+    if (hazy) { haze = mix(haze,rim,lift*smoothstep(-0.091,-0.021,rd.y)); }
     sea = mix(sea,haze,smoothstep(121.0*span,225.0*span,d));
     return vec4(sea,min(183.0,shore.x));
 }
@@ -617,7 +639,18 @@ vec4 railbed(vec3 eye, vec3 rd, vec4 other) {
     }
     if (surface == 0) { return other; }
     vec3 p = eye+rd*hit.a;
-    float solar = awning(p);
+    // The vault towards the sun, then in the polish, by one call.
+    // Direct3D would write out a loop whose length it knows.
+    bool polished = surface==4 || surface==7 || surface==8 || (surface>=15 && surface<=19 && surface!=16) || surface==22 || surface==23;
+    vec4 mirrored = vec4(0.0);
+    float solar = 0.0;
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        if (i==1 && !polished) { break; }
+        vec3 way = sunRay();
+        if (i==1) { way = reflect(rd,n); }
+        mirrored = arcade(p,way);
+        if (i==0) { solar = smoothstep(121.0,169.0,mirrored.a); }
+    }
     if (surface==11 || surface==31 || surface==32) {
         vec3 lit = p+sunRay()*((-0.326-p.y)/sunRay().y);
         float gap = max(abs(lit.x-5.18)-1.462,stripe(lit.z,2.25)-0.183);
@@ -668,7 +701,7 @@ vec4 railbed(vec3 eye, vec3 rd, vec4 other) {
         color *= 0.47+0.53*sat(n.y);
     } else if (surface == 15 || surface == 17 || surface == 19) {
         vec3 polishRay = reflect(rd,n);
-        vec4 frame = arcade(p,polishRay);
+        vec4 frame = mirrored;
         vec3 reflectedSpan = air(polishRay)*0.47;
         if (frame.a<120.0) {
             reflectedSpan = vec3(1.04,0.91,0.84)*(0.19+1.493*sat(dot(sunRay(),frame.xyz)));
@@ -721,7 +754,7 @@ vec4 railbed(vec3 eye, vec3 rd, vec4 other) {
         float track = abs(stripe(p.x-4.161,2.038));
         float groove = 1.0-smoothstep(0.029,0.041,track);
         vec3 r = reflect(rd,n);
-        vec4 canopy = arcade(p,r);
+        vec4 canopy = mirrored;
         vec3 sky = air(r);
         if (canopy.a<148.0) { sky = mix(vec3(0.481,0.41,0.311)*(0.42+sat(dot(sunRay(),canopy.xyz))),sky,smoothstep(56.0,148.0,canopy.a)); }
         color = 0.224*color+0.389*mix(sky,vec3(dot(sky,vec3(0.21,0.61,0.18))),0.536);
@@ -794,7 +827,7 @@ vec4 railbed(vec3 eye, vec3 rd, vec4 other) {
     }
     if (surface == 18) {
         vec3 rr = reflect(rd,n);
-        vec4 span = arcade(p,rr);
+        vec4 span = mirrored;
         float bright = 0.34+1.47*sat(dot(span.xyz,sunRay()));
         if (span.a < 111.0) { color = mix(color,vec3(1.0,0.93,0.85)*bright,0.761); }
         color *= 0.53+0.91*smoothstep(0.28,0.51,abs(rr.y));
@@ -835,9 +868,8 @@ vec3 hullNormal(vec3 p) {
     return normalize(vec3(hull(p+k.xyy)-hull(p-k.xyy),hull(p+k.yxy)-hull(p-k.yxy),hull(p+k.yyx)-hull(p-k.yyx)));
 }
 
-vec3 reflected(vec3 p, vec3 rd, vec3 n) {
+vec3 reflected(vec3 p, vec3 rd, vec3 n, vec4 vault) {
     vec3 r = reflect(rd, n);
-    vec4 vault = arcade(p, r);
     float hue = smoothstep(-0.03, 0.067, r.y);
     vec3 env = mix(mix(vec3(0.32, 0.34, 0.40), vec3(0.10, 0.58, 0.78), brine), air(r), hue);
     env += vec3(0.94, 0.86, 0.74) * smoothstep(0.02, 0.24, abs(r.y)) * step(0.0, -r.y);
@@ -861,7 +893,7 @@ vec3 reflected(vec3 p, vec3 rd, vec3 n) {
     return env;
 }
 
-vec3 shadeExpressFinish(vec3 shell, vec3 p, vec3 q, vec3 rd, vec3 n, float z, float u, float high, float glass, float enamel, float mullion, float light, float coupling) {
+vec3 shadeExpressFinish(vec3 shell, vec3 p, vec3 q, vec3 rd, vec3 n, float z, float u, float high, float glass, float enamel, float mullion, float light, float coupling, vec4 vault) {
     vec3 sun = sunRay();
     float diffuse = sat(dot(sun, n));
     vec3 r = reflect(rd, n);
@@ -871,7 +903,7 @@ vec3 shadeExpressFinish(vec3 shell, vec3 p, vec3 q, vec3 rd, vec3 n, float z, fl
     float coat = 0.28 + 0.78 * polish;
     vec3 deepRed = mix(shell * vec3(0.62, 0.58, 0.76), shell * vec3(1.01, 0.80, 0.86), sat(0.22 + 0.78 * diffuse));
     vec3 bodyCol = mix(deepRed, shell, glass);
-    vec3 env = reflected(p, rd, n);
+    vec3 env = reflected(p, rd, n, vault);
     float glint = sat(dot(sun, r));
     vec3 bounce = normalize(vec3(0.36, 0.78, 0.51));
     float catchlight = sat(dot(bounce, r));
@@ -959,7 +991,15 @@ vec3 paint(vec3 p, vec3 q, vec3 rd) {
     float brow = z-2.131-0.791*sq(u);
     float pane = min(min(high-1.665-0.271*u,3.881-high),min(brow,5.97-z));
     glass = max(glass,smoothstep(-0.041,0.019,pane));
-    float light = awning(p);
+    // The vault towards the sun, then in the paint, by one call.
+    float light = 0.0;
+    vec4 vault = vec4(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        vec3 way = sunRay();
+        if (i==1) { way = reflect(rd,n); }
+        vault = arcade(p,way);
+        if (i==0) { light = smoothstep(121.0,169.0,vault.a); }
+    }
     float facing = sat(-dot(n,rd));
     // Integrate the clearcoat grain when its projected wavelength drops below one pixel.
     float footprint = length(p-carriageEye())*rigFov()/(max(0.13,facing)*resolution.y);
@@ -995,7 +1035,7 @@ vec3 paint(vec3 p, vec3 q, vec3 rd) {
     if (access < 0.041 && service > 0.0) { shell *= 1.27; }
     if (bevel < 0.019 || (abs(coupling-1.531) < 0.014 && z>6.8) || abs(pane) < 0.037 || abs(mask) < 0.047) { shell *= 0.21; }
     if (bevel < 0.043 && bevel > 0.019) { shell *= 1.31; }
-    return shadeExpressFinish(shell,p,q,rd,n,z,u,high,glass,enamel,mullion,light,coupling);
+    return shadeExpressFinish(shell,p,q,rd,n,z,u,high,glass,enamel,mullion,light,coupling,vault);
 }
 
 // The coach is a constant fourth-power cross-section. Its derivative along the
@@ -1044,11 +1084,15 @@ vec4 express(vec3 eye, vec3 rd, vec4 other) {
     float aft = (105.59-q.z)/along;
     float beginCabin = min(fore,aft);
     float endCabin = max(fore,aft);
+    float found = -1.0;
     for (int i = 0; i < 200; i++) {
         if (d >= stop) { break; }
         if (d >= beginCabin && d < endCabin) {
             float nearHit = carriage(q,rd,d,min(endCabin,stop));
-            if (nearHit < stop) { return vec4(paint(eye+rd*nearHit,q+rd*nearHit,rd),nearHit); }
+            if (nearHit < stop) {
+                found = nearHit;
+                break;
+            }
             d = endCabin;
             if (d >= stop) { break; }
         }
@@ -1056,12 +1100,14 @@ vec4 express(vec3 eye, vec3 rd, vec4 other) {
         if ((rd.z>0.0 && at.z>112.0) || (rd.z<0.0 && at.z<0.0)) { break; }
         float stepSize = hull(at);
         if (stepSize < 0.001+0.00014*d) {
-            return vec4(paint(eye+rd*d,at,rd),d);
+            found = d;
+            break;
         }
         float advance = max(0.00071,0.69*stepSize);
         if (d < beginCabin) { d = min(beginCabin,d+advance); }
         else { d += advance; }
     }
+    if (found >= 0.0) { return vec4(paint(eye+rd*found,q+rd*found,rd),found); }
     if (car.a < other.a && car.a < 159.0) {
         vec3 place = q+car.a*rd;
         vec3 skirting = vec3(0.023,0.024,0.036)*(0.371+sq(sin(53.71*place.z)));
@@ -1080,18 +1126,16 @@ vec4 trace(vec2 uv) {
     vec4 hit = railbed(eye,rd,vec4(0.0,0.0,0.0,rib.a));
     float fixedDepth = hit.a;
     hit = express(eye,rd,hit);
-    if (hit.a >= 180.0) { return panorama(eye,rd); }
-    if (eye.y+hit.a*rd.y< -3.32) {
-        vec4 sea = panorama(eye,rd);
-        if (sea.a<hit.a) { return sea; }
-    }
+    bool low = eye.y+hit.a*rd.y< -3.32;
+    bool fading = hit.a<fixedDepth && hit.a>150.0 && fixedDepth>=180.0;
+    vec4 beyond = vec4(0.0);
+    if (hit.a >= 180.0 || low || fading) { beyond = panorama(eye,rd); }
+    if (hit.a >= 180.0 || (low && beyond.a<hit.a)) { return beyond; }
     if (hit.a == rib.a) { hit = vec4(concrete(eye+rd*rib.a,rib.xyz,rd),rib.a); }
     vec3 veil = vec3(0.683,0.777,1.097);
     float extinction = smoothstep(41.0,155.0,hit.a);
     vec3 col = mix(hit.rgb,veil,extinction);
-    if (hit.a<fixedDepth && hit.a>150.0 && fixedDepth>=180.0) {
-        col = mix(col,panorama(eye,rd).rgb,smoothstep(150.0,159.0,hit.a));
-    }
+    if (fading) { col = mix(col,beyond.rgb,smoothstep(150.0,159.0,hit.a)); }
     return vec4(col,hit.a);
 }
 

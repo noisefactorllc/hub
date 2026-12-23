@@ -120,8 +120,8 @@ function makeMockBackend() {
     const backend = {
         programs: new Map(),
         textures: new Map(),
-        async compileProgram(id, spec) {
-            backend.programs.set(id, { id, spec })
+        async buildProgram(id, spec) {
+            return { id, spec }
         },
         releaseProgram() {}
     }

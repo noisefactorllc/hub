@@ -387,7 +387,7 @@ test('runIsolatedCase establishes frame zero across sequential cases (standard a
                         async init() {},
                         createTexture(id, spec) { const t = { id, ...spec }; this.textures.set(id, t); return t },
                         destroyTexture(id) { this.textures.delete(id) },
-                        async compileProgram(id, spec) { return { handle: id, type: spec.type } },
+                        async buildProgram(id, spec) { return { handle: id, type: spec.type } },
                         beginFrame(state) { observedBegin.push(state.globalUniforms.frame) },
                         executePass() { observedPass.push(pipeline.globalUniforms.frame) },
                         endFrame() {},
@@ -395,6 +395,7 @@ test('runIsolatedCase establishes frame zero across sequential cases (standard a
                     }
                     const pipeline = new Pipeline(graph, backend)
                     await pipeline.init(64, 64)
+                    assert.equal(backend.programs.get('p').handle, 'p')
                     assert.equal(pipeline.hasSimulation, hasSimulation)
                     seenPipelines.add(pipeline)
                     return pipeline
@@ -473,6 +474,11 @@ test('runIsolatedCase releases every compiled WebGL2 program handle, loses GL co
             VERTEX_SHADER: 1,
             FRAGMENT_SHADER: 2,
             LINK_STATUS: 3,
+            COMPILE_STATUS: 4,
+            createShader() { return {} },
+            shaderSource() {},
+            compileShader() {},
+            getShaderParameter(shader, status) { return status === this.COMPILE_STATUS },
             createProgram() { const handle = ++serial; livePrograms.add(handle); return handle },
             attachShader() {},
             bindAttribLocation() {},
@@ -496,15 +502,8 @@ test('runIsolatedCase releases every compiled WebGL2 program handle, loses GL co
             const renderer = new CanvasRenderer({ canvas, width: 64, height: 64 })
             renderer._createRuntime = async () => {
                 const gl = makeGl()
-                const backend = Object.create(WebGL2Backend.prototype)
+                const backend = new WebGL2Backend(gl, canvas)
                 Object.assign(backend, {
-                    gl,
-                    programs: new Map(),
-                    _programCache: new Map(),
-                    textures: new Map(),
-                    fbos: new Map(),
-                    depthBuffers: new Map(),
-                    compileShader: () => ({}),
                     extractUniforms: () => new Map(),
                     extractUniformBlocks: () => new Map(),
                     beginFrame() {},

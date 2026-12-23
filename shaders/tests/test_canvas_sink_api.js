@@ -947,11 +947,13 @@ test('overlapping initial compiles share one canvas initialization and apply in 
     const second = renderer.compile('search synth\nrender(o1)')
     await flushMicrotasks()
     assert.equal(creations, 1, 'two initializations must not reconfigure the same canvas concurrently')
-    const pipeline = {
-        ...stalePipeline([], 'initial'), width: 16, height: 16,
-        createSurfaces() {}, collectDefaultUniforms() { return {} },
-        recreateTextures() {}, initAsyncEffects() {}, async compilePrograms() {}
-    }
+    const pipeline = new Pipeline({ passes: [] }, {
+        programs: new Map(), textures: new Map(), buildProgram(id) { return { id } }
+    })
+    Object.assign(pipeline, {
+        width: 16, height: 16,
+        createSurfaces() {}, recreateTextures() {}, initAsyncEffects() {}
+    })
     creation.resolve(pipeline)
     assert.equal(await first, pipeline)
     assert.equal(await second, pipeline)
@@ -1543,6 +1545,12 @@ test('dispose during SceneRenderer.initialize cancels completion and respects ba
             _createRuntime: async () => makeScenePipelineStub(backend)
         })
 
+        // Cancellation settles compile before the in-flight initializer finishes cleanup.
+        let initialization
+        r._compileSource = (...args) => {
+            initialization = CanvasRenderer.prototype._compileSource.apply(r, args)
+            return initialization
+        }
         const result = await r.compile(SCENE_LIFECYCLE_DSL)
         assert.equal(result, null, `loseContext=${loseContext}: stale scene compile must return null`)
         assert.equal(r._isDisposed, true)
@@ -1552,6 +1560,7 @@ test('dispose during SceneRenderer.initialize cancels completion and respects ba
         assert.equal(startedCount, 0)
         assert.equal(uploadedCount, 0)
         assert.equal(onRestoredCount, 0)
+        assert.equal(await initialization, null)
         if (loseContext) {
             assert.deepEqual(destroyed, [], 'loseContext=true must not destroy textures on lost backend')
         } else {

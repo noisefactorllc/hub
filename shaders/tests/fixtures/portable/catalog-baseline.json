@@ -311134,6 +311134,31 @@
           null
         ],
         [
+          "bay",
+          "world",
+          null
+        ],
+        [
+          "bayFace",
+          "world",
+          null
+        ],
+        [
+          "gather",
+          "gather",
+          null
+        ],
+        [
+          "settle",
+          "gather",
+          null
+        ],
+        [
+          "spread",
+          "gather",
+          null
+        ],
+        [
           "world",
           "world",
           null
@@ -311157,12 +311182,17 @@
         "description": "Glide along a flooded Roman double-tier travertine limestone aqueduct at golden dusk. Slanting sunbeams pierce the vine-draped stone arches above mirrored emerald-amber water and submerged paving stones.",
         "glsl": {
           "finish": "combined",
+          "gather": "combined",
           "glow": "combined",
           "quarry": "combined",
           "relief": "combined",
           "waves": "combined",
           "world": "combined"
         },
+        "includes": [
+          "shared/gi.glsl",
+          "shared/gi.wgsl"
+        ],
         "starter": true,
         "tags": [
           "3d",
@@ -311170,6 +311200,7 @@
         ],
         "wgsl": {
           "finish": 1,
+          "gather": 1,
           "glow": 1,
           "quarry": 1,
           "relief": 1,
@@ -311180,12 +311211,14 @@
       "attachments": [
         "definition.js",
         "glsl/finish.glsl",
+        "glsl/gather.glsl",
         "glsl/glow.glsl",
         "glsl/quarry.glsl",
         "glsl/relief.glsl",
         "glsl/waves.glsl",
         "glsl/world.glsl",
         "wgsl/finish.wgsl",
+        "wgsl/gather.wgsl",
         "wgsl/glow.wgsl",
         "wgsl/quarry.wgsl",
         "wgsl/relief.wgsl",
@@ -311379,6 +311412,31 @@
             "width": 768,
             "height": 768,
             "format": "rgba16f"
+          },
+          "_bay": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+          },
+          "_bayFace": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba16f"
+          },
+          "_gather": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+          },
+          "_settle": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+          },
+          "_spread": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
           }
         },
         "passes": [
@@ -311409,17 +311467,102 @@
             }
           },
           {
+            "name": "bay",
+            "program": "world",
+            "inputs": {
+              "wavesTex": "_waves",
+              "reliefTex": "_relief",
+              "lightTex": "_waves",
+              "faceTex": "_relief"
+            },
+            "outputs": {
+              "color": "_bay"
+            },
+            "samplerTypes": {
+              "fieldSampler": "repeat"
+            },
+            "defines": {
+              "BAY": 1
+            }
+          },
+          {
+            "name": "bayFace",
+            "program": "world",
+            "inputs": {
+              "wavesTex": "_waves",
+              "reliefTex": "_relief",
+              "lightTex": "_waves",
+              "faceTex": "_relief"
+            },
+            "outputs": {
+              "color": "_bayFace"
+            },
+            "samplerTypes": {
+              "fieldSampler": "repeat"
+            },
+            "defines": {
+              "BAY": 2
+            }
+          },
+          {
+            "name": "gather",
+            "program": "gather",
+            "defines": {
+              "FILTER_STEP": 0
+            },
+            "inputs": {
+              "lightTex": "_bay",
+              "faceTex": "_bayFace"
+            },
+            "outputs": {
+              "color": "_gather"
+            }
+          },
+          {
+            "name": "settle",
+            "program": "gather",
+            "defines": {
+              "FILTER_STEP": 1
+            },
+            "inputs": {
+              "lightTex": "_gather",
+              "faceTex": "_bayFace"
+            },
+            "outputs": {
+              "color": "_settle"
+            }
+          },
+          {
+            "name": "spread",
+            "program": "gather",
+            "defines": {
+              "FILTER_STEP": 4
+            },
+            "inputs": {
+              "lightTex": "_settle",
+              "faceTex": "_bayFace"
+            },
+            "outputs": {
+              "color": "_spread"
+            }
+          },
+          {
             "name": "world",
             "program": "world",
             "inputs": {
               "wavesTex": "_waves",
-              "reliefTex": "_relief"
+              "reliefTex": "_relief",
+              "lightTex": "_spread",
+              "faceTex": "_bayFace"
             },
             "outputs": {
               "color": "_world"
             },
             "samplerTypes": {
               "fieldSampler": "repeat"
+            },
+            "defines": {
+              "BAY": 0
             }
           },
           {

@@ -1,5 +1,5 @@
 import {assetRoot,openPackage} from './packages.js'
-import {featured,selectEffects,shaderSource} from './library.js'
+import {featured,packageLink,packageRedirect,selectEffects,shaderSource} from './library.js'
 
 const $ = selector=>document.querySelector(selector)
 const el = (tag,text,cls)=>{
@@ -31,9 +31,6 @@ function tile(entry,index) {
 function packageTitle(id) {
   return id==='vj'?'VJ':id[0].toUpperCase()+id.slice(1)
 }
-function packageLink(p) {
-  return 'packages/'+p.id+'/'+p.version
-}
 function packageTile(p,index) {
   const link=tile({
     id:packageLink(p),name:packageTitle(p.id),namespace:'v'+p.version,
@@ -42,7 +39,7 @@ function packageTile(p,index) {
   link.classList.add('collection')
   return link
 }
-let origin, directory, activePackage, collectionEntries, route=0
+let origin, directory, latest, activePackage, collectionEntries, route=0
 async function openCollection(p) {
   const pkg=await openPackage(p)
   const standard=p.id==='library'
@@ -76,8 +73,7 @@ function filter(event) {
   $('#gallery').classList.toggle('packages',listing&&!query.value.trim())
   if(listing&&!query.value.trim()) {
     $('#empty').hidden=true
-    const latest=new Map(directory.map(p=>[p.id,p]))
-    gallery.replaceChildren(...Array.from(latest.values(),packageTile))
+    gallery.replaceChildren(...Array.from(latest.values(),(pkg,index)=>packageTile(pkg.release,index)))
   } else show(activePackage?.entries||(listing?collectionEntries:entries))
   for(const button of $('#filters').children) button.setAttribute('aria-pressed',button.value===namespace)
   feature.hidden=!!(activePackage||listing||namespace||query.value.trim())
@@ -113,7 +109,7 @@ function navigate() {
       if(ticket!==route)return
       if(hash!=='packages') {
         const record=all.find(p=>hash===packageLink(p)||hash.startsWith(packageLink(p)+'/'))
-        if(!record)throw Error('Unknown package')
+        if(!record)return location.replace('#'+packageRedirect(hash,latest))
         pkg=packages.get(packageLink(record))
         if(ticket!==route)return
         if(hash!==packageLink(record)) {
@@ -323,7 +319,7 @@ async function openLibrary() {
   directory=index.packages
   const [standard,...collections]=await Promise.all([index.library,...directory].map(openCollection))
   for(const pkg of collections)packages.set(packageLink(pkg.release),pkg)
-  const latest=new Map(collections.map(pkg=>[pkg.release.id,pkg]))
+  latest=new Map(collections.map(pkg=>[pkg.release.id,pkg]))
   collectionEntries=Array.from(latest.values()).flatMap(pkg=>pkg.entries)
   entries=[...collectionEntries,...standard.entries]
   byId=new Map(entries.map(e=>[e.id,e]))

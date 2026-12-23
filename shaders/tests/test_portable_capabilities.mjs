@@ -462,11 +462,8 @@ class RecordingBackend extends Backend {
     createTexture(id, spec) { this.textures.set(id, { id, width: spec.width, height: spec.height, format: spec.format, usage: spec.usage }); return this.textures.get(id) }
     createTexture3D(id, spec) { this.textures.set(id, { id, ...spec }); return this.textures.get(id) }
     destroyTexture() {}
-    // A program is kept by its id, as a backend keeps it, with its source.
-    async compileProgram(id, spec) {
-        const program = { handle: id, type: spec.type, source: spec.fragment ?? spec.source ?? spec.glsl ?? null }
-        this.programs.set(id, program)
-        return program
+    async buildProgram(id, spec) {
+        return { handle: id, type: spec.type, source: spec.fragment ?? spec.source ?? spec.glsl ?? null }
     }
     executePass(pass) { this.executed?.push(pass) }
     beginFrame() {}

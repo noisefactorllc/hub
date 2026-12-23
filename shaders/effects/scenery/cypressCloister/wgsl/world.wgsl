@@ -988,48 +988,6 @@ fn outerFace(p: vec3f, n: vec3f, tone: vec3f, sunDir: vec3f) -> vec3f {
     var light = 0.34+0.92*sat(dot(n,sunDir))*(0.4+0.6*uniforms.sunlight);
     return tone*light*(0.84+0.32*field(vec2f(p.z*(5.0/PERIOD_Z),(p.x+p.y)*0.21)).r);
 }
-// The scene as the open air shows it. Alpha is the distance at which the
-// ray enters the walk through an arch, with the far haze in the colour, or
-// -1 when the colour is final. The arches need eye.z = 0.
-fn outdoors(eye: vec3f, ray: vec3f, sunDir: vec3f, scroll: f32, reach: f32) -> vec4f {
-    var inv = (2.0*step(vec2f(0.0),ray.xy)-vec2f(1.0))/max(abs(ray.xy),vec2f(0.0000001));
-    var a = (vec2f(-2.86,-1.0)-eye.xy)*inv;
-    var b = (vec2f(2.46,5.31)-eye.xy)*inv;
-    var lo = min(a,b);
-    var hi = max(a,b);
-    var t = max(lo.x,lo.y);
-    var leave = min(hi.x,hi.y);
-    var color = vec3f(0.0);
-    var limit = reach;
-    var inside = -1.0;
-    var arcade = eye.x>1.84 && eye.x<2.46 && clearance(eye,scroll)>0.0;
-    if (!arcade && t<=0.0 && leave>0.0) {
-        // The eye stands in the masonry. It sees the walk, or the open air.
-        inside = walkEntry(eye,ray,scroll);
-        if (inside>=0.0) { return vec4f(0.0,0.0,0.0,inside); }
-    } else if (!arcade && t>0.0 && t<min(leave,reach)) {
-        limit = t;
-        var p = eye+ray*t;
-        p.z += scroll;
-        if (lo.y>lo.x) { color = outerFace(p,vec3f(0.0,1.0,0.0),vec3f(0.49,0.216,0.101),sunDir); }
-        else if (ray.x>0.0) { color = outerFace(p,vec3f(-1.0,0.0,0.0),vec3f(0.62,0.42,0.23),sunDir); }
-        else { arcade = true; }
-    }
-    if (arcade) {
-        // Shafts, coping and arches are the same from both sides of x = 2.15.
-        var side = 2.0*step(0.0,ray.x)-1.0;
-        var hit = colonnade(vec3f(2.15+side*(eye.x-2.15),eye.yz),vec3f(side*ray.x,ray.yz),scroll,100.0);
-        if (hit.x<99.0) {
-            limit = hit.x;
-            color = shadeCloister(eye+ray*hit.x,vec3f(side*hit.y,hit.zw),3.0,ray,scroll,sunDir);
-        } else if (side<0.0) { inside = (1.839-eye.x)/ray.x; limit = inside; }
-    }
-    var yard = cloisterYard(eye,ray,sunDir,scroll,limit,reach);
-    if (yard.a>0.5) { return vec4f(yard.rgb,-1.0); }
-    if (inside>=0.0) { return vec4f(yard.rgb,inside); }
-    return vec4f(mix(color,yard.rgb,smoothstep(45.0,reach,limit)),-1.0);
-}
-
 fn draw(coord: vec2f) -> vec4f {
     var res: vec2f = max(uniforms.resolution, vec2f(1.0));
     var uv: vec2f = (coord - vec2f(0.5)) * res / min(res.y, res.x * 1.24);
@@ -1047,68 +1005,137 @@ fn draw(coord: vec2f) -> vec4f {
     var sAng: f32 = mix(0.304, 0.772, sat(uniforms.sunAngle));
     var sunDir: vec3f = normalize(vec3f(0.826, sAng, 0.873));
 
-    var air = vec3f(0.0);
-    var veil = 0.0;
+    // The garden and the stone are each asked at one place below, for a ray
+    // from the open air as well as for one from inside the walk.
+    var air: vec3f = vec3f(0.0);
+    var veil: f32 = 0.0;
+    var col: vec3f = vec3f(0.0);
+    var dark: vec3f = vec3f(0.042,0.027,0.018);
+    var best: vec4f = vec4f(0.0);
+    var matId: f32 = 0.0;
+    var walk: bool = true;
+    var garden: bool = false;
+    var gate: vec3f = eye;
+    var gateScroll: f32 = zScroll;
+    var limit: f32 = 100.0;
+    var reach: f32 = 70.0;
     if (rigChanged()) {
         eye = rigOrigin(eye,right,up,fwd,4.8);
         ray = rigDirection(normalize(fwd*0.879+rigFov()*(right*uv.x+up*uv.y)),right,up,fwd);
         // Rebase the periodic walk on the eye and then on the visible entry.
         // Bay indices, the arches, the orchard, plaster grain and cast
-        // shadows use the same phase.
+        // shadows use the same phase. The arches need eye.z = 0.
         zScroll = wrapMod(zScroll+eye.z,PERIOD_Z);
         eye.z = 0.0;
-        var indoors = eye.y>0.0 && eye.x> -2.2 && eye.x<1.84 && roofGap(eye,zScroll)>0.0;
+        var indoors: bool = eye.y>0.0 && eye.x> -2.2 && eye.x<1.84 && roofGap(eye,zScroll)>0.0;
         if (!indoors) {
             if (eye.y<=0.0) { return vec4f(0.014,0.010,0.007,1.0); }
-            var reach = 110.0+2.0*eye.y;
-            var view = outdoors(eye,ray,sunDir,zScroll,reach);
-            if (view.a<0.0) { return vec4f(view.rgb,1.0); }
-            air = view.rgb;
-            veil = smoothstep(45.0,reach,view.a);
-            eye += ray*view.a;
-            zScroll = wrapMod(zScroll+eye.z,PERIOD_Z);
-            eye.z = 0.0;
+            // The open air shows the outer masonry, the shafts and the garden,
+            // or the walk behind an arch.
+            walk = false;
+            garden = true;
+            gate = eye;
+            gateScroll = zScroll;
+            reach = 110.0+2.0*eye.y;
+            limit = reach;
+            var inv: vec2f = (2.0*step(vec2f(0.0),ray.xy)-vec2f(1.0))/max(abs(ray.xy),vec2f(0.0000001));
+            var a: vec2f = (vec2f(-2.86,-1.0)-eye.xy)*inv;
+            var b: vec2f = (vec2f(2.46,5.31)-eye.xy)*inv;
+            var lo: vec2f = min(a,b);
+            var hi: vec2f = max(a,b);
+            var enter: f32 = max(lo.x,lo.y);
+            var leave: f32 = min(hi.x,hi.y);
+            var arcade: bool = eye.x>1.84 && eye.x<2.46 && clearance(eye,zScroll)>0.0;
+            if (!arcade && enter<=0.0 && leave>0.0) {
+                // The eye stands in the masonry. It sees the walk, or the open air.
+                var entry: f32 = walkEntry(eye,ray,zScroll);
+                if (entry>=0.0) {
+                    limit = entry;
+                    walk = true;
+                    garden = false;
+                }
+            } else if (!arcade && enter>0.0 && enter<min(leave,reach)) {
+                limit = enter;
+                var p: vec3f = eye+ray*enter;
+                p.z += zScroll;
+                if (lo.y>lo.x) { col = outerFace(p,vec3f(0.0,1.0,0.0),vec3f(0.49,0.216,0.101),sunDir); }
+                else if (ray.x>0.0) { col = outerFace(p,vec3f(-1.0,0.0,0.0),vec3f(0.62,0.42,0.23),sunDir); }
+                else { arcade = true; }
+            }
+            if (arcade) {
+                // Shafts, coping and arches are the same from both sides of x = 2.15.
+                var side: f32 = 2.0*step(0.0,ray.x)-1.0;
+                var hit: vec4f = colonnade(vec3f(2.15+side*(eye.x-2.15),eye.yz),vec3f(side*ray.x,ray.yz),zScroll,100.0);
+                if (hit.x<99.0) {
+                    limit = hit.x;
+                    best = vec4f(hit.x,side*hit.y,hit.zw);
+                    matId = 3.0;
+                } else if (side<0.0) {
+                    limit = (1.839-eye.x)/ray.x;
+                    walk = true;
+                }
+            }
+            veil = smoothstep(45.0,reach,limit);
+            if (walk) {
+                eye += ray*limit;
+                zScroll = wrapMod(zScroll+eye.z,PERIOD_Z);
+                eye.z = 0.0;
+            }
         }
     }
-
-
-
-    var maxDist: f32 = 38.0;
-    var best: vec4f = vault(eye,ray,zScroll);
-    var matId: f32 = 2.0;
-    if (ray.y< -0.0001) {
-        var tFloor: f32 = -eye.y/ray.y;
-        if (tFloor<best.x) { best = vec4f(tFloor,0.0,1.0,0.0); matId = 1.0; }
-    }
-    if (ray.x< -0.0001) {
-        var west: vec4f = aisle(eye,ray,zScroll);
-        // At an open doorway the sill and the walk share one plane.
-        let onWalk = matId==1.0 && west.z>0.5 && west.x>best.x-0.0001 && rigChanged();
-        if (west.x<best.x && !onWalk) {
-            best = west;
-            matId = 2.0;
-            if (eye.x+west.x*ray.x< -2.508) { matId = 8.0; }
+    if (walk) {
+        var maxDist: f32 = 38.0;
+        best = vault(eye,ray,zScroll);
+        matId = 2.0;
+        if (ray.y< -0.0001) {
+            var tFloor: f32 = -eye.y/ray.y;
+            if (tFloor<best.x) { best = vec4f(tFloor,0.0,1.0,0.0); matId = 1.0; }
         }
-        var surround: vec4f = frameHit(eye,ray,zScroll,min(best.x,maxDist));
-        if (surround.x<best.x) { best = surround; matId = 3.0; }
+        if (ray.x< -0.0001) {
+            var west: vec4f = aisle(eye,ray,zScroll);
+            // At an open doorway the sill and the walk share one plane.
+            var onWalk: bool = matId==1.0 && west.z>0.5 && west.x>best.x-0.0001 && rigChanged();
+            if (west.x<best.x && !onWalk) {
+                best = west;
+                matId = 2.0;
+                if (eye.x+west.x*ray.x< -2.508) { matId = 8.0; }
+            }
+            var surround: vec4f = frameHit(eye,ray,zScroll,min(best.x,maxDist));
+            if (surround.x<best.x) { best = surround; matId = 3.0; }
+        }
+        var outlook: bool = false;
+        if (ray.x>0.0001 && eye.x+min(maxDist,best.x)*ray.x>1.84) {
+            var east: vec4f = colonnade(eye,ray,zScroll,min(maxDist,best.x));
+            if (east.x<best.x) { best = east; matId = 3.0; }
+            if (eye.x+min(maxDist,best.x)*ray.x>2.46 && east.x>=99.0) { outlook = true; }
+        }
+        var deep: f32 = (20.88+1.2*cos(t))/max(0.01,abs(ray.z));
+        var nave: vec3f = eye+ray*deep;
+        if (deep<best.x && nave.x<2.23) {
+            col = sanctuary(nave.xy);
+            matId = 0.0;
+        } else if (outlook) {
+            garden = true;
+            gate = eye;
+            gateScroll = zScroll;
+            limit = 100.0;
+            reach = 70.0;
+        } else if (best.x>=maxDist) {
+            col = dark;
+            matId = 0.0;
+        }
     }
-    var garden: bool = false;
-    if (ray.x>0.0001 && eye.x+min(maxDist,best.x)*ray.x>1.84) {
-        var east: vec4f = colonnade(eye,ray,zScroll,min(maxDist,best.x));
-        if (east.x<best.x) { best = east; matId = 3.0; }
-        if (eye.x+min(maxDist,best.x)*ray.x>2.46 && east.x>=99.0) { garden = true; }
+    if (garden) {
+        var yard: vec4f = cloisterYard(gate,ray,sunDir,gateScroll,limit,reach);
+        if (yard.a>0.5) { return vec4f(yard.rgb,1.0); }
+        air = yard.rgb;
     }
-    var deep: f32 = (20.88+1.2*cos(t))/max(0.01,abs(ray.z));
-    var nave: vec3f = eye+ray*deep;
-    if (deep<best.x && nave.x<2.23) { return vec4f(mix(sanctuary(nave.xy),air,veil),1.0); }
-    var col: vec3f = vec3f(0.0);
-    if (garden) { return cloisterYard(eye,ray,sunDir,zScroll,100.0,70.0); }
-    var hp: vec3f = eye+ray*min(maxDist,best.x);
-    var dark: vec3f = vec3f(0.042,0.027,0.018);
-    if (best.x>=maxDist) { return vec4f(mix(dark,air,veil),1.0); }
-    col = shadeCloister(hp,best.yzw,matId,ray,zScroll,sunDir);
-    col = mix(col,dark,smoothstep(8.34,24.0,abs(hp.z)));
-    return vec4f(mix(max(col,vec3f(0.0)),air,veil),1.0);
+    if (matId>0.0) {
+        var hp: vec3f = eye+ray*best.x;
+        col = shadeCloister(hp,best.yzw,matId,ray,zScroll,sunDir);
+        if (walk) { col = max(mix(col,dark,smoothstep(8.34,24.0,abs(hp.z))),vec3f(0.0)); }
+    }
+    return vec4f(mix(col,air,veil),1.0);
 }
 
 @fragment

@@ -307,12 +307,23 @@ fn skyColor(screen: vec2f, t: f32) -> vec3f {
         p = mix(p,arc,sweep);
     }
     // Crossfade radiance. Interpolating coordinates folds the cloud sheet at the pole.
-    var sky: vec3f = ashVeil(p,t);
-    if (wrap>0.0) {
-        var offset: vec2f = vec2f(sign(p.x)*6.28318530718*sweep,0.0);
-        sky = mix(sky,ashVeil(p-offset,t),wrap);
+    var sky: vec3f = vec3f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<3; i++) {
+        var place: vec2f = p;
+        var share: f32 = 1.0;
+        if (i==1) {
+            place = p-vec2f(sign(p.x)*6.28318530718*sweep,0.0);
+            share = wrap;
+        } else if (i==2) {
+            place = pole;
+            share = overhead;
+        }
+        if (share>0.0) {
+            var veil: vec3f = ashVeil(place,t);
+            if (i>0) { veil = mix(sky,veil,share); }
+            sky = veil;
+        }
     }
-    if (overhead>0.0) { sky = mix(sky,ashVeil(pole,t),overhead); }
     for (var j: i32 = 0; j<3; j++) {
         var k: f32 = f32(j);
         var x: f32 = clamp(screen.x*493.0+703.5,0.0,1406.99);
@@ -354,47 +365,54 @@ fn terrain(p: vec2f, t: f32, power: f32) -> vec4f {
             if (mix(l[mid%4],r[mid%4],f)<p.y) { start = mid+1; }
             else { stop = mid; }
         }
-        for (var j: i32 = start; j<32; j++) {
+        // Find the crest first, then shade it once outside the loops.
+        var row: i32 = -1;
+        var lo: vec4f = vec4f(0.0);
+        var hi: vec4f = vec4f(0.0);
+        var data: vec4f = vec4f(0.0);
+        for (var j: i32 = start; j<32 && row<0; j++) {
             var a: vec4f = textureLoad(crestTex,vec2i(col,j),0);
             var b: vec4f = textureLoad(crestTex,vec2i(col+1,j),0);
             var line: vec4f = mix(a,b,f)-vec4f(p.y);
-            if (max(max(line.x,line.y),max(line.z,line.w))<0.0) { continue; }
-            for (var k: i32 = 0; k<16; k++) {
-                if (line[k/4]<0.0) { continue; }
-                var row: i32 = j*16+k;
-                var ij: vec2i = vec2i(col,row);
-                var lo: vec4f = textureLoad(basinTex,ij,0);
-                var hi: vec4f = textureLoad(basinTex,ij+vec2i(1,0),0);
-                var data: vec4f = mix(lo,hi,f);
-                if (data.x<p.y) { continue; }
-                if (row==0 && moved && data.x>=eye.y) { return vec4f(0.001,0.001,0.002,-1.0); }
-                var prev: i32 = max(row-1,64);
-                if (moved) { prev = max(row-1,0); }
-                var l: vec4f = textureLoad(basinTex,vec2i(col,prev),0);
-                var r: vec4f = textureLoad(basinTex,vec2i(col+1,prev),0);
-                var old: vec4f = mix(l,r,f);
-                var u: f32 = sat((p.y-old.x)/max(data.x-old.x,0.0000001));
-                if (moved) {
-                    // A linear height segment is hyperbolic in projected elevation.
-                    var a0: f32 = sectionDepth(f32(prev)-64.0)-rimOrigin.z;
-                    var a1: f32 = sectionDepth(f32(row)-64.0)-rimOrigin.z;
-                    var along: f32 = u*a0/max(0.000001,mix(a1,a0,u));
-                    u = mix(u,along,sweep);
+            if (max(max(line.x,line.y),max(line.z,line.w))>=0.0) {
+                for (var k: i32 = select(0,1,uniforms.resolution.x<0.0); k<16 && row<0; k++) {
+                    if (line[k/4]>=0.0) {
+                        lo = textureLoad(basinTex,vec2i(col,j*16+k),0);
+                        hi = textureLoad(basinTex,vec2i(col+1,j*16+k),0);
+                        data = mix(lo,hi,f);
+                        if (data.x>=p.y) { row = j*16+k; }
+                    }
                 }
-                var surface: vec4f = mix(old,data,u);
-                var y: f32 = max(-64.0,f32(row)-65.0+u);
-                var point: vec3f = terrainPoint(eye,x,y,p.y);
-                var side: vec3f = terrainPoint(eye,x,f32(row)-64.0,data.x)-terrainPoint(eye,x,f32(prev)-64.0,old.x);
-                var east: vec3f = vec3f((point.z-eye.z)/((1.0-rimOrigin.z)*493.0),mix(r.x-l.x,hi.x-lo.x,u)*(point.z-eye.z)/(1.0-rimOrigin.z),0.0);
-                if (moved) {
-                    var rise: f32 = mix(r.x-l.x,hi.x-lo.x,u);
-                    east = terrainPoint(eye,x+0.5,y,p.y+0.5*rise)-terrainPoint(eye,x-0.5,y,p.y-0.5*rise);
-                }
-                var n: vec3f = normalize(cross(side,east)+vec3f(0.0,0.000000001,0.0));
-                var shade: vec3f = clinker(point,n,surface,t,power);
-                if (moved) { return vec4f(shade,sectionDepth(y)); }
-                return vec4f(shade,point.z);
             }
+        }
+        if (row>=0) {
+            if (row==0 && moved && data.x>=eye.y) { return vec4f(0.001,0.001,0.002,-1.0); }
+            var prev: i32 = max(row-1,64);
+            if (moved) { prev = max(row-1,0); }
+            var l: vec4f = textureLoad(basinTex,vec2i(col,prev),0);
+            var r: vec4f = textureLoad(basinTex,vec2i(col+1,prev),0);
+            var old: vec4f = mix(l,r,f);
+            var u: f32 = sat((p.y-old.x)/max(data.x-old.x,0.0000001));
+            if (moved) {
+                // A linear height segment is hyperbolic in projected elevation.
+                var a0: f32 = sectionDepth(f32(prev)-64.0)-rimOrigin.z;
+                var a1: f32 = sectionDepth(f32(row)-64.0)-rimOrigin.z;
+                var along: f32 = u*a0/max(0.000001,mix(a1,a0,u));
+                u = mix(u,along,sweep);
+            }
+            var surface: vec4f = mix(old,data,u);
+            var y: f32 = max(-64.0,f32(row)-65.0+u);
+            var point: vec3f = terrainPoint(eye,x,y,p.y);
+            var side: vec3f = terrainPoint(eye,x,f32(row)-64.0,data.x)-terrainPoint(eye,x,f32(prev)-64.0,old.x);
+            var east: vec3f = vec3f((point.z-eye.z)/((1.0-rimOrigin.z)*493.0),mix(r.x-l.x,hi.x-lo.x,u)*(point.z-eye.z)/(1.0-rimOrigin.z),0.0);
+            if (moved) {
+                var rise: f32 = mix(r.x-l.x,hi.x-lo.x,u);
+                east = terrainPoint(eye,x+0.5,y,p.y+0.5*rise)-terrainPoint(eye,x-0.5,y,p.y-0.5*rise);
+            }
+            var n: vec3f = normalize(cross(side,east)+vec3f(0.0,0.000000001,0.0));
+            var shade: vec3f = clinker(point,n,surface,t,power);
+            if (moved) { return vec4f(shade,sectionDepth(y)); }
+            return vec4f(shade,point.z);
         }
     }
     var farZ: f32 = 2.3;
@@ -414,19 +432,29 @@ fn draw(pixel: vec2f) -> vec4f {
     var p: vec2f = sheet(film);
     var t: f32 = 6.2831853*fract(uniforms.time);
     var power: f32 = blast(t);
-    var nearHit: vec4f = terrain(p,t,power);
-    if (nearHit.a<0.0) { return nearHit; }
     var x: f32 = clamp(p.x*493.0+703.5,1.0,1405.99);
     var l: f32 = textureLoad(prefixTex,vec2i(i32(x),7),0).w;
     var r: f32 = textureLoad(prefixTex,vec2i(i32(x)+1,7),0).w;
     var dist: f32 = p.y-mix(l,r,fract(x));
     var aa: f32 = scaleView()/(0.85+0.34*uniforms.approach);
     if (moved) { aa *= lensRatio; }
-    if (abs(dist)<aa+abs(r-l)) {
-        var a: vec4f = terrain(sheet(film+aa*vec2f(0.227,0.394)),t,power);
-        var b: vec4f = terrain(sheet(film-aa*vec2f(0.227,0.394)),t,power);
-        nearHit = vec4f((a.rgb+b.rgb+nearHit.rgb)*0.33333333,nearHit.a);
+    // The three samples of an edge take the same call. Direct3D would write
+    // out a loop whose length it knows.
+    var edge: bool = abs(dist)<aa+abs(r-l);
+    var nearHit: vec4f = vec4f(0.0);
+    var beside: vec3f = vec3f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<3; i++) {
+        var place: vec2f = p;
+        if (i>0) { place = sheet(film+aa*(3.0-2.0*f32(i))*vec2f(0.227,0.394)); }
+        var hit: vec4f = terrain(place,t,power);
+        if (i>0) {
+            beside += hit.rgb;
+        } else {
+            nearHit = hit;
+            if (hit.a<0.0 || !edge) { break; }
+        }
     }
+    if (edge && nearHit.a>=0.0) { nearHit = vec4f((beside+nearHit.rgb)*0.33333333,nearHit.a); }
     return nearHit;
 }
 
