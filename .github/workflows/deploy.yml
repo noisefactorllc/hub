@@ -601,34 +601,6 @@ jobs:
         working-directory: engine
         run: node --test --test-concurrency=1 shaders/tests/test_portable_catalog_bundle_render.mjs
 
-      - name: Render the complete Portable catalog
-        if: ${{ !cancelled() && steps.bundles.outcome == 'success' && needs.test.outputs.release == 'true' }}
-        env:
-          NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
-          NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles
-          NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence
-        working-directory: engine
-        run: node --test --test-concurrency=1 shaders/tests/test_portable_full_catalog.mjs
-
-      - name: Qualify every supported Portable delivery pairing
-        if: ${{ !cancelled() && steps.bundles.outcome == 'success' && needs.test.outputs.release == 'true' }}
-        env:
-          NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
-          NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
-          NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles
-          NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence
-        working-directory: engine
-        run: node --test --test-concurrency=1 shaders/tests/test_portable_delivery_matrix.mjs
-
-      - name: Upload Portable rendering evidence
-        if: always() && needs.test.outputs.release == 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: portable-rendering-evidence
-          path: ${{ runner.temp }}/portable-evidence
-          if-no-files-found: error
-          retention-days: 7
-
   portable-trial:
     name: Check Portable catalog (${{ matrix.shard }})
     needs: [test, contracts, hub-gallery]
@@ -697,7 +669,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5]
     runs-on: macos-latest
     timeout-minutes: 120
     env: *contract-env
@@ -716,7 +688,7 @@ jobs:
 
       - name: Qualify every supported Portable delivery pairing
         env:
-          NM_SHARD_COUNT: '4'
+          NM_SHARD_COUNT: '6'
           NM_SHARD_INDEX: ${{ matrix.shard }}
           NOISEMAKER_BUNDLE_SHA256: ${{ steps.bundles.outputs.sha256 }}
           NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}

@@ -82,20 +82,27 @@ export function preparePresentedCatalog(root) {
     return { ids: [...ids], cases }
 }
 
+export function catalogPartitionCount(backends, kind) {
+    assert.ok(kind === 'catalog' || kind === 'pairings')
+    return backends.length * (kind === 'pairings' ? 3 : 2)
+}
+
 /** Keep native frames and all comparisons for one effect on the same device. */
-export function catalogPartition(ids, backends, shard) {
+export function catalogPartition(ids, backends, shard, kind = 'catalog') {
     if (!shard) return { ids, backends }
     const { index, count } = shard
-    assert.equal(count, backends.length * 2, 'Expected two halves per backend')
+    assert.equal(count, catalogPartitionCount(backends, kind), 'Invalid catalog shard count')
+    const parts = count / backends.length
     assert.ok(Number.isInteger(index) && index >= 0 && index < count, 'Invalid catalog shard index')
-    const subset = ids.filter((_, rank) => rank % 2 === index % 2)
+    const subset = ids.filter((_, rank) => rank % parts === index % parts)
     assert.ok(subset.length, 'Empty catalog partition')
-    return { ids: subset, backends: [backends[Math.floor(index / 2)]] }
+    return { ids: subset, backends: [backends[Math.floor(index / parts)]] }
 }
 
 /** A partial report never establishes coverage. Check its assignment before pooling observations. */
 export function mergeCatalogPartitions(reports, ids, backends, modes, source, caseIds) {
-    const count = backends.length * 2
+    const kind = caseIds ? 'pairings' : 'catalog'
+    const count = catalogPartitionCount(backends, kind)
     assert.equal(reports.length, count)
     const { browser, bundle } = reports[0]
     assert.ok(typeof browser === 'string' && browser.trim())
@@ -112,10 +119,10 @@ export function mergeCatalogPartitions(reports, ids, backends, modes, source, ca
         assert.deepEqual(report.expectedEffectIds, ids)
         assert.deepEqual(report.failed, [])
         assert.deepEqual(report.skipped, [])
-        const part = catalogPartition(ids, backends, shard)
+        const part = catalogPartition(ids, backends, shard, kind)
         const [backend] = part.backends
         const expected = caseIds
-            ? modes.flatMap(line => catalogPartition(caseIds[line], backends, shard).ids.flatMap(
+            ? modes.flatMap(line => catalogPartition(caseIds[line], backends, shard, kind).ids.flatMap(
                 id => modes.map(core => [id, core, line, backend])))
             : part.ids.flatMap(id => modes.map(mode => [id, mode, backend]))
         const actual = report.observations.map(row => caseIds

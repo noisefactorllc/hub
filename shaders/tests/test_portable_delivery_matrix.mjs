@@ -36,7 +36,7 @@ test('each delivered catalog renders with both cores on both backends', { timeou
     assertPresentedSource(source)
     const report = { source, casePolicy: { ...policy, particleDepositCaseIds: depositIds, movedEffectIds: movedIds, retiredReferenceIds: retiredIds, introducedEffectIds: introducedIds }, expectedEffectIds: ids, deliveries: {}, observations: [], skipped: [], failed: [], started: new Date().toISOString() }
     const shard = shardSpec()
-    const parts = new Map(DELIVERY_LINES.map(line => [line, catalogPartition(caseIds[line], CATALOG_BACKENDS, shard)]))
+    const parts = new Map(DELIVERY_LINES.map(line => [line, catalogPartition(caseIds[line], CATALOG_BACKENDS, shard, 'pairings')]))
     if (shard) {
         const bundle = process.env.NOISEMAKER_BUNDLE_SHA256
         assert.match(bundle, /^[0-9a-f]{64}$/)

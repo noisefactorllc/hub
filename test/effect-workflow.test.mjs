@@ -161,31 +161,11 @@ test('the bundle artifact reaches both backends and the release evidence gates',
     assert.ok(command.includes('run: node shaders/tests/test_portable_bundle_render.mjs --bundles "$RUNNER_TEMP/bundles" --backend '+backend))
     assert.doesNotMatch(command,/^ +if:/m)
   }
-  for(const [suite,name] of [
-    ['catalog_bundle_render','Check presented-frame bundle evidence'],
-    ['full_catalog','Render the complete Portable catalog'],
-    ['delivery_matrix','Qualify every supported Portable delivery pairing']
-  ]) {
-    const command=step('gpu-bundles',name)
-    const file='shaders/tests/test_portable_'+suite+'.mjs'
-    assert.ok(command.includes('run: node --test --test-concurrency=1 '+file))
-    assert.ok(command.includes('NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles'))
-    if(suite==='catalog_bundle_render') {
-      assert.doesNotMatch(command,/^ +if:/m)
-      continue
-    }
-    assert.ok(command.includes("if: ${{ !cancelled() && steps.bundles.outcome == 'success' && "+release+" }}"))
-    assert.ok(command.includes('NOISEMAKER_SOURCE_SHA: '+base))
-    assert.ok(command.includes('NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence'))
-    const script=readFileSync(file,'utf8')
-    assert.match(script,/const source = execFileSync\('git', \['rev-parse', 'HEAD'\].*\n +assertPresentedSource\(source\)/)
-    if(suite==='delivery_matrix')assert.match(script,/verifyMergedDeliveryReference\(root, pinned, [^,]+, process\.env\.NOISEMAKER_RUN_CREATED_AT\)/)
-  }
-  const upload=step('gpu-bundles','Upload Portable rendering evidence')
-  assert.ok(upload.includes('if: always() && '+release))
-  assert.match(upload,/name: portable-rendering-evidence/)
-  assert.ok(upload.includes('path: ${{ runner.temp }}/portable-evidence'))
-  assert.match(upload,/if-no-files-found: error/)
+  const command=step('gpu-bundles','Check presented-frame bundle evidence')
+  assert.ok(command.includes('run: node --test --test-concurrency=1 shaders/tests/test_portable_catalog_bundle_render.mjs'))
+  assert.ok(command.includes('NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles'))
+  assert.doesNotMatch(command,/^ +if:/m)
+  assert.doesNotMatch(bundles,/test_portable_(full_catalog|delivery_matrix)|portable-evidence|portable-rendering-evidence/)
   const named='a'.repeat(40),head='b'.repeat(40)
   const dispatch={NOISEMAKER_SOURCE_SHA:named,GITHUB_SHA:head}
   assertPresentedSource(named,dispatch)
@@ -219,9 +199,9 @@ test('a release builds the gallery independently and sends its immutable artifac
 
 test('each hosted trial follows the gallery and validates independently of the other trial',()=>{
   assert.doesNotMatch(job('test'),/pilot/)
-  for(const [name,kind,join,command] of [
-    ['portable-trial','catalog','portable-coverage','Render the complete Portable catalog'],
-    ['portable-pairings','pairings','portable-pairing-coverage','Qualify every supported Portable delivery pairing']
+  for(const [name,kind,join,command,suite,count] of [
+    ['portable-trial','catalog','portable-coverage','Render the complete Portable catalog','full_catalog',4],
+    ['portable-pairings','pairings','portable-pairing-coverage','Qualify every supported Portable delivery pairing','delivery_matrix',6]
   ]){
     const trial=job(name)
     assert.match(trial,/needs: \[test, contracts, hub-gallery\]/)
@@ -229,16 +209,27 @@ test('each hosted trial follows the gallery and validates independently of the o
     assert.match(trial,/runs-on: macos-latest/)
     assert.match(trial,/fail-fast: false/)
     assert.match(trial,/max-parallel: 2$/m)
-    assert.ok(trial.includes('shard: [0, 1, 2, 3]'))
+    const indices=Array.from({length:count},(_,index)=>index)
+    assert.ok(trial.includes('shard: ['+indices.join(', ')+']'))
     assert.doesNotMatch(trial,/secrets\.|release-token|workflow run|against the pins/)
     const render=step(name,command)
-    assert.ok(render.includes("NM_SHARD_COUNT: '4'"))
+    assert.ok(render.includes("NM_SHARD_COUNT: '"+count+"'"))
     assert.ok(render.includes('NM_SHARD_INDEX: ${{ matrix.shard }}'))
     assert.ok(render.includes('NOISEMAKER_BUNDLE_SHA256: ${{ steps.bundles.outputs.sha256 }}'))
     if(kind==='pairings')assert.ok(render.includes('NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}'))
-    assert.equal(render.split('run: ')[1].trim(),step('gpu-bundles',command).split('run: ')[1].trim())
+    const file='shaders/tests/test_portable_'+suite+'.mjs'
+    assert.equal(render.split('run: ')[1].trim(),'node --test --test-concurrency=1 '+file)
+    assert.ok(render.includes('NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles'))
+    assert.ok(render.includes('NOISEMAKER_SOURCE_SHA: '+base))
+    assert.ok(render.includes('NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence'))
+    const script=readFileSync(file,'utf8')
+    assert.match(script,/const source = execFileSync\('git', \['rev-parse', 'HEAD'\].*\n +assertPresentedSource\(source\)/)
+    if(suite==='delivery_matrix')assert.match(script,/verifyMergedDeliveryReference\(root, pinned, [^,]+, process\.env\.NOISEMAKER_RUN_CREATED_AT\)/)
     const upload=step(name,'Upload Portable rendering evidence')
     assert.ok(upload.includes('name: portable-trial-'+kind+'-${{ matrix.shard }}'))
+    assert.match(upload,/if: always\(\)/)
+    assert.ok(upload.includes('path: ${{ runner.temp }}/portable-evidence'))
+    assert.match(upload,/if-no-files-found: error/)
     assert.match(upload,/overwrite: true/)
     const coverage=job(join)
     assert.ok(coverage.includes('needs: [test, '+name+']'))
@@ -262,12 +253,13 @@ test('the hosted trial keeps every loading mode for each effect on the same devi
   assert.throws(merge,/assignment/)
 })
 
-function renderedTrial(){
+function renderedTrial(kind='catalog'){
   const ids=['a','b','c'],backends=['webgl2','webgpu'],modes=['native','modules','bundles']
   const source='a'.repeat(40)
-  const reports=[0,1,2,3].map(index=>{
-    const shard={count:4,index}
-    const part=catalogPartition(ids,backends,shard)
+  const count=kind==='pairings'?6:4
+  const reports=Array.from({length:count},(_,index)=>{
+    const shard={count,index}
+    const part=catalogPartition(ids,backends,shard,kind)
     const observations=part.ids.flatMap(effectId=>modes.map(mode=>({effectId,mode,backend:part.backends[0]})))
     return {source,expectedEffectIds:ids.slice(),browser:'130',bundle:'f'.repeat(64),shard,observations,
       skipped:[],failed:[],shardComplete:true}
@@ -290,20 +282,27 @@ test('the hosted trial rejects incomplete or incompatible evidence before full c
 })
 
 test('the delivery split partitions each effect line after excluding new IDs from the reference',()=>{
-  const {backends,source,reports}=renderedTrial()
+  const {backends,source,reports}=renderedTrial('pairings')
   const ids=['a','b','c','d','e'],lines=['reference','candidate']
   const cases={reference:['a','b','d','e'],candidate:ids}
-  const halves={reference:[['a','d'],['b','e']],candidate:[['a','c','e'],['b','d']]}
+  const thirds={reference:[['a','e'],['b'],['d']],candidate:[['a','d'],['b','e'],['c']]}
+  assert.throws(()=>catalogPartition(ids,backends,{count:4,index:0},'pairings'))
+  assert.throws(()=>catalogPartition(ids,backends,{count:6,index:0}))
   for(const [index,report] of reports.entries()){
     report.expectedEffectIds=ids
     report.casePolicy={introducedEffectIds:['c']}
     report.deliveries={reference:{coreSha256:'f'.repeat(64)}}
-    const backend=backends[Math.floor(index/2)]
-    report.observations=lines.flatMap(effectLine=>halves[effectLine][index%2].flatMap(effectId=>
+    const backend=backends[Math.floor(index/3)]
+    report.observations=lines.flatMap(effectLine=>thirds[effectLine][index%3].flatMap(effectId=>
       lines.map(coreLine=>({effectId,backend,effectLine,coreLine}))))
   }
   const merge=()=>mergeCatalogPartitions(reports,ids,backends,lines,source,cases)
   assert.equal(merge().observations.length,36)
+  const last=reports.pop()
+  assert.throws(merge)
+  reports.push(reports[0])
+  assert.throws(merge)
+  reports[5]=last
   reports[2].deliveries.reference.coreSha256='b'.repeat(64)
   assert.throws(merge)
   reports[2].deliveries=reports[0].deliveries

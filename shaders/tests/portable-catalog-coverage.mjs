@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
-import { assertPresentedSource, mergeCatalogPartitions, preparePresentedCatalog } from './portable-presented-catalog.mjs'
+import { assertPresentedSource, catalogPartitionCount, mergeCatalogPartitions, preparePresentedCatalog } from './portable-presented-catalog.mjs'
 import { CATALOG_BACKENDS, CATALOG_LOADING_MODES, DELIVERY_LINES, particleDepositCaseIds, validateDeliveryCoverage, validatePresentedCoverage } from './portable-presented-frames.mjs'
 
 const kind = process.argv[2]
@@ -13,7 +13,7 @@ const source = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding:
 assertPresentedSource(source)
 const { ids, cases } = preparePresentedCatalog(root)
 const dir = process.env.NOISEMAKER_PORTABLE_REPORT_DIR
-const names = Array.from({ length: CATALOG_BACKENDS.length * 2 }, (_, i) => `portable-trial-${kind}-${i}`)
+const names = Array.from({ length: catalogPartitionCount(CATALOG_BACKENDS, kind) }, (_, i) => `portable-trial-${kind}-${i}`)
 assert.deepEqual(fs.readdirSync(dir).sort(), names)
 const file = kind === 'catalog' ? 'full-catalog.json' : 'delivery-matrix.json'
 const reports = names.map(name => JSON.parse(fs.readFileSync(path.join(dir, name, file), 'utf8')))
