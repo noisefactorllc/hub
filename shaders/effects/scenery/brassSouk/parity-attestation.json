@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/brassSouk",
-  "sourceHash": "246b7ffd9e966f4f0833ada9c806348321b607c372ef2e4fc027c2cbfff6b1c5",
+  "sourceHash": "a730809c6d46670fbe955117b517cdb73f7c5823e2f3e98f37bfec1a3fabdd5c",
   "caseHash": "a37e18c2bde6d1e2197a2ca269135c86cdb6c106ac4ff1b3b85dcffa52f12888",
   "resolution": [
     64,
@@ -30,13 +30,13 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 140,
-    "meanDiff": 0.05914306640625,
-    "mismatchCount": 361,
-    "mismatchPercent": 2.203369140625
+    "meanDiff": 0.05926513671875,
+    "mismatchCount": 363,
+    "mismatchPercent": 2.215576171875
   },
   "near": {
     "status": "near",
-    "policyHash": "21f073a0005a71ef1525c3be6d98c37d234f883eeddb3ddbc56b78b9a5ebf728",
+    "policyHash": "3862e05ec3d25b2655668c6e4b45de53b661514275d0c9f6f0f11b603a65de12",
     "differences": [
       {
         "x": 1,
@@ -1783,6 +1783,14 @@
         "difference": 1
       },
       {
+        "x": 30,
+        "y": 30,
+        "channel": 1,
+        "webgl2": 149,
+        "webgpu": 148,
+        "difference": 1
+      },
+      {
         "x": 32,
         "y": 30,
         "channel": 0,
@@ -1815,11 +1823,11 @@
         "difference": 1
       },
       {
-        "x": 49,
-        "y": 35,
+        "x": 18,
+        "y": 37,
         "channel": 0,
-        "webgl2": 82,
-        "webgpu": 83,
+        "webgl2": 137,
+        "webgpu": 138,
         "difference": 1
       },
       {
@@ -2084,6 +2092,14 @@
         "channel": 2,
         "webgl2": 69,
         "webgpu": 68,
+        "difference": 1
+      },
+      {
+        "x": 42,
+        "y": 48,
+        "channel": 0,
+        "webgl2": 132,
+        "webgpu": 133,
         "difference": 1
       },
       {

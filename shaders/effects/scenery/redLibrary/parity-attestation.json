@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/redLibrary",
-  "sourceHash": "7e0a281e3b378dc1230fc5dc37c9ecb6b2c4241bbd6877bdc485a6c5a7670a4f",
+  "sourceHash": "f0ec58d2d1b74d2bf7acb035bf3199f9743299caa1bc5797c41ec6da249afb25",
   "caseHash": "a81a629d9f0b3c32291d09314b20f3434eacc5bfc73d60f10ab20536a8325f5b",
   "resolution": [
     64,
@@ -30,13 +30,13 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 3,
-    "meanDiff": 0.00189208984375,
-    "mismatchCount": 27,
-    "mismatchPercent": 0.164794921875
+    "meanDiff": 0.001953125,
+    "mismatchCount": 28,
+    "mismatchPercent": 0.1708984375
   },
   "near": {
     "status": "near",
-    "policyHash": "54ca415dae448616642b35b695f3a4251668501db6437274d165af37b1831510",
+    "policyHash": "54c28a3749f43b1428749f4514c8330edf71e72ab676cb2fd57b0129ca813dee",
     "differences": [
       {
         "x": 55,
@@ -60,6 +60,14 @@
         "channel": 0,
         "webgl2": 144,
         "webgpu": 145,
+        "difference": 1
+      },
+      {
+        "x": 17,
+        "y": 10,
+        "channel": 0,
+        "webgl2": 94,
+        "webgpu": 95,
         "difference": 1
       },
       {

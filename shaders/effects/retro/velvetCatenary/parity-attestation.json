@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "retro/velvetCatenary",
-  "sourceHash": "cd7c3c423e8dde3b94ce7190519373439d10b92e3ad300cedea09d34c8ff959d",
+  "sourceHash": "4a3a95bf09a66b8e164ada846f73eb2f642b53af47945441124b224c86e49c81",
   "caseHash": "ee04288d47789952467869612d7e04b822a57c7c56b633d84a34a11cd7618ebc",
   "resolution": [
     64,
@@ -13,14 +13,14 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2574
+      "uniqueColors": 2575
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2574
+      "uniqueColors": 2575
     }
   },
   "execution": {
@@ -36,14 +36,14 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "b4739178ea3d3e785adf375f532b8159c1a6b862d64fdd1926698d6a56217982",
+    "policyHash": "fc08565a97b545f5b54b5893d47fe9a64737ba415683b51ddb883799411f9200",
     "differences": [
       {
         "x": 41,
         "y": 35,
         "channel": 2,
-        "webgl2": 232,
-        "webgpu": 233,
+        "webgl2": 233,
+        "webgpu": 232,
         "difference": 1
       }
     ]

@@ -103,18 +103,36 @@ fn cityHeightSample(block: i32) -> f32 {
     p.y = 9130688u;
     return phaseMix(p);
 }
+// The products of phaseMix() for the four corners of a cell at once. Direct3D
+// copies this into every place that calls it.
+fn phaseProducts(a: vec4u, b: vec4u) -> vec4u {
+    let ah: vec4u = a >> vec4u(16u);
+    let bh: vec4u = b >> vec4u(16u);
+    let al: vec4u = a & vec4u(65535u);
+    let bl: vec4u = b & vec4u(65535u);
+    return ((ah * bh) << vec4u(8u)) + ((ah * bl + al * bh + ((al * bl) >> vec4u(16u)) + vec4u(128u)) >> vec4u(8u));
+}
 fn rvNoise(a: vec2f) -> f32 {
     var u: vec2f = floor(a);
     var v: vec2f = fract(a);
     var w: vec2f = v*v*(vec2f(3.0)-v*2.0);
-    let loPhase = latticePhase(vec2i(u));
-    let hiPhase = latticePhase(vec2i(u) + vec2i(1));
-    var l: f32 = mix(phaseMix(loPhase),phaseMix(vec3u(hiPhase.x, loPhase.y, hiPhase.z)),w.x);
-    var h: f32 = mix(phaseMix(vec3u(loPhase.x, hiPhase.y, loPhase.z)),phaseMix(hiPhase),w.x);
-    return mix(l,h,w.y);
+    let lo: vec3u = latticePhase(vec2i(u));
+    let hi: vec3u = latticePhase(vec2i(u) + vec2i(1));
+    let x: vec4u = vec4u(lo.x, hi.x, lo.x, hi.x);
+    let y: vec4u = vec4u(lo.y, lo.y, hi.y, hi.y);
+    let z: vec4u = vec4u(lo.z, hi.z, lo.z, hi.z);
+    let shift: vec4u = vec4u(321954784u);
+    let d: vec4u = phaseProducts(x, y + shift) + phaseProducts(y, z + shift) + phaseProducts(z, x + shift);
+    let c: vec4f = vec4f(phaseProducts(x + y + d + d, z + d) & vec4u(16777215u)) / 16777216.0;
+    return mix(mix(c.x,c.y,w.x),mix(c.z,c.w,w.x),w.y);
 }
+// Scale and share of each octave.
+const OCTAVES = array<vec2f,4>(vec2f(1.0,0.54),vec2f(2.11,0.26),vec2f(4.27,0.13),vec2f(8.27,0.07));
 fn rvFbm(a: vec2f) -> f32 {
-    return 0.54*rvNoise(a)+0.26*rvNoise(a*2.11)+0.13*rvNoise(a*4.27)+0.07*rvNoise(a*8.27);
+    // One call. Direct3D would write out a loop whose length it knows.
+    var sum: f32 = 0.0;
+    for (var i: i32 = select(0,1,fullResolution.x<0.0); i<4; i++) { sum += OCTAVES[i].y*rvNoise(a*OCTAVES[i].x); }
+    return sum;
 }
 fn rvJoin(a: vec2f, b: vec2f) -> vec2f {
     if(a.x<b.x){return a;}

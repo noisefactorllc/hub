@@ -68,12 +68,20 @@ float hashCell(ivec2 p) {
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
 }
 
+// The four corners of a cell at once. Direct3D copies this into every
+// place that calls it.
+vec4 hashCorners(ivec2 x, ivec2 y) {
+    uvec4 h = (uvec4(x.xyxy)*1597334677u) ^ (uvec4(y.xxyy)*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    return vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+}
 float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
-               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
+    vec4 v = hashCorners(ivec2(vec2(i.x,i.x+1.0)),ivec2(vec2(i.y,i.y+1.0)));
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 float fbm4Clean(vec2 p) {
@@ -104,8 +112,8 @@ float tile(vec2 p, vec2 count) {
     vec2 a = l-count*floor((l+vec2(0.5))/count);
     vec2 b = a+vec2(1.0);
     b -= count*floor((b+vec2(0.5))/count);
-    return mix(mix(hashCell(ivec2(a)),hashCell(ivec2(vec2(b.x,a.y))),f.x),
-               mix(hashCell(ivec2(vec2(a.x,b.y))),hashCell(ivec2(b)),f.x),f.y);
+    vec4 v = hashCorners(ivec2(vec2(a.x,b.x)),ivec2(vec2(a.y,b.y)));
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 float hill(vec2 p) {
@@ -375,8 +383,16 @@ float granite(vec3 p, vec4 size, int id) {
     return h+lift;
 }
 vec3 facet(vec3 p, vec4 size, int id) {
-    vec2 k = vec2(0.004,-0.004);
-    vec3 g = k.xyy*granite(p+k.xyy,size,id)+k.yyx*granite(p+k.yyx,size,id)+k.yxy*granite(p+k.yxy,size,id)+k.xxx*granite(p+k.xxx,size,id);
+    // The slope from the four corners of a tetrahedron, by one call. Direct3D would
+    // write out a loop whose length it knows.
+    vec3 g = vec3(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
+        vec3 k = vec3(0.004,-0.004,-0.004);
+        if (i==1) { k = vec3(-0.004,-0.004,0.004); }
+        if (i==2) { k = vec3(-0.004,0.004,-0.004); }
+        if (i==3) { k = vec3(0.004); }
+        g += k*granite(p+k,size,id);
+    }
     return normalize(g+vec3(0.0000001));
 }
 
@@ -416,10 +432,22 @@ vec3 mineral(vec3 hp, vec3 ray, int index, float d) {
     vec3 q = localSpace(hp-item.xyz+vec3(0.0,drop,0.0),item.w);
     vec3 normal = facet(q,size,id);
     float seed = size.w;
-    vec4 b = crust(q,seed);
     float e = 0.0021+0.000397*d;
-    vec3 dx = vec3(e,0.0,0.0);
-    vec3 db = vec3(crust(q+dx,seed).x,crust(q+dx.yxz,seed).x,crust(q+dx.yzx,seed).x)-vec3(b.x);
+    // The crust at the place and one step along each axis, by one call.
+    vec4 b = vec4(0.0);
+    vec3 db = vec3(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
+        vec3 at = q;
+        if (i==1) { at.x += e; }
+        if (i==2) { at.y += e; }
+        if (i==3) { at.z += e; }
+        vec4 relief = crust(at,seed);
+        if (i==0) { b = relief; }
+        if (i==1) { db.x = relief.x; }
+        if (i==2) { db.y = relief.x; }
+        if (i==3) { db.z = relief.x; }
+    }
+    db -= vec3(b.x);
     vec3 g = db/e;
     float cone = d*rigFov()/min(resolution.y,resolution.x);
     float detail = 1.0-smoothstep(0.007,0.043,cone);
@@ -493,17 +521,20 @@ vec3 dryEarth(vec3 p, vec3 ray, float d) {
     return c*(0.237+1.071*flake+0.43*grit+0.611*fur);
 }
 vec3 backdrop(vec3 rd) {
-    // The furthest ridge covers the sky completely below this slope.
-    vec3 air = vec3(0.0);
     float az = atan(rd.x,rd.z);
-    if (rd.y> -0.0201) { air = sky(rd,az); }
-    vec3 far = horizon(rd,air,az);
     float behind = abs(az)-2.9415927;
-    if (behind>0.0 && moved) {
-        // Behind the shot both ends of the panorama run into each other.
-        az -= 6.28318530718*(2.0*step(0.0,az)-1.0);
+    vec3 far = vec3(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        if (i==1) {
+            if (behind<=0.0 || !moved) { break; }
+            // Behind the shot both ends of the panorama run into each other.
+            az -= 6.28318530718*(2.0*step(0.0,az)-1.0);
+        }
+        // The furthest ridge covers the sky completely below this slope.
+        vec3 air = vec3(0.0);
         if (rd.y> -0.0201) { air = sky(rd,az); }
-        far = mix(far,horizon(rd,air,az),0.5*smoothstep(0.0,0.2,behind));
+        vec3 seen = horizon(rd,air,az);
+        if (i==0) { far = seen; } else { far = mix(far,seen,0.5*smoothstep(0.0,0.2,behind)); }
     }
     return far;
 }
@@ -531,20 +562,22 @@ vec4 draw(vec2 uv) {
     } else if (depth<none) {
         c = dryEarth(ro+depth*rd,rd,depth);
     }
-    if (depth>min(none,160.0) && depth>=none-10.0) { return vec4(backdrop(rd),depth); }
-    float glow = pow(sat(dot(rd,sun())),7.11);
-    vec3 hazeCol = mix(vec3(0.211,0.251,0.331),vec3(0.971,0.531,0.171),glow);
-    float fog = (0.0031+0.013*haze)*max(0.0,depth/reach-2.713);
-    c = mix(c,hazeCol,1.0-exp(-fog*fog-0.317*fog));
-    if (depth>23.0*reach) {
-        float fade = smoothstep(23.1,35.31,depth/reach);
+    // The backdrop stands alone behind all, or fades in over the far steppe.
+    float open = 1.0;
+    if (depth<=min(none,160.0) || depth<none-10.0) {
+        float glow = pow(sat(dot(rd,sun())),7.11);
+        vec3 hazeCol = mix(vec3(0.211,0.251,0.331),vec3(0.971,0.531,0.171),glow);
+        float fog = (0.0031+0.013*haze)*max(0.0,depth/reach-2.713);
+        c = mix(c,hazeCol,1.0-exp(-fog*fog-0.317*fog));
+        if (depth<=23.0*reach) { return vec4(c,depth); }
+        open = smoothstep(23.1,35.31,depth/reach);
         if (hit.y>=0.0 && hit.x<=depth) {
             // Lower the remote alignment behind the ridge as the
             // intervening haze thickens, keeping the skyline opaque.
-            c = mix(c,hazeCol,0.519*fade);
-        } else { c = mix(c,backdrop(rd),fade); }
+            return vec4(mix(c,hazeCol,0.519*open),depth);
+        }
     }
-    return vec4(c,depth);
+    return vec4(mix(c,backdrop(rd),open),depth);
 }
 
 void main() { fragColor = draw(v_texCoord); }

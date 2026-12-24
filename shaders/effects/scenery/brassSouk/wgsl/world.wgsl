@@ -525,9 +525,12 @@ fn finishMetal(p: vec3f, normal: vec3f, ray: vec3f, local: vec3f, seed: f32, kin
     return col;
 }
 
+// Which piece of the stock the search met. -1 is nothing, -2 the open roof, -3
+// plaster and -4 the wood under the roof.
+var<private> best: i32 = -1;
 fn market(eye: vec3f, rd: vec3f, limit: f32, mirror: bool, anchor: f32, advance: f32) -> vec4f {
     var depth: f32 = limit;
-    var best: i32 = -1;
+    best = -1;
     var normal: vec3f = vec3f(0.0);
     if (rd.y>0.001) {
         var d: f32 = (5.38-eye.y)/rd.y;
@@ -551,7 +554,7 @@ fn market(eye: vec3f, rd: vec3f, limit: f32, mirror: bool, anchor: f32, advance:
     var section: i32 = 0;
     if (rd.z<0.0) { tile.y += 80; section = 2304; }
     var groups: u32 = u32(textureLoad(listTex,tile,0).x);
-    for (var g: i32 = 0; g<24; g++) {
+    for (var g: i32 = select(0,1,uniforms.resolution.x<0.0); g<24; g++) {
         if (groups==0u) { break; }
         var on: u32 = groups&1u;
         groups = groups>>1u;
@@ -564,7 +567,7 @@ fn market(eye: vec3f, rd: vec3f, limit: f32, mirror: bool, anchor: f32, advance:
         var masks: vec4f = textureLoad(gridTex,tile+vec2i(64*g,0),0);
         for (var c: i32 = 0; c<4; c++) {
             var bits: u32 = u32(masks[c]);
-            for (var k: i32 = 0; k<24; k++) {
+            for (var k: i32 = select(0,1,uniforms.resolution.x<0.0); k<24; k++) {
                 if (bits==0u) { break; }
                 var low: u32 = bits&(0u-bits);
                 var j: i32 = i32(bitcast<u32>(f32(low))>>23u)-127;
@@ -597,6 +600,12 @@ fn market(eye: vec3f, rd: vec3f, limit: f32, mirror: bool, anchor: f32, advance:
             }
         }
     }
+    return vec4f(normal,depth);
+}
+// What the search met: the wood of the roof, the plaster, the open roof or the wares.
+fn wares(eye: vec3f, rd: vec3f, found: vec4f) -> vec3f {
+    var normal: vec3f = found.xyz;
+    var depth: f32 = found.w;
     var p: vec3f = eye+rd*depth;
     var col: vec3f = vec3f(0.026,0.017,0.013);
     if (best==-4) {
@@ -612,17 +621,30 @@ fn market(eye: vec3f, rd: vec3f, limit: f32, mirror: bool, anchor: f32, advance:
         var local: vec3f = (p-pos.xyz)/scale.xyz;
         col = finishMetal(p,normal,rd,local,scale.w,i32(pos.w),depth);
     }
-    return vec4f(col,depth);
+    return col;
 }
 
-fn zellige(eye: vec3f, rd: vec3f, p: vec3f, anchor: f32, advance: f32) -> vec3f {
+// The two random numbers of the tile at a place.
+fn tileChip(p: vec3f, f: vec4f) -> vec2f {
+    var xz: vec2f = p.xz+vec2f(0.0147*f.x,0.0123*f.y);
+    var tile: vec2f = floor(vec2f(xz.x+xz.y,xz.y-xz.x)*6.5);
+    tile = tile-vec2f(156.0)*floor(tile/156.0);
+    return vec2f(hash21(vec2i(tile)),hash21(vec2i(tile+vec2f(11.0,39.0))));
+}
+// The ray that a tile of the floor throws back, bent by its patina and its own tilt.
+fn tileBounce(rd: vec3f, p: vec3f) -> vec3f {
+    var f: vec4f = stucco(p.xz);
+    var chip: vec2f = tileChip(p,f);
+    var lobe: vec2f = 0.0091*(chip-vec2f(0.5))+0.043*(f.zw-vec2f(0.5));
+    return normalize(vec3f(rd.x+lobe.x,-rd.y+lobe.y,rd.z));
+}
+fn zellige(eye: vec3f, rd: vec3f, p: vec3f, bounce: vec3f, image: vec3f) -> vec3f {
     var f: vec4f = stucco(p.xz);
     var xz: vec2f = p.xz+vec2f(0.0147*f.x,0.0123*f.y);
     var q: vec2f = vec2f(xz.x+xz.y,xz.y-xz.x)*6.5;
-    var tile: vec2f = floor(q);
-    tile = tile-vec2f(156.0)*floor(tile/156.0);
-    var a: f32 = hash21(vec2i(tile));
-    var b: f32 = hash21(vec2i(tile+vec2f(11.0,39.0)));
+    var chip: vec2f = tileChip(p,f);
+    var a: f32 = chip.x;
+    var b: f32 = chip.y;
     var edge: f32 = min(delta(q.x),delta(q.y));
     var grout: f32 = 1.0-smoothstep(0.009,0.071,edge);
     var ceramic: vec3f = mix(vec3f(0.081,0.174,0.163),vec3f(0.283,0.356,0.316),a);
@@ -636,10 +658,6 @@ fn zellige(eye: vec3f, rd: vec3f, p: vec3f, anchor: f32, advance: f32) -> vec3f 
     var sunPatch: f32 = sunlight(p,0.031+0.0091*abs(p.z-eye.z))*uniforms.sunbeams;
     var light: vec3f = vec3f(0.683,0.594,0.515)*(0.71+0.53*f.a)+vec3f(11.91,9.87,7.61)*sunPatch;
     var color: vec3f = ceramic*light*shadow*(0.68+0.63*f.b-0.23*grout);
-    var lowEye: vec3f = vec3f(eye.x,-eye.y,eye.z);
-    var lobe: vec2f = 0.0091*(vec2f(a,b)-vec2f(0.5))+0.043*(f.zw-vec2f(0.5));
-    var bounce: vec3f = normalize(vec3f(rd.x+lobe.x,-rd.y+lobe.y,rd.z));
-    var bounceHit: vec4f = market(lowEye,bounce,34.0,true,anchor,advance);
     var glint: f32 = 0.0;
     var dz: f32 = abs(p.z-eye.z);
     for (var k: i32 = 0; k<3; k++) {
@@ -653,7 +671,7 @@ fn zellige(eye: vec3f, rd: vec3f, p: vec3f, anchor: f32, advance: f32) -> vec3f 
         var d: vec3f = vec3f(sign(p.x)*1.18,3.81,z)-p;
         glint += 0.91*pow(sat(dot(normalize(d),bounce)),131.0)*smoothstep(0.0,1.0,along*d.z)*(1.0-smoothstep(6.3,10.2,along*d.z));
     }
-    var radiance: vec3f = bounceHit.rgb*(0.69+0.49*f.b)+vec3f(1.73,0.835,0.156)*glint*uniforms.lanterns;
+    var radiance: vec3f = image*(0.69+0.49*f.b)+vec3f(1.73,0.835,0.156)*glint*uniforms.lanterns;
     var fresnel: f32 = 0.209+0.593*sq(1.0+rd.y);
     return mix(color,radiance,fresnel*(0.13+0.86*uniforms.glaze)*(1.0-grout*0.86)*shadow*(1.0-smoothstep(11.3,29.0,dz)));
 }
@@ -792,10 +810,29 @@ fn draw(uv: vec2f) -> vec4f {
     }
     var floorT: f32 = eye.y/max(-rd.y,0.0001);
     if (advance>0.0 && rd.y>=0.0) { floorT = 43.0; }
-    var hit: vec4f = market(eye,rd,min(floorT,42.0),false,anchor,advance);
-    var color: vec3f = hit.rgb;
-    if (floorT<=hit.w) { color = zellige(eye,rd,eye+rd*floorT,anchor,advance); }
-    return vec4f(motes(eye,rd,hit.w)+shafts(eye,rd,color,hit.w,hash21(vec2i(floor(uv*uniforms.resolution)))),1.0);
+    // First the view, then from the floor what its tiles mirror. One call searches
+    // both, and one shades what is seen last. Direct3D would write out a loop whose
+    // length it knows.
+    var start: vec3f = eye;
+    var way: vec3f = rd;
+    var found: vec4f = vec4f(0.0);
+    var limit: f32 = min(floorT,42.0);
+    var depth: f32 = 0.0;
+    var tiled: bool = false;
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        if (i==1) {
+            tiled = floorT<=depth;
+            if (!tiled) { break; }
+            start = vec3f(eye.x,-eye.y,eye.z);
+            way = tileBounce(rd,eye+rd*floorT);
+            limit = 34.0;
+        }
+        found = market(start,way,limit,i==1,anchor,advance);
+        if (i==0) { depth = found.w; }
+    }
+    var color: vec3f = wares(start,way,found);
+    if (tiled) { color = zellige(eye,rd,eye+rd*floorT,way,color); }
+    return vec4f(motes(eye,rd,depth)+shafts(eye,rd,color,depth,hash21(vec2i(floor(uv*uniforms.resolution)))),1.0);
 }
 
 @fragment

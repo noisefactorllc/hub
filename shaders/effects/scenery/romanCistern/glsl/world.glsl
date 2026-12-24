@@ -61,15 +61,20 @@ float hash21(ivec2 p) {
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
 }
 
+// The four corners of a cell at once. Direct3D copies this into every
+// place that calls it.
+vec4 hashCorners(ivec2 x, ivec2 y) {
+    uvec4 h = (uvec4(x.xyxy)*1597334677u) ^ (uvec4(y.xxyy)*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    return vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+}
 float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     vec2 u = f * f * (vec2(3.0) - 2.0 * f);
-    return mix(
-        mix(hash21(ivec2(i)), hash21(ivec2(i + vec2(1.0, 0.0))), u.x),
-        mix(hash21(ivec2(i + vec2(0.0, 1.0))), hash21(ivec2(i + vec2(1.0, 1.0))), u.x),
-        u.y
-    );
+    vec4 v = hashCorners(ivec2(vec2(i.x,i.x+1.0)),ivec2(vec2(i.y,i.y+1.0)));
+    return mix(mix(v.x,v.y,u.x),mix(v.z,v.w,u.x),u.y);
 }
 
 float noise2Z(vec2 p, float repY) {
@@ -78,11 +83,8 @@ float noise2Z(vec2 p, float repY) {
     vec2 u = f * f * (vec2(3.0) - 2.0 * f);
     float y0 = wrapMod(i.y, repY);
     float y1 = wrapMod(i.y + 1.0, repY);
-    return mix(
-        mix(hash21(ivec2(vec2(i.x, y0))), hash21(ivec2(vec2(i.x + 1.0, y0))), u.x),
-        mix(hash21(ivec2(vec2(i.x, y1))), hash21(ivec2(vec2(i.x + 1.0, y1))), u.x),
-        u.y
-    );
+    vec4 v = hashCorners(ivec2(vec2(i.x,i.x+1.0)),ivec2(vec2(y0,y1)));
+    return mix(mix(v.x,v.y,u.x),mix(v.z,v.w,u.x),u.y);
 }
 
 float fbm3Z(vec2 p, float repY) {
@@ -271,18 +273,21 @@ float hallEntry(vec3 eye, vec3 ray) {
     vec2 hi = max(a,b);
     float t = max(0.0,max(lo.x,lo.y));
     float end = min(hi.x,hi.y);
-    vec2 stand = localColumn(eye.xz);
-    bool within = t==0.0 && column(vec3(stand.x,eye.y,stand.y),0.5)<0.003;
+    // The first step tells whether the eye stands in a column. The column is asked
+    // there and on the way out by one call.
+    bool within = t==0.0;
     for (int i = 0; i<512; i++) {
         if (t>=end) { return -1.0; }
         vec3 p = eye+ray*t;
         float gap = vault(p);
-        if (gap>0.0005) {
-            if (!within) { return t; }
+        bool open = gap>0.0005;
+        if (within && (open || i==0)) {
             vec2 d = localColumn(p.xz);
-            gap = column(vec3(d.x,p.y,d.y),0.5);
-            if (gap>0.003) { return t; }
+            float solid = column(vec3(d.x,p.y,d.y),0.5);
+            if (i==0) { within = solid<0.003; }
+            if (open && within) { gap = solid; }
         }
+        if (open && (!within || gap>0.003)) { return t; }
         t += max(0.006,0.9*abs(gap));
     }
     return -1.0;
@@ -398,15 +403,6 @@ vec2 trace(vec3 eye, vec3 ray, float limit) {
     return hit;
 }
 
-vec3 columnNormal(vec3 p, float wear, float stepSize) {
-    vec3 e = vec3(stepSize,0.0,0.0);
-    return normalize(vec3(
-        column(p+e.xyy,wear)-column(p-e.xyy,wear),
-        column(p+e.yxy,wear)-column(p-e.yxy,wear),
-        column(p+e.yyx,wear)-column(p-e.yyx,wear)
-    )+vec3(0.00000012));
-}
-
 vec3 vaultNormal(vec3 p) {
     vec3 e = vec3(0.002,0.0,0.0);
     float a = vault(p);
@@ -421,7 +417,38 @@ vec3 marble(vec3 p, vec3 ray, float distanceToEye) {
     float seed = stoneVariation(p.xz-d);
     float wear = smoothstep(0.15,0.79,seed);
     float size = min(0.010,0.0012+0.00023*distanceToEye);
-    vec3 normal = columnNormal(q,wear,size);
+    float carved = smoothstep(4.17,4.36,p.y)*(1.0-smoothstep(4.91,4.99,p.y));
+    // The column is asked on both sides of each axis for its slope, then for the
+    // contact of the light and once more under the carving, by one call. Direct3D
+    // would write out a loop whose length it knows.
+    vec3 rise = vec3(0.0);
+    vec3 normal = vec3(0.0,1.0,0.0);
+    float contact = 0.0;
+    float overhang = 0.0;
+    for (int i = resolution.x<0.0 ? 1 : 0; i<8; i++) {
+        if (i==7 && carved<=0.0) { break; }
+        vec3 at = q;
+        if (i==0) { at.x += size; }
+        if (i==1) { at.x -= size; }
+        if (i==2) { at.y += size; }
+        if (i==3) { at.y -= size; }
+        if (i==4) { at.z += size; }
+        if (i==5) { at.z -= size; }
+        if (i==6) { at = q+normal*0.068; }
+        if (i==7) { at = q+vec3(0.0,-0.086,0.0)+normal*0.051; }
+        float gap = column(at,wear);
+        if (i==0) { rise.x = gap; }
+        if (i==1) { rise.x -= gap; }
+        if (i==2) { rise.y = gap; }
+        if (i==3) { rise.y -= gap; }
+        if (i==4) { rise.z = gap; }
+        if (i==5) {
+            rise.z -= gap;
+            normal = normalize(rise+vec3(0.00000012));
+        }
+        if (i==6) { contact = sat(gap*16.0); }
+        if (i==7) { overhang = sat(gap*19.5); }
+    }
     vec2 uv = vec2(q.x+0.57*q.z,q.y+0.69*q.z)+seed*vec2(5.7,13.1);
     float v = fbm4(uv*vec2(3.7,1.43));
     float grain = noise2(uv*38.0);
@@ -447,7 +474,6 @@ vec3 marble(vec3 p, vec3 ray, float distanceToEye) {
     float gate = smoothstep(-0.25,0.61,-light.y);
     float cosI = dot(n,light);
     float face = sat(0.22+0.78*dot(normal,normalize(vec3(side*0.3,-0.04,-0.76))));
-    float contact = sat(column(q+normal*0.068,wear)*16.0);
     float shadow = 0.21+0.79*contact;
     float a = bearing(q.xz);
     float trough = sat(0.5-0.5*cos(20.0*a));
@@ -461,11 +487,8 @@ vec3 marble(vec3 p, vec3 ray, float distanceToEye) {
     ambience += vec3(0.194,0.143,0.105)*up*bounce*sat(0.5-0.5*dot(ray,n));
     float glint = pow(sat(dot(n,normalize(light-ray+vec3(0.000001)))),22.0);
     float neck = 1.0-0.39*exp(-sq((p.y-4.891)*12.4));
-    float carved = smoothstep(4.17,4.36,p.y)*(1.0-smoothstep(4.91,4.99,p.y));
     float lamp = exp(-sq(length(q.xz-vec2(side*0.25,-0.408))*17.0))*smoothstep(0.066,0.175,p.y)*(1.0-smoothstep(0.176,0.229,p.y));
     vec3 col = stone*(lightCol+ambience*(1.0+0.76*carved*(0.37+sat(-n.y))))*shadow*neck;
-    float overhang = 0.0;
-    if (carved>0.0) { overhang = sat(column(q+vec3(0.0,-0.086,0.0)+normal*0.051,wear)*19.5); }
     float chisel = contact*(0.24+0.76*overhang);
     col += carved*stone*vec3(0.537,0.354,0.217)*chisel*sat(-normal.y+0.17)*up*fade;
     col += vec3(0.84,0.63,0.34)*radiant*glint*(0.23+wet);
@@ -571,19 +594,18 @@ float poolTrace(vec3 eye, vec3 ray, float limit, float t) {
     return min(limit,u);
 }
 
-vec3 reflectPool(vec3 p, vec3 ray, float t) {
-    vec2 e = vec2(0.011,0.0);
-    float a = level(p.xz-e,t)-level(p.xz+e,t);
-    float b = level(p.xz-e.yx,t)-level(p.xz+e.yx,t);
-    vec3 normal = normalize(vec3(a,2.0*e.x,b));
-    vec3 bounce = reflect(ray,normal);
-    bounce.y = max(0.004,bounce.y);
-    bounce = normalize(bounce);
-    vec3 origin = p+bounce*0.001;
-    vec2 hit = trace(origin,bounce,61.0);
-    vec3 imageColor = gallery(origin,bounce,hit);
-    float fresnel = 0.046+0.794*pow(1.0-sat(dot(normal,-ray)),4.14);
-    return mix(vec3(0.0052,0.004,0.0032),imageColor*vec3(0.836,0.81,0.782),fresnel);
+// The normal of the moving surface, from the levels on both sides of each axis.
+vec3 poolNormal(vec3 p, float t) {
+    vec2 rise = vec2(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
+        vec2 e = vec2(0.011,0.0);
+        if (i>1) { e = vec2(0.0,0.011); }
+        float side = 1.0;
+        if (i==1 || i==3) { side = -1.0; }
+        float h = side*level(p.xz-side*e,t);
+        if (i<2) { rise.x += h; } else { rise.y += h; }
+    }
+    return normalize(vec3(rise.x,0.022,rise.y));
 }
 
 // Integrate a low, broken veil of vapor along the visible ray.
@@ -625,11 +647,35 @@ vec4 draw(vec2 uv) {
         eye.z = wrapMod(eye.z,PERIOD_Z);
     }
     float waterDepth = poolTrace(eye,ray,61.0,t);
-    vec2 hit = trace(eye,ray,waterDepth);
-    vec3 color = vec3(0.0);
-    if (hit.y==0.0 && waterDepth<61.0) { color = reflectPool(eye+ray*waterDepth,ray,t); }
-    else { color = gallery(eye,ray,hit); }
-    color += airLight(eye,ray,hit.x,t);
+    // First the view, then from the water what it mirrors. One call traces both, and
+    // one shades what is seen last.
+    vec3 start = eye;
+    vec3 way = ray;
+    vec2 hit = vec2(0.0);
+    float limit = waterDepth;
+    float depth = 0.0;
+    float fresnel = 0.0;
+    bool pool = false;
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        if (i==1) {
+            pool = hit.y==0.0 && waterDepth<61.0;
+            if (!pool) { break; }
+            vec3 p = eye+ray*waterDepth;
+            vec3 normal = poolNormal(p,t);
+            vec3 bounce = reflect(ray,normal);
+            bounce.y = max(0.004,bounce.y);
+            bounce = normalize(bounce);
+            fresnel = 0.046+0.794*pow(1.0-sat(dot(normal,-ray)),4.14);
+            start = p+bounce*0.001;
+            way = bounce;
+            limit = 61.0;
+        }
+        hit = trace(start,way,limit);
+        if (i==0) { depth = hit.x; }
+    }
+    vec3 color = gallery(start,way,hit);
+    if (pool) { color = mix(vec3(0.0052,0.004,0.0032),color*vec3(0.836,0.81,0.782),fresnel); }
+    color += airLight(eye,ray,depth,t);
     return vec4(max(color,vec3(0.0)),1.0);
 }
 

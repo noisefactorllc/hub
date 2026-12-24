@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "retro/afterTheGrid",
-  "sourceHash": "bd444676d81f3f484c1da5df760e3d5e327134d7fec0a1ba78f33cb82ad18366",
+  "sourceHash": "71e7e63b9c689e62a6fa13b4efa77a15e19236f73be0d0c94e136fd2e096aa52",
   "caseHash": "5cb4f3e34ce2994f95ca11dd7641276d0b647577436e433141f02f8ffd854a74",
   "resolution": [
     64,
@@ -29,9 +29,23 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 0,
-    "meanDiff": 0,
-    "mismatchCount": 0,
-    "mismatchPercent": 0
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "67462043f97f22443d6923f7b717b36a1ed3dcde636385995400566ced48af5d",
+    "differences": [
+      {
+        "x": 37,
+        "y": 10,
+        "channel": 0,
+        "webgl2": 176,
+        "webgpu": 177,
+        "difference": 1
+      }
+    ]
   }
 }

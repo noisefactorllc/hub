@@ -387,6 +387,20 @@ vec3 duskCloud(vec3 rd, float t, float az, float dsk, float ag, vec3 sky) {
     return mix(sky, cloudCol, cloudDens * 0.82);
 }
 
+// The four ridges, far to near, six rows each. The wave: height, frequency, phase
+// and roughness. Its bed: scale and place of the noise, height of the ridge. Two
+// shoulders: height, where they begin and end, and 1 if they fall to the right.
+// The trees: frequency, seed and height. The look: distance, texture and soft edge.
+const vec4 RIDGES[24] = vec4[24](
+    vec4(0.018, 5.2, 0.9, 0.014), vec4(3.8, 1.4, 2.1, 0.022), vec4(0.135, -0.04, 0.56, 0.0),
+    vec4(0.095, -0.62, -0.06, 1.0), vec4(86.0, 3.1, 0.008, 0.012), vec4(0.88, 84.0, 105.0, 0.0022),
+    vec4(0.022, 4.4, -0.7, 0.018), vec4(4.2, 6.3, 4.7, -0.018), vec4(0.165, -0.68, 0.08, 1.0),
+    vec4(0.0, 0.0, 1.0, 0.0), vec4(68.0, 7.7, 0.01, 0.015), vec4(0.56, 66.0, 88.0, 0.002),
+    vec4(0.019, 5.0, 1.8, 0.015), vec4(4.8, 11.2, 8.3, -0.048), vec4(0.205, -0.08, 0.58, 0.0),
+    vec4(0.0, 0.0, 1.0, 0.0), vec4(62.0, 12.4, 0.011, 0.016), vec4(0.38, 58.0, 78.0, 0.002),
+    vec4(0.016, 6.4, -1.2, 0.014), vec4(5.6, 19.5, 13.1, -0.082), vec4(0.095, -0.65, -0.05, 1.0),
+    vec4(0.075, 0.05, 0.52, 0.0), vec4(54.0, 19.3, 0.011, 0.016), vec4(0.18, 48.0, 68.0, 0.002)
+);
 vec3 alpineChart(vec3 rd, float t, vec3 eye, float az) {
     // Join the ridge profiles before the horizon test so the rear view
     // has one treeline even when the slopes on either side disagree.
@@ -504,96 +518,71 @@ vec3 alpineChart(vec3 rd, float t, vec3 eye, float az) {
 
     // 4 interlocking hilly dark-forested alpine V-valley ridges descending all the way down to rd.y = -0.28
     // so lush wooded canyon slopes completely replace any flat void behind the viaduct arches.
-
-    // Hillside (farthest distant right-and-center forested valley wall tucked below the Dolomite spires).
-    float hill1 = 0.018 * sin(az * 5.2 + 0.9) + 0.014 * (fbm4(vec2(az * 3.8 + 1.4, 2.1)) - 0.5);
-    float sp1 = spruceRidgeProfile(az, 86.0, 3.1);
-    float ridge1 = 0.022 + hill1 + 0.135 * smoothstep(-0.04, 0.56, az) + 0.095 * (1.0 - smoothstep(-0.62, -0.06, az));
-    ridge1 += (0.008 + 0.012 * sp1) * (0.65 + 0.35 * sat(pines));
-    if (seam > 0.0) {
-        float altHill = 0.018 * sin(otherAz * 5.2 + 0.9) + 0.014 * (fbm4(vec2(otherAz * 3.8 + 1.4, 2.1)) - 0.5);
-        float altTips = spruceRidgeProfile(otherAz, 86.0, 3.1);
-        float altRidge = 0.022 + altHill + 0.135 * smoothstep(-0.04, 0.56, otherAz) + 0.095 * (1.0 - smoothstep(-0.62, -0.06, otherAz));
-        altRidge += (0.008 + 0.012 * altTips) * (0.65 + 0.35 * sat(pines));
-        ridge1 = mix(ridge1,altRidge,seam);
-    }
-    if (rd.y < ridge1) {
-        vec3 col1 = shadeForestedSpur(az, rd.y, ridge1, 0.88, vec2(84.0, 105.0), 3.1, pAmt, ag, mAmt, t);
-        if (seam > 0.0) { col1 = mix(col1,shadeForestedSpur(otherAz, rd.y, ridge1, 0.88, vec2(84.0, 105.0), 3.1, pAmt, ag, mAmt, t),seam); }
-        sky = mix(sky, col1, 1.0 - smoothstep(ridge1 - 0.0022, ridge1, rd.y));
-    }
-
-    // Delicate silver-blue valley mist ribbon curving inside the distant alpine V-valley fold.
-    float mistY1 = 0.002 + 0.012 * sin(az * 6.0 - 0.4);
-    if (seam > 0.0) { mistY1 = mix(mistY1,0.002 + 0.012 * sin(otherAz * 6.0 - 0.4),seam); }
-    float vMist1 = exp(-sq((az - 0.02) * 3.8)) * exp(-sq((rd.y - mistY1) / (0.022 + 0.016 * mAmt)));
-    float wisp1 = fbm4(vec2(az * 13.0 + 0.20 * sin(t), rd.y * 36.0 - 0.12 * cos(t)));
-    if (seam > 0.0) { wisp1 = mix(wisp1,fbm4(vec2(otherAz * 13.0 + 0.20 * sin(t), rd.y * 36.0 - 0.12 * cos(t))),seam); }
-    sky = mix(sky, vec3(0.34, 0.40, 0.52), sat(vMist1 * smoothstep(0.28, 0.76, wisp1) * (0.40 + 0.45 * mAmt)));
-
-    // Hillside (mid-left rolling forested mountain ridge sloping organically down-right behind the left arches,
-    // kept low enough that the grand left Dolomite massif rises boldly above the treeline!).
-    float hill2 = 0.022 * sin(az * 4.4 - 0.7) + 0.018 * (fbm4(vec2(az * 4.2 + 6.3, 4.7)) - 0.5);
-    float sp2 = spruceRidgeProfile(az, 68.0, 7.7);
-    float ridge2 = -0.018 + hill2 + 0.165 * (1.0 - smoothstep(-0.68, 0.08, az));
-    ridge2 += (0.010 + 0.015 * sp2) * (0.65 + 0.35 * sat(pines));
-    if (seam > 0.0) {
-        float altHill = 0.022 * sin(otherAz * 4.4 - 0.7) + 0.018 * (fbm4(vec2(otherAz * 4.2 + 6.3, 4.7)) - 0.5);
-        float altTips = spruceRidgeProfile(otherAz, 68.0, 7.7);
-        float altRidge = -0.018 + altHill + 0.165 * (1.0 - smoothstep(-0.68, 0.08, otherAz));
-        altRidge += (0.010 + 0.015 * altTips) * (0.65 + 0.35 * sat(pines));
-        ridge2 = mix(ridge2,altRidge,seam);
-    }
-    if (rd.y < ridge2) {
-        vec3 col2 = shadeForestedSpur(az, rd.y, ridge2, 0.56, vec2(66.0, 88.0), 7.7, pAmt, ag, mAmt, t);
-        if (seam > 0.0) { col2 = mix(col2,shadeForestedSpur(otherAz, rd.y, ridge2, 0.56, vec2(66.0, 88.0), 7.7, pAmt, ag, mAmt, t),seam); }
-        sky = mix(sky, col2*0.78, 1.0 - smoothstep(ridge2 - 0.0020, ridge2, rd.y));
-    }
-
-    // Hillside (interlocking mid-right forested mountain flank descending down-left into the valley crease).
-    float hill3 = 0.019 * sin(az * 5.0 + 1.8) + 0.015 * (fbm4(vec2(az * 4.8 + 11.2, 8.3)) - 0.5);
-    float sp3 = spruceRidgeProfile(az, 62.0, 12.4);
-    float ridge3 = -0.048 + hill3 + 0.205 * smoothstep(-0.08, 0.58, az);
-    ridge3 += (0.011 + 0.016 * sp3) * (0.65 + 0.35 * sat(pines));
-    if (seam > 0.0) {
-        float altHill = 0.019 * sin(otherAz * 5.0 + 1.8) + 0.015 * (fbm4(vec2(otherAz * 4.8 + 11.2, 8.3)) - 0.5);
-        float altTips = spruceRidgeProfile(otherAz, 62.0, 12.4);
-        float altRidge = -0.048 + altHill + 0.205 * smoothstep(-0.08, 0.58, otherAz);
-        altRidge += (0.011 + 0.016 * altTips) * (0.65 + 0.35 * sat(pines));
-        ridge3 = mix(ridge3,altRidge,seam);
-    }
-    if (rd.y < ridge3) {
-        vec3 col3 = shadeForestedSpur(az, rd.y, ridge3, 0.38, vec2(58.0, 78.0), 12.4, pAmt, ag, mAmt, t);
-        if (seam > 0.0) { col3 = mix(col3,shadeForestedSpur(otherAz, rd.y, ridge3, 0.38, vec2(58.0, 78.0), 12.4, pAmt, ag, mAmt, t),seam); }
-        sky = mix(sky, col3, 1.0 - smoothstep(ridge3 - 0.0020, ridge3, rd.y));
-    }
-
-    // Second drifting valley mist streamer tucked lower between Spur 2 and Spur 3 right above the gorge river.
-    float mistY2 = -0.048 + 0.014 * sin(az * 5.2 + 0.8);
-    if (seam > 0.0) { mistY2 = mix(mistY2,-0.048 + 0.014 * sin(otherAz * 5.2 + 0.8),seam); }
-    float vMist2 = exp(-sq((az + 0.03) * 3.1)) * exp(-sq((rd.y - mistY2) / (0.026 + 0.018 * mAmt)));
-    float wisp2 = fbm4(vec2(az * 11.0 - 0.16 * sin(t), rd.y * 30.0 + 0.10 * cos(t) + 3.4));
-    if (seam > 0.0) { wisp2 = mix(wisp2,fbm4(vec2(otherAz * 11.0 - 0.16 * sin(t), rd.y * 30.0 + 0.10 * cos(t) + 3.4)),seam); }
-    sky = mix(sky, vec3(0.28, 0.34, 0.45), sat(vMist2 * smoothstep(0.30, 0.78, wisp2) * (0.35 + 0.44 * mAmt)));
-
-    // Lower forested spur seen through the arches.
-    float hill4 = 0.016 * sin(az * 6.4 - 1.2) + 0.014 * (fbm4(vec2(az * 5.6 + 19.5, 13.1)) - 0.5);
-    float sp4 = spruceRidgeProfile(az, 54.0, 19.3);
-    float ridge4 = -0.082 + hill4 + 0.095 * (1.0 - smoothstep(-0.65, -0.05, az)) + 0.075 * smoothstep(0.05, 0.52, az);
-    ridge4 += (0.011 + 0.016 * sp4) * (0.65 + 0.35 * sat(pines));
-    if (seam > 0.0) {
-        float altHill = 0.016 * sin(otherAz * 6.4 - 1.2) + 0.014 * (fbm4(vec2(otherAz * 5.6 + 19.5, 13.1)) - 0.5);
-        float altTips = spruceRidgeProfile(otherAz, 54.0, 19.3);
-        float altRidge = -0.082 + altHill + 0.095 * (1.0 - smoothstep(-0.65, -0.05, otherAz)) + 0.075 * smoothstep(0.05, 0.52, otherAz);
-        altRidge += (0.011 + 0.016 * altTips) * (0.65 + 0.35 * sat(pines));
-        ridge4 = mix(ridge4,altRidge,seam);
-    }
-    if (rd.y < ridge4) {
-        vec3 col4 = shadeForestedSpur(az, rd.y, ridge4, 0.18, vec2(48.0, 68.0), 19.3, pAmt, ag, mAmt, t);
-        if (seam > 0.0) { col4 = mix(col4,shadeForestedSpur(otherAz, rd.y, ridge4, 0.18, vec2(48.0, 68.0), 19.3, pAmt, ag, mAmt, t),seam); }
-        // Darken deep valley bottom organically toward the misty river canyon floor without washing into flat grey.
-        float deepShade = mix(0.68, 1.0, smoothstep(-0.26, -0.06, rd.y));
-        sky = mix(sky, col4 * deepShade, 1.0 - smoothstep(ridge4 - 0.0020, ridge4, rd.y));
+    // One loop draws them, far to near, with the two ribbons of mist between them. Each
+    // place is asked once more across the seam at the back. Direct3D would write out a
+    // loop whose length it knows.
+    for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
+        vec4 wave = RIDGES[6*i];
+        vec4 bed = RIDGES[6*i+1];
+        vec4 first = RIDGES[6*i+2];
+        vec4 second = RIDGES[6*i+3];
+        vec4 trees = RIDGES[6*i+4];
+        vec4 look = RIDGES[6*i+5];
+        if (i==1 || i==3) {
+            // Delicate silver-blue valley mist curving inside the distant V-valley fold, and a second
+            // streamer tucked lower, right above the gorge river.
+            vec4 ribbon = vec4(0.002,0.012,6.0,-0.4);
+            vec4 veil = vec4(-0.02,3.8,0.022,0.016);
+            vec3 grain = vec3(13.0,36.0,0.0);
+            vec2 stir = vec2(0.20*sin(t),-0.12*cos(t));
+            vec4 dense = vec4(0.28,0.76,0.40,0.45);
+            vec3 pale = vec3(0.34,0.40,0.52);
+            if (i==3) {
+                ribbon = vec4(-0.048,0.014,5.2,0.8);
+                veil = vec4(0.03,3.1,0.026,0.018);
+                grain = vec3(11.0,30.0,3.4);
+                stir = vec2(-0.16*sin(t),0.10*cos(t));
+                dense = vec4(0.30,0.78,0.35,0.44);
+                pale = vec3(0.28,0.34,0.45);
+            }
+            float height = ribbon.x+ribbon.y*sin(az*ribbon.z+ribbon.w);
+            if (seam>0.0) { height = mix(height,ribbon.x+ribbon.y*sin(otherAz*ribbon.z+ribbon.w),seam); }
+            float body = exp(-sq((az+veil.x)*veil.y))*exp(-sq((rd.y-height)/(veil.z+veil.w*mAmt)));
+            float wisp = 0.0;
+            for (int k = resolution.x<0.0 ? 1 : 0; k<2; k++) {
+                if (k==1 && seam<=0.0) { break; }
+                float at = az;
+                if (k==1) { at = otherAz; }
+                float side = fbm4(vec2(at*grain.x+stir.x,rd.y*grain.y+stir.y+grain.z));
+                if (k==0) { wisp = side; } else { wisp = mix(wisp,side,seam); }
+            }
+            sky = mix(sky,pale,sat(body*smoothstep(dense.x,dense.y,wisp)*(dense.z+dense.w*mAmt)));
+        }
+        float ridge = 0.0;
+        for (int k = resolution.x<0.0 ? 1 : 0; k<2; k++) {
+            if (k==1 && seam<=0.0) { break; }
+            float at = az;
+            if (k==1) { at = otherAz; }
+            float hill = wave.x*sin(at*wave.y+wave.z)+wave.w*(fbm4(vec2(at*bed.x+bed.y,bed.z))-0.5);
+            float top = bed.w+hill+first.x*abs(first.w-smoothstep(first.y,first.z,at));
+            top += second.x*abs(second.w-smoothstep(second.y,second.z,at));
+            top += (trees.z+trees.w*spruceRidgeProfile(at,trees.x,trees.y))*(0.65+0.35*sat(pines));
+            if (k==0) { ridge = top; } else { ridge = mix(ridge,top,seam); }
+        }
+        if (rd.y<ridge) {
+            vec3 slope = vec3(0.0);
+            for (int k = resolution.x<0.0 ? 1 : 0; k<2; k++) {
+                if (k==1 && seam<=0.0) { break; }
+                float at = az;
+                if (k==1) { at = otherAz; }
+                vec3 side = shadeForestedSpur(at,rd.y,ridge,look.x,look.yz,trees.y,pAmt,ag,mAmt,t);
+                if (k==0) { slope = side; } else { slope = mix(slope,side,seam); }
+            }
+            if (i==1) { slope *= 0.78; }
+            // Darken deep valley bottom organically toward the misty river canyon floor without washing into flat grey.
+            if (i==3) { slope *= mix(0.68,1.0,smoothstep(-0.26,-0.06,rd.y)); }
+            sky = mix(sky,slope,1.0-smoothstep(ridge-look.w,ridge,rd.y));
+        }
     }
 
     return sky*vec3(0.62,0.71,0.78);

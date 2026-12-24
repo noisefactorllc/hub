@@ -66,12 +66,20 @@ float hashCell(ivec2 p) {
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
 }
 
+// The four corners of a cell at once. Direct3D copies this into every
+// place that calls it.
+vec4 hashCorners(ivec2 x, ivec2 y) {
+    uvec4 h = (uvec4(x.xyxy)*1597334677u) ^ (uvec4(y.xxyy)*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    return vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+}
 float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
-               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
+    vec4 v = hashCorners(ivec2(vec2(i.x,i.x+1.0)),ivec2(vec2(i.y,i.y+1.0)));
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -245,7 +253,7 @@ vec3 desertHaze(vec3 color, float d) {
 vec3 headlands(vec3 anchor, vec3 ray, float t, vec2 uv, vec2 p) {
     vec3 result = vec3(0.0);
     float trans = 1.0;
-    for (int i = 0; i < 7; i++) {
+    for (int i = resolution.x<0.0 ? 1 : 0; i < 7; i++) {
         float j = float(i);
         float f = j/6.0;
         if (p.y > 0.142) { break; }
@@ -277,28 +285,38 @@ vec3 headlands(vec3 anchor, vec3 ray, float t, vec2 uv, vec2 p) {
 }
 vec3 horizon(vec3 eye, vec3 ray, float t, vec2 uv) {
     vec3 anchor = eye;
-    if (!moved) { return headlands(anchor,ray,t,uv,ray.xy/ray.z); }
-    float ring = max(0.00001,length(ray.xz));
-    vec2 compass = ray.xz/ring;
+    vec2 p = ray.xy/ray.z;
     float angle = 0.0;
-    if (ring>0.00001) { angle = atan(ray.x,ray.z); }
-    float sweep = abs(angle);
-    float extra = max(0.0,sweep-0.72273425);
-    float weight = max(viewShift,1.0-smoothstep(0.08,0.31,compass.y));
-    float inv = 1.0/max(0.08,compass.y);
-    float x = compass.x*inv;
-    if (extra>0.0) {
-        x = mix(x,sign(angle)*(0.8819171+1.77777778*extra),weight);
-        inv = mix(inv,1.33333333+0.294*(1.0-exp(-4.0*extra)),weight);
+    float sweep = 0.0;
+    if (moved) {
+        float ring = max(0.00001,length(ray.xz));
+        vec2 compass = ray.xz/ring;
+        if (ring>0.00001) { angle = atan(ray.x,ray.z); }
+        sweep = abs(angle);
+        float extra = max(0.0,sweep-0.72273425);
+        float weight = max(viewShift,1.0-smoothstep(0.08,0.31,compass.y));
+        float inv = 1.0/max(0.08,compass.y);
+        float x = compass.x*inv;
+        if (extra>0.0) {
+            x = mix(x,sign(angle)*(0.8819171+1.77777778*extra),weight);
+            inv = mix(inv,1.33333333+0.294*(1.0-exp(-4.0*extra)),weight);
+        }
+        p = vec2(x,ray.y*inv/max(0.06,ring));
+        vec2 side = vec2(compass.y,-compass.x);
+        vec3 relative = vec3(dot(eye.xz,side),eye.y,dot(eye.xz,compass));
+        anchor = mix(eye,relative,smoothstep(0.0,0.31,extra)*weight);
     }
-    vec2 p = vec2(x,ray.y*inv/max(0.06,ring));
-    vec2 side = vec2(compass.y,-compass.x);
-    vec3 relative = vec3(dot(eye.xz,side),eye.y,dot(eye.xz,compass));
-    anchor = mix(eye,relative,smoothstep(0.0,0.31,extra)*weight);
-    vec3 sky = headlands(anchor,ray,t,uv,p);
-    if (sweep>2.94) {
-        vec2 other = vec2(-sign(angle)*(0.8819171+1.77777778*(5.56045106-sweep)),p.y);
-        sky = mix(sky,headlands(anchor,ray,t,uv,other),0.5*smoothstep(2.94,3.14159265,sweep));
+    // Behind the shot the headlands are asked once more from the other end, by the
+    // same call. Direct3D would write out a loop whose length it knows.
+    vec3 sky = vec3(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        vec2 at = p;
+        if (i==1) {
+            if (sweep<=2.94) { break; }
+            at = vec2(-sign(angle)*(0.8819171+1.77777778*(5.56045106-sweep)),p.y);
+        }
+        vec3 seen = headlands(anchor,ray,t,uv,at);
+        if (i==0) { sky = seen; } else { sky = mix(sky,seen,0.5*smoothstep(2.94,3.14159265,sweep)); }
     }
     return sky;
 }
@@ -384,7 +402,23 @@ float wash(float z) {
     return 0.73+0.159*z+(0.21+0.043*z)*sin(1.23*z-0.11)+0.291*sin(0.614*z+0.71)+0.084*sin(3.23*z+0.27);
 }
 vec3 boulders(vec3 p, vec3 rd, float d, float t) {
-    vec4 g = silt(p.xz);
+    // The silt at the place, and its slope from both sides of each axis, by one call.
+    vec2 e = vec2(0.013+d*0.002,0.0);
+    vec4 g = vec4(0.0);
+    vec2 rise = vec2(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<5; i++) {
+        vec2 at = p.xz;
+        if (i==1) { at -= e; }
+        if (i==2) { at += e; }
+        if (i==3) { at -= e.yx; }
+        if (i==4) { at += e.yx; }
+        vec4 layer = silt(at);
+        if (i==0) { g = layer; }
+        if (i==1) { rise.x = layer.x; }
+        if (i==2) { rise.x -= layer.x; }
+        if (i==3) { rise.y = layer.x; }
+        if (i==4) { rise.y -= layer.x; }
+    }
     vec2 coord = p.xz+vec2(p.y*0.61);
     float rough = fbm(coord*8.57);
     float grain = noise2(coord*87.32);
@@ -392,10 +426,7 @@ vec3 boulders(vec3 p, vec3 rd, float d, float t) {
     float distanceFade = smoothstep(0.002,0.019,d/resolution.y);
     nick = mix(nick,rough,distanceFade*0.87);
     grain = mix(grain,g.w,distanceFade*0.674);
-    vec2 e = vec2(0.013+d*0.002,0.0);
-    float dx = silt(p.xz-e).x-silt(p.xz+e).x;
-    float dz = silt(p.xz-e.yx).x-silt(p.xz+e.yx).x;
-    vec3 n = normalize(vec3(dx,e.x*2.0,dz)+e.x*vec3(grain-0.48,0.0,nick-0.488));
+    vec3 n = normalize(vec3(rise.x,e.x*2.0,rise.y)+e.x*vec3(grain-0.48,0.0,nick-0.488));
     vec3 ray = reflect(rd,n);
     float key = sat(dot(n,sun())+0.039);
     float grainLight = sq(0.001+rough+0.023*g.w)*(0.38+0.92*grain+0.491*nick);
@@ -457,14 +488,15 @@ vec4 draw(vec2 uv) {
     }
     float d = basinHit(origin,direction);
     vec3 col = vec3(0.0);
+    // The horizon stands alone past the basin and fades in over its far end.
+    float open = 1.0;
     if (d < 159.0) {
         col = boulders(eye+ray*(d*scale),ray,d,t);
         d = d*scale;
-        if (d > 34.0*scale) { col = mix(col,horizon(eye,ray,t,uv),smoothstep(34.0*scale,68.0*scale,d)); }
-    } else {
-        col = horizon(eye,ray,t,uv);
+        if (d <= 34.0*scale) { return vec4(col,d); }
+        open = smoothstep(34.0*scale,68.0*scale,d);
     }
-    return vec4(col,d);
+    return vec4(mix(col,horizon(eye,ray,t,uv),open),d);
 }
 
 void main() { fragColor = draw(v_texCoord); }

@@ -352,30 +352,22 @@ vec3 rippleField(vec2 p, float t) {
     return vec3(dot(a,sin(phase)),dot(grad,vec4(1.43,-5.81,14.6,-9.2)),dot(grad,TAU*vec4(0.5,1.25,2.125,3.625)));
 }
 
-vec3 waterLight(vec3 p, vec3 dir, float d, float t) {
-    vec3 ripple = rippleField(p.xz,t);
-    float attenuation = 1.0-0.86*smoothstep(2.0,10.0,d);
-    vec3 n = normalize(vec3(-ripple.y*attenuation,1.0,-ripple.z*attenuation));
+// The lake from the ray it mirrors and the gravel under it. Both carry in
+// alpha how far their ray went.
+vec3 waterLight(vec3 p, vec3 dir, float d, float t, vec3 n, vec4 shore, vec4 gravel) {
     vec3 reflected = reflect(dir,n);
-    float rdist = traceBank(p+0.006*n,reflected,max(0.0,17.0-d),0.044);
     vec3 env = distantLight(reflected);
-    if (rdist<17.0-d) {
-        vec3 shore = rockLight(p+0.006*n+reflected*rdist,reflected,rdist+d);
-        env = mix(shore,env,smoothstep(8.0,17.0,d+rdist));
-    }
-    env = bankFirs(p+0.006*n,reflected,rdist,d,env);
+    if (shore.a<17.0-d) { env = mix(shore.rgb,env,smoothstep(8.0,17.0,d+shore.a)); }
+    env = bankFirs(p+0.006*n,reflected,shore.a,d,env);
     vec3 deep = vec3(0.005,0.031,0.032);
     vec3 body = deep;
     float clarityAmt = 0.63+sat(clarity);
     if (d<12.8) {
-        vec3 down = refract(dir,n,0.75019);
-        float path = traceBank(p,down,1.45,0.015);
-        vec3 q = p+path*down;
-        vec3 stones = rockLight(q,down,path+d);
+        vec3 q = p+gravel.a*refract(dir,n,0.75019);
         float convergence = nm_scenery_mapped_noise(vec2(3.1*q.x+0.12*cos(t),3.0*q.z+0.08*sin(t)),72.0);
         float focus = sq(1.0-smoothstep(0.014,0.128,abs(convergence-0.54)));
-        vec3 absorb = exp(-vec3(1.14,0.58,0.67)*path/clarityAmt);
-        body = mix(deep,stones*(0.79+0.24*focus),absorb);
+        vec3 absorb = exp(-vec3(1.14,0.58,0.67)*gravel.a/clarityAmt);
+        body = mix(deep,gravel.rgb*(0.79+0.24*focus),absorb);
     }
     float nv = sat(dot(-dir,n));
     float fresnel = 0.0204+0.9796*pow(1.0-nv,5.0);
@@ -396,37 +388,21 @@ vec4 draw(vec2 uv) {
     vec3 up = cross(fwd,right);
     vec3 dir = normalize(fwd*0.94+right*film.x+up*film.y);
     float railY = eye.y;
+    bool under = false;
+    float upward = 0.0;
     if (rigChanged()) {
         eye = rigOrigin(eye,right,up,fwd,5.0);
         dir = normalize(rigDirection(fwd*0.94+rigFov()*(right*film.x+up*film.y),right,up,fwd));
-        if (eye.y<rippleField(eye.xz,t).x) {
+        under = eye.y<rippleField(eye.xz,t).x;
+        if (under) {
             // Under the surface the interface is visible only within
             // the refraction cone. Outside it the gravel reflects back.
-            float upward = min(80.0,-min(eye.y,-0.0001)/max(0.0001,dir.y));
+            upward = min(80.0,-min(eye.y,-0.0001)/max(0.0001,dir.y));
             if (dir.y>0.0001) {
                 upward = max(0.0,(rippleField(eye.xz+dir.xz*upward,t).x-eye.y)/dir.y);
             }
-            float bottom = traceBank(eye,dir,min(upward,17.0),0.018);
-            vec3 light = vec3(0.0);
-            if (bottom<min(upward,17.0)) {
-                light = rockLight(eye+bottom*dir,dir,bottom);
-            } else if (dir.y>0.0 && upward<17.0) {
-                vec3 point = eye+dir*upward;
-                vec3 wave = rippleField(point.xz,t);
-                vec3 normalDown = normalize(vec3(wave.y,-1.0,wave.z));
-                vec3 skyRay = refract(dir,normalDown,1.333);
-                vec3 floorRay = reflect(dir,normalDown);
-                float reach = traceBank(point,floorRay,3.0,0.015);
-                light = 0.47*rockLight(point+floorRay*reach,floorRay,bottom+reach);
-                if (dot(skyRay,skyRay)>0.5) {
-                    light = mix(light,distantLight(skyRay),0.98*(1.0-pow(1.0-clamp(skyRay.y,0.0,1.0),5.0)));
-                }
-            }
-            vec3 filterLight = exp(-vec3(0.76,0.27,0.17)*bottom);
-            return vec4(mix(vec3(0.004,0.037,0.046),light,filterLight),1.0);
-        }
+        } else if (eye.y<bedSurvey(eye.xz).x) { return vec4(0.005,0.010,0.016,1.0); }
     }
-    if (rigChanged() && eye.y<bedSurvey(eye.xz).x) { return vec4(0.005,0.010,0.016,1.0); }
     // Measure fading from the rail altitude on descent. The rock,
     // water and needles must all cross the same visibility interval.
     float extra = 0.0;
@@ -437,24 +413,96 @@ vec4 draw(vec2 uv) {
         plane = max(0.0,(eye.y-rippleField(q.xz,t).x)/(-dir.y));
     }
     float limit = min(plane,17.0+extra);
-    float solid = traceBank(eye,dir,limit,0.032);
-    bool land = solid<limit;
+    float shortest = 0.032;
+    float before = -extra;
+    if (under) {
+        limit = min(upward,17.0);
+        shortest = 0.018;
+        before = 0.0;
+    }
+    // The view, then what the lake mirrors and the gravel under it: each one a
+    // walk over the banks and a look at the rock, by one call. Under water the
+    // second ray is the one that the surface throws back. Direct3D would write
+    // out a loop whose length it knows.
+    vec3 start = eye;
+    vec3 way = dir;
+    vec3 p = eye;
+    vec3 n = vec3(0.0,1.0,0.0);
+    float away = 0.0;
+    float solid = 0.0;
+    bool land = false;
+    bool twice = false;
+    vec3 rock = vec3(0.0);
+    vec4 shore = vec4(0.0);
+    vec4 gravel = vec4(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<3; i++) {
+        float hit = traceBank(start,way,limit,shortest);
+        bool met = hit<limit;
+        vec4 seen = vec4(0.0,0.0,0.0,hit);
+        if (met || i==2 || (i==1 && under)) { seen = vec4(rockLight(start+way*hit,way,max(0.0,before+hit)),hit); }
+        if (i==0) {
+            solid = hit;
+            land = met;
+            rock = seen.rgb;
+            before = hit;
+            if (under) {
+                twice = !met && dir.y>0.0 && upward<17.0;
+                if (!twice) { break; }
+                p = eye+dir*upward;
+                vec3 wave = rippleField(p.xz,t);
+                n = normalize(vec3(wave.y,-1.0,wave.z));
+                start = p;
+                way = reflect(dir,n);
+                limit = 3.0;
+                shortest = 0.015;
+            } else {
+                twice = dir.y<0.0 && (!land || solid>8.0+extra);
+                if (!twice) { break; }
+                float d = min(plane,128.0+extra);
+                p = eye+d*dir;
+                away = max(0.0,d-extra);
+                vec3 ripple = rippleField(p.xz,t);
+                float attenuation = 1.0-0.86*smoothstep(2.0,10.0,away);
+                n = normalize(vec3(-ripple.y*attenuation,1.0,-ripple.z*attenuation));
+                start = p+0.006*n;
+                way = reflect(dir,n);
+                limit = max(0.0,17.0-away);
+                shortest = 0.044;
+                before = away;
+            }
+        } else if (i==1) {
+            shore = seen;
+            if (under || away>=12.8) { break; }
+            start = p;
+            way = refract(dir,n,0.75019);
+            limit = 1.45;
+            shortest = 0.015;
+        } else { gravel = seen; }
+    }
+    if (under) {
+        vec3 light = rock;
+        if (twice) {
+            light = 0.47*shore.rgb;
+            vec3 skyRay = refract(dir,n,1.333);
+            if (dot(skyRay,skyRay)>0.5) {
+                light = mix(light,distantLight(skyRay),0.98*(1.0-pow(1.0-clamp(skyRay.y,0.0,1.0),5.0)));
+            }
+        }
+        vec3 filterLight = exp(-vec3(0.76,0.27,0.17)*solid);
+        return vec4(mix(vec3(0.004,0.037,0.046),light,filterLight),1.0);
+    }
     vec3 col = vec3(0.0);
     if (!land || solid>8.0+extra) {
         if (dir.y<0.0) {
             float d = min(plane,128.0+extra);
-            vec3 p = eye+d*dir;
-            col = waterLight(p,dir,max(0.0,d-extra),t);
+            col = waterLight(p,dir,away,t,n,shore,gravel);
             if (d>20.0+extra) {
                 float haze = smoothstep(20.0,120.0,d-extra)*mist;
                 col = mix(col,distantLight(vec3(dir.x,0.0001,dir.z)),0.54*haze);
             }
         } else { col = distantLight(dir); }
     }
-    if (land) {
-        vec3 rock = rockLight(eye+solid*dir,dir,max(0.0,solid-extra));
-        col = mix(rock,col,smoothstep(8.0,17.0,solid-extra));
-    }
+    if (land) { col = mix(rock,col,smoothstep(8.0,17.0,solid-extra)); }
     col = bankFirs(eye,dir,solid,-extra,col);
     if (extra>0.0) {
         // Project the cirque down to its foot. Let the lake and the

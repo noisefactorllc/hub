@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "retro/forgottenSatellite",
-  "sourceHash": "96e80d6cad8851f98071bddaa8b03bfbf346d5de996cc81b8fa84df54b0737c2",
+  "sourceHash": "f8712750ce352d924c46f50522ab8c66200c3206b582d5f0ae9897d139ac4f6d",
   "caseHash": "0eb9f0ccc2adb25fc81813285318ff3408c2f80c9e8a5faa78015b61178566d1",
   "resolution": [
     64,
@@ -36,14 +36,14 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "d218b5e8dd07f46d5495f343e00f601f1c84e6906213bdc80858d8274afe46a1",
+    "policyHash": "3157e2eedbd17c33c55d50e6d4f673f4383149353a55f0a29c92aeb3b691a750",
     "differences": [
       {
-        "x": 8,
-        "y": 42,
+        "x": 30,
+        "y": 40,
         "channel": 0,
-        "webgl2": 66,
-        "webgpu": 65,
+        "webgl2": 86,
+        "webgpu": 85,
         "difference": 1
       },
       {

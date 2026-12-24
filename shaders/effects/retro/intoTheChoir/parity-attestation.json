@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "retro/intoTheChoir",
-  "sourceHash": "6e74255d62ec1e4873e1722c32881aa536a8a920461076ff1a8ee2844b6ab8c6",
+  "sourceHash": "fbd7fa3f10288a91ed47e123751cbe427fd07de6b17449f1bd14a4384bf33a95",
   "caseHash": "6065ba07c153832c5395c082b844d99c981f7e61c929a41a29f53045051acb5b",
   "resolution": [
     64,
@@ -29,9 +29,23 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 0,
-    "meanDiff": 0,
-    "mismatchCount": 0,
-    "mismatchPercent": 0
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "3d88063c040c471154626ece358657a1a5ea1163e6843bcfab56f5fc248b48a0",
+    "differences": [
+      {
+        "x": 22,
+        "y": 62,
+        "channel": 1,
+        "webgl2": 124,
+        "webgpu": 123,
+        "difference": 1
+      }
+    ]
   }
 }

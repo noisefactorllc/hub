@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto'
 import {existsSync,readFileSync,readdirSync,statSync,writeFileSync,mkdirSync} from 'node:fs'
 import {join,dirname,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
+import {setTimeout as delay} from 'node:timers/promises'
 import {buildLibrary} from './catalog.mjs'
 import {guard,preparedInputs,prereleaseVersion} from './guard.mjs'
 import {intake,checkNamespaces} from './intake.mjs'
@@ -14,6 +15,29 @@ export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex')
 export const describe=(file,bytes)=>({file,bytes:bytes.length,sha256:sha256(bytes)})
 export const json=value=>Buffer.from(JSON.stringify(value)+'\n')
 const parse=file=>JSON.parse(readFileSync(file))
+// A cached miss can outlive the upload. Share one retry window across all
+// readers. A published response must match the local file on the first try.
+export function publishedReader(origin,{request=fetch,now=()=>performance.now(),wait=delay}={}) {
+  const until=now()+90000
+  return async (file,reference)=>{
+    const url=new URL(file,origin)
+    let timeout=30000
+    for(;;) {
+      const response=await request(url,{redirect:'error',signal:AbortSignal.timeout(timeout)})
+      if(response.status===404 && until-now()>5000) {
+        await response.body?.cancel()
+        await wait(5000)
+        timeout=Math.min(30000,Math.floor(until-now()))
+        if(timeout>0)continue
+      }
+      assert.equal(response.status,200,file)
+      const bytes=Buffer.from(await response.arrayBuffer())
+      assert.equal(sha256(bytes),sha256(reference),file)
+      return bytes
+    }
+  }
+}
+
 export function checkRequest(source,version,names) {
   checkNamespaces(names)
   assert(names.length && names.every(ns=>collections.includes(ns)),'Unexpected collection')

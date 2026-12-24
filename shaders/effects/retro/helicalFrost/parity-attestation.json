@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "retro/helicalFrost",
-  "sourceHash": "e91c4f3245db4c2683e8c8bae68119c62ac14c067a6f5afd103604f4e03216db",
+  "sourceHash": "ec076d593e0c6817cd7eade0c6d9cec36fc005cab94056970d1d4ef17e854fea",
   "caseHash": "a64ec9808e713bdb19ecd8003734ac8a309f8c7558d47ef58005a6c3ab039d25",
   "resolution": [
     64,
@@ -29,23 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "0f41db2d01d6a141be4c0e57d011fad55ddf6412469d04dda392d74bafe53104",
-    "differences": [
-      {
-        "x": 22,
-        "y": 58,
-        "channel": 0,
-        "webgl2": 56,
-        "webgpu": 55,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

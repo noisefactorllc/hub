@@ -77,15 +77,20 @@ float hashCell(ivec2 p) {
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
 }
 
+// The four corners of a cell at once. Direct3D copies this into every
+// place that calls it.
+vec4 hashCorners(ivec2 x, ivec2 y) {
+    uvec4 h = (uvec4(x.xyxy)*1597334677u) ^ (uvec4(y.xxyy)*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    return vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+}
 float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     vec2 u = f * f * (vec2(3.0) - 2.0 * f);
-    return mix(
-        mix(hashCell(ivec2(i)), hashCell(ivec2(i + vec2(1.0, 0.0))), u.x),
-        mix(hashCell(ivec2(i + vec2(0.0, 1.0))), hashCell(ivec2(i + vec2(1.0, 1.0))), u.x),
-        u.y
-    );
+    vec4 v = hashCorners(ivec2(vec2(i.x,i.x+1.0)),ivec2(vec2(i.y,i.y+1.0)));
+    return mix(mix(v.x,v.y,u.x),mix(v.z,v.w,u.x),u.y);
 }
 
 float noise2Z(vec2 p, float repY) {
@@ -94,11 +99,8 @@ float noise2Z(vec2 p, float repY) {
     vec2 u = f * f * (vec2(3.0) - 2.0 * f);
     float y0 = wrapMod(i.y, repY);
     float y1 = wrapMod(i.y + 1.0, repY);
-    return mix(
-        mix(hashCell(ivec2(vec2(i.x, y0))), hashCell(ivec2(vec2(i.x + 1.0, y0))), u.x),
-        mix(hashCell(ivec2(vec2(i.x, y1))), hashCell(ivec2(vec2(i.x + 1.0, y1))), u.x),
-        u.y
-    );
+    vec4 v = hashCorners(ivec2(vec2(i.x,i.x+1.0)),ivec2(vec2(y0,y1)));
+    return mix(mix(v.x,v.y,u.x),mix(v.z,v.w,u.x),u.y);
 }
 
 float fbm3Z(vec2 p, float repY) {
@@ -231,21 +233,34 @@ vec3 crownLight(vec3 rd, vec2 uv, float bearing) {
 }
 vec3 canopyLight(vec3 rd) {
     float az = atan(rd.x,max(0.001,rd.z));
-    if (viewShift==0.0) { return crownLight(rd,vec2(az,rd.y),az); }
-    float pole = smoothstep(0.81915,0.93969,rd.y)*viewShift;
-    vec3 c = vec3(0.0);
-    if (pole<1.0) {
-        if (dot(rd.xz,rd.xz)>0.0000001) { az = atan(rd.x,rd.z); }
-        float trees = az-3.14159265*floor(az/3.14159265+0.5);
-        c = crownLight(rd,vec2(az,rd.y),trees);
-        if (abs(az)>2.94) {
-            float shift = az-sign(az)*6.28318531;
-            c = mix(c,crownLight(rd,vec2(shift,rd.y),trees),0.5*smoothstep(2.94,3.14159265,abs(az)));
-        }
+    float trees = az;
+    float pole = 0.0;
+    if (viewShift>0.0) {
+        pole = smoothstep(0.81915,0.93969,rd.y)*viewShift;
+        if (pole<1.0 && dot(rd.xz,rd.xz)>0.0000001) { az = atan(rd.x,rd.z); }
+        trees = az-3.14159265*floor(az/3.14159265+0.5);
     }
-    if (pole>0.0) {
-        vec2 flatSky = vec2(rd.x,rd.z)+vec2(2.61,1.39);
-        c = mix(c,crownLight(rd,flatSky,rd.x),pole);
+    // The trees around, once more across the seam at the back, then those
+    // overhead, by one call. Direct3D would write out a loop whose length it knows.
+    vec3 c = vec3(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<3; i++) {
+        vec2 place = vec2(az,rd.y);
+        float bearing = trees;
+        float share = 1.0;
+        if (i==0) {
+            if (pole>=1.0) { continue; }
+        } else if (i==1) {
+            if (viewShift==0.0) { break; }
+            if (pole>=1.0 || abs(az)<=2.94) { continue; }
+            place.x = az-sign(az)*6.28318531;
+            share = 0.5*smoothstep(2.94,3.14159265,abs(az));
+        } else {
+            if (pole<=0.0) { break; }
+            place = vec2(rd.x,rd.z)+vec2(2.61,1.39);
+            bearing = rd.x;
+            share = pole;
+        }
+        c = mix(c,crownLight(rd,place,bearing),share);
     }
     return c;
 }
@@ -379,7 +394,6 @@ vec3 shadeRock(vec3 p, vec3 nIn, float matId, vec3 ray, float zScroll, vec3 sunD
 }
 
 vec4 bankLight(vec3 eye, vec3 ray, vec4 hit) {
-    if (hit.w>=31.0) { return vec4(canopyLight(ray),31.0); }
     float farWall = step(32.0,-hit.w);
     float d = -hit.w-32.0*farWall;
     vec3 c = shadeRock(eye+d*ray,hit.xyz,1.0+3.0*farWall,ray,(1.0-farWall)*scroll(),sun());
@@ -458,6 +472,44 @@ vec3 mistCloud(vec3 eye, vec3 ray, vec3 p, vec3 size, float depth, vec3 bg) {
     return mix(bg,c,sat(a1));
 }
 
+// Lip and width of each fall, and where it lands.
+const vec4 FALL_LIP[9] = vec4[9](
+    vec4(-0.251,6.81,16.97,0.411),
+    vec4(-1.137,1.69,11.49,0.419),
+    vec4(-1.23,1.701,11.611,0.139),
+    vec4(2.837,7.319,16.551,0.237),
+    vec4(2.451,5.077,14.53,0.291),
+    vec4(1.711,3.811,12.93,0.233),
+    vec4(1.419,2.251,11.671,0.423),
+    vec4(1.09,2.223,11.691,0.131),
+    vec4(1.79,2.137,11.731,0.091)
+);
+const vec3 FALL_POOL[9] = vec3[9](
+    vec3(-1.131,1.59,12.43),
+    vec3(-0.611,-0.091,10.671),
+    vec3(-0.851,-0.131,10.667),
+    vec3(2.41,4.91,14.831),
+    vec3(1.86,3.63,13.137),
+    vec3(1.311,1.991,11.817),
+    vec3(1.37,-0.139,11.159),
+    vec3(0.59,-0.119,10.931),
+    vec3(1.983,-0.109,11.211)
+);
+// The clouds of spray, and their size.
+const vec3 SPRAY_AT[5] = vec3[5](
+    vec3(1.37,2.161,11.73),
+    vec3(-1.041,1.673,11.87),
+    vec3(-0.627,0.137,10.73),
+    vec3(1.169,0.077,11.169),
+    vec3(1.91,3.691,13.31)
+);
+const vec3 SPRAY_SIZE[5] = vec3[5](
+    vec3(0.317,0.277,0.37),
+    vec3(0.71,0.179,1.29),
+    vec3(0.93,0.319,0.79),
+    vec3(0.461,0.287,0.571),
+    vec3(0.291,0.27,0.39)
+);
 vec3 cataracts(vec3 eye, vec3 ray, float depth, vec3 bg) {
     if (viewShift>0.0) {
         // Test the entire spray volume before intersecting individual sheets.
@@ -468,20 +520,9 @@ vec3 cataracts(vec3 eye, vec3 ray, float depth, vec3 bg) {
         vec3 farT = max(a,b);
         if (max(0.0,max(nearT.x,max(nearT.y,nearT.z)))>min(depth+0.38,min(farT.x,min(farT.y,farT.z)))) { return bg; }
     } else if (ray.z<0.65 || depth*ray.z<8.81 || abs(ray.x)>0.61) { return bg; }
-    vec3 c = chute(eye,ray,vec3(-0.251,6.81,16.97),vec3(-1.131,1.59,12.43),0.411,depth,bg);
-    c = chute(eye,ray,vec3(-1.137,1.69,11.49),vec3(-0.611,-0.091,10.671),0.419,depth,c);
-    c = chute(eye,ray,vec3(-1.23,1.701,11.611),vec3(-0.851,-0.131,10.667),0.139,depth,c);
-    c = chute(eye,ray,vec3(2.837,7.319,16.551),vec3(2.41,4.91,14.831),0.237,depth,c);
-    c = chute(eye,ray,vec3(2.451,5.077,14.53),vec3(1.86,3.63,13.137),0.291,depth,c);
-    c = chute(eye,ray,vec3(1.711,3.811,12.93),vec3(1.311,1.991,11.817),0.233,depth,c);
-    c = chute(eye,ray,vec3(1.419,2.251,11.671),vec3(1.37,-0.139,11.159),0.423,depth,c);
-    c = chute(eye,ray,vec3(1.09,2.223,11.691),vec3(0.59,-0.119,10.931),0.131,depth,c);
-    c = chute(eye,ray,vec3(1.79,2.137,11.731),vec3(1.983,-0.109,11.211),0.091,depth,c);
-    c = mistCloud(eye,ray,vec3(1.37,2.161,11.73),vec3(0.317,0.277,0.37),depth,c);
-    c = mistCloud(eye,ray,vec3(-1.041,1.673,11.87),vec3(0.71,0.179,1.29),depth,c);
-    c = mistCloud(eye,ray,vec3(-0.627,0.137,10.73),vec3(0.93,0.319,0.79),depth,c);
-    c = mistCloud(eye,ray,vec3(1.169,0.077,11.169),vec3(0.461,0.287,0.571),depth,c);
-    c = mistCloud(eye,ray,vec3(1.91,3.691,13.31),vec3(0.291,0.27,0.39),depth,c);
+    vec3 c = bg;
+    for (int i = resolution.x<0.0 ? 1 : 0; i<9; i++) { c = chute(eye,ray,FALL_LIP[i].xyz,FALL_POOL[i],FALL_LIP[i].w,depth,c); }
+    for (int i = resolution.x<0.0 ? 1 : 0; i<5; i++) { c = mistCloud(eye,ray,SPRAY_AT[i],SPRAY_SIZE[i],depth,c); }
     return c;
 }
 vec3 ribbons(vec3 eye, vec3 ray, float depth, vec3 bg) {
@@ -826,7 +867,12 @@ vec4 draw(vec2 uv) {
     vec4 ground = texelFetch(contactTex,min(ivec2(uv*vec2(size)),size-ivec2(1)),0);
     float depth = ground.w;
     vec3 c = vec3(0.0);
-    if (depth<0.0 || depth>=31.0) {
+    // How much of the open canopy shows: all of it, or the far fade.
+    float open = 0.0;
+    if (depth>=31.0) {
+        depth = 31.0;
+        open = 1.0;
+    } else if (depth<0.0) {
         vec4 bank = bankLight(eye,ray,ground);
         c = bank.rgb;
         depth = bank.w;
@@ -835,10 +881,9 @@ vec4 draw(vec2 uv) {
         vec4 soil = bedAt(vec2(p.x,p.z+scroll()));
         if (soil.w>0.0) { c = jade(uv,p,ray,ground.xyz,soil); }
         else { c = granite(p,ground.xyz,ray); }
-        if (viewShift>0.0 && depth>16.0) {
-            c = mix(c,canopyLight(ray),smoothstep(16.0,23.71,depth)*viewShift);
-        }
+        if (viewShift>0.0 && depth>16.0) { open = smoothstep(16.0,23.71,depth)*viewShift; }
     }
+    if (open>0.0) { c = mix(c,canopyLight(ray),open); }
     c = cataracts(eye,ray,depth,c);
     c = ribbons(eye,ray,depth,c);
     vec4 ferns = thicket(ray,vec4(c,depth));

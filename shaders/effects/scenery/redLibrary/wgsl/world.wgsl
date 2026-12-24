@@ -24,11 +24,15 @@ fn hashCell(p: vec2i) -> f32 {
 }
 
 fn noise2(p: vec2f) -> f32 {
-    let base = vec2i(floor(p));
+    var base: vec2i = vec2i(floor(p));
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(base),hashCell(base+vec2i(1,0)),f.x),
-               mix(hashCell(base+vec2i(0,1)),hashCell(base+vec2i(1)),f.x),f.y);
+    // The four corners at once. Direct3D copies this into every place that calls it.
+    var h: vec4u = (vec4u(base.xxxx+vec4i(0,1,0,1))*1597334677u) ^ (vec4u(base.yyyy+vec4i(0,0,1,1))*3812015801u);
+    h = (h ^ (h >> vec4u(16u)))*2246822519u;
+    h = (h ^ (h >> vec4u(13u)))*3266489917u;
+    var v: vec4f = vec4f(h ^ (h >> vec4u(16u))) * 2.32830643654e-10;
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -587,24 +591,67 @@ fn steps(eye: vec3f, rd: vec3f, behind: vec4f) -> vec4f {
         var shine: f32 = uniforms.lamps*0.031/(0.019+d*d);
         hit = vec4f(hit.rgb+vec3f(1.06,0.32,0.061)*shine,hit.a);
     }
-    // Far wall first, then the near wall in reverse radial order.
-    for (var side: i32 = 0; side<2; side++) {
-        for (var ring: i32 = 0; ring<3; ring++) {
-            var j: i32 = 2-ring;
-            if (side==1) { j = ring; }
+    // First the rail at the stair's inner edge, then the near rail that turns the
+    // other way. Both are built alike, so each part is asked at one place.
+    // Direct3D would write out a loop whose length it knows.
+    for (var flight: i32 = select(0,1,uniforms.resolution.x<0.0); flight<2; flight++) {
+        var close: bool = flight==1;
+        // The near rail has a horizontal lip wide enough to catch a moving reflection.
+        if (close && rd.y < -0.001) {
+            var dist: f32 = (-0.894-eye.y)/rd.y;
+            for (var k: i32 = 0; k < 5; k++) {
+                var pos: vec3f = eye+dist*rd;
+                var r2: f32 = max(dot(pos.xz,pos.xz),0.01);
+                var tangent: f32 = rd.y+2.08175*(pos.x*rd.z-pos.z*rd.x)/r2;
+                if (abs(tangent) < 0.001) { break; }
+                dist -= (pos.y+0.894+13.08*stairsAngle(pos))/tangent;
+            }
+            var p: vec3f = eye+dist*rd;
+            var u: f32 = stairsAngle(p);
+            var v: f32 = length(p.xz)-5.09;
+            if (u > -0.095 && u < 0.046 && dist > 0.0 && dist < hit.a && abs(v) <= 0.073 && abs(pitchHeight(p)-1.016) < 0.007) {
+                var n: vec3f = normalize(vec3f(-0.411*p.z,5.09,0.411*p.x)+vec3f(p.x,0.0,p.z)*sin(61.0*v)*0.16);
+                var bronze: vec3f = patinated(p,n,rd,vec2f(u*34.0,v));
+                var worn: f32 = smoothstep(0.037,0.059,abs(v)+0.017*noise2(vec2f(371.0*u,71.0*v)));
+                var scuff: f32 = smoothstep(0.47,0.81,noise2(vec2f(193.0*u,93.0*v)));
+                var lacquer: vec3f = vec3f(0.131,0.011,0.004)*(0.39+0.71*lightLevel(p));
+                bronze = mix(bronze,0.57*bronze+lacquer,(1.0-worn)*(1.0-scuff));
+                bronze += vec3f(0.41,0.173,0.031)*worn*sq(sat(0.71-0.53*rd.x));
+                var trim: f32 = 1.0-smoothstep(0.002,0.005,abs(abs(v)-0.058));
+                hit = vec4f(bronze+vec3f(0.46,0.21,0.093)*trim,dist);
+            }
+        }
+        // Far wall first, then the near wall in reverse radial order.
+        for (var layer: i32 = 0; layer<6; layer++) {
+            var side: i32 = layer/3;
+            var j: i32 = 2-layer;
+            if (side==1) { j = layer-3; }
             var radius: f32 = 3.88+0.051*(f32(j)-1.0);
+            var pitch: f32 = -6.54;
+            var girth: f32 = 1.161;
+            if (close) {
+                radius = 5.09+0.067*(f32(j)-1.0);
+                pitch = 13.08;
+                girth = 0.891;
+            }
             var roots: vec2f = cylinder(eye,rd,radius);
             var t: f32 = roots[1-side];
             if (t < 0.0 || t > hit.a) { continue; }
             var p: vec3f = eye+t*rd;
-            var v: f32 = 6.54*(fract((p.y+3.31)/6.54-stairsAngle(p)+0.5)-0.5);
-            var u: f32 = -stairsAngle(p)*48.0;
+            var turned: f32 = stairsAngle(p);
+            var v: f32 = 0.0;
+            var u: f32 = -turned*48.0;
+            if (close) {
+                if (turned > 0.046 || turned < -0.095) { continue; }
+                v = pitchHeight(p);
+                u = turned*48.0;
+            } else { v = 6.54*(fract((p.y+3.31)/6.54-turned+0.5)-0.5); }
             var dist: f32 = baluster(u,(v-0.47)*0.81);
-            var w: vec2f = railWidth(p,rd,t,-6.54);
+            var w: vec2f = railWidth(p,rd,t,pitch);
             var cover: f32 = 0.0;
             if (j==1) {
                 var support: f32 = max(min(dist,v-0.104),max(v-0.87,-0.23-v));
-                cover = railCover(support,max(1.161*w.x,0.81*w.y));
+                cover = railCover(support,max(girth*w.x,0.81*w.y));
             }
             var cap: f32 = railCover(abs(v-0.935)-0.081,w.y);
             if (max(cap,cover)<=0.0) { continue; }
@@ -615,112 +662,42 @@ fn steps(eye: vec3f, rd: vec3f, behind: vec4f) -> vec4f {
                 var n: vec3f = normalize(vec3f(p.x,53.0*(v-0.935),p.z));
                 if (dot(n,rd)>0.0) { n = -n; }
                 var rim: f32 = 0.53-0.17*cos(212.0*v)*exp(-sq(173.0*w.y));
-                var top: vec3f = brass(p,n,rd,0.41);
+                var top: vec3f = vec3f(0.0);
+                if (close) { top = patinated(p,n,rd,vec2f(u*0.74,v)); }
+                else { top = brass(p,n,rd,0.41); }
                 metal = mix(metal,top*rim,cap);
             }
             hit = overlayRail(hit,metal,t,max(cap,cover));
         }
-    }
-    // Solid boss at the top of every fourth post, repeated on deeper turns.
-    for (var j: i32 = 0; j < 12; j++) {
-        var a: f32 = f32(j)/12.0-0.029;
-        var q: vec2f = turn(vec2f(0.0,-3.88),6.28318531*(a-clocking));
-        var t: f32 = dot(q-eye.xz,rd.xz)/max(0.0001,dot(rd.xz,rd.xz));
-        if (t < 0.0 || t > hit.a+0.36) { continue; }
-        var top: f32 = -2.176+6.54*a;
-        top += 6.54*floor((eye.y+rd.y*t-top)/6.54+0.5);
-        var center: vec3f = vec3f(q.x,top,q.y);
-        var h: vec4f = sphereHit(eye,rd,center,0.105);
-        if (h.a < hit.a) {
-            var p: vec3f = eye+rd*h.a;
-            hit = vec4f(finial(p,h.xyz,rd),h.a);
-        }
-        var base: vec4f = sphereHit(eye,rd,center-vec3f(0.0,0.118,0.0),0.081);
-        if (base.a < hit.a) {
-            var rib: f32 = sin(base.y*19.0);
-            var n: vec3f = normalize(base.xyz+vec3f(0.0,0.37*rib,0.0));
-            hit = vec4f(brass(eye+base.a*rd,n,rd,0.65)*(0.79+0.66*rib),base.a);
-        }
-    }
-
-    // The near rail has a horizontal lip wide enough to catch a moving reflection.
-    if (rd.y < -0.001) {
-        var dist: f32 = (-0.894-eye.y)/rd.y;
-        for (var k: i32 = 0; k < 5; k++) {
-            var pos: vec3f = eye+dist*rd;
-            var r2: f32 = max(dot(pos.xz,pos.xz),0.01);
-            var tangent: f32 = rd.y+2.08175*(pos.x*rd.z-pos.z*rd.x)/r2;
-            if (abs(tangent) < 0.001) { break; }
-            dist -= (pos.y+0.894+13.08*stairsAngle(pos))/tangent;
-        }
-        var p: vec3f = eye+dist*rd;
-        var u: f32 = stairsAngle(p);
-        var v: f32 = length(p.xz)-5.09;
-        if (u > -0.095 && u < 0.046 && dist > 0.0 && dist < hit.a && abs(v) <= 0.073 && abs(pitchHeight(p)-1.016) < 0.007) {
-            var n: vec3f = normalize(vec3f(-0.411*p.z,5.09,0.411*p.x)+vec3f(p.x,0.0,p.z)*sin(61.0*v)*0.16);
-            var bronze: vec3f = patinated(p,n,rd,vec2f(u*34.0,v));
-            var worn: f32 = smoothstep(0.037,0.059,abs(v)+0.017*noise2(vec2f(371.0*u,71.0*v)));
-            var scuff: f32 = smoothstep(0.47,0.81,noise2(vec2f(193.0*u,93.0*v)));
-            var lacquer: vec3f = vec3f(0.131,0.011,0.004)*(0.39+0.71*lightLevel(p));
-            bronze = mix(bronze,0.57*bronze+lacquer,(1.0-worn)*(1.0-scuff));
-            bronze += vec3f(0.41,0.173,0.031)*worn*sq(sat(0.71-0.53*rd.x));
-            var trim: f32 = 1.0-smoothstep(0.002,0.005,abs(abs(v)-0.058));
-            hit = vec4f(bronze+vec3f(0.46,0.21,0.093)*trim,dist);
-        }
-    }
-    // Far wall first, then the near wall in reverse radial order.
-    for (var side: i32 = 0; side<2; side++) {
-        for (var ring: i32 = 0; ring<3; ring++) {
-            var j: i32 = 2-ring;
-            if (side==1) { j = ring; }
-            var radius: f32 = 5.09+0.067*(f32(j)-1.0);
-            var roots: vec2f = cylinder(eye,rd,radius);
-            var t: f32 = roots[1-side];
-            if (t < 0.0 || t > hit.a) { continue; }
-            var p: vec3f = eye+t*rd;
-            if (stairsAngle(p) > 0.046 || stairsAngle(p) < -0.095) { continue; }
-            var v: f32 = pitchHeight(p);
-            var u: f32 = stairsAngle(p)*48.0;
-            var dist: f32 = baluster(u,(v-0.47)*0.81);
-            var w: vec2f = railWidth(p,rd,t,13.08);
-            var cover: f32 = 0.0;
-            if (j==1) {
-                var support: f32 = max(min(dist,v-0.104),max(v-0.87,-0.23-v));
-                cover = railCover(support,max(0.891*w.x,0.81*w.y));
+        // Solid boss at the top of every fourth post, repeated on deeper turns.
+        for (var j: i32 = 0; j < 12; j++) {
+            if (close && j>1) { break; }
+            var a: f32 = f32(j)/12.0-0.029;
+            var ring: f32 = -3.88;
+            var rise: f32 = 6.54;
+            if (close) {
+                a = f32(j)/16.0-0.019;
+                ring = -5.09;
+                rise = 13.08;
             }
-            var cap: f32 = railCover(abs(v-0.935)-0.081,w.y);
-            if (max(cap,cover)<=0.0) { continue; }
-            var metal: vec3f = spunGold(eye,p,rd,u,v,w,1.0);
-            var recess: f32 = smoothstep(-0.18-w.y,-0.18+w.y,v)*(1.0-smoothstep(0.014-w.y,0.014+w.y,v));
-            metal *= 1.0-0.86*recess;
-            if (cap>0.0) {
-                var n: vec3f = normalize(vec3f(p.x,53.0*(v-0.935),p.z));
-                if (dot(n,rd)>0.0) { n = -n; }
-                var rim: f32 = 0.53-0.17*cos(212.0*v)*exp(-sq(173.0*w.y));
-                var top: vec3f = patinated(p,n,rd,vec2f(u*0.74,v));
-                metal = mix(metal,top*rim,cap);
+            var q: vec2f = turn(vec2f(0.0,ring),6.28318531*(a-clocking));
+            var t: f32 = dot(q-eye.xz,rd.xz)/max(0.0001,dot(rd.xz,rd.xz));
+            if (t < 0.0 || t > hit.a+0.36) { continue; }
+            var top: f32 = -2.176+6.54*a;
+            if (close) { top = -0.744-13.08*a; }
+            top += rise*floor((eye.y+rd.y*t-top)/rise+0.5);
+            var center: vec3f = vec3f(q.x,top,q.y);
+            var h: vec4f = sphereHit(eye,rd,center,0.105);
+            if (h.a < hit.a) {
+                var p: vec3f = eye+rd*h.a;
+                hit = vec4f(finial(p,h.xyz,rd),h.a);
             }
-            hit = overlayRail(hit,metal,t,max(cap,cover));
-        }
-    }
-    for (var j: i32 = 0; j < 2; j++) {
-        var a: f32 = f32(j)/16.0-0.019;
-        var q: vec2f = turn(vec2f(0.0,-5.09),6.28318531*(a-clocking));
-        var t: f32 = dot(q-eye.xz,rd.xz)/max(0.0001,dot(rd.xz,rd.xz));
-        if (t < 0.0 || t > hit.a+0.36) { continue; }
-        var top: f32 = -0.744-13.08*a;
-        top += 13.08*floor((eye.y+rd.y*t-top)/13.08+0.5);
-        var center: vec3f = vec3f(q.x,top,q.y);
-        var h: vec4f = sphereHit(eye,rd,center,0.105);
-        if (h.a < hit.a) {
-            var p: vec3f = eye+rd*h.a;
-            hit = vec4f(finial(p,h.xyz,rd),h.a);
-        }
-        var base: vec4f = sphereHit(eye,rd,center-vec3f(0.0,0.118,0.0),0.081);
-        if (base.a < hit.a) {
-            var rib: f32 = sin(base.y*19.0);
-            var n: vec3f = normalize(base.xyz+vec3f(0.0,0.37*rib,0.0));
-            hit = vec4f(brass(eye+base.a*rd,n,rd,0.65)*(0.79+0.66*rib),base.a);
+            var base: vec4f = sphereHit(eye,rd,center-vec3f(0.0,0.118,0.0),0.081);
+            if (base.a < hit.a) {
+                var rib: f32 = sin(base.y*19.0);
+                var n: vec3f = normalize(base.xyz+vec3f(0.0,0.37*rib,0.0));
+                hit = vec4f(brass(eye+base.a*rd,n,rd,0.65)*(0.79+0.66*rib),base.a);
+            }
         }
     }
     return hit;
@@ -937,10 +914,15 @@ fn draw(uv: vec2f) -> vec4f {
     if (shot[2].x<0.0) { return vec4f(0.009,0.002,0.001,0.0); }
     var hit: vec4f = steps(eye,rd,archive(eye,rd));
     var anchor: vec3f = vec3f(-0.093,-2.091+0.102*cos(t),0.17);
-    hit = mobile(eye,rd,hit,anchor,1.091,t);
-    hit = mobile(eye,rd,hit,vec3f(-1.68,-6.84+0.46*sin(t),0.79),0.41,t+1.21);
-    hit = mobile(eye,rd,hit,vec3f(0.77,-9.86,1.41),0.36,t+4.71);
-    hit = mobile(eye,rd,hit,vec3f(0.0,-16.33,2.62),0.67,t-1.37);
+    // The large mobile, then the three below it, by one call.
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<4; i++) {
+        var place: vec4f = vec4f(anchor,1.091);
+        var turned: f32 = t;
+        if (i==1) { place = vec4f(-1.68,-6.84+0.46*sin(t),0.79,0.41); turned = t+1.21; }
+        if (i==2) { place = vec4f(0.77,-9.86,1.41,0.36); turned = t+4.71; }
+        if (i==3) { place = vec4f(0.0,-16.33,2.62,0.67); turned = t-1.37; }
+        hit = mobile(eye,rd,hit,place.xyz,place.w,turned);
+    }
     var p: vec3f = eye+rd*hit.a;
     // Integrate through the air column. Keep gallery lamps visible in the haze.
     var smoke: f32 = 1.0-exp(-0.039*uniforms.veil*hit.a*(0.34+2.31*smoothstep(3.27,18.0,-p.y)));

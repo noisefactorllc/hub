@@ -528,9 +528,12 @@ vec3 finishMetal(vec3 p, vec3 normal, vec3 ray, vec3 local, float seed, int kind
     return col;
 }
 
+// Which piece of the stock the search met. -1 is nothing, -2 the open roof, -3
+// plaster and -4 the wood under the roof.
+int best = -1;
 vec4 market(vec3 eye, vec3 rd, float limit, bool mirror, float anchor, float advance) {
     float depth = limit;
-    int best = -1;
+    best = -1;
     vec3 normal = vec3(0.0);
     if (rd.y>0.001) {
         float d = (5.38-eye.y)/rd.y;
@@ -554,7 +557,7 @@ vec4 market(vec3 eye, vec3 rd, float limit, bool mirror, float anchor, float adv
     int section = 0;
     if (rd.z<0.0) { tile.y += 80; section = 2304; }
     uint groups = uint(texelFetch(listTex,tile,0).x);
-    for (int g = 0; g<24; g++) {
+    for (int g = resolution.x<0.0 ? 1 : 0; g<24; g++) {
         if (groups==0u) { break; }
         uint on = groups&1u;
         groups = groups>>1u;
@@ -567,7 +570,7 @@ vec4 market(vec3 eye, vec3 rd, float limit, bool mirror, float anchor, float adv
         vec4 masks = texelFetch(gridTex,tile+ivec2(64*g,0),0);
         for (int c = 0; c<4; c++) {
             uint bits = uint(masks[c]);
-            for (int k = 0; k<24; k++) {
+            for (int k = resolution.x<0.0 ? 1 : 0; k<24; k++) {
                 if (bits==0u) { break; }
                 uint low = bits&(0u-bits);
                 int j = int(floatBitsToUint(float(low))>>23u)-127;
@@ -600,6 +603,12 @@ vec4 market(vec3 eye, vec3 rd, float limit, bool mirror, float anchor, float adv
             }
         }
     }
+    return vec4(normal,depth);
+}
+// What the search met: the wood of the roof, the plaster, the open roof or the wares.
+vec3 wares(vec3 eye, vec3 rd, vec4 found) {
+    vec3 normal = found.xyz;
+    float depth = found.w;
     vec3 p = eye+rd*depth;
     vec3 col = vec3(0.026,0.017,0.013);
     if (best==-4) {
@@ -615,17 +624,30 @@ vec4 market(vec3 eye, vec3 rd, float limit, bool mirror, float anchor, float adv
         vec3 local = (p-pos.xyz)/scale.xyz;
         col = finishMetal(p,normal,rd,local,scale.w,int(pos.w),depth);
     }
-    return vec4(col,depth);
+    return col;
 }
 
-vec3 zellige(vec3 eye, vec3 rd, vec3 p, float anchor, float advance) {
+// The two random numbers of the tile at a place.
+vec2 tileChip(vec3 p, vec4 f) {
+    vec2 xz = p.xz+vec2(0.0147*f.x,0.0123*f.y);
+    vec2 tile = floor(vec2(xz.x+xz.y,xz.y-xz.x)*6.5);
+    tile = tile-vec2(156.0)*floor(tile/156.0);
+    return vec2(hash21(ivec2(tile)),hash21(ivec2(tile+vec2(11.0,39.0))));
+}
+// The ray that a tile of the floor throws back, bent by its patina and its own tilt.
+vec3 tileBounce(vec3 rd, vec3 p) {
+    vec4 f = stucco(p.xz);
+    vec2 chip = tileChip(p,f);
+    vec2 lobe = 0.0091*(chip-vec2(0.5))+0.043*(f.zw-vec2(0.5));
+    return normalize(vec3(rd.x+lobe.x,-rd.y+lobe.y,rd.z));
+}
+vec3 zellige(vec3 eye, vec3 rd, vec3 p, vec3 bounce, vec3 image) {
     vec4 f = stucco(p.xz);
     vec2 xz = p.xz+vec2(0.0147*f.x,0.0123*f.y);
     vec2 q = vec2(xz.x+xz.y,xz.y-xz.x)*6.5;
-    vec2 tile = floor(q);
-    tile = tile-vec2(156.0)*floor(tile/156.0);
-    float a = hash21(ivec2(tile));
-    float b = hash21(ivec2(tile+vec2(11.0,39.0)));
+    vec2 chip = tileChip(p,f);
+    float a = chip.x;
+    float b = chip.y;
     float edge = min(delta(q.x),delta(q.y));
     float grout = 1.0-smoothstep(0.009,0.071,edge);
     vec3 ceramic = mix(vec3(0.081,0.174,0.163),vec3(0.283,0.356,0.316),a);
@@ -639,10 +661,6 @@ vec3 zellige(vec3 eye, vec3 rd, vec3 p, float anchor, float advance) {
     float sunPatch = sunlight(p,0.031+0.0091*abs(p.z-eye.z))*sunbeams;
     vec3 light = vec3(0.683,0.594,0.515)*(0.71+0.53*f.a)+vec3(11.91,9.87,7.61)*sunPatch;
     vec3 color = ceramic*light*shadow*(0.68+0.63*f.b-0.23*grout);
-    vec3 lowEye = vec3(eye.x,-eye.y,eye.z);
-    vec2 lobe = 0.0091*(vec2(a,b)-vec2(0.5))+0.043*(f.zw-vec2(0.5));
-    vec3 bounce = normalize(vec3(rd.x+lobe.x,-rd.y+lobe.y,rd.z));
-    vec4 bounceHit = market(lowEye,bounce,34.0,true,anchor,advance);
     float glint = 0.0;
     float dz = abs(p.z-eye.z);
     for (int k = 0; k<3; k++) {
@@ -656,7 +674,7 @@ vec3 zellige(vec3 eye, vec3 rd, vec3 p, float anchor, float advance) {
         vec3 d = vec3(sign(p.x)*1.18,3.81,z)-p;
         glint += 0.91*pow(sat(dot(normalize(d),bounce)),131.0)*smoothstep(0.0,1.0,along*d.z)*(1.0-smoothstep(6.3,10.2,along*d.z));
     }
-    vec3 radiance = bounceHit.rgb*(0.69+0.49*f.b)+vec3(1.73,0.835,0.156)*glint*lanterns;
+    vec3 radiance = image*(0.69+0.49*f.b)+vec3(1.73,0.835,0.156)*glint*lanterns;
     float fresnel = 0.209+0.593*sq(1.0+rd.y);
     return mix(color,radiance,fresnel*(0.13+0.86*glaze)*(1.0-grout*0.86)*shadow*(1.0-smoothstep(11.3,29.0,dz)));
 }
@@ -795,10 +813,29 @@ vec4 draw(vec2 uv) {
     }
     float floorT = eye.y/max(-rd.y,0.0001);
     if (advance>0.0 && rd.y>=0.0) { floorT = 43.0; }
-    vec4 hit = market(eye,rd,min(floorT,42.0),false,anchor,advance);
-    vec3 color = hit.rgb;
-    if (floorT<=hit.w) { color = zellige(eye,rd,eye+rd*floorT,anchor,advance); }
-    return vec4(motes(eye,rd,hit.w)+shafts(eye,rd,color,hit.w,hash21(ivec2(floor(uv*resolution)))),1.0);
+    // First the view, then from the floor what its tiles mirror. One call searches
+    // both, and one shades what is seen last. Direct3D would write out a loop whose
+    // length it knows.
+    vec3 start = eye;
+    vec3 way = rd;
+    vec4 found = vec4(0.0);
+    float limit = min(floorT,42.0);
+    float depth = 0.0;
+    bool tiled = false;
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        if (i==1) {
+            tiled = floorT<=depth;
+            if (!tiled) { break; }
+            start = vec3(eye.x,-eye.y,eye.z);
+            way = tileBounce(rd,eye+rd*floorT);
+            limit = 34.0;
+        }
+        found = market(start,way,limit,i==1,anchor,advance);
+        if (i==0) { depth = found.w; }
+    }
+    vec3 color = wares(start,way,found);
+    if (tiled) { color = zellige(eye,rd,eye+rd*floorT,way,color); }
+    return vec4(motes(eye,rd,depth)+shafts(eye,rd,color,depth,hash21(ivec2(floor(uv*resolution)))),1.0);
 }
 
 void main() { fragColor = draw(v_texCoord); }

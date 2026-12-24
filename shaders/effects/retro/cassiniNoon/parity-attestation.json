@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "retro/cassiniNoon",
-  "sourceHash": "49aa987582d1f15367252e34bebe2cd40949694f95916aa522786132816b015a",
+  "sourceHash": "3a52f6dad29dc2ae470fcea4d345b4fe0a7fcee9fdb6f568f1f98ed66090919a",
   "caseHash": "1eef99ea001fbf56513c4819b155c5977313d5a14cb6ea93b746f51d2f3f09f4",
   "resolution": [
     64,
@@ -29,23 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "d9e4c9f147b82851289c0cadf999aa5cdd1e43cf14cdc240fdd651fc99c98799",
-    "differences": [
-      {
-        "x": 56,
-        "y": 59,
-        "channel": 0,
-        "webgl2": 128,
-        "webgpu": 129,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

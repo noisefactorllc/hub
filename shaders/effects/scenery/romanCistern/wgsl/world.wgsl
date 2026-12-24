@@ -59,15 +59,20 @@ fn hash21(p: vec2i) -> f32 {
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
 }
 
+// The four corners of a cell at once. Direct3D copies this into every
+// place that calls it.
+fn hashCorners(x: vec2i, y: vec2i) -> vec4f {
+    var h: vec4u = (vec4u(x.xyxy)*1597334677u) ^ (vec4u(y.xxyy)*3812015801u);
+    h = (h ^ (h >> vec4u(16u)))*2246822519u;
+    h = (h ^ (h >> vec4u(13u)))*3266489917u;
+    return vec4f(h ^ (h >> vec4u(16u))) * 2.32830643654e-10;
+}
 fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     var u: vec2f = f * f * (vec2f(3.0) - 2.0 * f);
-    return mix(
-        mix(hash21(vec2i(i)), hash21(vec2i(i + vec2f(1.0, 0.0))), u.x),
-        mix(hash21(vec2i(i + vec2f(0.0, 1.0))), hash21(vec2i(i + vec2f(1.0, 1.0))), u.x),
-        u.y
-    );
+    var v: vec4f = hashCorners(vec2i(vec2f(i.x,i.x+1.0)),vec2i(vec2f(i.y,i.y+1.0)));
+    return mix(mix(v.x,v.y,u.x),mix(v.z,v.w,u.x),u.y);
 }
 
 fn noise2Z(p: vec2f, repY: f32) -> f32 {
@@ -76,11 +81,8 @@ fn noise2Z(p: vec2f, repY: f32) -> f32 {
     var u: vec2f = f * f * (vec2f(3.0) - 2.0 * f);
     var y0: f32 = wrapMod(i.y, repY);
     var y1: f32 = wrapMod(i.y + 1.0, repY);
-    return mix(
-        mix(hash21(vec2i(vec2f(i.x, y0))), hash21(vec2i(vec2f(i.x + 1.0, y0))), u.x),
-        mix(hash21(vec2i(vec2f(i.x, y1))), hash21(vec2i(vec2f(i.x + 1.0, y1))), u.x),
-        u.y
-    );
+    var v: vec4f = hashCorners(vec2i(vec2f(i.x,i.x+1.0)),vec2i(vec2f(y0,y1)));
+    return mix(mix(v.x,v.y,u.x),mix(v.z,v.w,u.x),u.y);
 }
 
 fn fbm3Z(p: vec2f, repY: f32) -> f32 {
@@ -269,18 +271,21 @@ fn hallEntry(eye: vec3f, ray: vec3f) -> f32 {
     var hi: vec2f = max(a,b);
     var t: f32 = max(0.0,max(lo.x,lo.y));
     var end: f32 = min(hi.x,hi.y);
-    var stand: vec2f = localColumn(eye.xz);
-    var within: bool = t==0.0 && column(vec3f(stand.x,eye.y,stand.y),0.5)<0.003;
+    // The first step tells whether the eye stands in a column. The column is asked
+    // there and on the way out by one call.
+    var within: bool = t==0.0;
     for (var i: i32 = 0; i<512; i++) {
         if (t>=end) { return -1.0; }
         var p: vec3f = eye+ray*t;
         var gap: f32 = vault(p);
-        if (gap>0.0005) {
-            if (!within) { return t; }
+        var open: bool = gap>0.0005;
+        if (within && (open || i==0)) {
             var d: vec2f = localColumn(p.xz);
-            gap = column(vec3f(d.x,p.y,d.y),0.5);
-            if (gap>0.003) { return t; }
+            var solid: f32 = column(vec3f(d.x,p.y,d.y),0.5);
+            if (i==0) { within = solid<0.003; }
+            if (open && within) { gap = solid; }
         }
+        if (open && (!within || gap>0.003)) { return t; }
         t += max(0.006,0.9*abs(gap));
     }
     return -1.0;
@@ -396,15 +401,6 @@ fn trace(eye: vec3f, ray: vec3f, limit: f32) -> vec2f {
     return hit;
 }
 
-fn columnNormal(p: vec3f, wear: f32, stepSize: f32) -> vec3f {
-    var e: vec3f = vec3f(stepSize,0.0,0.0);
-    return normalize(vec3f(
-        column(p+e.xyy,wear)-column(p-e.xyy,wear),
-        column(p+e.yxy,wear)-column(p-e.yxy,wear),
-        column(p+e.yyx,wear)-column(p-e.yyx,wear)
-    )+vec3f(0.00000012));
-}
-
 fn vaultNormal(p: vec3f) -> vec3f {
     var e: vec3f = vec3f(0.002,0.0,0.0);
     var a: f32 = vault(p);
@@ -419,7 +415,38 @@ fn marble(p: vec3f, ray: vec3f, distanceToEye: f32) -> vec3f {
     var seed: f32 = stoneVariation(p.xz-d);
     var wear: f32 = smoothstep(0.15,0.79,seed);
     var size: f32 = min(0.010,0.0012+0.00023*distanceToEye);
-    var normal: vec3f = columnNormal(q,wear,size);
+    var carved: f32 = smoothstep(4.17,4.36,p.y)*(1.0-smoothstep(4.91,4.99,p.y));
+    // The column is asked on both sides of each axis for its slope, then for the
+    // contact of the light and once more under the carving, by one call. Direct3D
+    // would write out a loop whose length it knows.
+    var rise: vec3f = vec3f(0.0);
+    var normal: vec3f = vec3f(0.0,1.0,0.0);
+    var contact: f32 = 0.0;
+    var overhang: f32 = 0.0;
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<8; i++) {
+        if (i==7 && carved<=0.0) { break; }
+        var at: vec3f = q;
+        if (i==0) { at.x += size; }
+        if (i==1) { at.x -= size; }
+        if (i==2) { at.y += size; }
+        if (i==3) { at.y -= size; }
+        if (i==4) { at.z += size; }
+        if (i==5) { at.z -= size; }
+        if (i==6) { at = q+normal*0.068; }
+        if (i==7) { at = q+vec3f(0.0,-0.086,0.0)+normal*0.051; }
+        var gap: f32 = column(at,wear);
+        if (i==0) { rise.x = gap; }
+        if (i==1) { rise.x -= gap; }
+        if (i==2) { rise.y = gap; }
+        if (i==3) { rise.y -= gap; }
+        if (i==4) { rise.z = gap; }
+        if (i==5) {
+            rise.z -= gap;
+            normal = normalize(rise+vec3f(0.00000012));
+        }
+        if (i==6) { contact = sat(gap*16.0); }
+        if (i==7) { overhang = sat(gap*19.5); }
+    }
     var uv: vec2f = vec2f(q.x+0.57*q.z,q.y+0.69*q.z)+seed*vec2f(5.7,13.1);
     var v: f32 = fbm4(uv*vec2f(3.7,1.43));
     var grain: f32 = noise2(uv*38.0);
@@ -445,7 +472,6 @@ fn marble(p: vec3f, ray: vec3f, distanceToEye: f32) -> vec3f {
     var gate: f32 = smoothstep(-0.25,0.61,-light.y);
     var cosI: f32 = dot(n,light);
     var face: f32 = sat(0.22+0.78*dot(normal,normalize(vec3f(side*0.3,-0.04,-0.76))));
-    var contact: f32 = sat(column(q+normal*0.068,wear)*16.0);
     var shadow: f32 = 0.21+0.79*contact;
     var a: f32 = bearing(q.xz);
     var trough: f32 = sat(0.5-0.5*cos(20.0*a));
@@ -459,11 +485,8 @@ fn marble(p: vec3f, ray: vec3f, distanceToEye: f32) -> vec3f {
     ambience += vec3f(0.194,0.143,0.105)*up*bounce*sat(0.5-0.5*dot(ray,n));
     var glint: f32 = pow(sat(dot(n,normalize(light-ray+vec3f(0.000001)))),22.0);
     var neck: f32 = 1.0-0.39*exp(-sq((p.y-4.891)*12.4));
-    var carved: f32 = smoothstep(4.17,4.36,p.y)*(1.0-smoothstep(4.91,4.99,p.y));
     var lamp: f32 = exp(-sq(length(q.xz-vec2f(side*0.25,-0.408))*17.0))*smoothstep(0.066,0.175,p.y)*(1.0-smoothstep(0.176,0.229,p.y));
     var col: vec3f = stone*(lightCol+ambience*(1.0+0.76*carved*(0.37+sat(-n.y))))*shadow*neck;
-    var overhang: f32 = 0.0;
-    if (carved>0.0) { overhang = sat(column(q+vec3f(0.0,-0.086,0.0)+normal*0.051,wear)*19.5); }
     var chisel: f32 = contact*(0.24+0.76*overhang);
     col += carved*stone*vec3f(0.537,0.354,0.217)*chisel*sat(-normal.y+0.17)*up*fade;
     col += vec3f(0.84,0.63,0.34)*radiant*glint*(0.23+wet);
@@ -569,19 +592,18 @@ fn poolTrace(eye: vec3f, ray: vec3f, limit: f32, t: f32) -> f32 {
     return min(limit,u);
 }
 
-fn reflectPool(p: vec3f, ray: vec3f, t: f32) -> vec3f {
-    var e: vec2f = vec2f(0.011,0.0);
-    var a: f32 = level(p.xz-e,t)-level(p.xz+e,t);
-    var b: f32 = level(p.xz-e.yx,t)-level(p.xz+e.yx,t);
-    var normal: vec3f = normalize(vec3f(a,2.0*e.x,b));
-    var bounce: vec3f = reflect(ray,normal);
-    bounce.y = max(0.004,bounce.y);
-    bounce = normalize(bounce);
-    var origin: vec3f = p+bounce*0.001;
-    var hit: vec2f = trace(origin,bounce,61.0);
-    var imageColor: vec3f = gallery(origin,bounce,hit);
-    var fresnel: f32 = 0.046+0.794*pow(1.0-sat(dot(normal,-ray)),4.14);
-    return mix(vec3f(0.0052,0.004,0.0032),imageColor*vec3f(0.836,0.81,0.782),fresnel);
+// The normal of the moving surface, from the levels on both sides of each axis.
+fn poolNormal(p: vec3f, t: f32) -> vec3f {
+    var rise: vec2f = vec2f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<4; i++) {
+        var e: vec2f = vec2f(0.011,0.0);
+        if (i>1) { e = vec2f(0.0,0.011); }
+        var side: f32 = 1.0;
+        if (i==1 || i==3) { side = -1.0; }
+        var h: f32 = side*level(p.xz-side*e,t);
+        if (i<2) { rise.x += h; } else { rise.y += h; }
+    }
+    return normalize(vec3f(rise.x,0.022,rise.y));
 }
 
 // Integrate a low, broken veil of vapor along the visible ray.
@@ -623,11 +645,35 @@ fn draw(uv: vec2f) -> vec4f {
         eye.z = wrapMod(eye.z,PERIOD_Z);
     }
     var waterDepth: f32 = poolTrace(eye,ray,61.0,t);
-    var hit: vec2f = trace(eye,ray,waterDepth);
-    var color: vec3f = vec3f(0.0);
-    if (hit.y==0.0 && waterDepth<61.0) { color = reflectPool(eye+ray*waterDepth,ray,t); }
-    else { color = gallery(eye,ray,hit); }
-    color += airLight(eye,ray,hit.x,t);
+    // First the view, then from the water what it mirrors. One call traces both, and
+    // one shades what is seen last.
+    var start: vec3f = eye;
+    var way: vec3f = ray;
+    var hit: vec2f = vec2f(0.0);
+    var limit: f32 = waterDepth;
+    var depth: f32 = 0.0;
+    var fresnel: f32 = 0.0;
+    var pool: bool = false;
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        if (i==1) {
+            pool = hit.y==0.0 && waterDepth<61.0;
+            if (!pool) { break; }
+            var p: vec3f = eye+ray*waterDepth;
+            var normal: vec3f = poolNormal(p,t);
+            var bounce: vec3f = reflect(ray,normal);
+            bounce.y = max(0.004,bounce.y);
+            bounce = normalize(bounce);
+            fresnel = 0.046+0.794*pow(1.0-sat(dot(normal,-ray)),4.14);
+            start = p+bounce*0.001;
+            way = bounce;
+            limit = 61.0;
+        }
+        hit = trace(start,way,limit);
+        if (i==0) { depth = hit.x; }
+    }
+    var color: vec3f = gallery(start,way,hit);
+    if (pool) { color = mix(vec3f(0.0052,0.004,0.0032),color*vec3f(0.836,0.81,0.782),fresnel); }
+    color += airLight(eye,ray,depth,t);
     return vec4f(max(color,vec3f(0.0)),1.0);
 }
 

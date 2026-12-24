@@ -29,8 +29,12 @@ float noise2(vec2 p) {
     ivec2 base = ivec2(floor(p));
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(base),hashCell(base+ivec2(1,0)),f.x),
-               mix(hashCell(base+ivec2(0,1)),hashCell(base+ivec2(1)),f.x),f.y);
+    // The four corners at once. Direct3D copies this into every place that calls it.
+    uvec4 h = (uvec4(base.xxxx+ivec4(0,1,0,1))*1597334677u) ^ (uvec4(base.yyyy+ivec4(0,0,1,1))*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    vec4 v = vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -589,24 +593,67 @@ vec4 steps(vec3 eye, vec3 rd, vec4 behind) {
         float shine = lamps*0.031/(0.019+d*d);
         hit = vec4(hit.rgb+vec3(1.06,0.32,0.061)*shine,hit.a);
     }
-    // Far wall first, then the near wall in reverse radial order.
-    for (int side = 0; side<2; side++) {
-        for (int ring = 0; ring<3; ring++) {
-            int j = 2-ring;
-            if (side==1) { j = ring; }
+    // First the rail at the stair's inner edge, then the near rail that turns the
+    // other way. Both are built alike, so each part is asked at one place.
+    // Direct3D would write out a loop whose length it knows.
+    for (int flight = resolution.x<0.0 ? 1 : 0; flight<2; flight++) {
+        bool close = flight==1;
+        // The near rail has a horizontal lip wide enough to catch a moving reflection.
+        if (close && rd.y < -0.001) {
+            float dist = (-0.894-eye.y)/rd.y;
+            for (int k = 0; k < 5; k++) {
+                vec3 pos = eye+dist*rd;
+                float r2 = max(dot(pos.xz,pos.xz),0.01);
+                float tangent = rd.y+2.08175*(pos.x*rd.z-pos.z*rd.x)/r2;
+                if (abs(tangent) < 0.001) { break; }
+                dist -= (pos.y+0.894+13.08*stairsAngle(pos))/tangent;
+            }
+            vec3 p = eye+dist*rd;
+            float u = stairsAngle(p);
+            float v = length(p.xz)-5.09;
+            if (u > -0.095 && u < 0.046 && dist > 0.0 && dist < hit.a && abs(v) <= 0.073 && abs(pitchHeight(p)-1.016) < 0.007) {
+                vec3 n = normalize(vec3(-0.411*p.z,5.09,0.411*p.x)+vec3(p.x,0.0,p.z)*sin(61.0*v)*0.16);
+                vec3 bronze = patinated(p,n,rd,vec2(u*34.0,v));
+                float worn = smoothstep(0.037,0.059,abs(v)+0.017*noise2(vec2(371.0*u,71.0*v)));
+                float scuff = smoothstep(0.47,0.81,noise2(vec2(193.0*u,93.0*v)));
+                vec3 lacquer = vec3(0.131,0.011,0.004)*(0.39+0.71*lightLevel(p));
+                bronze = mix(bronze,0.57*bronze+lacquer,(1.0-worn)*(1.0-scuff));
+                bronze += vec3(0.41,0.173,0.031)*worn*sq(sat(0.71-0.53*rd.x));
+                float trim = 1.0-smoothstep(0.002,0.005,abs(abs(v)-0.058));
+                hit = vec4(bronze+vec3(0.46,0.21,0.093)*trim,dist);
+            }
+        }
+        // Far wall first, then the near wall in reverse radial order.
+        for (int layer = 0; layer<6; layer++) {
+            int side = layer/3;
+            int j = 2-layer;
+            if (side==1) { j = layer-3; }
             float radius = 3.88+0.051*(float(j)-1.0);
+            float pitch = -6.54;
+            float girth = 1.161;
+            if (close) {
+                radius = 5.09+0.067*(float(j)-1.0);
+                pitch = 13.08;
+                girth = 0.891;
+            }
             vec2 roots = cylinder(eye,rd,radius);
             float t = roots[1-side];
             if (t < 0.0 || t > hit.a) { continue; }
             vec3 p = eye+t*rd;
-            float v = 6.54*(fract((p.y+3.31)/6.54-stairsAngle(p)+0.5)-0.5);
-            float u = -stairsAngle(p)*48.0;
+            float turned = stairsAngle(p);
+            float v = 0.0;
+            float u = -turned*48.0;
+            if (close) {
+                if (turned > 0.046 || turned < -0.095) { continue; }
+                v = pitchHeight(p);
+                u = turned*48.0;
+            } else { v = 6.54*(fract((p.y+3.31)/6.54-turned+0.5)-0.5); }
             float dist = baluster(u,(v-0.47)*0.81);
-            vec2 w = railWidth(p,rd,t,-6.54);
+            vec2 w = railWidth(p,rd,t,pitch);
             float cover = 0.0;
             if (j==1) {
                 float support = max(min(dist,v-0.104),max(v-0.87,-0.23-v));
-                cover = railCover(support,max(1.161*w.x,0.81*w.y));
+                cover = railCover(support,max(girth*w.x,0.81*w.y));
             }
             float cap = railCover(abs(v-0.935)-0.081,w.y);
             if (max(cap,cover)<=0.0) { continue; }
@@ -617,112 +664,42 @@ vec4 steps(vec3 eye, vec3 rd, vec4 behind) {
                 vec3 n = normalize(vec3(p.x,53.0*(v-0.935),p.z));
                 if (dot(n,rd)>0.0) { n = -n; }
                 float rim = 0.53-0.17*cos(212.0*v)*exp(-sq(173.0*w.y));
-                vec3 top = brass(p,n,rd,0.41);
+                vec3 top = vec3(0.0);
+                if (close) { top = patinated(p,n,rd,vec2(u*0.74,v)); }
+                else { top = brass(p,n,rd,0.41); }
                 metal = mix(metal,top*rim,cap);
             }
             hit = overlayRail(hit,metal,t,max(cap,cover));
         }
-    }
-    // Solid boss at the top of every fourth post, repeated on deeper turns.
-    for (int j = 0; j < 12; j++) {
-        float a = float(j)/12.0-0.029;
-        vec2 q = turn(vec2(0.0,-3.88),6.28318531*(a-clocking));
-        float t = dot(q-eye.xz,rd.xz)/max(0.0001,dot(rd.xz,rd.xz));
-        if (t < 0.0 || t > hit.a+0.36) { continue; }
-        float top = -2.176+6.54*a;
-        top += 6.54*floor((eye.y+rd.y*t-top)/6.54+0.5);
-        vec3 center = vec3(q.x,top,q.y);
-        vec4 h = sphereHit(eye,rd,center,0.105);
-        if (h.a < hit.a) {
-            vec3 p = eye+rd*h.a;
-            hit = vec4(finial(p,h.xyz,rd),h.a);
-        }
-        vec4 base = sphereHit(eye,rd,center-vec3(0.0,0.118,0.0),0.081);
-        if (base.a < hit.a) {
-            float rib = sin(base.y*19.0);
-            vec3 n = normalize(base.xyz+vec3(0.0,0.37*rib,0.0));
-            hit = vec4(brass(eye+base.a*rd,n,rd,0.65)*(0.79+0.66*rib),base.a);
-        }
-    }
-
-    // The near rail has a horizontal lip wide enough to catch a moving reflection.
-    if (rd.y < -0.001) {
-        float dist = (-0.894-eye.y)/rd.y;
-        for (int k = 0; k < 5; k++) {
-            vec3 pos = eye+dist*rd;
-            float r2 = max(dot(pos.xz,pos.xz),0.01);
-            float tangent = rd.y+2.08175*(pos.x*rd.z-pos.z*rd.x)/r2;
-            if (abs(tangent) < 0.001) { break; }
-            dist -= (pos.y+0.894+13.08*stairsAngle(pos))/tangent;
-        }
-        vec3 p = eye+dist*rd;
-        float u = stairsAngle(p);
-        float v = length(p.xz)-5.09;
-        if (u > -0.095 && u < 0.046 && dist > 0.0 && dist < hit.a && abs(v) <= 0.073 && abs(pitchHeight(p)-1.016) < 0.007) {
-            vec3 n = normalize(vec3(-0.411*p.z,5.09,0.411*p.x)+vec3(p.x,0.0,p.z)*sin(61.0*v)*0.16);
-            vec3 bronze = patinated(p,n,rd,vec2(u*34.0,v));
-            float worn = smoothstep(0.037,0.059,abs(v)+0.017*noise2(vec2(371.0*u,71.0*v)));
-            float scuff = smoothstep(0.47,0.81,noise2(vec2(193.0*u,93.0*v)));
-            vec3 lacquer = vec3(0.131,0.011,0.004)*(0.39+0.71*lightLevel(p));
-            bronze = mix(bronze,0.57*bronze+lacquer,(1.0-worn)*(1.0-scuff));
-            bronze += vec3(0.41,0.173,0.031)*worn*sq(sat(0.71-0.53*rd.x));
-            float trim = 1.0-smoothstep(0.002,0.005,abs(abs(v)-0.058));
-            hit = vec4(bronze+vec3(0.46,0.21,0.093)*trim,dist);
-        }
-    }
-    // Far wall first, then the near wall in reverse radial order.
-    for (int side = 0; side<2; side++) {
-        for (int ring = 0; ring<3; ring++) {
-            int j = 2-ring;
-            if (side==1) { j = ring; }
-            float radius = 5.09+0.067*(float(j)-1.0);
-            vec2 roots = cylinder(eye,rd,radius);
-            float t = roots[1-side];
-            if (t < 0.0 || t > hit.a) { continue; }
-            vec3 p = eye+t*rd;
-            if (stairsAngle(p) > 0.046 || stairsAngle(p) < -0.095) { continue; }
-            float v = pitchHeight(p);
-            float u = stairsAngle(p)*48.0;
-            float dist = baluster(u,(v-0.47)*0.81);
-            vec2 w = railWidth(p,rd,t,13.08);
-            float cover = 0.0;
-            if (j==1) {
-                float support = max(min(dist,v-0.104),max(v-0.87,-0.23-v));
-                cover = railCover(support,max(0.891*w.x,0.81*w.y));
+        // Solid boss at the top of every fourth post, repeated on deeper turns.
+        for (int j = 0; j < 12; j++) {
+            if (close && j>1) { break; }
+            float a = float(j)/12.0-0.029;
+            float ring = -3.88;
+            float rise = 6.54;
+            if (close) {
+                a = float(j)/16.0-0.019;
+                ring = -5.09;
+                rise = 13.08;
             }
-            float cap = railCover(abs(v-0.935)-0.081,w.y);
-            if (max(cap,cover)<=0.0) { continue; }
-            vec3 metal = spunGold(eye,p,rd,u,v,w,1.0);
-            float recess = smoothstep(-0.18-w.y,-0.18+w.y,v)*(1.0-smoothstep(0.014-w.y,0.014+w.y,v));
-            metal *= 1.0-0.86*recess;
-            if (cap>0.0) {
-                vec3 n = normalize(vec3(p.x,53.0*(v-0.935),p.z));
-                if (dot(n,rd)>0.0) { n = -n; }
-                float rim = 0.53-0.17*cos(212.0*v)*exp(-sq(173.0*w.y));
-                vec3 top = patinated(p,n,rd,vec2(u*0.74,v));
-                metal = mix(metal,top*rim,cap);
+            vec2 q = turn(vec2(0.0,ring),6.28318531*(a-clocking));
+            float t = dot(q-eye.xz,rd.xz)/max(0.0001,dot(rd.xz,rd.xz));
+            if (t < 0.0 || t > hit.a+0.36) { continue; }
+            float top = -2.176+6.54*a;
+            if (close) { top = -0.744-13.08*a; }
+            top += rise*floor((eye.y+rd.y*t-top)/rise+0.5);
+            vec3 center = vec3(q.x,top,q.y);
+            vec4 h = sphereHit(eye,rd,center,0.105);
+            if (h.a < hit.a) {
+                vec3 p = eye+rd*h.a;
+                hit = vec4(finial(p,h.xyz,rd),h.a);
             }
-            hit = overlayRail(hit,metal,t,max(cap,cover));
-        }
-    }
-    for (int j = 0; j < 2; j++) {
-        float a = float(j)/16.0-0.019;
-        vec2 q = turn(vec2(0.0,-5.09),6.28318531*(a-clocking));
-        float t = dot(q-eye.xz,rd.xz)/max(0.0001,dot(rd.xz,rd.xz));
-        if (t < 0.0 || t > hit.a+0.36) { continue; }
-        float top = -0.744-13.08*a;
-        top += 13.08*floor((eye.y+rd.y*t-top)/13.08+0.5);
-        vec3 center = vec3(q.x,top,q.y);
-        vec4 h = sphereHit(eye,rd,center,0.105);
-        if (h.a < hit.a) {
-            vec3 p = eye+rd*h.a;
-            hit = vec4(finial(p,h.xyz,rd),h.a);
-        }
-        vec4 base = sphereHit(eye,rd,center-vec3(0.0,0.118,0.0),0.081);
-        if (base.a < hit.a) {
-            float rib = sin(base.y*19.0);
-            vec3 n = normalize(base.xyz+vec3(0.0,0.37*rib,0.0));
-            hit = vec4(brass(eye+base.a*rd,n,rd,0.65)*(0.79+0.66*rib),base.a);
+            vec4 base = sphereHit(eye,rd,center-vec3(0.0,0.118,0.0),0.081);
+            if (base.a < hit.a) {
+                float rib = sin(base.y*19.0);
+                vec3 n = normalize(base.xyz+vec3(0.0,0.37*rib,0.0));
+                hit = vec4(brass(eye+base.a*rd,n,rd,0.65)*(0.79+0.66*rib),base.a);
+            }
         }
     }
     return hit;
@@ -939,10 +916,15 @@ vec4 draw(vec2 uv) {
     if (shot[2].x<0.0) { return vec4(0.009,0.002,0.001,0.0); }
     vec4 hit = steps(eye,rd,archive(eye,rd));
     vec3 anchor = vec3(-0.093,-2.091+0.102*cos(t),0.17);
-    hit = mobile(eye,rd,hit,anchor,1.091,t);
-    hit = mobile(eye,rd,hit,vec3(-1.68,-6.84+0.46*sin(t),0.79),0.41,t+1.21);
-    hit = mobile(eye,rd,hit,vec3(0.77,-9.86,1.41),0.36,t+4.71);
-    hit = mobile(eye,rd,hit,vec3(0.0,-16.33,2.62),0.67,t-1.37);
+    // The large mobile, then the three below it, by one call.
+    for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
+        vec4 place = vec4(anchor,1.091);
+        float turned = t;
+        if (i==1) { place = vec4(-1.68,-6.84+0.46*sin(t),0.79,0.41); turned = t+1.21; }
+        if (i==2) { place = vec4(0.77,-9.86,1.41,0.36); turned = t+4.71; }
+        if (i==3) { place = vec4(0.0,-16.33,2.62,0.67); turned = t-1.37; }
+        hit = mobile(eye,rd,hit,place.xyz,place.w,turned);
+    }
     vec3 p = eye+rd*hit.a;
     // Integrate through the air column. Keep gallery lamps visible in the haze.
     float smoke = 1.0-exp(-0.039*veil*hit.a*(0.34+2.31*smoothstep(3.27,18.0,-p.y)));

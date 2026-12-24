@@ -66,12 +66,20 @@ fn hashCell(p: vec2i) -> f32 {
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
 }
 
+// The four corners of a cell at once. Direct3D copies this into every
+// place that calls it.
+fn hashCorners(x: vec2i, y: vec2i) -> vec4f {
+    var h: vec4u = (vec4u(x.xyxy)*1597334677u) ^ (vec4u(y.xxyy)*3812015801u);
+    h = (h ^ (h >> vec4u(16u)))*2246822519u;
+    h = (h ^ (h >> vec4u(13u)))*3266489917u;
+    return vec4f(h ^ (h >> vec4u(16u))) * 2.32830643654e-10;
+}
 fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
-               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
+    var v: vec4f = hashCorners(vec2i(vec2f(i.x,i.x+1.0)),vec2i(vec2f(i.y,i.y+1.0)));
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 fn fbm4Clean(p: vec2f) -> f32 {
@@ -102,8 +110,8 @@ fn tile(p: vec2f, count: vec2f) -> f32 {
     var a: vec2f = l-count*floor((l+vec2f(0.5))/count);
     var b: vec2f = a+vec2f(1.0);
     b -= count*floor((b+vec2f(0.5))/count);
-    return mix(mix(hashCell(vec2i(a)),hashCell(vec2i(vec2f(b.x,a.y))),f.x),
-               mix(hashCell(vec2i(vec2f(a.x,b.y))),hashCell(vec2i(b)),f.x),f.y);
+    var v: vec4f = hashCorners(vec2i(vec2f(a.x,b.x)),vec2i(vec2f(a.y,b.y)));
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 fn hill(p: vec2f) -> f32 {
@@ -382,8 +390,16 @@ fn granite(p: vec3f, size: vec4f, id: i32) -> f32 {
     return h+lift;
 }
 fn facet(p: vec3f, size: vec4f, id: i32) -> vec3f {
-    var k: vec2f = vec2f(0.004,-0.004);
-    var g: vec3f = k.xyy*granite(p+k.xyy,size,id)+k.yyx*granite(p+k.yyx,size,id)+k.yxy*granite(p+k.yxy,size,id)+k.xxx*granite(p+k.xxx,size,id);
+    // The slope from the four corners of a tetrahedron, by one call. Direct3D would
+    // write out a loop whose length it knows.
+    var g: vec3f = vec3f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<4; i++) {
+        var k: vec3f = vec3f(0.004,-0.004,-0.004);
+        if (i==1) { k = vec3f(-0.004,-0.004,0.004); }
+        if (i==2) { k = vec3f(-0.004,0.004,-0.004); }
+        if (i==3) { k = vec3f(0.004); }
+        g += k*granite(p+k,size,id);
+    }
     return normalize(g+vec3f(0.0000001));
 }
 
@@ -424,10 +440,22 @@ fn mineral(hp: vec3f, ray: vec3f, index: i32, d: f32) -> vec3f {
     var q: vec3f = localSpace(hp-item.xyz+vec3f(0.0,drop,0.0),item.w);
     var normal: vec3f = facet(q,size,id);
     var seed: f32 = size.w;
-    var b: vec4f = crust(q,seed);
     var e: f32 = 0.0021+0.000397*d;
-    var dx: vec3f = vec3f(e,0.0,0.0);
-    var db: vec3f = vec3f(crust(q+dx,seed).x,crust(q+dx.yxz,seed).x,crust(q+dx.yzx,seed).x)-vec3f(b.x);
+    // The crust at the place and one step along each axis, by one call.
+    var b: vec4f = vec4f(0.0);
+    var db: vec3f = vec3f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<4; i++) {
+        var at: vec3f = q;
+        if (i==1) { at.x += e; }
+        if (i==2) { at.y += e; }
+        if (i==3) { at.z += e; }
+        var relief: vec4f = crust(at,seed);
+        if (i==0) { b = relief; }
+        if (i==1) { db.x = relief.x; }
+        if (i==2) { db.y = relief.x; }
+        if (i==3) { db.z = relief.x; }
+    }
+    db -= vec3f(b.x);
     var g: vec3f = db/e;
     var cone: f32 = d*rigFov()/min(uniforms.resolution.y,uniforms.resolution.x);
     var detail: f32 = 1.0-smoothstep(0.007,0.043,cone);
@@ -501,17 +529,20 @@ fn dryEarth(p: vec3f, ray: vec3f, d: f32) -> vec3f {
     return c*(0.237+1.071*flake+0.43*grit+0.611*fur);
 }
 fn backdrop(rd: vec3f) -> vec3f {
-    // The furthest ridge covers the sky completely below this slope.
-    var air: vec3f = vec3f(0.0);
     var az: f32 = atan2(rd.x,rd.z);
-    if (rd.y> -0.0201) { air = sky(rd,az); }
-    var far: vec3f = horizon(rd,air,az);
     var behind: f32 = abs(az)-2.9415927;
-    if (behind>0.0 && moved) {
-        // Behind the shot both ends of the panorama run into each other.
-        az -= 6.28318530718*(2.0*step(0.0,az)-1.0);
+    var far: vec3f = vec3f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        if (i==1) {
+            if (behind<=0.0 || !moved) { break; }
+            // Behind the shot both ends of the panorama run into each other.
+            az -= 6.28318530718*(2.0*step(0.0,az)-1.0);
+        }
+        // The furthest ridge covers the sky completely below this slope.
+        var air: vec3f = vec3f(0.0);
         if (rd.y> -0.0201) { air = sky(rd,az); }
-        far = mix(far,horizon(rd,air,az),0.5*smoothstep(0.0,0.2,behind));
+        var seen: vec3f = horizon(rd,air,az);
+        if (i==0) { far = seen; } else { far = mix(far,seen,0.5*smoothstep(0.0,0.2,behind)); }
     }
     return far;
 }
@@ -539,20 +570,22 @@ fn draw(uv: vec2f) -> vec4f {
     } else if (depth<none) {
         c = dryEarth(ro+depth*rd,rd,depth);
     }
-    if (depth>min(none,160.0) && depth>=none-10.0) { return vec4f(backdrop(rd),depth); }
-    var glow: f32 = pow(sat(dot(rd,sun())),7.11);
-    var hazeCol: vec3f = mix(vec3f(0.211,0.251,0.331),vec3f(0.971,0.531,0.171),glow);
-    var fog: f32 = (0.0031+0.013*uniforms.haze)*max(0.0,depth/reach-2.713);
-    c = mix(c,hazeCol,1.0-exp(-fog*fog-0.317*fog));
-    if (depth>23.0*reach) {
-        var fade: f32 = smoothstep(23.1,35.31,depth/reach);
+    // The backdrop stands alone behind all, or fades in over the far steppe.
+    var open: f32 = 1.0;
+    if (depth<=min(none,160.0) || depth<none-10.0) {
+        var glow: f32 = pow(sat(dot(rd,sun())),7.11);
+        var hazeCol: vec3f = mix(vec3f(0.211,0.251,0.331),vec3f(0.971,0.531,0.171),glow);
+        var fog: f32 = (0.0031+0.013*uniforms.haze)*max(0.0,depth/reach-2.713);
+        c = mix(c,hazeCol,1.0-exp(-fog*fog-0.317*fog));
+        if (depth<=23.0*reach) { return vec4f(c,depth); }
+        open = smoothstep(23.1,35.31,depth/reach);
         if (hit.y>=0.0 && hit.x<=depth) {
             // Lower the remote alignment behind the ridge as the
-            // intervening uniforms.haze thickens, keeping the skyline opaque.
-            c = mix(c,hazeCol,0.519*fade);
-        } else { c = mix(c,backdrop(rd),fade); }
+            // intervening haze thickens, keeping the skyline opaque.
+            return vec4f(mix(c,hazeCol,0.519*open),depth);
+        }
     }
-    return vec4f(c,depth);
+    return vec4f(mix(c,backdrop(rd),open),depth);
 }
 
 @fragment

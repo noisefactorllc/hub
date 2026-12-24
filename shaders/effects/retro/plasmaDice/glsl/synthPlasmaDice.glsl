@@ -108,18 +108,36 @@ float cityHeightSample(int block) {
     p.y = 9130688u;
     return phaseMix(p);
 }
+// The products of phaseMix() for the four corners of a cell at once. Direct3D
+// copies this into every place that calls it.
+uvec4 phaseProducts(uvec4 a, uvec4 b) {
+    uvec4 ah = a >> 16u;
+    uvec4 bh = b >> 16u;
+    uvec4 al = a & 65535u;
+    uvec4 bl = b & 65535u;
+    return ((ah * bh) << 8u) + ((ah * bl + al * bh + ((al * bl) >> 16u) + 128u) >> 8u);
+}
 float rvNoise(vec2 a){
     vec2 u = floor(a);
     vec2 v = fract(a);
     vec2 w = v*v*(vec2(3.0)-v*2.0);
-    uvec3 loPhase = latticePhase(ivec2(u));
-    uvec3 hiPhase = latticePhase(ivec2(u) + ivec2(1));
-    float l = mix(phaseMix(loPhase),phaseMix(uvec3(hiPhase.x, loPhase.y, hiPhase.z)),w.x);
-    float h = mix(phaseMix(uvec3(loPhase.x, hiPhase.y, loPhase.z)),phaseMix(hiPhase),w.x);
-    return mix(l,h,w.y);
+    uvec3 lo = latticePhase(ivec2(u));
+    uvec3 hi = latticePhase(ivec2(u) + ivec2(1));
+    uvec4 x = uvec4(lo.x, hi.x, lo.x, hi.x);
+    uvec4 y = uvec4(lo.y, lo.y, hi.y, hi.y);
+    uvec4 z = uvec4(lo.z, hi.z, lo.z, hi.z);
+    uvec4 shift = uvec4(321954784u);
+    uvec4 d = phaseProducts(x, y + shift) + phaseProducts(y, z + shift) + phaseProducts(z, x + shift);
+    vec4 c = vec4(phaseProducts(x + y + d + d, z + d) & 16777215u) / 16777216.0;
+    return mix(mix(c.x,c.y,w.x),mix(c.z,c.w,w.x),w.y);
 }
+// Scale and share of each octave.
+const vec2 OCTAVES[4] = vec2[4](vec2(1.0,0.54),vec2(2.11,0.26),vec2(4.27,0.13),vec2(8.27,0.07));
 float rvFbm(vec2 a){
-    return 0.54*rvNoise(a)+0.26*rvNoise(a*2.11)+0.13*rvNoise(a*4.27)+0.07*rvNoise(a*8.27);
+    // One call. Direct3D would write out a loop whose length it knows.
+    float sum = 0.0;
+    for (int i = fullResolution.x<0.0 ? 1 : 0; i<4; i++) { sum += OCTAVES[i].y*rvNoise(a*OCTAVES[i].x); }
+    return sum;
 }
 vec2 rvJoin(vec2 a,vec2 b){
     if(a.x<b.x){return a;}

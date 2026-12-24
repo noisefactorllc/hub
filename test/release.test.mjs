@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {existsSync,readFileSync,readdirSync} from 'node:fs'
-import {checkRequest,collections,sha256,nextVersion,verifyEvolution} from '../tools/release-build.mjs'
+import {publishedReader,checkRequest,collections,sha256,nextVersion,verifyEvolution} from '../tools/release-build.mjs'
 import {verified} from '../public/js/packages.js'
 
 test('the gallery accepts the exact paired prerelease version',()=>{
@@ -10,6 +10,39 @@ test('the gallery accepts the exact paired prerelease version',()=>{
   for(const version of ['2.0.0-pre.01','2.0.0-pre','2.x','latest']) {
     assert.throws(()=>checkRequest(source,version,collections))
   }
+})
+
+test('published downloads share a bounded retry for cached misses only',async()=>{
+  const bytes=Buffer.from('package')
+  let clock=0
+  const calls=[]
+  let status
+  const read=publishedReader('https://example.invalid/',{
+    now:()=>clock,
+    wait:async ms=>{clock+=ms},
+    request:async (url,{redirect,signal})=>{
+      assert.equal(redirect,'error')
+      assert.ok(signal instanceof AbortSignal)
+      calls.push([url.pathname,clock])
+      if(url.pathname==='/index')return new Response(bytes,{status:clock<60000?404:200})
+      if(status instanceof Error)throw status
+      return new Response(bytes,{status})
+    }
+  })
+  for(status of [403,429,500,200,new Error('wrong response')]) {
+    const previous=calls.length
+    await assert.rejects(read('wrong',Buffer.from('different')),/wrong/)
+    assert.equal(calls.length,previous+1)
+    assert.equal(clock,0)
+  }
+  assert.deepEqual(await read('index',bytes),bytes)
+  assert.ok(clock>=60000 && clock<90000)
+  status=404
+  await assert.rejects(read('missing',bytes),/missing/)
+  assert.ok(calls.at(-1)[1]>60000 && clock<=90000)
+  const count=calls.length
+  await assert.rejects(read('another',bytes),/another/)
+  assert.equal(calls.length,count+1)
 })
 
 if(existsSync('cdn/packages.json')) {

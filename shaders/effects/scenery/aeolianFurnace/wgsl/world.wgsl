@@ -58,11 +58,15 @@ fn hashCell(p: vec2i) -> f32 {
 }
 
 fn noise2(p: vec2f) -> f32 {
-    var i: vec2f = floor(p);
+    var i: vec2i = vec2i(floor(p));
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
-               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
+    // The four corners at once. Direct3D copies this into every place that calls it.
+    var h: vec4u = (vec4u(i.xxxx+vec4i(0,1,0,1))*1597334677u) ^ (vec4u(i.yyyy+vec4i(0,0,1,1))*3812015801u);
+    h = (h ^ (h >> vec4u(16u)))*2246822519u;
+    h = (h ^ (h >> vec4u(13u)))*3266489917u;
+    var v: vec4f = vec4f(h ^ (h >> vec4u(16u))) * 2.32830643654e-10;
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -283,7 +287,7 @@ fn ashSky(eye: vec3f, ray: vec3f, t: f32, dir: vec2f) -> vec3f {
     var cell: f32 = fbm(coord*3.4+vec2f(broad));
     var turbulence: f32 = fbm(projected*9.1+vec2f(broad+cell));
     var filament: f32 = noise2(projected*26.0+vec2f(4.9*turbulence))-0.5;
-    for (var layer: i32 = 0; layer < 6; layer++) {
+    for (var layer: i32 = select(0,1,uniforms.resolution.x<0.0); layer < 6; layer++) {
         if (through < 0.009) { break; }
         var f: f32 = f32(layer)*0.2;
         var uvw: vec2f = coord*(1.0+0.19*f)+vec2f(0.56*f,0.29*f)+wind*f;
@@ -304,38 +308,69 @@ fn ashSky(eye: vec3f, ray: vec3f, t: f32, dir: vec2f) -> vec3f {
     return sky;
 }
 
-fn calderaChart(eye: vec3f, ray: vec3f, t: f32, dir: vec2f, lateral: vec2f, forward: vec2f, seam: f32) -> vec3f {
+// The sky over the caldera in the direction dir of a flat chart. deck is the place on
+// the ash overhead, cap its share.
+fn calderaChart(eye: vec3f, ray: vec3f, t: f32, dir: vec2f, lateral: vec2f, forward: vec2f, seam: f32, deck: vec2f, cap: f32, overhead: bool) -> vec3f {
     var low: vec3f = vec3f(1.75,0.28,0.091);
-    var sky: vec3f = ashSky(eye,ray,t,dir);
+    var roof: vec3f = vec3f(0.0);
+    var sky: vec3f = vec3f(0.0);
     var shiftX: f32 = sign(dir.x)*15.39676;
-    if (seam > 0.0) {
-        sky = mix(sky,ashSky(eye,ray,t,dir-vec2f(shiftX,0.0)),seam);
+    // The ash is asked overhead, ahead, and once more across the seam at the back, by
+    // one call. Direct3D would write out a loop whose length it knows.
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<3; i++) {
+        var at: vec2f = dir;
+        if (i==0) {
+            if (!overhead) { continue; }
+            at = deck;
+        } else if (i==2) {
+            if (seam<=0.0) { break; }
+            at = dir-vec2f(shiftX,0.0);
+        }
+        var ash: vec3f = ashSky(eye,ray,t,at);
+        if (i==0) {
+            if (cap>=1.0) { return ash; }
+            roof = ash;
+        } else if (i==1) { sky = ash; }
+        else { sky = mix(sky,ash,seam); }
     }
-    if (dir.y > 0.09) { return sky; }
-    for (var k: i32 = 0; k < 4; k++) {
+    if (dir.y > 0.09) { return mix(sky,roof,cap); }
+    for (var k: i32 = select(0,1,uniforms.resolution.x<0.0); k < 4; k++) {
         var f: f32 = f32(k);
         var farZ: f32 = 141.0-27.0*f;
         var a: vec2f = (vec2f(dot(lateral,eye.xz),eye.y)+dir*(farZ-dot(forward,eye.xz)))/farZ;
         var x: f32 = a.x*(4.1-f*0.44)+61.71*f;
-        var peak: f32 = fbm(vec2f(x,8.23+f));
+        var otherX: f32 = x;
+        if (seam > 0.0) { otherX -= shiftX*(farZ-dot(forward,eye.xz))/farZ*(4.1-f*0.44); }
         // Match the height field across the rear meridian before testing
         // visibility. Parallax shifts each of the crags independently.
-        var otherX: f32 = x;
-        if (seam > 0.0) {
-            otherX -= shiftX*(farZ-dot(forward,eye.xz))/farZ*(4.1-f*0.44);
-            peak = mix(peak,fbm(vec2f(otherX,8.23+f)),seam);
+        // Rounds 0 and 1 give the height, 2 and 3 the stone.
+        var peak: f32 = 0.0;
+        var crag: f32 = 0.0;
+        var below: f32 = 0.0;
+        for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<4; i++) {
+            var other: bool = i==1 || i==3;
+            if (other && seam<=0.0) { continue; }
+            var at: f32 = x;
+            if (other) { at = otherX; }
+            var place: vec2f = vec2f(at,8.23+f);
+            if (i>1) {
+                var h: f32 = (0.054+0.68*sq(peak))*(1.0-0.205*f)*(0.072);
+                below = h-a.y;
+                if (below <= 0.0) { break; }
+                place = vec2f(18.0*at,9.0*below+32.0*peak);
+            }
+            var value: f32 = fbm(place);
+            if (i==0) { peak = value; }
+            if (i==1) { peak = mix(peak,value,seam); }
+            if (i==2) { crag = value; }
+            if (i==3) { crag = mix(crag,value,seam); }
         }
-        var h: f32 = (0.054+0.68*sq(peak))*(1.0-0.205*f)*(0.072);
-        var below: f32 = h-a.y;
         if (below > 0.0) {
-            var crag: f32 = fbm(vec2f(18.0*x,9.0*below+32.0*peak));
-            if (seam > 0.0) { crag = mix(crag,fbm(vec2f(18.0*otherX,9.0*below+32.0*peak)),seam); }
             var stone: f32 = (0.23+1.01*crag)*exp(-below*4.13);
             sky = mix(vec3f(0.11,0.024,0.033)*stone,low,0.014+(3.0-f)*0.061);
-
         }
     }
-    return sky;
+    return mix(sky,roof,cap);
 }
 
 fn rigBlend() -> f32 {
@@ -348,39 +383,36 @@ fn rigBlend() -> f32 {
 }
 
 fn horizon(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
-    var horiz: f32 = max(0.00001,length(ray.xz));
-    var bearing: f32 = atan2(ray.x,ray.z+0.000001);
     var forward: vec2f = vec2f(0.0,1.0);
     var lateral: vec2f = vec2f(1.0,0.0);
-    if (!rigChanged()) {
-        return calderaChart(eye,ray,t,ray.xy/max(0.12,ray.z),lateral,forward,0.0);
+    var dir: vec2f = ray.xy/max(0.12,ray.z);
+    var deck: vec2f = vec2f(0.0);
+    var seam: f32 = 0.0;
+    var cap: f32 = 0.0;
+    var overhead: bool = false;
+    if (rigChanged()) {
+        var bearing: f32 = atan2(ray.x,ray.z+0.000001);
+        cap = rigBlend()*smoothstep(0.58,0.79,ray.y);
+        // Project onto the underside of the overhead ash deck as the lens
+        // tilts up. A cylindrical chart pinches every azimuth at the zenith.
+        overhead = ray.y>0.58;
+        if (overhead) { deck = vec2f(ray.x,-ray.z)*vec2f(1.86,1.04)/ray.y+vec2f(0.0,2.28); }
+        if (abs(bearing)>=0.94 || ray.z<=0.12 || overhead) {
+            // Continue the perspective chart with its tangent. The far ridges
+            // keep parallax as the view sweeps past either shoulder.
+            var horiz: f32 = max(0.00001,length(ray.xz));
+            var arc: f32 = max(0.0,abs(bearing)-0.94);
+            var sx: f32 = sign(bearing)*(1.36923448+2.87480306*arc);
+            var sy: f32 = ray.y/max(0.12,horiz*0.589788);
+            var w: f32 = smoothstep(0.94,1.8,abs(bearing));
+            if (abs(bearing)>=0.94) { dir = vec2f(sx,sy); }
+            var spin: f32 = w*bearing;
+            forward = vec2f(sin(spin),cos(spin));
+            lateral = vec2f(forward.y,-forward.x);
+            seam = 0.5*smoothstep(2.71,3.14159265,abs(bearing));
+        }
     }
-    var cap: f32 = rigBlend()*smoothstep(0.58,0.79,ray.y);
-    // Project onto the underside of the overhead ash deck as the lens
-    // tilts up. A cylindrical chart pinches every azimuth at the zenith.
-    var deck: vec3f = vec3f(0.0);
-    if (ray.y>0.58) {
-        var q: vec2f = vec2f(ray.x,-ray.z)*vec2f(1.86,1.04)/ray.y+vec2f(0.0,2.28);
-        deck = ashSky(eye,ray,t,q);
-        if (cap>=1.0) { return deck; }
-    }
-    if (abs(bearing)<0.94 && ray.z>0.12 && ray.y<=0.58) {
-        return calderaChart(eye,ray,t,ray.xy/ray.z,lateral,forward,0.0);
-    }
-    // Continue the perspective chart with its tangent. The far ridges
-    // keep parallax as the view sweeps past either shoulder.
-    var arc: f32 = max(0.0,abs(bearing)-0.94);
-    var sx: f32 = sign(bearing)*(1.36923448+2.87480306*arc);
-    var sy: f32 = ray.y/max(0.12,horiz*0.589788);
-    var w: f32 = smoothstep(0.94,1.8,abs(bearing));
-    var dir: vec2f = vec2f(sx,sy);
-    if (abs(bearing)<0.94) { dir = ray.xy/max(0.12,ray.z); }
-    var spin: f32 = w*bearing;
-    forward = vec2f(sin(spin),cos(spin));
-    lateral = vec2f(forward.y,-forward.x);
-    var seam: f32 = 0.5*smoothstep(2.71,3.14159265,abs(bearing));
-    var color: vec3f = calderaChart(eye,ray,t,dir,lateral,forward,seam);
-    return mix(color,deck,cap);
+    return calderaChart(eye,ray,t,dir,lateral,forward,seam,deck,cap,overhead);
 }
 
 fn magmaColor(heatLevel: f32) -> vec3f {

@@ -71,11 +71,15 @@ float hashCell(ivec2 p) {
 }
 
 float noise2(vec2 p) {
-    vec2 i = floor(p);
+    ivec2 i = ivec2(floor(p));
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
-               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
+    // The four corners at once. Direct3D copies this into every place that calls it.
+    uvec4 h = (uvec4(i.xxxx+ivec4(0,1,0,1))*1597334677u) ^ (uvec4(i.yyyy+ivec4(0,0,1,1))*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    vec4 v = vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -340,7 +344,7 @@ vec4 tram(vec3 eye, vec3 d, vec4 back, float t, float turned) {
     vec4 result = back;
     if ((d.z < 0.01 || d.x < -0.272) && !moved) { return result; }
     vec3 inv = reciprocal(d);
-    for (int i = 0; i < 6; i++) {
+    for (int i = resolution.x<0.0 ? 1 : 0; i < 6; i++) {
         if (i > 2 && !moved) { break; }
         float part = float(i/3);
         float far = cabinAt(i%3,part);
@@ -554,22 +558,28 @@ vec4 terrace(vec3 eye, vec3 d, float t, float turned) {
     if (outer.x > 0.0 && eye.y+d.y*outer.x < 0.341) { return none; }
     vec4 inner = yard(eye,d,0.0);
     bool well = inner.x < inner.y && inner.y > 0.0;
+    // First where the ray meets the ledge or the floor. Both are shaded at one place.
+    float dist = -1.0;
+    float kind = 0.0;
     if (d.y < 0.0) {
         float cope = (0.341-eye.y)/d.y;
         if (cope > max(0.0,outer.x) && cope < outer.y && (!well || cope < inner.x || cope > inner.y)) {
-            return vec4(rooftop(eye+cope*d,d,t,1.0,turned),cope);
+            dist = cope;
+            kind = 1.0;
         }
     }
-    if (!well) { return none; }
-    vec3 p = eye+inner.y*d;
-    if (p.y > 0.341) { return none; }
-    if (p.y <= 0.0) {
-        float dist = -eye.y/d.y;
-        return vec4(rooftop(eye+dist*d,d,t,0.0,turned),dist);
+    if (kind < 0.5) {
+        if (!well) { return none; }
+        vec3 p = eye+inner.y*d;
+        if (p.y > 0.341) { return none; }
+        if (p.y > 0.0) {
+            float x = p.x;
+            if (inner.w > 2.5) { x = p.z; }
+            return vec4(curb(x,p.y),inner.y);
+        }
+        dist = -eye.y/d.y;
     }
-    float x = p.x;
-    if (inner.w > 2.5) { x = p.z; }
-    return vec4(curb(x,p.y),inner.y);
+    return vec4(rooftop(eye+dist*d,d,t,kind,turned),dist);
 }
 
 vec4 exhaust(vec3 eye, vec3 d, vec4 back, float t) {
@@ -815,75 +825,69 @@ vec3 steam(vec3 eye, vec3 d, float dist, vec3 color, float lean) {
     }
     return mix(color,glow,(1.0-exp(-3.61*sum*vapor))*fade)+rim*vapor*fade;
 }
-// The roof from everywhere, with the city, the cable and both fans.
-vec4 freeView(vec2 uv, float t) {
-    vec3 eye = station();
-    vec3 ray = gaze(uv);
-    vec4 city = texelFetch(cityTex,ivec2(uv*vec2(textureSize(cityTex,0))),0);
-    vec4 around = yard(eye,vec3(0.0,0.0,1.0),0.231);
-    bool within = around.x < 0.0 && around.y > 0.0;
-    vec4 inside = yard(eye,vec3(0.0,0.0,1.0),0.0);
-    bool curbed = eye.y < 0.341 && !(inside.x < 0.0 && inside.y > 0.0);
-    // One dark tone inside the towers and in the roof.
-    if (city.a == 0.0 || (within && (eye.y < 0.0 || curbed))) { return vec4(0.004,0.006,0.009,0.0); }
-    float back = 1.0-step(0.0,ray.z);
-    eye = faced(eye,back);
-    ray = faced(ray,back);
-    ray = vec3(ray.xy,max(0.00001,ray.z));
-    float roadDepth = -city.a;
-    vec4 hit = vec4(city.rgb,abs(city.a));
-    float mistDepth = hit.a;
-    vec4 roof = terrace(eye,ray,t,back);
-    if (roof.a < hit.a) { hit = roof; }
-    roof = mast(eye,ray,hit);
-    bool own = roof.a < abs(city.a);
-    hit = tram(eye,ray,roof,t,back);
-    float highway = 0.0;
-    if (hit.a == roadDepth) { highway = 1.0; }
-    mistDepth = hit.a;
-    // Near things on the roof stay clear of the haze, as in the shot.
-    if (own && hit.a == roof.a) { mistDepth = hit.a*smoothstep(8.0,24.0,hit.a)*viewShift; }
-    hit = vec4(haze(ray,vec4(hit.rgb,mistDepth),uv,highway),hit.a);
-    hit = cable(eye,ray,hit);
-    for (int i = 0; i < 2; i++) {
-        float side = 1.0-2.0*float(i);
-        vec3 o = faced(eye,float(i));
-        vec3 d = faced(ray,float(i));
-        vec4 fan = exhaust(o,d,hit,t);
-        if (fan.a < hit.a) {
-            if (fan.a > 9.0) { fan = vec4(haze(ray,vec4(fan.rgb,fan.a*smoothstep(8.0,24.0,fan.a)),uv,0.0),fan.a); }
-            hit = fan;
-        }
-    }
-    for (int i = 0; i < 2; i++) {
-        // The wind carries both plumes the same way.
-        float lean = 1.0-2.0*abs(float(i)-back);
-        if (i == 0) { hit = vec4(steam(eye,ray,hit.a,hit.rgb,lean),hit.a); }
-        else { hit = vec4(steam(faced(eye,1.0),faced(ray,1.0),hit.a,hit.rgb,lean),hit.a); }
-    }
-    return hit;
-}
+// The shot and the roof from everywhere, with the city, the cable and both fans.
+// Both go one way, so that every part is asked at one place.
 vec4 draw(vec2 uv) {
     moved = rigChanged();
     if (moved) { viewShift = leaving(); }
     camPhase = tau();
     baseEye = camera();
     float t = camPhase;
-    if (moved) { return freeView(uv,t); }
-    vec3 eye = baseEye;
-    vec3 ray = viewRay(uv);
-    vec4 hit = terrace(eye,ray,t,0.0);
-    if (hit.a > 991.0) {
-        hit = texelFetch(cityTex,ivec2(uv*vec2(textureSize(cityTex,0))),0);
-        float roadDepth = -hit.a;
-        hit = tram(eye,ray,vec4(hit.rgb,abs(hit.a)),t,0.0);
+    vec3 eye = station();
+    vec3 ray = gaze(uv);
+    vec4 city = texelFetch(cityTex,ivec2(uv*vec2(textureSize(cityTex,0))),0);
+    float back = 0.0;
+    if (moved) {
+        vec4 around = yard(eye,vec3(0.0,0.0,1.0),0.231);
+        bool within = around.x < 0.0 && around.y > 0.0;
+        vec4 inside = yard(eye,vec3(0.0,0.0,1.0),0.0);
+        bool curbed = eye.y < 0.341 && !(inside.x < 0.0 && inside.y > 0.0);
+        // One dark tone inside the towers and in the roof.
+        if (city.a == 0.0 || (within && (eye.y < 0.0 || curbed))) { return vec4(0.004,0.006,0.009,0.0); }
+        back = 1.0-step(0.0,ray.z);
+        eye = faced(eye,back);
+        ray = faced(ray,back);
+        ray = vec3(ray.xy,max(0.00001,ray.z));
+    }
+    float roadDepth = -city.a;
+    vec4 hit = vec4(city.rgb,abs(city.a));
+    vec4 roof = terrace(eye,ray,t,back);
+    // In the shot the roof covers all behind it. The free view compares depths.
+    bool open = moved || roof.a > 991.0;
+    if (!open || (moved && roof.a < hit.a)) { hit = roof; }
+    bool own = false;
+    if (moved) {
+        hit = mast(eye,ray,hit);
+        own = hit.a < abs(city.a);
+    }
+    if (open) {
+        float solid = hit.a;
+        hit = tram(eye,ray,hit,t,back);
         float highway = 0.0;
-        if (hit.a==roadDepth) { highway = 1.0; }
-        hit = vec4(haze(ray,hit,uv,highway),hit.a);
+        if (hit.a == roadDepth) { highway = 1.0; }
+        float mistDepth = hit.a;
+        // Near things on the roof stay clear of the haze, as in the shot.
+        if (own && hit.a == solid) { mistDepth = hit.a*smoothstep(8.0,24.0,hit.a)*viewShift; }
+        hit = vec4(haze(ray,vec4(hit.rgb,mistDepth),uv,highway),hit.a);
         hit = cable(eye,ray,hit);
     }
-    hit = exhaust(eye,ray,hit,t);
-    return vec4(steam(eye,ray,hit.a,hit.rgb,1.0),hit.a);
+    // The second fan stands behind the shot. Direct3D would write out a loop
+    // whose length it knows.
+    for (int i = resolution.x<0.0 ? 1 : 0; i < 2; i++) {
+        if (i == 1 && !moved) { break; }
+        vec4 fan = exhaust(faced(eye,float(i)),faced(ray,float(i)),hit,t);
+        if (fan.a < hit.a) {
+            if (moved && fan.a > 9.0) { fan = vec4(haze(ray,vec4(fan.rgb,fan.a*smoothstep(8.0,24.0,fan.a)),uv,0.0),fan.a); }
+            hit = fan;
+        }
+    }
+    for (int i = resolution.x<0.0 ? 1 : 0; i < 2; i++) {
+        if (i == 1 && !moved) { break; }
+        // The wind carries both plumes the same way.
+        float lean = 1.0-2.0*abs(float(i)-back);
+        hit = vec4(steam(faced(eye,float(i)),faced(ray,float(i)),hit.a,hit.rgb,lean),hit.a);
+    }
+    return hit;
 }
 
 void main() { fragColor = draw(v_texCoord); }

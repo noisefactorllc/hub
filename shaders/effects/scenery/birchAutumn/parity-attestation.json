@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/birchAutumn",
-  "sourceHash": "faea926dc1925545ca33844bd485bc3b51ab028fdc8635ac2c27e4430a9a0845",
+  "sourceHash": "64fcec241807612f2528d54bc36c883e76416abe8c3331a68ad509d27ded6b0a",
   "caseHash": "fc3dbedb65128854e889f625fd95f677334a987565b7413109287579f34a33fc",
   "resolution": [
     64,
@@ -30,9 +30,9 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 85,
-    "meanDiff": 0.09063720703125,
-    "mismatchCount": 538,
-    "mismatchPercent": 3.28369140625
+    "meanDiff": 0.090576171875,
+    "mismatchCount": 537,
+    "mismatchPercent": 3.277587890625
   },
   "near": {
     "status": "near",
@@ -2852,14 +2852,6 @@
         "channel": 1,
         "webgl2": 118,
         "webgpu": 119,
-        "difference": 1
-      },
-      {
-        "x": 58,
-        "y": 27,
-        "channel": 2,
-        "webgl2": 96,
-        "webgpu": 97,
         "difference": 1
       },
       {

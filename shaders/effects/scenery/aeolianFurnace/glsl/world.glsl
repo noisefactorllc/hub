@@ -61,11 +61,15 @@ float hashCell(ivec2 p) {
 }
 
 float noise2(vec2 p) {
-    vec2 i = floor(p);
+    ivec2 i = ivec2(floor(p));
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
-               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
+    // The four corners at once. Direct3D copies this into every place that calls it.
+    uvec4 h = (uvec4(i.xxxx+ivec4(0,1,0,1))*1597334677u) ^ (uvec4(i.yyyy+ivec4(0,0,1,1))*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    vec4 v = vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -286,7 +290,7 @@ vec3 ashSky(vec3 eye, vec3 ray, float t, vec2 dir) {
     float cell = fbm(coord*3.4+vec2(broad));
     float turbulence = fbm(projected*9.1+vec2(broad+cell));
     float filament = noise2(projected*26.0+vec2(4.9*turbulence))-0.5;
-    for (int layer = 0; layer < 6; layer++) {
+    for (int layer = resolution.x<0.0 ? 1 : 0; layer < 6; layer++) {
         if (through < 0.009) { break; }
         float f = float(layer)*0.2;
         vec2 uvw = coord*(1.0+0.19*f)+vec2(0.56*f,0.29*f)+wind*f;
@@ -307,38 +311,69 @@ vec3 ashSky(vec3 eye, vec3 ray, float t, vec2 dir) {
     return sky;
 }
 
-vec3 calderaChart(vec3 eye, vec3 ray, float t, vec2 dir, vec2 lateral, vec2 forward, float seam) {
+// The sky over the caldera in the direction dir of a flat chart. deck is the place on
+// the ash overhead, cap its share.
+vec3 calderaChart(vec3 eye, vec3 ray, float t, vec2 dir, vec2 lateral, vec2 forward, float seam, vec2 deck, float cap, bool overhead) {
     vec3 low = vec3(1.75,0.28,0.091);
-    vec3 sky = ashSky(eye,ray,t,dir);
+    vec3 roof = vec3(0.0);
+    vec3 sky = vec3(0.0);
     float shiftX = sign(dir.x)*15.39676;
-    if (seam > 0.0) {
-        sky = mix(sky,ashSky(eye,ray,t,dir-vec2(shiftX,0.0)),seam);
+    // The ash is asked overhead, ahead, and once more across the seam at the back, by
+    // one call. Direct3D would write out a loop whose length it knows.
+    for (int i = resolution.x<0.0 ? 1 : 0; i<3; i++) {
+        vec2 at = dir;
+        if (i==0) {
+            if (!overhead) { continue; }
+            at = deck;
+        } else if (i==2) {
+            if (seam<=0.0) { break; }
+            at = dir-vec2(shiftX,0.0);
+        }
+        vec3 ash = ashSky(eye,ray,t,at);
+        if (i==0) {
+            if (cap>=1.0) { return ash; }
+            roof = ash;
+        } else if (i==1) { sky = ash; }
+        else { sky = mix(sky,ash,seam); }
     }
-    if (dir.y > 0.09) { return sky; }
-    for (int k = 0; k < 4; k++) {
+    if (dir.y > 0.09) { return mix(sky,roof,cap); }
+    for (int k = resolution.x<0.0 ? 1 : 0; k < 4; k++) {
         float f = float(k);
         float farZ = 141.0-27.0*f;
         vec2 a = (vec2(dot(lateral,eye.xz),eye.y)+dir*(farZ-dot(forward,eye.xz)))/farZ;
         float x = a.x*(4.1-f*0.44)+61.71*f;
-        float peak = fbm(vec2(x,8.23+f));
+        float otherX = x;
+        if (seam > 0.0) { otherX -= shiftX*(farZ-dot(forward,eye.xz))/farZ*(4.1-f*0.44); }
         // Match the height field across the rear meridian before testing
         // visibility. Parallax shifts each of the crags independently.
-        float otherX = x;
-        if (seam > 0.0) {
-            otherX -= shiftX*(farZ-dot(forward,eye.xz))/farZ*(4.1-f*0.44);
-            peak = mix(peak,fbm(vec2(otherX,8.23+f)),seam);
+        // Rounds 0 and 1 give the height, 2 and 3 the stone.
+        float peak = 0.0;
+        float crag = 0.0;
+        float below = 0.0;
+        for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
+            bool other = i==1 || i==3;
+            if (other && seam<=0.0) { continue; }
+            float at = x;
+            if (other) { at = otherX; }
+            vec2 place = vec2(at,8.23+f);
+            if (i>1) {
+                float h = (0.054+0.68*sq(peak))*(1.0-0.205*f)*(0.072);
+                below = h-a.y;
+                if (below <= 0.0) { break; }
+                place = vec2(18.0*at,9.0*below+32.0*peak);
+            }
+            float value = fbm(place);
+            if (i==0) { peak = value; }
+            if (i==1) { peak = mix(peak,value,seam); }
+            if (i==2) { crag = value; }
+            if (i==3) { crag = mix(crag,value,seam); }
         }
-        float h = (0.054+0.68*sq(peak))*(1.0-0.205*f)*(0.072);
-        float below = h-a.y;
         if (below > 0.0) {
-            float crag = fbm(vec2(18.0*x,9.0*below+32.0*peak));
-            if (seam > 0.0) { crag = mix(crag,fbm(vec2(18.0*otherX,9.0*below+32.0*peak)),seam); }
             float stone = (0.23+1.01*crag)*exp(-below*4.13);
             sky = mix(vec3(0.11,0.024,0.033)*stone,low,0.014+(3.0-f)*0.061);
-
         }
     }
-    return sky;
+    return mix(sky,roof,cap);
 }
 
 float rigBlend() {
@@ -351,39 +386,36 @@ float rigBlend() {
 }
 
 vec3 horizon(vec3 eye, vec3 ray, float t) {
-    float horiz = max(0.00001,length(ray.xz));
-    float bearing = atan(ray.x,ray.z+0.000001);
     vec2 forward = vec2(0.0,1.0);
     vec2 lateral = vec2(1.0,0.0);
-    if (!rigChanged()) {
-        return calderaChart(eye,ray,t,ray.xy/max(0.12,ray.z),lateral,forward,0.0);
+    vec2 dir = ray.xy/max(0.12,ray.z);
+    vec2 deck = vec2(0.0);
+    float seam = 0.0;
+    float cap = 0.0;
+    bool overhead = false;
+    if (rigChanged()) {
+        float bearing = atan(ray.x,ray.z+0.000001);
+        cap = rigBlend()*smoothstep(0.58,0.79,ray.y);
+        // Project onto the underside of the overhead ash deck as the lens
+        // tilts up. A cylindrical chart pinches every azimuth at the zenith.
+        overhead = ray.y>0.58;
+        if (overhead) { deck = vec2(ray.x,-ray.z)*vec2(1.86,1.04)/ray.y+vec2(0.0,2.28); }
+        if (abs(bearing)>=0.94 || ray.z<=0.12 || overhead) {
+            // Continue the perspective chart with its tangent. The far ridges
+            // keep parallax as the view sweeps past either shoulder.
+            float horiz = max(0.00001,length(ray.xz));
+            float arc = max(0.0,abs(bearing)-0.94);
+            float sx = sign(bearing)*(1.36923448+2.87480306*arc);
+            float sy = ray.y/max(0.12,horiz*0.589788);
+            float w = smoothstep(0.94,1.8,abs(bearing));
+            if (abs(bearing)>=0.94) { dir = vec2(sx,sy); }
+            float spin = w*bearing;
+            forward = vec2(sin(spin),cos(spin));
+            lateral = vec2(forward.y,-forward.x);
+            seam = 0.5*smoothstep(2.71,3.14159265,abs(bearing));
+        }
     }
-    float cap = rigBlend()*smoothstep(0.58,0.79,ray.y);
-    // Project onto the underside of the overhead ash deck as the lens
-    // tilts up. A cylindrical chart pinches every azimuth at the zenith.
-    vec3 deck = vec3(0.0);
-    if (ray.y>0.58) {
-        vec2 q = vec2(ray.x,-ray.z)*vec2(1.86,1.04)/ray.y+vec2(0.0,2.28);
-        deck = ashSky(eye,ray,t,q);
-        if (cap>=1.0) { return deck; }
-    }
-    if (abs(bearing)<0.94 && ray.z>0.12 && ray.y<=0.58) {
-        return calderaChart(eye,ray,t,ray.xy/ray.z,lateral,forward,0.0);
-    }
-    // Continue the perspective chart with its tangent. The far ridges
-    // keep parallax as the view sweeps past either shoulder.
-    float arc = max(0.0,abs(bearing)-0.94);
-    float sx = sign(bearing)*(1.36923448+2.87480306*arc);
-    float sy = ray.y/max(0.12,horiz*0.589788);
-    float w = smoothstep(0.94,1.8,abs(bearing));
-    vec2 dir = vec2(sx,sy);
-    if (abs(bearing)<0.94) { dir = ray.xy/max(0.12,ray.z); }
-    float spin = w*bearing;
-    forward = vec2(sin(spin),cos(spin));
-    lateral = vec2(forward.y,-forward.x);
-    float seam = 0.5*smoothstep(2.71,3.14159265,abs(bearing));
-    vec3 color = calderaChart(eye,ray,t,dir,lateral,forward,seam);
-    return mix(color,deck,cap);
+    return calderaChart(eye,ray,t,dir,lateral,forward,seam,deck,cap,overhead);
 }
 
 vec3 magmaColor(float heatLevel) {

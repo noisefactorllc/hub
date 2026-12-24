@@ -63,12 +63,20 @@ float hash21(ivec2 p) {
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
 }
 
+// The four corners of a cell at once. Direct3D copies this into every
+// place that calls it.
+vec4 hashCorners(ivec2 x, ivec2 y) {
+    uvec4 h = (uvec4(x.xyxy)*1597334677u) ^ (uvec4(y.xxyy)*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    return vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+}
 float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hash21(ivec2(i)),hash21(ivec2(i+vec2(1.0,0.0))),f.x),
-               mix(hash21(ivec2(i+vec2(0.0,1.0))),hash21(ivec2(i+vec2(1.0))),f.x),f.y);
+    vec4 v = hashCorners(ivec2(vec2(i.x,i.x+1.0)),ivec2(vec2(i.y,i.y+1.0)));
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 float sat(float x) { return clamp(x,0.0,1.0); }
@@ -80,11 +88,8 @@ float noise2Z(vec2 p, float repY) {
     vec2 u = f * f * (vec2(3.0) - 2.0 * f);
     float y0 = wrapMod(i.y, repY);
     float y1 = wrapMod(i.y + 1.0, repY);
-    return mix(
-        mix(hash21(ivec2(vec2(i.x, y0))), hash21(ivec2(vec2(i.x + 1.0, y0))), u.x),
-        mix(hash21(ivec2(vec2(i.x, y1))), hash21(ivec2(vec2(i.x + 1.0, y1))), u.x),
-        u.y
-    );
+    vec4 v = hashCorners(ivec2(vec2(i.x,i.x+1.0)),ivec2(vec2(y0,y1)));
+    return mix(mix(v.x,v.y,u.x),mix(v.z,v.w,u.x),u.y);
 }
 
 float fbm3Z(vec2 p, float repY) {
@@ -291,16 +296,22 @@ vec3 divide(vec3 ray, vec3 eye, float t) {
     vec3 sky = overcast(ray,t);
     vec2 driftUV = vec2(0.16*sin(t),0.084*cos(t));
     vec2 stratus = uv*vec2(4.51,19.3)+driftUV;
-    float cloud = fbm4(stratus+vec2(0.16*fbm4(stratus*2.4)));
-    if (rigChanged() && uv.y>0.5) {
-        // Overhead the bank of cloud lies flat above the valley.
-        vec2 lid = ray.xz/max(0.05,ray.y)*vec2(4.1,6.7)+driftUV;
-        cloud = mix(cloud,fbm4(lid+vec2(0.16*fbm4(lid*2.4))),leaving()*smoothstep(0.5,1.1,uv.y));
+    float cloud = 0.0;
+    // Direct3D would write out a loop whose length it knows.
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        vec2 at = stratus;
+        if (i==1) {
+            if (!rigChanged() || uv.y<=0.5) { break; }
+            // Overhead the bank of cloud lies flat above the valley.
+            at = ray.xz/max(0.05,ray.y)*vec2(4.1,6.7)+driftUV;
+        }
+        float bank = fbm4(at+vec2(0.16*fbm4(at*2.4)));
+        if (i==0) { cloud = bank; } else { cloud = mix(cloud,bank,leaving()*smoothstep(0.5,1.1,uv.y)); }
     }
     sky *= 0.736+0.247*smoothstep(0.17,0.73,cloud);
     if (uv.y > 0.46) { return sky; }
     vec3 color = sky;
-    for (int i = 0; i < 6; i++) {
+    for (int i = resolution.x<0.0 ? 1 : 0; i < 6; i++) {
         float k = float(i);
         float x = uv.x+0.00074*eye.x*sq(k)+0.0014*k*sin(t);
         float h = uv.y;
@@ -523,18 +534,23 @@ vec4 draw(vec2 uv) {
     }
     float d = trace(eye,ray,start,48.0*reach,true);
     vec3 col = vec3(0.0);
+    // What lies behind stands alone past the terraces. It fades in over their far
+    // end, and over the sides beyond the springs.
+    float open = 1.0;
+    float side = 0.0;
     if (d < 48.0*reach) {
         vec3 p = eye+ray*d;
         col = shadeTerrace(p,eye,ray,0.0,t,dawn());
         col = mix(col,vec3(0.47,0.32,0.21),0.34*smoothstep(7.0,41.0,d));
-        if (d > 29.0*reach) { col = mix(col,beyond(eye,ray,t),smoothstep(29.0*reach,47.51*reach,d)); }
+        open = smoothstep(29.0*reach,47.51*reach,d);
         if (rigChanged() && abs(p.x)>26.0) {
             float edge = abs(p.x)+7.0*noise2Z(p.xz*vec2(0.21,0.25),6.0);
-            col = mix(col,beyond(eye,ray,t),leaving()*smoothstep(33.0,46.0,edge));
+            side = leaving()*smoothstep(33.0,46.0,edge);
         }
-    } else {
-        col = beyond(eye,ray,t);
+        if (open<=0.0 && side<=0.0) { return vec4(max(vec3(0.0),col),d); }
     }
+    vec3 behind = beyond(eye,ray,t);
+    col = mix(mix(col,behind,open),behind,side);
     return vec4(max(vec3(0.0),col),d);
 }
 

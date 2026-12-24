@@ -60,12 +60,20 @@ fn hash21(p: vec2i) -> f32 {
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
 }
 
+// The four corners of a cell at once. Direct3D copies this into every
+// place that calls it.
+fn hashCorners(x: vec2i, y: vec2i) -> vec4f {
+    var h: vec4u = (vec4u(x.xyxy)*1597334677u) ^ (vec4u(y.xxyy)*3812015801u);
+    h = (h ^ (h >> vec4u(16u)))*2246822519u;
+    h = (h ^ (h >> vec4u(13u)))*3266489917u;
+    return vec4f(h ^ (h >> vec4u(16u))) * 2.32830643654e-10;
+}
 fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hash21(vec2i(i)),hash21(vec2i(i+vec2f(1.0,0.0))),f.x),
-               mix(hash21(vec2i(i+vec2f(0.0,1.0))),hash21(vec2i(i+vec2f(1.0))),f.x),f.y);
+    var v: vec4f = hashCorners(vec2i(vec2f(i.x,i.x+1.0)),vec2i(vec2f(i.y,i.y+1.0)));
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 fn sat(x: f32) -> f32 { return clamp(x,0.0,1.0); }
@@ -77,11 +85,8 @@ fn noise2Z(p: vec2f, repY: f32) -> f32 {
     var u: vec2f = f * f * (vec2f(3.0) - 2.0 * f);
     var y0: f32 = wrapMod(i.y, repY);
     var y1: f32 = wrapMod(i.y + 1.0, repY);
-    return mix(
-        mix(hash21(vec2i(vec2f(i.x, y0))), hash21(vec2i(vec2f(i.x + 1.0, y0))), u.x),
-        mix(hash21(vec2i(vec2f(i.x, y1))), hash21(vec2i(vec2f(i.x + 1.0, y1))), u.x),
-        u.y
-    );
+    var v: vec4f = hashCorners(vec2i(vec2f(i.x,i.x+1.0)),vec2i(vec2f(y0,y1)));
+    return mix(mix(v.x,v.y,u.x),mix(v.z,v.w,u.x),u.y);
 }
 
 fn fbm3Z(p: vec2f, repY: f32) -> f32 {
@@ -293,16 +298,22 @@ fn divide(ray: vec3f, eye: vec3f, t: f32) -> vec3f {
     var sky: vec3f = overcast(ray,t);
     var driftUV: vec2f = vec2f(0.16*sin(t),0.084*cos(t));
     var stratus: vec2f = uv*vec2f(4.51,19.3)+driftUV;
-    var cloud: f32 = fbm4(stratus+vec2f(0.16*fbm4(stratus*2.4)));
-    if (rigChanged() && uv.y>0.5) {
-        // Overhead the bank of cloud lies flat above the valley.
-        var lid: vec2f = ray.xz/max(0.05,ray.y)*vec2f(4.1,6.7)+driftUV;
-        cloud = mix(cloud,fbm4(lid+vec2f(0.16*fbm4(lid*2.4))),leaving()*smoothstep(0.5,1.1,uv.y));
+    var cloud: f32 = 0.0;
+    // Direct3D would write out a loop whose length it knows.
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        var at: vec2f = stratus;
+        if (i==1) {
+            if (!rigChanged() || uv.y<=0.5) { break; }
+            // Overhead the bank of cloud lies flat above the valley.
+            at = ray.xz/max(0.05,ray.y)*vec2f(4.1,6.7)+driftUV;
+        }
+        var bank: f32 = fbm4(at+vec2f(0.16*fbm4(at*2.4)));
+        if (i==0) { cloud = bank; } else { cloud = mix(cloud,bank,leaving()*smoothstep(0.5,1.1,uv.y)); }
     }
     sky *= 0.736+0.247*smoothstep(0.17,0.73,cloud);
     if (uv.y > 0.46) { return sky; }
     var color: vec3f = sky;
-    for (var i: i32 = 0; i < 6; i++) {
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i < 6; i++) {
         var k: f32 = f32(i);
         var x: f32 = uv.x+0.00074*eye.x*sq(k)+0.0014*k*sin(t);
         var h: f32 = uv.y;
@@ -526,18 +537,23 @@ fn draw(uv: vec2f) -> vec4f {
     }
     var d: f32 = trace(eye,ray,start,48.0*reach,true);
     var col: vec3f = vec3f(0.0);
+    // What lies behind stands alone past the terraces. It fades in over their far
+    // end, and over the sides beyond the springs.
+    var open: f32 = 1.0;
+    var side: f32 = 0.0;
     if (d < 48.0*reach) {
         var p: vec3f = eye+ray*d;
         col = shadeTerrace(p,eye,ray,0.0,t,dawn());
         col = mix(col,vec3f(0.47,0.32,0.21),0.34*smoothstep(7.0,41.0,d));
-        if (d > 29.0*reach) { col = mix(col,beyond(eye,ray,t),smoothstep(29.0*reach,47.51*reach,d)); }
+        open = smoothstep(29.0*reach,47.51*reach,d);
         if (rigChanged() && abs(p.x)>26.0) {
             var edge: f32 = abs(p.x)+7.0*noise2Z(p.xz*vec2f(0.21,0.25),6.0);
-            col = mix(col,beyond(eye,ray,t),leaving()*smoothstep(33.0,46.0,edge));
+            side = leaving()*smoothstep(33.0,46.0,edge);
         }
-    } else {
-        col = beyond(eye,ray,t);
+        if (open<=0.0 && side<=0.0) { return vec4f(max(vec3f(0.0),col),d); }
     }
+    var behind: vec3f = beyond(eye,ray,t);
+    col = mix(mix(col,behind,open),behind,side);
     return vec4f(max(vec3f(0.0),col),d);
 }
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/romanCistern",
-  "sourceHash": "11582fccfec5eb748e476f262982c776edd75eaa67bbdf9d0120f56186033eb7",
+  "sourceHash": "17bc2b8ecdfa229a4d0bc6a61b6cb3d7083050d3271ef812f823de3f8d76a1f2",
   "caseHash": "2302d5ff5668f294ba3aafc847a0ac8217ae40408cad0d2fa052d2485b71e352",
   "resolution": [
     64,
@@ -30,13 +30,13 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 1,
-    "meanDiff": 0.00042724609375,
-    "mismatchCount": 7,
-    "mismatchPercent": 0.042724609375
+    "meanDiff": 0.00048828125,
+    "mismatchCount": 8,
+    "mismatchPercent": 0.048828125
   },
   "near": {
     "status": "near",
-    "policyHash": "9555136051f5d82f18357756295ace7a9947c7320ca71f8f5889b0ca7cc62e79",
+    "policyHash": "5a8f60c59ebaf52a20c07c909b6bf8032700e22a34ce2ced0e4ccda593ff1814",
     "differences": [
       {
         "x": 19,
@@ -76,6 +76,14 @@
         "channel": 1,
         "webgl2": 73,
         "webgpu": 72,
+        "difference": 1
+      },
+      {
+        "x": 33,
+        "y": 40,
+        "channel": 2,
+        "webgl2": 63,
+        "webgpu": 62,
         "difference": 1
       },
       {

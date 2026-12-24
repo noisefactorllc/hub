@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "retro/skyRisers",
-  "sourceHash": "938602212511470658460c0a5b4739131c8ad471c42c587bca13edba59e8f974",
+  "sourceHash": "4ef4cfabb191b0c5690d43b0ef860403a9a5f12a9f5707d22493ddf01baa94b3",
   "caseHash": "a054925cf8cb89b92687cdf6f6af8ffada50b4d450229a877260f0f10ba20b30",
   "resolution": [
     64,
@@ -29,23 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "a78c4c4d0d9aa09af03886ee4c8e61b032521a8c8f9b0da62838fe1d2e203c9e",
-    "differences": [
-      {
-        "x": 47,
-        "y": 22,
-        "channel": 2,
-        "webgl2": 91,
-        "webgpu": 92,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

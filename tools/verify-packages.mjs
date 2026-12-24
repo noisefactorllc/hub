@@ -3,20 +3,18 @@ import assert from 'node:assert/strict'
 import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {sha256} from './release-build.mjs'
+import {publishedReader,sha256} from './release-build.mjs'
 const [engine,origin]=process.argv.slice(2)
 assert(engine,'Provide the matching engine tree')
 const {fileMapFromZip,loadPortablePackage}=await import(pathToFileURL(resolve(engine,'shaders/src/portable/package.js')))
 const local=file=>readFileSync('cdn/'+file)
+const download=origin && publishedReader(origin)
 let fetched=0
 async function read(file,asset) {
   const reference=local(file)
   let bytes=reference
-  if(origin) {
-    const response=await fetch(new URL(file,origin),{redirect:'error',signal:AbortSignal.timeout(30000)})
-    assert.equal(response.status,200,file)
-    bytes=Buffer.from(await response.arrayBuffer())
-    assert.equal(sha256(bytes),sha256(reference),file)
+  if(download) {
+    bytes=await download(file,reference)
     fetched++
   }
   if(asset) {

@@ -49,12 +49,20 @@ vec2 spin(vec2 p, float a) {
     return vec2(cos(a)*p.x-sin(a)*p.y,sin(a)*p.x+cos(a)*p.y);
 }
 
+// The four corners of a cell at once. Direct3D copies this into every
+// place that calls it.
+vec4 hashCorners(ivec2 x, ivec2 y) {
+    uvec4 h = (uvec4(x.xyxy)*1597334677u) ^ (uvec4(y.xxyy)*3812015801u);
+    h = (h ^ (h >> 16u))*2246822519u;
+    h = (h ^ (h >> 13u))*3266489917u;
+    return vec4(h ^ (h >> 16u)) * 2.32830643654e-10;
+}
 float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
-               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
+    vec4 v = hashCorners(ivec2(vec2(i.x,i.x+1.0)),ivec2(vec2(i.y,i.y+1.0)));
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 
@@ -230,7 +238,7 @@ vec3 toFilm(vec3 v) {
 
 vec3 sweepIce(vec3 under, vec2 frameUV, vec2 lightDir, float px, float phase, float cycle, vec3 sheet, vec3 ray, float nearT, float stopT, float lensSpread, float weight, vec2 centerUV, float lensRatio, float cone) {
     vec3 color = under;
-    for (int i = 0; i < 12; i++) {
+    for (int i = resolution.x<0.0 ? 1 : 0; i < 12; i++) {
         float k = float(i);
         float depth = (k+1.0)/12.0;
         float pitch = 0.038+0.36*depth*depth*depth;
@@ -287,12 +295,19 @@ vec3 sweepIce(vec3 under, vec2 frameUV, vec2 lightDir, float px, float phase, fl
             vec2 axis = vec2(0.42,0.17)*w;
             vec2 other = vec2(-axis.y,axis.x);
             vec2 q = delta/size;
-            vec4 a = chip(q+axis,seed,lightDir,phase,w);
-            vec4 b = chip(q-axis,seed,lightDir,phase,w);
-            vec4 c = chip(q+other,seed,lightDir,phase,w);
-            vec4 e = chip(q-other,seed,lightDir,phase,w);
-            float area = (a.a+b.a+c.a+e.a)*0.25;
-            vec3 reflected = (a.rgb*a.a+b.rgb*b.a+c.rgb*c.a+e.rgb*e.a)*0.25;
+            float area = 0.0;
+            vec3 reflected = vec3(0.0);
+            for (int j = resolution.x<0.0 ? 1 : 0; j<4; j++) {
+                vec2 place = q+axis;
+                if (j==1) { place = q-axis; }
+                if (j==2) { place = q+other; }
+                if (j==3) { place = q-other; }
+                vec4 shard = chip(place,seed,lightDir,phase,w);
+                area += shard.a;
+                reflected += shard.rgb*shard.a;
+            }
+            area *= 0.25;
+            reflected *= 0.25;
             color = color*(1.0-alpha*area)+alpha*reflected;
         }
     }
@@ -360,14 +375,27 @@ vec4 draw(vec2 pixel) {
     vec2 lightInPlane = light.xy;
     if (rigChanged()) { lightInPlane = light.xy/max(0.001,length(light.xy)); }
     float lensRatio = scaleLens/rigFov();
-    if (volume.z>0.0) {
-        color = sweepIce(color,plane,lightInPlane,px,phase,cycle,planePoint,bodyRay,startT,stopT,spread,volume.z,centerUV,lensRatio,cone);
-    }
-    if (volume.x>0.0) {
-        color = sweepIce(color,plane,light.zy/max(0.001,length(light.zy)),px,phase,cycle,planePoint.zyx,bodyRay.zyx,startT,stopT,spread,volume.x,centerUV,lensRatio,cone);
-    }
-    if (volume.y>0.0) {
-        color = sweepIce(color,plane,light.xz/max(0.001,length(light.xz)),px,phase,cycle,planePoint.xzy,bodyRay.xzy,startT,stopT,spread,volume.y,centerUV,lensRatio,cone);
+    // The sheets of ice stand across each axis that the ray runs with. One call sweeps
+    // them. Direct3D would write out a loop whose length it knows.
+    for (int i = resolution.x<0.0 ? 1 : 0; i<3; i++) {
+        float share = volume.z;
+        vec2 glance = lightInPlane;
+        vec3 place = planePoint;
+        vec3 along = bodyRay;
+        if (i==1) {
+            share = volume.x;
+            glance = light.zy/max(0.001,length(light.zy));
+            place = planePoint.zyx;
+            along = bodyRay.zyx;
+        }
+        if (i==2) {
+            share = volume.y;
+            glance = light.xz/max(0.001,length(light.xz));
+            place = planePoint.xzy;
+            along = bodyRay.xzy;
+        }
+        if (share<=0.0) { continue; }
+        color = sweepIce(color,plane,glance,px,phase,cycle,place,along,startT,stopT,spread,share,centerUV,lensRatio,cone);
     }
     // The eye can see the ice and relay through a short cloud chord.
     if (rigChanged() && stopT>=8192.0) {

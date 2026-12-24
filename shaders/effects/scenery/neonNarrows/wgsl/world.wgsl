@@ -70,11 +70,15 @@ fn hashCell(p: vec2i) -> f32 {
 }
 
 fn noise2(p: vec2f) -> f32 {
-    var i: vec2f = floor(p);
+    var i: vec2i = vec2i(floor(p));
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
-               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
+    // The four corners at once. Direct3D copies this into every place that calls it.
+    var h: vec4u = (vec4u(i.xxxx+vec4i(0,1,0,1))*1597334677u) ^ (vec4u(i.yyyy+vec4i(0,0,1,1))*3812015801u);
+    h = (h ^ (h >> vec4u(16u)))*2246822519u;
+    h = (h ^ (h >> vec4u(13u)))*3266489917u;
+    var v: vec4f = vec4f(h ^ (h >> vec4u(16u))) * 2.32830643654e-10;
+    return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -347,7 +351,7 @@ fn tram(eye: vec3f, d: vec3f, back: vec4f, t: f32, turned: f32) -> vec4f {
     var result: vec4f = back;
     if ((d.z < 0.01 || d.x < -0.272) && !moved) { return result; }
     var inv: vec3f = reciprocal(d);
-    for (var i: i32 = 0; i < 6; i++) {
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i < 6; i++) {
         if (i > 2 && !moved) { break; }
         var part: f32 = f32(i/3);
         var far: f32 = cabinAt(i%3,part);
@@ -561,22 +565,28 @@ fn terrace(eye: vec3f, d: vec3f, t: f32, turned: f32) -> vec4f {
     if (outer.x > 0.0 && eye.y+d.y*outer.x < 0.341) { return none; }
     var inner: vec4f = yard(eye,d,0.0);
     var well: bool = inner.x < inner.y && inner.y > 0.0;
+    // First where the ray meets the ledge or the floor. Both are shaded at one place.
+    var dist: f32 = -1.0;
+    var kind: f32 = 0.0;
     if (d.y < 0.0) {
         var cope: f32 = (0.341-eye.y)/d.y;
         if (cope > max(0.0,outer.x) && cope < outer.y && (!well || cope < inner.x || cope > inner.y)) {
-            return vec4f(rooftop(eye+cope*d,d,t,1.0,turned),cope);
+            dist = cope;
+            kind = 1.0;
         }
     }
-    if (!well) { return none; }
-    var p: vec3f = eye+inner.y*d;
-    if (p.y > 0.341) { return none; }
-    if (p.y <= 0.0) {
-        var dist: f32 = -eye.y/d.y;
-        return vec4f(rooftop(eye+dist*d,d,t,0.0,turned),dist);
+    if (kind < 0.5) {
+        if (!well) { return none; }
+        var p: vec3f = eye+inner.y*d;
+        if (p.y > 0.341) { return none; }
+        if (p.y > 0.0) {
+            var x: f32 = p.x;
+            if (inner.w > 2.5) { x = p.z; }
+            return vec4f(curb(x,p.y),inner.y);
+        }
+        dist = -eye.y/d.y;
     }
-    var x: f32 = p.x;
-    if (inner.w > 2.5) { x = p.z; }
-    return vec4f(curb(x,p.y),inner.y);
+    return vec4f(rooftop(eye+dist*d,d,t,kind,turned),dist);
 }
 
 
@@ -819,76 +829,69 @@ fn steam(eye: vec3f, d: vec3f, dist: f32, color: vec3f, lean: f32) -> vec3f {
     }
     return mix(color,glow,(1.0-exp(-3.61*sum*uniforms.vapor))*fade)+rim*uniforms.vapor*fade;
 }
-// The roof from everywhere, with the city, the cable and both fans.
-fn freeView(uv: vec2f, t: f32) -> vec4f {
-    var eye: vec3f = station();
-    var ray: vec3f = gaze(uv);
-    var city: vec4f = textureLoad(cityTex,vec2i(uv*vec2f(textureDimensions(cityTex,0))),0);
-    var around: vec4f = yard(eye,vec3f(0.0,0.0,1.0),0.231);
-    var within: bool = around.x < 0.0 && around.y > 0.0;
-    var inside: vec4f = yard(eye,vec3f(0.0,0.0,1.0),0.0);
-    var curbed: bool = eye.y < 0.341 && !(inside.x < 0.0 && inside.y > 0.0);
-    // One dark tone inside the towers and in the roof.
-    if (city.a == 0.0 || (within && (eye.y < 0.0 || curbed))) { return vec4f(0.004,0.006,0.009,0.0); }
-    var back: f32 = 1.0-step(0.0,ray.z);
-    eye = faced(eye,back);
-    ray = faced(ray,back);
-    ray = vec3f(ray.xy,max(0.00001,ray.z));
-    var roadDepth: f32 = -city.a;
-    var hit: vec4f = vec4f(city.rgb,abs(city.a));
-    var mistDepth: f32 = hit.a;
-    var roof: vec4f = terrace(eye,ray,t,back);
-    if (roof.a < hit.a) { hit = roof; }
-    roof = mast(eye,ray,hit);
-    var own: bool = roof.a < abs(city.a);
-    hit = tram(eye,ray,roof,t,back);
-    var highway: f32 = 0.0;
-    if (hit.a == roadDepth) { highway = 1.0; }
-    mistDepth = hit.a;
-    // Near things on the roof stay clear of the haze, as in the shot.
-    if (own && hit.a == roof.a) { mistDepth = hit.a*smoothstep(8.0,24.0,hit.a)*viewShift; }
-    hit = vec4f(haze(ray,vec4f(hit.rgb,mistDepth),uv,highway),hit.a);
-    hit = cable(eye,ray,hit);
-    for (var i: i32 = 0; i < 2; i++) {
-        var side: f32 = 1.0-2.0*f32(i);
-        var o: vec3f = faced(eye,f32(i));
-        var d: vec3f = faced(ray,f32(i));
-        var fan: vec4f = exhaust(o,d,hit,t);
-        if (fan.a < hit.a) {
-            if (fan.a > 9.0) { fan = vec4f(haze(ray,vec4f(fan.rgb,fan.a*smoothstep(8.0,24.0,fan.a)),uv,0.0),fan.a); }
-            hit = fan;
-        }
-    }
-    for (var i: i32 = 0; i < 2; i++) {
-        // The wind carries both plumes the same way.
-        var lean: f32 = 1.0-2.0*abs(f32(i)-back);
-        if (i == 0) { hit = vec4f(steam(eye,ray,hit.a,hit.rgb,lean),hit.a); }
-        else { hit = vec4f(steam(faced(eye,1.0),faced(ray,1.0),hit.a,hit.rgb,lean),hit.a); }
-    }
-    return hit;
-}
-
+// The shot and the roof from everywhere, with the city, the cable and both fans.
+// Both go one way, so that every part is asked at one place.
 fn draw(uv: vec2f) -> vec4f {
     moved = rigChanged();
     if (moved) { viewShift = leaving(); }
     camPhase = tau();
     baseEye = camera();
     var t: f32 = camPhase;
-    if (moved) { return freeView(uv,t); }
-    var eye: vec3f = baseEye;
-    var ray: vec3f = viewRay(uv);
-    var hit: vec4f = terrace(eye,ray,t,0.0);
-    if (hit.a > 991.0) {
-        hit = textureLoad(cityTex,vec2i(uv*vec2f(textureDimensions(cityTex,0))),0);
-        var roadDepth: f32 = -hit.a;
-        hit = tram(eye,ray,vec4f(hit.rgb,abs(hit.a)),t,0.0);
+    var eye: vec3f = station();
+    var ray: vec3f = gaze(uv);
+    var city: vec4f = textureLoad(cityTex,vec2i(uv*vec2f(textureDimensions(cityTex,0))),0);
+    var back: f32 = 0.0;
+    if (moved) {
+        var around: vec4f = yard(eye,vec3f(0.0,0.0,1.0),0.231);
+        var within: bool = around.x < 0.0 && around.y > 0.0;
+        var inside: vec4f = yard(eye,vec3f(0.0,0.0,1.0),0.0);
+        var curbed: bool = eye.y < 0.341 && !(inside.x < 0.0 && inside.y > 0.0);
+        // One dark tone inside the towers and in the roof.
+        if (city.a == 0.0 || (within && (eye.y < 0.0 || curbed))) { return vec4f(0.004,0.006,0.009,0.0); }
+        back = 1.0-step(0.0,ray.z);
+        eye = faced(eye,back);
+        ray = faced(ray,back);
+        ray = vec3f(ray.xy,max(0.00001,ray.z));
+    }
+    var roadDepth: f32 = -city.a;
+    var hit: vec4f = vec4f(city.rgb,abs(city.a));
+    var roof: vec4f = terrace(eye,ray,t,back);
+    // In the shot the roof covers all behind it. The free view compares depths.
+    var open: bool = moved || roof.a > 991.0;
+    if (!open || (moved && roof.a < hit.a)) { hit = roof; }
+    var own: bool = false;
+    if (moved) {
+        hit = mast(eye,ray,hit);
+        own = hit.a < abs(city.a);
+    }
+    if (open) {
+        var solid: f32 = hit.a;
+        hit = tram(eye,ray,hit,t,back);
         var highway: f32 = 0.0;
-        if (hit.a==roadDepth) { highway = 1.0; }
-        hit = vec4f(haze(ray,hit,uv,highway),hit.a);
+        if (hit.a == roadDepth) { highway = 1.0; }
+        var mistDepth: f32 = hit.a;
+        // Near things on the roof stay clear of the haze, as in the shot.
+        if (own && hit.a == solid) { mistDepth = hit.a*smoothstep(8.0,24.0,hit.a)*viewShift; }
+        hit = vec4f(haze(ray,vec4f(hit.rgb,mistDepth),uv,highway),hit.a);
         hit = cable(eye,ray,hit);
     }
-    hit = exhaust(eye,ray,hit,t);
-    return vec4f(steam(eye,ray,hit.a,hit.rgb,1.0),hit.a);
+    // The second fan stands behind the shot. Direct3D would write out a loop
+    // whose length it knows.
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i < 2; i++) {
+        if (i == 1 && !moved) { break; }
+        var fan: vec4f = exhaust(faced(eye,f32(i)),faced(ray,f32(i)),hit,t);
+        if (fan.a < hit.a) {
+            if (moved && fan.a > 9.0) { fan = vec4f(haze(ray,vec4f(fan.rgb,fan.a*smoothstep(8.0,24.0,fan.a)),uv,0.0),fan.a); }
+            hit = fan;
+        }
+    }
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i < 2; i++) {
+        if (i == 1 && !moved) { break; }
+        // The wind carries both plumes the same way.
+        var lean: f32 = 1.0-2.0*abs(f32(i)-back);
+        hit = vec4f(steam(faced(eye,f32(i)),faced(ray,f32(i)),hit.a,hit.rgb,lean),hit.a);
+    }
+    return hit;
 }
 
 @fragment

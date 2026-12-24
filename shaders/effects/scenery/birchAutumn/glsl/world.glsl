@@ -171,14 +171,24 @@ float across(float x) { return x-35.18*(2.0*step(0.0,x)-1.0); }
 // The shot knows one strip and draws out its edge. The others come with the
 // first degrees.
 bool coming(float x) { return moved && abs(x)>17.59 && viewShift<1.0; }
+// The four corners of a cell at once: x and y are the two columns and the two rows,
+// numbered as in cellOf(). Direct3D copies this into every place that calls it.
+ivec2 keyX(vec2 x) { return ivec2(floor(x*71.0+vec2(4.0))); }
+ivec2 keyY(vec2 y) { return ivec2(floor(y*83.0+vec2(3.0))); }
+vec4 hashCorners(ivec2 x, ivec2 y) {
+    uvec4 h = (uvec4(x.xyxy)*1597334677u) ^ (uvec4(y.xxyy)*3812015801u);
+    h = (h^(h>>16u))*2246822519u;
+    h = (h^(h>>13u))*3266489917u;
+    return vec4(h^(h>>16u))*2.32830643654e-10;
+}
 float mappedNoise(vec2 p, float period) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     vec2 u = f*f*(vec2(3.0)-2.0*f);
     float y0 = wrapCell(i.y,period);
     float y1 = wrapCell(i.y+1.0,period);
-    return mix(mix(hash21(cellOf(vec2(i.x,y0))),hash21(cellOf(vec2(i.x+1.0,y0))),u.x),
-               mix(hash21(cellOf(vec2(i.x,y1))),hash21(cellOf(vec2(i.x+1.0,y1))),u.x),u.y);
+    vec4 h = hashCorners(keyX(vec2(i.x,i.x+1.0)),keyY(vec2(y0,y1)));
+    return mix(mix(h.x,h.y,u.x),mix(h.z,h.w,u.x),u.y);
 }
 
 vec4 tillAt(vec2 p) {
@@ -276,9 +286,20 @@ float beam(vec3 p) {
     return light;
 }
 float insolation(vec3 p) {
-    vec2 e = vec2(0.031,0.0);
-    float sun = 0.28*beam(p);
-    sun += 0.18*(beam(p+e.yxy)+beam(p-e.yxy)+beam(p+e.yyx)+beam(p-e.yyx));
+    // The beam at the place and at four around it, by one call. Direct3D would
+    // write out a loop whose length it knows.
+    float sun = 0.0;
+    float around = 0.0;
+    for (int i = resolution.x<0.0 ? 1 : 0; i<5; i++) {
+        vec3 at = p;
+        if (i==1) { at.y += 0.031; }
+        if (i==2) { at.y -= 0.031; }
+        if (i==3) { at.z += 0.031; }
+        if (i==4) { at.z -= 0.031; }
+        float light = beam(at);
+        if (i==0) { sun = 0.28*light; } else { around += light; }
+    }
+    sun += 0.18*around;
     return sun*(0.41+1.02*sunbeams);
 }
 float buds(vec2 q, float period, float anchor) {
@@ -301,12 +322,22 @@ float extent(int id) {
     return 0.785;
 }
 
+// Two layers of mappedNoise(), 113 columns apart, with one look at their rows.
 float mineralAt(vec3 p, float cycles) {
     vec3 v = p*(cycles*64.0/PERIOD_Z);
     float y = floor(v.y);
     float f = fract(v.y);
-    vec2 q = vec2(v.x+113.0*y,v.z);
-    return mix(mappedNoise(q,cycles*64.0),mappedNoise(q+vec2(113.0,0.0),cycles*64.0),f*f*(3.0-2.0*f));
+    float x = v.x+113.0*y;
+    vec2 q = vec2(x,x+113.0);
+    vec2 i = floor(q);
+    vec2 u = fract(q);
+    u = u*u*(vec2(3.0)-2.0*u);
+    float w = fract(v.z);
+    w = w*w*(3.0-2.0*w);
+    vec2 rows = vec2(wrapCell(floor(v.z),cycles*64.0),wrapCell(floor(v.z)+1.0,cycles*64.0));
+    vec4 a = hashCorners(keyX(vec2(i.x,i.x+1.0)),keyY(rows));
+    vec4 b = hashCorners(keyX(vec2(i.y,i.y+1.0)),keyY(rows));
+    return mix(mix(mix(a.x,a.y,u.x),mix(a.z,a.w,u.x),w),mix(mix(b.x,b.y,u.y),mix(b.z,b.w,u.y),w),f*f*(3.0-2.0*f));
 }
 
 vec4 crownHit(vec3 eye, vec3 d, vec3 top, int id, float clipDepth, float limit) {
@@ -505,21 +536,35 @@ vec2 rosette(vec2 p) {
 
 // Irregular lenticels interrupt the silvery paper. The lower trunk
 // splits vertically as its young outer bark gives way to cork.
-vec3 birch(vec3 p, vec3 n, vec3 d, float radius, float depth) {
+vec3 birch(vec3 p, vec3 n, vec3 d, float radius, float depth, float key) {
     vec3 sun = normalize(vec3(1.0,0.48,0.79));
     float rise = abs(n.y);
     float baseY = p.y-heightAt(p.xz);
     float old = 1.0-smoothstep(0.12,1.24,baseY);
     vec2 q = vec2(p.y+0.219*p.x+0.073*sin(2.0*p.y+2.0*p.x),p.z+0.714*p.x);
-    float pebble = mineralAt(p,12.0);
-    float burl = mineralAt(p*vec3(1.0,0.481,1.0),6.0);
-    float grime = mineralAt(p,26.0);
-    float grain = mix(mineralAt(p,48.0),0.53,smoothstep(5.0,11.4,depth));
+    // Five grains of the bark, two of them stretched along the trunk, by one call.
+    float pebble = 0.0;
+    float burl = 0.0;
+    float grime = 0.0;
+    float grain = 0.0;
+    float cork = 0.0;
+    for (int i = resolution.x<0.0 ? 1 : 0; i<5; i++) {
+        vec2 kind = vec2(1.0,12.0);
+        if (i==1) { kind = vec2(0.481,6.0); }
+        if (i==2) { kind = vec2(1.0,26.0); }
+        if (i==3) { kind = vec2(1.0,48.0); }
+        if (i==4) { kind = vec2(0.14,13.0); }
+        float value = mineralAt(vec3(p.x,p.y*kind.x,p.z),kind.y);
+        if (i==0) { pebble = value; }
+        if (i==1) { burl = value; }
+        if (i==2) { grime = value; }
+        if (i==3) { grain = mix(value,0.53,smoothstep(5.0,11.4,depth)); }
+        if (i==4) { cork = value; }
+    }
     float split = mappedNoise(vec2(q.x*26.31+0.61*burl+0.18*grime,6.5*q.y),208.0);
     float peel = mappedNoise(vec2(79.18*q.x+1.03*pebble,15.0*q.y),480.0);
     float scars = 0.49*split+0.27*peel+0.33*pebble+0.17*grain;
     float knots = smoothstep(0.67,0.814,burl+0.27*split-0.11*pebble);
-    float cork = mineralAt(p*vec3(1.0,0.14,1.0),13.0);
     float ageLines = 1.0-smoothstep(0.053,0.214,abs(cork-0.49));
     float crack = smoothstep(0.679,0.863,scars+knots*0.28+old*(0.07+0.31*ageLines-0.28*grime));
     float age = 0.14+0.18*burl+0.22*pebble+0.19*peel+0.23*grime+0.26*grain;
@@ -528,7 +573,6 @@ vec3 birch(vec3 p, vec3 n, vec3 d, float radius, float depth) {
     vec3 carbon = vec3(0.029,0.024,0.017)*sq(0.26+1.44*grime+0.43*grain);
     vec3 col = mix(carbon,pale,paper*(1.0-crack));
     float wrap = sat(dot(n,sun)*0.79+0.21+(pebble-0.5)*0.33);
-    float key = insolation(p);
     vec3 sky = vec3(0.339,0.351,0.371)*(0.65+0.35*burl)*(1.0-0.47*old);
     sky *= (0.64+0.61*sat(n.x*0.39+n.y*0.61+0.57))*(1.0-0.57*ageLines*old);
     float rim = pow(1.0-sat(-dot(d,n)),3.0);
@@ -540,7 +584,7 @@ vec3 birch(vec3 p, vec3 n, vec3 d, float radius, float depth) {
     return col*(sky+vec3(1.52,1.156,0.76)*key*wrap)+vec3(0.212,0.139,0.075)*rim*key*(0.49+0.51*rise);
 }
 
-vec3 blade(vec3 p, vec3 d, vec3 data) {
+vec3 blade(vec3 p, vec3 d, vec3 data, float key) {
     float value = data.x-2.0;
     float hue = data.y;
     float shade = data.z;
@@ -548,20 +592,41 @@ vec3 blade(vec3 p, vec3 d, vec3 data) {
     float backlight = pow(sat(dot(d,normalize(vec3(1.0,0.48,0.79)))),3.0);
     vec3 base = mix(vec3(0.248,0.064,0.0076),vec3(0.992,0.524,0.061),sat(0.72*hue+0.45*r));
     float light = sat(0.12+0.48*value+0.53*shade+0.54*r-0.34);
-    return base*(0.108+light*light*(0.31+insolation(p)*1.72+backlight));
+    return base*(0.108+light*light*(0.31+key*1.72+backlight));
 }
 
 // Offset the curled blades within each patch of leaf litter. Darkness
 // accumulates on the folded midrib and where one leaf overlaps another.
-vec3 litter(vec3 p, float depth) {
+vec3 litter(vec3 p, float depth, float key) {
     vec4 ground = till(p.xz);
     float stepSize = 0.014+min(depth,23.0)*0.0017;
-    vec2 e = vec2(stepSize,0.0);
-    vec3 n = normalize(vec3(heightAt(p.xz-e)-heightAt(p.xz+e),2.0*e.x,heightAt(p.xz-e.yx)-heightAt(p.xz+e.yx)));
-    float a = mineralAt(p,5.0);
-    float b = mineralAt(p,13.0);
-    float c = mineralAt(p,29.0);
-    float v = mineralAt(p,68.0);
+    // The slope from the ground on both sides of each axis, by one call.
+    vec2 rise = vec2(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
+        vec2 e = vec2(stepSize,0.0);
+        if (i>1) { e = vec2(0.0,stepSize); }
+        float side = 1.0;
+        if (i==1 || i==3) { side = -1.0; }
+        float h = side*heightAt(p.xz-side*e);
+        if (i<2) { rise.x += h; } else { rise.y += h; }
+    }
+    vec3 n = normalize(vec3(rise.x,2.0*stepSize,rise.y));
+    // Four grains of the duff, by one call.
+    float a = 0.0;
+    float b = 0.0;
+    float c = 0.0;
+    float v = 0.0;
+    for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
+        float cycles = 5.0;
+        if (i==1) { cycles = 13.0; }
+        if (i==2) { cycles = 29.0; }
+        if (i==3) { cycles = 68.0; }
+        float value = mineralAt(p,cycles);
+        if (i==0) { a = value; }
+        if (i==1) { b = value; }
+        if (i==2) { c = value; }
+        if (i==3) { v = value; }
+    }
     float turf = ground.y;
     vec3 dirt = mix(vec3(0.164,0.113,0.067),vec3(0.397,0.231,0.139),a);
     vec3 bracken = mix(vec3(0.037,0.039,0.007),vec3(0.148,0.174,0.029),sat(ground.w));
@@ -590,7 +655,6 @@ vec3 litter(vec3 p, float depth) {
     col = mix(col,vec3(0.126,0.139,0.136)*(0.41+0.72*a+0.37*c),stone);
     float rootMask = rootsAt(p.xz);
     col = mix(col,vec3(0.087,0.045,0.019)*(0.49+1.38*c),smoothstep(0.12,0.53,rootMask));
-    float key = insolation(p);
     float nd = sat(dot(n,normalize(vec3(1.0,0.48,0.79)))+0.27*(c-0.5));
     vec3 sky = vec3(0.247,0.267,0.291)*sat(n.y+0.22);
     col *= (sky+vec3(1.93,1.33,0.79)*key*nd)*(0.76+0.94*c)*sq(0.42+0.96*v)*(1.0-0.68*crease);
@@ -964,12 +1028,14 @@ vec3 falling(vec3 eye, vec3 d, float limit, vec3 bg) {
 }
 
 vec3 surfaceAt(vec3 p, vec3 d, vec4 hit, float ground, float last, vec3 back) {
+    if (hit.w>=ground && ground>=last) { return back; }
+    // All three materials stand in the same light.
+    float key = insolation(p);
     if (hit.w<ground) {
-        if (hit.x>1.9) { return blade(p,d,hit.xyz); }
-        return birch(p,normalize(hit.xyz),d,length(hit.xyz),hit.w);
+        if (hit.x>1.9) { return blade(p,d,hit.xyz,key); }
+        return birch(p,normalize(hit.xyz),d,length(hit.xyz),hit.w,key);
     }
-    if (ground<last) { return litter(p,ground); }
-    return back;
+    return litter(p,ground,key);
 }
 
 vec4 draw(vec2 uv) {
@@ -992,11 +1058,14 @@ vec4 draw(vec2 uv) {
     float open = smoothstep(29.5,35.5,run);
     vec3 background = vec3(0.0);
     if (run>29.5) { background = thicket(eye,d); }
-    vec3 samplePoint = p;
-    if (moved) { samplePoint = vec3(inStrip(p.x),p.yz); }
-    vec3 surface = surfaceAt(samplePoint,d,hit,ground,last,background);
-    if (coming(p.x)) {
-        surface = mix(surfaceAt(p,d,hit,ground,last,background),surface,viewShift);
+    // Beside the first strip the surface is asked once more at its own place.
+    vec3 surface = vec3(0.0);
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        if (i==1 && !coming(p.x)) { break; }
+        vec3 at = p;
+        if (i==0 && moved) { at = vec3(inStrip(p.x),p.yz); }
+        vec3 seen = surfaceAt(at,d,hit,ground,last,background);
+        if (i==0) { surface = seen; } else { surface = mix(seen,surface,viewShift); }
     }
     vec3 color = mix(surface,background,open);
     // At the path the hedge sits behind the last birches. Between

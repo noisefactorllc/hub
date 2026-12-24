@@ -185,14 +185,24 @@ fn across(x: f32) -> f32 { return x-35.18*(2.0*step(0.0,x)-1.0); }
 // first degrees.
 fn coming(x: f32) -> bool { return moved && abs(x)>17.59 && viewShift<1.0; }
 
+// The four corners of a cell at once: x and y are the two columns and the two rows,
+// numbered as in cellOf(). Direct3D copies this into every place that calls it.
+fn keyX(x: vec2f) -> vec2i { return vec2i(floor(x*71.0+vec2f(4.0))); }
+fn keyY(y: vec2f) -> vec2i { return vec2i(floor(y*83.0+vec2f(3.0))); }
+fn hashCorners(x: vec2i, y: vec2i) -> vec4f {
+    var h: vec4u = (vec4u(x.xyxy)*1597334677u) ^ (vec4u(y.xxyy)*3812015801u);
+    h = (h^(h>>vec4u(16u)))*2246822519u;
+    h = (h^(h>>vec4u(13u)))*3266489917u;
+    return vec4f(h^(h>>vec4u(16u)))*2.32830643654e-10;
+}
 fn mappedNoise(p: vec2f, period: f32) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     var u: vec2f = f*f*(vec2f(3.0)-2.0*f);
     var y0: f32 = wrapCell(i.y,period);
     var y1: f32 = wrapCell(i.y+1.0,period);
-    return mix(mix(hash21(cellOf(vec2f(i.x,y0))),hash21(cellOf(vec2f(i.x+1.0,y0))),u.x),
-               mix(hash21(cellOf(vec2f(i.x,y1))),hash21(cellOf(vec2f(i.x+1.0,y1))),u.x),u.y);
+    var h: vec4f = hashCorners(keyX(vec2f(i.x,i.x+1.0)),keyY(vec2f(y0,y1)));
+    return mix(mix(h.x,h.y,u.x),mix(h.z,h.w,u.x),u.y);
 }
 
 fn tillAt(p: vec2f) -> vec4f {
@@ -292,9 +302,20 @@ fn beam(p: vec3f) -> f32 {
     return light;
 }
 fn insolation(p: vec3f) -> f32 {
-    var e: vec2f = vec2f(0.031,0.0);
-    var sun: f32 = 0.28*beam(p);
-    sun += 0.18*(beam(p+e.yxy)+beam(p-e.yxy)+beam(p+e.yyx)+beam(p-e.yyx));
+    // The beam at the place and at four around it, by one call. Direct3D would
+    // write out a loop whose length it knows.
+    var sun: f32 = 0.0;
+    var around: f32 = 0.0;
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<5; i++) {
+        var at: vec3f = p;
+        if (i==1) { at.y += 0.031; }
+        if (i==2) { at.y -= 0.031; }
+        if (i==3) { at.z += 0.031; }
+        if (i==4) { at.z -= 0.031; }
+        var light: f32 = beam(at);
+        if (i==0) { sun = 0.28*light; } else { around += light; }
+    }
+    sun += 0.18*around;
     return sun*(0.41+1.02*uniforms.sunbeams);
 }
 fn buds(q: vec2f, period: f32, anchor: f32) -> f32 {
@@ -317,12 +338,22 @@ fn extent(id: i32) -> f32 {
     return 0.785;
 }
 
+// Two layers of mappedNoise(), 113 columns apart, with one look at their rows.
 fn mineralAt(p: vec3f, cycles: f32) -> f32 {
     var v: vec3f = p*(cycles*64.0/PERIOD_Z);
     var y: f32 = floor(v.y);
     var f: f32 = fract(v.y);
-    var q: vec2f = vec2f(v.x+113.0*y,v.z);
-    return mix(mappedNoise(q,cycles*64.0),mappedNoise(q+vec2f(113.0,0.0),cycles*64.0),f*f*(3.0-2.0*f));
+    var x: f32 = v.x+113.0*y;
+    var q: vec2f = vec2f(x,x+113.0);
+    var i: vec2f = floor(q);
+    var u: vec2f = fract(q);
+    u = u*u*(vec2f(3.0)-2.0*u);
+    var w: f32 = fract(v.z);
+    w = w*w*(3.0-2.0*w);
+    var rows: vec2f = vec2f(wrapCell(floor(v.z),cycles*64.0),wrapCell(floor(v.z)+1.0,cycles*64.0));
+    var a: vec4f = hashCorners(keyX(vec2f(i.x,i.x+1.0)),keyY(rows));
+    var b: vec4f = hashCorners(keyX(vec2f(i.y,i.y+1.0)),keyY(rows));
+    return mix(mix(mix(a.x,a.y,u.x),mix(a.z,a.w,u.x),w),mix(mix(b.x,b.y,u.y),mix(b.z,b.w,u.y),w),f*f*(3.0-2.0*f));
 }
 
 fn crownHit(eye: vec3f, d: vec3f, top: vec3f, id: i32, clipDepth: f32, limit: f32) -> vec4f {
@@ -521,21 +552,35 @@ fn rosette(p: vec2f) -> vec2f {
 
 // Irregular lenticels interrupt the silvery paper. The lower trunk
 // splits vertically as its young outer bark gives way to cork.
-fn birch(p: vec3f, n: vec3f, d: vec3f, radius: f32, depth: f32) -> vec3f {
+fn birch(p: vec3f, n: vec3f, d: vec3f, radius: f32, depth: f32, key: f32) -> vec3f {
     var sun: vec3f = normalize(vec3f(1.0,0.48,0.79));
     var rise: f32 = abs(n.y);
     var baseY: f32 = p.y-heightAt(p.xz);
     var old: f32 = 1.0-smoothstep(0.12,1.24,baseY);
     var q: vec2f = vec2f(p.y+0.219*p.x+0.073*sin(2.0*p.y+2.0*p.x),p.z+0.714*p.x);
-    var pebble: f32 = mineralAt(p,12.0);
-    var burl: f32 = mineralAt(p*vec3f(1.0,0.481,1.0),6.0);
-    var grime: f32 = mineralAt(p,26.0);
-    var grain: f32 = mix(mineralAt(p,48.0),0.53,smoothstep(5.0,11.4,depth));
+    // Five grains of the bark, two of them stretched along the trunk, by one call.
+    var pebble: f32 = 0.0;
+    var burl: f32 = 0.0;
+    var grime: f32 = 0.0;
+    var grain: f32 = 0.0;
+    var cork: f32 = 0.0;
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<5; i++) {
+        var kind: vec2f = vec2f(1.0,12.0);
+        if (i==1) { kind = vec2f(0.481,6.0); }
+        if (i==2) { kind = vec2f(1.0,26.0); }
+        if (i==3) { kind = vec2f(1.0,48.0); }
+        if (i==4) { kind = vec2f(0.14,13.0); }
+        var value: f32 = mineralAt(vec3f(p.x,p.y*kind.x,p.z),kind.y);
+        if (i==0) { pebble = value; }
+        if (i==1) { burl = value; }
+        if (i==2) { grime = value; }
+        if (i==3) { grain = mix(value,0.53,smoothstep(5.0,11.4,depth)); }
+        if (i==4) { cork = value; }
+    }
     var split: f32 = mappedNoise(vec2f(q.x*26.31+0.61*burl+0.18*grime,6.5*q.y),208.0);
     var peel: f32 = mappedNoise(vec2f(79.18*q.x+1.03*pebble,15.0*q.y),480.0);
     var scars: f32 = 0.49*split+0.27*peel+0.33*pebble+0.17*grain;
     var knots: f32 = smoothstep(0.67,0.814,burl+0.27*split-0.11*pebble);
-    var cork: f32 = mineralAt(p*vec3f(1.0,0.14,1.0),13.0);
     var ageLines: f32 = 1.0-smoothstep(0.053,0.214,abs(cork-0.49));
     var crack: f32 = smoothstep(0.679,0.863,scars+knots*0.28+old*(0.07+0.31*ageLines-0.28*grime));
     var age: f32 = 0.14+0.18*burl+0.22*pebble+0.19*peel+0.23*grime+0.26*grain;
@@ -544,7 +589,6 @@ fn birch(p: vec3f, n: vec3f, d: vec3f, radius: f32, depth: f32) -> vec3f {
     var carbon: vec3f = vec3f(0.029,0.024,0.017)*sq(0.26+1.44*grime+0.43*grain);
     var col: vec3f = mix(carbon,pale,paper*(1.0-crack));
     var wrap: f32 = sat(dot(n,sun)*0.79+0.21+(pebble-0.5)*0.33);
-    var key: f32 = insolation(p);
     var sky: vec3f = vec3f(0.339,0.351,0.371)*(0.65+0.35*burl)*(1.0-0.47*old);
     sky *= (0.64+0.61*sat(n.x*0.39+n.y*0.61+0.57))*(1.0-0.57*ageLines*old);
     var rim: f32 = pow(1.0-sat(-dot(d,n)),3.0);
@@ -556,7 +600,7 @@ fn birch(p: vec3f, n: vec3f, d: vec3f, radius: f32, depth: f32) -> vec3f {
     return col*(sky+vec3f(1.52,1.156,0.76)*key*wrap)+vec3f(0.212,0.139,0.075)*rim*key*(0.49+0.51*rise);
 }
 
-fn blade(p: vec3f, d: vec3f, data: vec3f) -> vec3f {
+fn blade(p: vec3f, d: vec3f, data: vec3f, key: f32) -> vec3f {
     var value: f32 = data.x-2.0;
     var hue: f32 = data.y;
     var shade: f32 = data.z;
@@ -564,20 +608,41 @@ fn blade(p: vec3f, d: vec3f, data: vec3f) -> vec3f {
     var backlight: f32 = pow(sat(dot(d,normalize(vec3f(1.0,0.48,0.79)))),3.0);
     var base: vec3f = mix(vec3f(0.248,0.064,0.0076),vec3f(0.992,0.524,0.061),sat(0.72*hue+0.45*r));
     var light: f32 = sat(0.12+0.48*value+0.53*shade+0.54*r-0.34);
-    return base*(0.108+light*light*(0.31+insolation(p)*1.72+backlight));
+    return base*(0.108+light*light*(0.31+key*1.72+backlight));
 }
 
 // Offset the curled blades within each patch of leaf litter. Darkness
 // accumulates on the folded midrib and where one leaf overlaps another.
-fn litter(p: vec3f, depth: f32) -> vec3f {
+fn litter(p: vec3f, depth: f32, key: f32) -> vec3f {
     var ground: vec4f = till(p.xz);
     var stepSize: f32 = 0.014+min(depth,23.0)*0.0017;
-    var e: vec2f = vec2f(stepSize,0.0);
-    var n: vec3f = normalize(vec3f(heightAt(p.xz-e)-heightAt(p.xz+e),2.0*e.x,heightAt(p.xz-e.yx)-heightAt(p.xz+e.yx)));
-    var a: f32 = mineralAt(p,5.0);
-    var b: f32 = mineralAt(p,13.0);
-    var c: f32 = mineralAt(p,29.0);
-    var v: f32 = mineralAt(p,68.0);
+    // The slope from the ground on both sides of each axis, by one call.
+    var rise: vec2f = vec2f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<4; i++) {
+        var e: vec2f = vec2f(stepSize,0.0);
+        if (i>1) { e = vec2f(0.0,stepSize); }
+        var side: f32 = 1.0;
+        if (i==1 || i==3) { side = -1.0; }
+        var h: f32 = side*heightAt(p.xz-side*e);
+        if (i<2) { rise.x += h; } else { rise.y += h; }
+    }
+    var n: vec3f = normalize(vec3f(rise.x,2.0*stepSize,rise.y));
+    // Four grains of the duff, by one call.
+    var a: f32 = 0.0;
+    var b: f32 = 0.0;
+    var c: f32 = 0.0;
+    var v: f32 = 0.0;
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<4; i++) {
+        var cycles: f32 = 5.0;
+        if (i==1) { cycles = 13.0; }
+        if (i==2) { cycles = 29.0; }
+        if (i==3) { cycles = 68.0; }
+        var value: f32 = mineralAt(p,cycles);
+        if (i==0) { a = value; }
+        if (i==1) { b = value; }
+        if (i==2) { c = value; }
+        if (i==3) { v = value; }
+    }
     var turf: f32 = ground.y;
     var dirt: vec3f = mix(vec3f(0.164,0.113,0.067),vec3f(0.397,0.231,0.139),a);
     var bracken: vec3f = mix(vec3f(0.037,0.039,0.007),vec3f(0.148,0.174,0.029),sat(ground.w));
@@ -606,7 +671,6 @@ fn litter(p: vec3f, depth: f32) -> vec3f {
     col = mix(col,vec3f(0.126,0.139,0.136)*(0.41+0.72*a+0.37*c),stone);
     var rootMask: f32 = rootsAt(p.xz);
     col = mix(col,vec3f(0.087,0.045,0.019)*(0.49+1.38*c),smoothstep(0.12,0.53,rootMask));
-    var key: f32 = insolation(p);
     var nd: f32 = sat(dot(n,normalize(vec3f(1.0,0.48,0.79)))+0.27*(c-0.5));
     var sky: vec3f = vec3f(0.247,0.267,0.291)*sat(n.y+0.22);
     col *= (sky+vec3f(1.93,1.33,0.79)*key*nd)*(0.76+0.94*c)*sq(0.42+0.96*v)*(1.0-0.68*crease);
@@ -981,12 +1045,14 @@ fn falling(eye: vec3f, d: vec3f, limit: f32, bg: vec3f) -> vec3f {
 }
 
 fn surfaceAt(p: vec3f, d: vec3f, hit: vec4f, ground: f32, last: f32, back: vec3f) -> vec3f {
+    if (hit.w>=ground && ground>=last) { return back; }
+    // All three materials stand in the same light.
+    var key: f32 = insolation(p);
     if (hit.w<ground) {
-        if (hit.x>1.9) { return blade(p,d,hit.xyz); }
-        return birch(p,normalize(hit.xyz),d,length(hit.xyz),hit.w);
+        if (hit.x>1.9) { return blade(p,d,hit.xyz,key); }
+        return birch(p,normalize(hit.xyz),d,length(hit.xyz),hit.w,key);
     }
-    if (ground<last) { return litter(p,ground); }
-    return back;
+    return litter(p,ground,key);
 }
 
 fn draw(uv: vec2f) -> vec4f {
@@ -1009,11 +1075,14 @@ fn draw(uv: vec2f) -> vec4f {
     var open: f32 = smoothstep(29.5,35.5,run);
     var background: vec3f = vec3f(0.0);
     if (run>29.5) { background = thicket(eye,d); }
-    var samplePoint: vec3f = p;
-    if (moved) { samplePoint = vec3f(inStrip(p.x),p.yz); }
-    var surface: vec3f = surfaceAt(samplePoint,d,hit,ground,last,background);
-    if (coming(p.x)) {
-        surface = mix(surfaceAt(p,d,hit,ground,last,background),surface,viewShift);
+    // Beside the first strip the surface is asked once more at its own place.
+    var surface: vec3f = vec3f(0.0);
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        if (i==1 && !coming(p.x)) { break; }
+        var at: vec3f = p;
+        if (i==0 && moved) { at = vec3f(inStrip(p.x),p.yz); }
+        var seen: vec3f = surfaceAt(at,d,hit,ground,last,background);
+        if (i==0) { surface = seen; } else { surface = mix(seen,surface,viewShift); }
     }
     var color: vec3f = mix(surface,background,open);
     // At the path the hedge sits behind the last birches. Between
