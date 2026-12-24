@@ -179,6 +179,31 @@
             "width": 512,
             "height": 512,
             "format": "rgba16f"
+        },
+        "_bay": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_bayFace": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba16f"
+        },
+        "_gather": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_settle": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_spread": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
         }
     },
     "passes": {
@@ -189,13 +214,85 @@
                 "color": "_aggregate"
             }
         },
+        "bay": {
+            "program": "world",
+            "inputs": {
+                "aggregateTex": "_aggregate",
+                "lightTex": "_aggregate",
+                "faceTex": "_aggregate"
+            },
+            "outputs": {
+                "color": "_bay"
+            },
+            "defines": {
+                "BAY": 1
+            }
+        },
+        "bayFace": {
+            "program": "world",
+            "inputs": {
+                "aggregateTex": "_aggregate",
+                "lightTex": "_aggregate",
+                "faceTex": "_aggregate"
+            },
+            "outputs": {
+                "color": "_bayFace"
+            },
+            "defines": {
+                "BAY": 2
+            }
+        },
+        "gather": {
+            "program": "gather",
+            "defines": {
+                "FILTER_STEP": 0
+            },
+            "inputs": {
+                "lightTex": "_bay",
+                "faceTex": "_bayFace"
+            },
+            "outputs": {
+                "color": "_gather"
+            }
+        },
+        "settle": {
+            "program": "gather",
+            "defines": {
+                "FILTER_STEP": 1
+            },
+            "inputs": {
+                "lightTex": "_gather",
+                "faceTex": "_bayFace"
+            },
+            "outputs": {
+                "color": "_settle"
+            }
+        },
+        "spread": {
+            "program": "gather",
+            "defines": {
+                "FILTER_STEP": 4
+            },
+            "inputs": {
+                "lightTex": "_settle",
+                "faceTex": "_bayFace"
+            },
+            "outputs": {
+                "color": "_spread"
+            }
+        },
         "world": {
             "program": "world",
             "inputs": {
-                "aggregateTex": "_aggregate"
+                "aggregateTex": "_aggregate",
+                "lightTex": "_spread",
+                "faceTex": "_bayFace"
             },
             "outputs": {
                 "color": "_world"
+            },
+            "defines": {
+                "BAY": 0
             }
         },
         "glow": {
@@ -228,5 +325,9 @@
     "loopLevel": "exact",
     "tiling": "none",
     "tilingReason": "The nave, garden and end wall share one perspective.",
-    "namespace": "scenery"
+    "namespace": "scenery",
+    "includes": [
+        "shared/gi.glsl",
+        "shared/gi.wgsl"
+    ]
 }

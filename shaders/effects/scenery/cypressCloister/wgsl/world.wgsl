@@ -27,6 +27,8 @@ fn wrapMod(x: f32, m: f32) -> f32 { return x - m * floor(x / m); }
 
 @group(0) @binding(2) var<uniform> viewMatrix: mat4x4f;
 @group(0) @binding(3) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(4) var lightTex: texture_2d<f32>;
+@group(0) @binding(5) var faceTex: texture_2d<f32>;
 
 // Apply the program view relative to the animated shot. Leave its original
 // camera and lens arithmetic intact when the program view is at rest.
@@ -220,7 +222,7 @@ fn highVault(eye: vec3f, rd: vec3f, scroll: f32) -> vec4f {
 }
 
 fn vault(eye: vec3f, rd: vec3f, z: f32) -> vec4f {
-    if (rigChanged() && eye.y>3.05) { return highVault(eye,rd,z); }
+    if ((BAY!=0 || rigChanged()) && eye.y>3.05) { return highVault(eye,rd,z); }
     if (rd.y<0.0001) { return vec4f(100.0,0.0,0.0,0.0); }
     var t: f32 = (3.05-eye.y)/rd.y;
     if (t>48.0 || abs(eye.x+rd.x*t)>2.245) { return vec4f(100.0,0.0,0.0,0.0); }
@@ -255,7 +257,7 @@ fn aisle(eye: vec3f, rd: vec3f, z: f32) -> vec4f {
         halfSpan = 0.58;
     }
     var sideZ = 1.0;
-    if (rigChanged() && rd.z<0.0) { sideZ = -1.0; }
+    if ((BAY!=0 || rigChanged()) && rd.z<0.0) { sideZ = -1.0; }
     var offset: f32 = min(0.31/(-rd.x),(halfSpan-sideZ*width)/max(0.00001,abs(rd.z)));
     if (offset>0.0 && abs(width)<halfSpan && p.y>bottom && p.y<top) {
         if (rd.y<0.0 && (bottom-p.y)/rd.y<offset) { return vec4f(t+(bottom-p.y)/rd.y,0.0,1.0,0.0); }
@@ -766,6 +768,43 @@ fn evalCloisterShadow(p: vec3f, sunDir: vec3f, zScroll: f32) -> f32 {
 }
 
 
+// The guide is in stone space. It shows a doorway bay and its neighbours from
+// the garden, with the arcade taken away. Its screen right is along the walk.
+const BAY_LENS: f32 = 1.25;
+fn nm_gi_size() -> vec2i { return vec2i(textureDimensions(lightTex,0)); }
+fn nm_gi_texel(p: vec2i) -> vec4f { return textureLoad(lightTex,p,0); }
+fn nm_gi_normal(p: vec2i) -> vec3f { return textureLoad(faceTex,p,0).xyz; }
+fn nm_gi_parallel() -> bool { return false; }
+fn nm_gi_forward() -> vec3f { return vec3f(-1.0,0.0,0.0); }
+fn nm_gi_right() -> vec3f { return vec3f(0.0,0.0,BAY_LENS); }
+fn nm_gi_up() -> vec3f { return vec3f(0.0,BAY_LENS,0.0); }
+#include "shared/gi.wgsl"
+const BAY_EYE: vec3f = vec3f(4.0,2.65,6.3);
+
+// Light from the sunlit stone. Every bay takes it from the bay in the middle of
+// the guide. Where two bays meet, the light of both ends is mixed.
+fn bayLight(p: vec3f, z: f32, face: vec3f) -> vec3f {
+    var delta: vec3f = vec3f(p.xy-BAY_EYE.xy,wrapMod(z,BAY_Z)-0.5*BAY_Z);
+    var n: vec3f = face;
+    if (p.x< -1.9 && p.y<3.0 && n.x<0.87 && (n.y<0.5 || p.y>0.02) && abs(delta.z)<1.2) {
+        // The sides and edges of the frames are too narrow for the guide. The
+        // floor at the foot of the wall sees the same sunlit stone.
+        delta = vec3f(-1.9-BAY_EYE.x,-BAY_EYE.y,delta.z+0.5*n.z);
+        n = vec3f(0.0,1.0,0.0);
+    }
+    var share: f32 = 1.0-0.5*smoothstep(1.5,2.1,abs(delta.z));
+    var light: vec3f = vec3f(0.0);
+    // Direct3D would write out a loop whose length it knows.
+    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
+        var uv: vec2f = delta.zy/(-delta.x*BAY_LENS)*0.5+vec2f(0.5);
+        light += share*nm_gi_upsample(uv,-delta.x,n);
+        if (share>=1.0) { break; }
+        share = 1.0-share;
+        delta.z -= select(BAY_Z,-BAY_Z,delta.z<0.0);
+    }
+    return light;
+}
+
 fn shadeCloister(p: vec3f, nIn: vec3f, matId: f32, ray: vec3f, zScroll: f32, sunDir: vec3f) -> vec3f {
     var pzLin: f32 = p.z + zScroll;
     var bz: f32 = wrapMod(pzLin, BAY_Z) - 0.5 * BAY_Z;
@@ -926,7 +965,12 @@ fn shadeCloister(p: vec3f, nIn: vec3f, matId: f32, ray: vec3f, zScroll: f32, sun
     warmBounce *= (0.61+0.27*max(0.0,-n.y))*(0.48+0.54*lateral);
     warmBounce += vec3f(0.139,0.077,0.051)*vault*(0.36+0.98*cavity);
     var sunCol: vec3f = vec3f(2.25,1.84,1.30)*warmAmt*sBoost;
+    // The arcade keeps its painted light. The rest of the stone keeps a part,
+    // for the light from the arcade, which the guide does not show.
+    var within: bool = matId<2.5 || p.x<0.0;
+    if (within) { warmBounce *= 0.45; }
     var lit: vec3f = albedo*((skyAmb+warmBounce)*baseOcclusion+sunCol*ndl*sh);
+    if (BAY==0 && within) { lit += albedo*1.3*bayLight(p,pzLin,nIn); }
     if (p.x>1.72 && p.x<2.47 && matId>2.5 && matId<3.5) {
         var pierZ: f32 = 0.5*BAY_Z-abs(bz);
         var band: f32 = smoothstep(0.898,1.19,p.y)*(1.0-smoothstep(2.72,3.23,p.y));
@@ -958,6 +1002,7 @@ fn shadeCloister(p: vec3f, nIn: vec3f, matId: f32, ray: vec3f, zScroll: f32, sun
         var wallDist: f32 = min(p.x+2.2,1.91-p.x);
         lit *= 0.54+0.46*smoothstep(-0.03,0.39,wallDist);
     }
+    if (BAY!=0) { return lit; }
     return lit+vec3f(1.54,1.23,0.94)*spec*sBoost;
 }
 // Recessed sanctuary at the far end of the barrel, seen in indirect light.
@@ -988,6 +1033,35 @@ fn outerFace(p: vec3f, n: vec3f, tone: vec3f, sunDir: vec3f) -> vec3f {
     var light = 0.34+0.92*sat(dot(n,sunDir))*(0.4+0.6*uniforms.sunlight);
     return tone*light*(0.84+0.32*field(vec2f(p.z*(5.0/PERIOD_Z),(p.x+p.y)*0.21)).r);
 }
+
+// The guide asks the same functions as the picture. BAY 1 is the light and the
+// depth, BAY 2 the direction of each surface.
+fn guide(uv: vec2f) -> vec4f {
+    var film: vec2f = (uv*2.0-vec2f(1.0))*BAY_LENS;
+    var ray: vec3f = normalize(vec3f(-1.0,film.y,film.x));
+    var enter: f32 = walkEntry(vec3f(BAY_EYE.xy,0.0),ray,BAY_EYE.z);
+    if (enter<0.0) { return vec4f(0.0); }
+    var eye: vec3f = BAY_EYE+ray*enter;
+    var scroll: f32 = eye.z;
+    eye.z = 0.0;
+    var best: vec4f = vault(eye,ray,scroll);
+    var matId: f32 = 2.0;
+    if (ray.y< -0.0001 && -eye.y/ray.y<best.x) { best = vec4f(-eye.y/ray.y,0.0,1.0,0.0); matId = 1.0; }
+    var west: vec4f = aisle(eye,ray,scroll);
+    if (west.x<best.x) {
+        best = west;
+        matId = 2.0;
+        if (eye.x+west.x*ray.x< -2.508) { matId = 8.0; }
+    }
+    var surround: vec4f = frameHit(eye,ray,scroll,min(best.x,38.0));
+    if (surround.x<best.x) { best = surround; matId = 3.0; }
+    if (best.x>=38.0) { return vec4f(0.0); }
+    if (BAY==2) { return vec4f(best.yzw,0.0); }
+    var sunDir: vec3f = normalize(vec3f(0.826,mix(0.304,0.772,sat(uniforms.sunAngle)),0.873));
+    var light: vec3f = shadeCloister(eye+ray*best.x,best.yzw,matId,ray,scroll,sunDir);
+    return vec4f(max(light,vec3f(0.0)),-(enter+best.x)*ray.x);
+}
+
 fn draw(coord: vec2f) -> vec4f {
     var res: vec2f = max(uniforms.resolution, vec2f(1.0));
     var uv: vec2f = (coord - vec2f(0.5)) * res / min(res.y, res.x * 1.24);
@@ -1140,5 +1214,6 @@ fn draw(coord: vec2f) -> vec4f {
 
 @fragment
 fn main(@location(0) uv: vec2f) -> @location(0) vec4f {
+    if (BAY!=0) { return guide(vec2f(uv.x,1.0-uv.y)); }
     return draw(vec2f(uv.x,1.0-uv.y));
 }

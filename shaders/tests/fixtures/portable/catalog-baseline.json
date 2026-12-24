@@ -889,6 +889,7 @@
     "scenery/chalkCliffs",
     "scenery/cinnabarGorge",
     "scenery/cobaltMedina",
+    "scenery/colorChapel",
     "scenery/coralAtoll",
     "scenery/cypressCloister",
     "scenery/dystopia",
@@ -28779,6 +28780,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/colorChapel",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/coralAtoll",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32512,6 +32519,10 @@
     ],
     [
       "scenery/cobaltMedina",
+      "instance"
+    ],
+    [
+      "scenery/colorChapel",
       "instance"
     ],
     [
@@ -296790,6 +296801,102 @@
         "namespace": "scenery"
       }
     },
+    "scenery/colorChapel": {
+      "id": "scenery/colorChapel",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "colorChapel",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "Effect"
+      ],
+      "customMethods": [],
+      "passOrder": [
+        [
+          "main",
+          "tile",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "The sun wanders over three fields of color, and the white chapel takes the color of whatever it touches.",
+        "glsl": {
+          "tile": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "color"
+        ],
+        "wgsl": {
+          "tile": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/tile.glsl",
+        "wgsl/tile.wgsl"
+      ],
+      "definition": {
+        "name": "Color Chapel",
+        "namespace": "scenery",
+        "func": "colorChapel",
+        "description": "The sun wanders over three fields of color, and the white chapel takes the color of whatever it touches.",
+        "tags": [
+          "3d",
+          "color"
+        ],
+        "globals": {
+          "color": {
+            "type": "color",
+            "default": [
+              0.878431,
+              0,
+              0
+            ],
+            "uniform": "color",
+            "ui": {
+              "label": "color",
+              "control": "color"
+            }
+          }
+        },
+        "passes": [
+          {
+            "name": "main",
+            "program": "tile",
+            "inputs": {},
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "defaultProgram": "search scenery, filter\n// One opening in the roof. The chapel takes the color of whatever the sun touches.\ncolorChapel(color: #e00000).write(o1)\ncolorChapel(color: #ffffff).write(o2)\n\nscene(\n  ambient: 0, sky: [0.018, 0.016, 0.013], exposure: 1.4, ssao: 0, reflections: 0, background: [0.75, 0.88, 1],\n  gi(mode: \"world\", intensity: 4),\n  camera(fov: 60, pos: [0.4 * sin(2 * Math.PI * time - 1.1), 1.6, 3.6], target: [0, 1.75, -4]),\n  light(type: \"directional\", dir: [0.55 * sin(2 * Math.PI * time - 1.1), -1, -0.1], intensity: 3.6, color: [1, 0.95, 0.88], shadow: true),\n\n  // Three fields of glazed tile\n  mesh(\"plane\", id: \"gold\", width: 2.1, height: 8, pos: [-2.1, 0.02, 0]).material(surface(o2, uvScale: [1, 4], tint: [1, 0.41, 0]).pbr(roughness: 0.35)),\n  mesh(\"plane\", id: \"red\", width: 2.1, height: 8, pos: [0, 0.02, 0]).material(surface(o1, uvScale: [1, 4]).pbr(roughness: 0.35)),\n  mesh(\"plane\", id: \"blue\", width: 2.1, height: 8, pos: [2.1, 0.02, 0]).material(surface(o2, uvScale: [1, 4], tint: [0, 0.02, 1]).pbr(roughness: 0.35)),\n\n  // Three quiet solids of stone\n  group(\n    mesh(\"cone\", radius: 0.52, height: 1.15, segments: 64, pos: [-1.7, 0.585, -0.4]),\n    mesh(\"box\", size: [0.8, 0.8, 0.8], pos: [0, 0.41, -0.4], rot: [0, 28, 0]),\n    mesh(\"sphere\", radius: 0.54, segments: 64, pos: [1.7, 0.55, -0.4])\n  ).material(solid(color: [0.52, 0.51, 0.49])),\n\n  // Half a chapel, and once more turned around\n  iterate(half: 2, group(rot: [0, 180 * half.index, 0],\n    group(\n      mesh(\"box\", size: [0.25, 2.65, 8.36], pos: [-3.275, 1.335, 0]),\n      mesh(\"box\", size: [6.3, 2.5, 0.18], pos: [0, 1.26, -4.09]),\n      group(pos: [0, 4.2, 0], rot: [0, 0, 28.4],\n        mesh(\"box\", size: [2.61, 0.3, 8.36], pos: [-2.385, 0.15, 0]),\n        iterate(end: 2, mesh(\"box\", size: [1.24, 0.3, 1.38], pos: [-0.46, 0.15, -3.49 + 6.98 * end.index])),\n        iterate(end: 2, mesh(\"box\", size: [3.69, 2.4, 0.18], pos: [-1.845, -1.1, -4.09 + 8.18 * end.index])))\n    ).material(solid(color: [0.86, 0.84, 0.79])),\n    // Timber\n    group(pos: [0, 4.2, 0], rot: [0, 0, 28.4],\n      iterate(rafter: 4, mesh(\"box\", size: [3.69, 0.14, 0.1], pos: [-1.845, -0.07, -2.1 + 1.4 * rafter.index])),\n      mesh(\"box\", size: [0.05, 0.34, 5.6], pos: [-1.06, 0.13, 0])\n    ).material(solid(color: [0.24, 0.13, 0.07]))\n  ))\n).fxaa().write(o0)\nrender(o0)\n",
+        "tiling": "none",
+        "tilingReason": "The chapel lays the whole picture on its floor.",
+        "loopLevel": "exact"
+      }
+    },
     "scenery/coralAtoll": {
       "id": "scenery/coralAtoll",
       "namespace": {
@@ -297498,6 +297605,31 @@
           null
         ],
         [
+          "bay",
+          "world",
+          null
+        ],
+        [
+          "bayFace",
+          "world",
+          null
+        ],
+        [
+          "gather",
+          "gather",
+          null
+        ],
+        [
+          "settle",
+          "gather",
+          null
+        ],
+        [
+          "spread",
+          "gather",
+          null
+        ],
+        [
           "world",
           "world",
           null
@@ -297522,9 +297654,14 @@
         "glsl": {
           "aggregate": "combined",
           "finish": "combined",
+          "gather": "combined",
           "glow": "combined",
           "world": "combined"
         },
+        "includes": [
+          "shared/gi.glsl",
+          "shared/gi.wgsl"
+        ],
         "starter": true,
         "tags": [
           "3d",
@@ -297533,6 +297670,7 @@
         "wgsl": {
           "aggregate": 1,
           "finish": 1,
+          "gather": 1,
           "glow": 1,
           "world": 1
         }
@@ -297541,10 +297679,12 @@
         "definition.js",
         "glsl/aggregate.glsl",
         "glsl/finish.glsl",
+        "glsl/gather.glsl",
         "glsl/glow.glsl",
         "glsl/world.glsl",
         "wgsl/aggregate.wgsl",
         "wgsl/finish.wgsl",
+        "wgsl/gather.wgsl",
         "wgsl/glow.wgsl",
         "wgsl/world.wgsl"
       ],
@@ -297726,6 +297866,31 @@
             "width": 512,
             "height": 512,
             "format": "rgba16f"
+          },
+          "_bay": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+          },
+          "_bayFace": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba16f"
+          },
+          "_gather": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+          },
+          "_settle": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+          },
+          "_spread": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
           }
         },
         "passes": [
@@ -297738,13 +297903,90 @@
             }
           },
           {
+            "name": "bay",
+            "program": "world",
+            "inputs": {
+              "aggregateTex": "_aggregate",
+              "lightTex": "_aggregate",
+              "faceTex": "_aggregate"
+            },
+            "outputs": {
+              "color": "_bay"
+            },
+            "defines": {
+              "BAY": 1
+            }
+          },
+          {
+            "name": "bayFace",
+            "program": "world",
+            "inputs": {
+              "aggregateTex": "_aggregate",
+              "lightTex": "_aggregate",
+              "faceTex": "_aggregate"
+            },
+            "outputs": {
+              "color": "_bayFace"
+            },
+            "defines": {
+              "BAY": 2
+            }
+          },
+          {
+            "name": "gather",
+            "program": "gather",
+            "defines": {
+              "FILTER_STEP": 0
+            },
+            "inputs": {
+              "lightTex": "_bay",
+              "faceTex": "_bayFace"
+            },
+            "outputs": {
+              "color": "_gather"
+            }
+          },
+          {
+            "name": "settle",
+            "program": "gather",
+            "defines": {
+              "FILTER_STEP": 1
+            },
+            "inputs": {
+              "lightTex": "_gather",
+              "faceTex": "_bayFace"
+            },
+            "outputs": {
+              "color": "_settle"
+            }
+          },
+          {
+            "name": "spread",
+            "program": "gather",
+            "defines": {
+              "FILTER_STEP": 4
+            },
+            "inputs": {
+              "lightTex": "_settle",
+              "faceTex": "_bayFace"
+            },
+            "outputs": {
+              "color": "_spread"
+            }
+          },
+          {
             "name": "world",
             "program": "world",
             "inputs": {
-              "aggregateTex": "_aggregate"
+              "aggregateTex": "_aggregate",
+              "lightTex": "_spread",
+              "faceTex": "_bayFace"
             },
             "outputs": {
               "color": "_world"
+            },
+            "defines": {
+              "BAY": 0
             }
           },
           {

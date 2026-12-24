@@ -206430,6 +206430,45 @@
     "defaultProgram": "search scenery, filter, render\n\nlet alleyWalk = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet laneSway = osc(type: oscKind.sine, min: 0.32, max: 0.68, speed: 1, offset: 0.0)\nlet stepLift = osc(type: oscKind.sine, min: 0.40, max: 0.60, speed: 2, offset: 0.25)\nlet brassGlow = osc(type: oscKind.sine, min: 0.68, max: 0.88, speed: 2, offset: 0.14)\nlet duskSky = osc(type: oscKind.sine, min: 0.54, max: 0.72, speed: 1, offset: 0.32)\n\ncobaltMedina(\n  travel: alleyWalk,\n  stroll: laneSway,\n  altitude: stepLift,\n  lanterns: brassGlow,\n  cobalt: 0.72,\n  wetness: 0.64,\n  twilight: duskSky,\n  foliage: 0.66\n)\n  .subchain(name: \"optics\", id: \"cbmd\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 18, intensity: 0.22, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.22, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/colorChapel": {
+    "func": "colorChapel",
+    "name": "Color Chapel",
+    "namespace": "scenery",
+    "description": "The sun wanders over three fields of color, and the white chapel takes the color of whatever it touches.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "color": {
+        "type": "color",
+        "default": [
+          0.878431,
+          0,
+          0
+        ],
+        "uniform": "color",
+        "ui": {
+          "label": "color",
+          "control": "color"
+        },
+        "name": "color"
+      }
+    },
+    "passes": [
+      {
+        "program": "tile",
+        "inputs": {},
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "main"
+      }
+    ],
+    "defaultProgram": "search scenery, filter\n// One opening in the roof. The chapel takes the color of whatever the sun touches.\ncolorChapel(color: #e00000).write(o1)\ncolorChapel(color: #ffffff).write(o2)\n\nscene(\n  ambient: 0, sky: [0.018, 0.016, 0.013], exposure: 1.4, ssao: 0, reflections: 0, background: [0.75, 0.88, 1],\n  gi(mode: \"world\", intensity: 4),\n  camera(fov: 60, pos: [0.4 * sin(2 * Math.PI * time - 1.1), 1.6, 3.6], target: [0, 1.75, -4]),\n  light(type: \"directional\", dir: [0.55 * sin(2 * Math.PI * time - 1.1), -1, -0.1], intensity: 3.6, color: [1, 0.95, 0.88], shadow: true),\n\n  // Three fields of glazed tile\n  mesh(\"plane\", id: \"gold\", width: 2.1, height: 8, pos: [-2.1, 0.02, 0]).material(surface(o2, uvScale: [1, 4], tint: [1, 0.41, 0]).pbr(roughness: 0.35)),\n  mesh(\"plane\", id: \"red\", width: 2.1, height: 8, pos: [0, 0.02, 0]).material(surface(o1, uvScale: [1, 4]).pbr(roughness: 0.35)),\n  mesh(\"plane\", id: \"blue\", width: 2.1, height: 8, pos: [2.1, 0.02, 0]).material(surface(o2, uvScale: [1, 4], tint: [0, 0.02, 1]).pbr(roughness: 0.35)),\n\n  // Three quiet solids of stone\n  group(\n    mesh(\"cone\", radius: 0.52, height: 1.15, segments: 64, pos: [-1.7, 0.585, -0.4]),\n    mesh(\"box\", size: [0.8, 0.8, 0.8], pos: [0, 0.41, -0.4], rot: [0, 28, 0]),\n    mesh(\"sphere\", radius: 0.54, segments: 64, pos: [1.7, 0.55, -0.4])\n  ).material(solid(color: [0.52, 0.51, 0.49])),\n\n  // Half a chapel, and once more turned around\n  iterate(half: 2, group(rot: [0, 180 * half.index, 0],\n    group(\n      mesh(\"box\", size: [0.25, 2.65, 8.36], pos: [-3.275, 1.335, 0]),\n      mesh(\"box\", size: [6.3, 2.5, 0.18], pos: [0, 1.26, -4.09]),\n      group(pos: [0, 4.2, 0], rot: [0, 0, 28.4],\n        mesh(\"box\", size: [2.61, 0.3, 8.36], pos: [-2.385, 0.15, 0]),\n        iterate(end: 2, mesh(\"box\", size: [1.24, 0.3, 1.38], pos: [-0.46, 0.15, -3.49 + 6.98 * end.index])),\n        iterate(end: 2, mesh(\"box\", size: [3.69, 2.4, 0.18], pos: [-1.845, -1.1, -4.09 + 8.18 * end.index])))\n    ).material(solid(color: [0.86, 0.84, 0.79])),\n    // Timber\n    group(pos: [0, 4.2, 0], rot: [0, 0, 28.4],\n      iterate(rafter: 4, mesh(\"box\", size: [3.69, 0.14, 0.1], pos: [-1.845, -0.07, -2.1 + 1.4 * rafter.index])),\n      mesh(\"box\", size: [0.05, 0.34, 5.6], pos: [-1.06, 0.13, 0])\n    ).material(solid(color: [0.24, 0.13, 0.07]))\n  ))\n).fxaa().write(o0)\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/coralAtoll": {
     "func": "coralAtoll",
     "name": "Coral Atoll",
@@ -207020,10 +207059,87 @@
       {
         "program": "world",
         "inputs": {
-          "aggregateTex": "_aggregate"
+          "aggregateTex": "_aggregate",
+          "lightTex": "_aggregate",
+          "faceTex": "_aggregate"
+        },
+        "outputs": {
+          "color": "_bay"
+        },
+        "defines": {
+          "BAY": 1
+        },
+        "name": "bay"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "aggregateTex": "_aggregate",
+          "lightTex": "_aggregate",
+          "faceTex": "_aggregate"
+        },
+        "outputs": {
+          "color": "_bayFace"
+        },
+        "defines": {
+          "BAY": 2
+        },
+        "name": "bayFace"
+      },
+      {
+        "program": "gather",
+        "defines": {
+          "FILTER_STEP": 0
+        },
+        "inputs": {
+          "lightTex": "_bay",
+          "faceTex": "_bayFace"
+        },
+        "outputs": {
+          "color": "_gather"
+        },
+        "name": "gather"
+      },
+      {
+        "program": "gather",
+        "defines": {
+          "FILTER_STEP": 1
+        },
+        "inputs": {
+          "lightTex": "_gather",
+          "faceTex": "_bayFace"
+        },
+        "outputs": {
+          "color": "_settle"
+        },
+        "name": "settle"
+      },
+      {
+        "program": "gather",
+        "defines": {
+          "FILTER_STEP": 4
+        },
+        "inputs": {
+          "lightTex": "_settle",
+          "faceTex": "_bayFace"
+        },
+        "outputs": {
+          "color": "_spread"
+        },
+        "name": "spread"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "aggregateTex": "_aggregate",
+          "lightTex": "_spread",
+          "faceTex": "_bayFace"
         },
         "outputs": {
           "color": "_world"
+        },
+        "defines": {
+          "BAY": 0
         },
         "name": "world"
       },
@@ -207073,6 +207189,31 @@
         "width": 512,
         "height": 512,
         "format": "rgba16f"
+      },
+      "_bay": {
+        "width": 128,
+        "height": 128,
+        "format": "rgba32f"
+      },
+      "_bayFace": {
+        "width": 128,
+        "height": 128,
+        "format": "rgba16f"
+      },
+      "_gather": {
+        "width": 128,
+        "height": 128,
+        "format": "rgba32f"
+      },
+      "_settle": {
+        "width": 128,
+        "height": 128,
+        "format": "rgba32f"
+      },
+      "_spread": {
+        "width": 128,
+        "height": 128,
+        "format": "rgba32f"
       }
     },
     "uniformLayout": {

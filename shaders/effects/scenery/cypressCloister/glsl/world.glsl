@@ -16,6 +16,8 @@ uniform float cypress;
 uniform float patina;
 uniform float warmth;
 uniform sampler2D aggregateTex;
+uniform sampler2D lightTex;
+uniform sampler2D faceTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
@@ -223,7 +225,7 @@ vec4 highVault(vec3 eye, vec3 rd, float scroll) {
 }
 
 vec4 vault(vec3 eye, vec3 rd, float z) {
-    if (rigChanged() && eye.y>3.05) { return highVault(eye,rd,z); }
+    if ((BAY!=0 || rigChanged()) && eye.y>3.05) { return highVault(eye,rd,z); }
     if (rd.y<0.0001) { return vec4(100.0,0.0,0.0,0.0); }
     float t = (3.05-eye.y)/rd.y;
     if (t>48.0 || abs(eye.x+rd.x*t)>2.245) { return vec4(100.0,0.0,0.0,0.0); }
@@ -258,7 +260,7 @@ vec4 aisle(vec3 eye, vec3 rd, float z) {
         halfSpan = 0.58;
     }
     float sideZ = 1.0;
-    if (rigChanged() && rd.z<0.0) { sideZ = -1.0; }
+    if ((BAY!=0 || rigChanged()) && rd.z<0.0) { sideZ = -1.0; }
     float offset = min(0.31/(-rd.x),(halfSpan-sideZ*width)/max(0.00001,abs(rd.z)));
     if (offset>0.0 && abs(width)<halfSpan && p.y>bottom && p.y<top) {
         if (rd.y<0.0 && (bottom-p.y)/rd.y<offset) { return vec4(t+(bottom-p.y)/rd.y,0.0,1.0,0.0); }
@@ -769,6 +771,42 @@ float evalCloisterShadow(vec3 p, vec3 sunDir, float zScroll) {
 }
 
 
+// The guide is in stone space. It shows a doorway bay and its neighbours from
+// the garden, with the arcade taken away. Its screen right is along the walk.
+const float BAY_LENS = 1.25;
+ivec2 nm_gi_size() { return textureSize(lightTex,0); }
+vec4 nm_gi_texel(ivec2 p) { return texelFetch(lightTex,p,0); }
+vec3 nm_gi_normal(ivec2 p) { return texelFetch(faceTex,p,0).xyz; }
+bool nm_gi_parallel() { return false; }
+vec3 nm_gi_forward() { return vec3(-1.0,0.0,0.0); }
+vec3 nm_gi_right() { return vec3(0.0,0.0,BAY_LENS); }
+vec3 nm_gi_up() { return vec3(0.0,BAY_LENS,0.0); }
+#include "shared/gi.glsl"
+const vec3 BAY_EYE = vec3(4.0,2.65,6.3);
+
+// Light from the sunlit stone. Every bay takes it from the bay in the middle of
+// the guide. Where two bays meet, the light of both ends is mixed.
+vec3 bayLight(vec3 p, float z, vec3 n) {
+    vec3 delta = vec3(p.xy-BAY_EYE.xy,wrapMod(z,BAY_Z)-0.5*BAY_Z);
+    if (p.x< -1.9 && p.y<3.0 && n.x<0.87 && (n.y<0.5 || p.y>0.02) && abs(delta.z)<1.2) {
+        // The sides and edges of the frames are too narrow for the guide. The
+        // floor at the foot of the wall sees the same sunlit stone.
+        delta = vec3(-1.9-BAY_EYE.x,-BAY_EYE.y,delta.z+0.5*n.z);
+        n = vec3(0.0,1.0,0.0);
+    }
+    float share = 1.0-0.5*smoothstep(1.5,2.1,abs(delta.z));
+    vec3 light = vec3(0.0);
+    // Direct3D would write out a loop whose length it knows.
+    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
+        vec2 uv = delta.zy/(-delta.x*BAY_LENS)*0.5+vec2(0.5);
+        light += share*nm_gi_upsample(uv,-delta.x,n);
+        if (share>=1.0) { break; }
+        share = 1.0-share;
+        delta.z -= delta.z<0.0 ? -BAY_Z : BAY_Z;
+    }
+    return light;
+}
+
 vec3 shadeCloister(vec3 p, vec3 nIn, float matId, vec3 ray, float zScroll, vec3 sunDir) {
     float pzLin = p.z + zScroll;
     float bz = wrapMod(pzLin, BAY_Z) - 0.5 * BAY_Z;
@@ -929,7 +967,12 @@ vec3 shadeCloister(vec3 p, vec3 nIn, float matId, vec3 ray, float zScroll, vec3 
     warmBounce *= (0.61+0.27*max(0.0,-n.y))*(0.48+0.54*lateral);
     warmBounce += vec3(0.139,0.077,0.051)*vault*(0.36+0.98*cavity);
     vec3 sunCol = vec3(2.25,1.84,1.30)*warmAmt*sBoost;
+    // The arcade keeps its painted light. The rest of the stone keeps a part,
+    // for the light from the arcade, which the guide does not show.
+    bool within = matId<2.5 || p.x<0.0;
+    if (within) { warmBounce *= 0.45; }
     vec3 lit = albedo*((skyAmb+warmBounce)*baseOcclusion+sunCol*ndl*sh);
+    if (BAY==0 && within) { lit += albedo*1.3*bayLight(p,pzLin,nIn); }
     if (p.x>1.72 && p.x<2.47 && matId>2.5 && matId<3.5) {
         float pierZ = 0.5*BAY_Z-abs(bz);
         float band = smoothstep(0.898,1.19,p.y)*(1.0-smoothstep(2.72,3.23,p.y));
@@ -961,6 +1004,7 @@ vec3 shadeCloister(vec3 p, vec3 nIn, float matId, vec3 ray, float zScroll, vec3 
         float wallDist = min(p.x+2.2,1.91-p.x);
         lit *= 0.54+0.46*smoothstep(-0.03,0.39,wallDist);
     }
+    if (BAY!=0) { return lit; }
     return lit+vec3(1.54,1.23,0.94)*spec*sBoost;
 }
 // Recessed sanctuary at the far end of the barrel, seen in indirect light.
@@ -991,6 +1035,35 @@ vec3 outerFace(vec3 p, vec3 n, vec3 tone, vec3 sunDir) {
     float light = 0.34+0.92*sat(dot(n,sunDir))*(0.4+0.6*sunlight);
     return tone*light*(0.84+0.32*field(vec2(p.z*(5.0/PERIOD_Z),(p.x+p.y)*0.21)).r);
 }
+
+// The guide asks the same functions as the picture. BAY 1 is the light and the
+// depth, BAY 2 the direction of each surface.
+vec4 guide(vec2 uv) {
+    vec2 film = (uv*2.0-vec2(1.0))*BAY_LENS;
+    vec3 ray = normalize(vec3(-1.0,film.y,film.x));
+    float enter = walkEntry(vec3(BAY_EYE.xy,0.0),ray,BAY_EYE.z);
+    if (enter<0.0) { return vec4(0.0); }
+    vec3 eye = BAY_EYE+ray*enter;
+    float scroll = eye.z;
+    eye.z = 0.0;
+    vec4 best = vault(eye,ray,scroll);
+    float matId = 2.0;
+    if (ray.y< -0.0001 && -eye.y/ray.y<best.x) { best = vec4(-eye.y/ray.y,0.0,1.0,0.0); matId = 1.0; }
+    vec4 west = aisle(eye,ray,scroll);
+    if (west.x<best.x) {
+        best = west;
+        matId = 2.0;
+        if (eye.x+west.x*ray.x< -2.508) { matId = 8.0; }
+    }
+    vec4 surround = frameHit(eye,ray,scroll,min(best.x,38.0));
+    if (surround.x<best.x) { best = surround; matId = 3.0; }
+    if (best.x>=38.0) { return vec4(0.0); }
+    if (BAY==2) { return vec4(best.yzw,0.0); }
+    vec3 sunDir = normalize(vec3(0.826,mix(0.304,0.772,sat(sunAngle)),0.873));
+    vec3 light = shadeCloister(eye+ray*best.x,best.yzw,matId,ray,scroll,sunDir);
+    return vec4(max(light,vec3(0.0)),-(enter+best.x)*ray.x);
+}
+
 vec4 draw(vec2 coord) {
     vec2 res = max(resolution, vec2(1.0));
     vec2 uv = (coord - vec2(0.5)) * res / min(res.y, res.x * 1.24);
@@ -1141,4 +1214,7 @@ vec4 draw(vec2 coord) {
     return vec4(mix(col,air,veil),1.0);
 }
 
-void main() { fragColor = draw(v_texCoord); }
+void main() {
+    if (BAY!=0) { fragColor = guide(v_texCoord); }
+    else { fragColor = draw(v_texCoord); }
+}

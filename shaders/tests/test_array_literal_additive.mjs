@@ -78,6 +78,7 @@ async function collectDefaultPrograms() {
 // Default programs written to use array literals on purpose. Every other
 // default program must contain no `[` or `]` and lex to no bracket tokens.
 const ARRAY_LITERAL_PROGRAMS = new Set([
+    'scenery/colorChapel', // camera and light vectors, mesh transforms and material colors
     'synth/remap', // zone vertex lists (be6bb0eb)
     'points/heightGrid', // the program camera's position and the content's rotation and translation
     'render/meshRender', // the program camera's position
