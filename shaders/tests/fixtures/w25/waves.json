@@ -1427,8 +1427,7 @@
         "classicNoisedeck/effects",
         "classicNoisedeck/glitch",
         "classicNoisedeck/shapeMixer",
-        "classicNoisedeck/shapes3d",
-        "synth3d/noise3d"
+        "classicNoisedeck/shapes3d"
       ],
       "intParams": [
         {
@@ -9052,12 +9051,9 @@
       "classicNoisedeck/effects",
       "classicNoisedeck/glitch",
       "classicNoisedeck/shapeMixer",
-      "classicNoisedeck/shapes3d",
-      "synth3d/noise3d"
+      "classicNoisedeck/shapes3d"
     ],
-    "noiseRange": [
-      "synth3d/noise3d"
-    ],
+    "noiseRange": [],
     "looping": [
       "classicNoisedeck/glitch",
       "classicNoisedeck/shapes3d"

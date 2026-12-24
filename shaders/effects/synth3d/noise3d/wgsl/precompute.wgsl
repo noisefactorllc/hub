@@ -4,6 +4,9 @@
 // Dawn before being promoted; baking them lets the optimizer fully unroll
 // the fbm4D octave loop, dead-code-eliminate the unused color/ridges
 // branches, and drop the overall compile cost dramatically.
+
+#include "shared/hash.wgsl"
+
 @group(0) @binding(0) var<uniform> time: f32;
 @group(0) @binding(1) var<uniform> scale: f32;
 @group(0) @binding(2) var<uniform> seed: i32;
@@ -20,45 +23,26 @@ struct FragmentOutput {
 // Atlas layout: volumeSize x (volumeSize * volumeSize)
 
 const TAU: f32 = 6.283185307179586;
-const W_PERIOD: f32 = 4.0;  // Period length in w-axis lattice units for seamless time loop
+const W_CELLS: i32 = 4;  // Period length in w-axis lattice units for seamless time loop
+const W_PERIOD: f32 = f32(W_CELLS);
 
-// Prevent FMA contraction and algebraic reassociation so WGSL produces
-// WebGL2's exact float32 coordinates before integer truncation in hash4.
-fn pin(x: f32) -> f32 {
-    let bound = 1e30 * f32(volumeSize);
-    return min(max(x, -bound), bound);
+// Fold signed lattice cells to unsigned without a branch in the octave loop.
+fn foldIvec4(c: vec4<i32>) -> vec4<u32> {
+    return vec4<u32>(
+        u32(abs(c.x)) * 2u + u32(c.x < 0),
+        u32(abs(c.y)) * 2u + u32(c.y < 0),
+        u32(abs(c.z)) * 2u + u32(c.z < 0),
+        u32(abs(c.w)) * 2u + u32(c.w < 0)
+    );
 }
 
-fn pin4(v: vec4<f32>) -> vec4<f32> {
-    let bound = vec4<f32>(1e30 * f32(volumeSize));
-    return min(max(v, -bound), bound);
-}
-
-// Improved hash using multiple rounds of mixing (4D version)
-fn hash4(base: vec4<f32>, delta: vec4<f32>, offset: f32) -> f32 {
-    let s = pin(f32(seed) * 0.1);
-    let cornerOffset = pin4(pin4(delta + vec4<f32>(offset)) + vec4<f32>(s));
-    let ps = pin4(base + cornerOffset);
-    var q = vec4<u32>(vec4<i32>(pin4(ps * 1000.0)) + 65536);
-    q = q * 1664525u + 1013904223u;
-    q.x = q.x + q.y * q.z;
-    q.y = q.y + q.z * q.w;
-    q.z = q.z + q.w * q.x;
-    q.w = q.w + q.x * q.y;
-    q = q ^ (q >> vec4<u32>(16u));
-    q.x = q.x + q.y * q.z;
-    q.y = q.y + q.z * q.w;
-    q.z = q.z + q.w * q.x;
-    q.w = q.w + q.x * q.y;
-    return f32(q.x ^ q.y ^ q.z ^ q.w) / 4294967295.0;
-}
-
-// Gradient from hash - returns normalized 4D vector
-fn grad4(base: vec4<f32>, delta: vec4<f32>) -> vec4<f32> {
-    let h1 = hash4(base, delta, 0.0);
-    let h2 = hash4(base, delta, 127.1);
-    let h3 = hash4(base, delta, 269.5);
-    let h4 = hash4(base, delta, 419.2);
+// Gradient from the integer lattice cell - returns normalized 4D vector
+fn grad4(cell: vec4<i32>, octSeed: u32) -> vec4<f32> {
+    let base = nm_hash_uvec4(foldIvec4(cell)) ^ octSeed;
+    let h1 = nm_hash_to_unorm(nm_hash_u32(base));
+    let h2 = nm_hash_to_unorm(nm_hash_u32(base ^ 0x9e3779b9u));
+    let h3 = nm_hash_to_unorm(nm_hash_u32(base ^ 0x85ebca6bu));
+    let h4 = nm_hash_to_unorm(nm_hash_u32(base ^ 0xc2b2ae35u));
     let g = vec4<f32>(
         h1 * 2.0 - 1.0,
         h2 * 2.0 - 1.0,
@@ -73,44 +57,40 @@ fn quintic(t: f32) -> f32 {
     return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
 }
 
-// Wrap w index for periodicity at lattice level
-fn wrapW(w: f32) -> f32 {
-    return (w % W_PERIOD + W_PERIOD) % W_PERIOD;
-}
-
 // 4D gradient noise - Perlin-style with quintic interpolation
 // w-axis is periodic with period W_PERIOD for seamless time looping
-fn noise4D(p: vec4<f32>) -> f32 {
+fn noise4D(p: vec4<f32>, octSeed: u32) -> f32 {
     let i = floor(p);
     let f = fract(p);
     
     let u = vec4<f32>(quintic(f.x), quintic(f.y), quintic(f.z), quintic(f.w));
     
-    // Wrap w indices for periodicity
-    let iw0 = wrapW(i.w);
-    let iw1 = wrapW(i.w + 1.0);
+    // Integer lattice cells with wrapped w indices for periodicity
+    let cell = vec4<i32>(i);
+    let iw0 = cell.w & (W_CELLS - 1);
+    let iw1 = (iw0 + 1) & (W_CELLS - 1);
+    let base0 = vec4<i32>(cell.xyz, iw0);
+    let base1 = vec4<i32>(cell.xyz, iw1);
     
     // 16 corners of 4D hypercube with wrapped w
-    let base0 = vec4<f32>(i.xyz, iw0);
-    let base1 = vec4<f32>(i.xyz, iw1);
     // w=0 corners
-    let n0000 = dot(grad4(base0, vec4<f32>(0.0, 0.0, 0.0, 0.0)), f - vec4<f32>(0.0, 0.0, 0.0, 0.0));
-    let n1000 = dot(grad4(base0, vec4<f32>(1.0, 0.0, 0.0, 0.0)), f - vec4<f32>(1.0, 0.0, 0.0, 0.0));
-    let n0100 = dot(grad4(base0, vec4<f32>(0.0, 1.0, 0.0, 0.0)), f - vec4<f32>(0.0, 1.0, 0.0, 0.0));
-    let n1100 = dot(grad4(base0, vec4<f32>(1.0, 1.0, 0.0, 0.0)), f - vec4<f32>(1.0, 1.0, 0.0, 0.0));
-    let n0010 = dot(grad4(base0, vec4<f32>(0.0, 0.0, 1.0, 0.0)), f - vec4<f32>(0.0, 0.0, 1.0, 0.0));
-    let n1010 = dot(grad4(base0, vec4<f32>(1.0, 0.0, 1.0, 0.0)), f - vec4<f32>(1.0, 0.0, 1.0, 0.0));
-    let n0110 = dot(grad4(base0, vec4<f32>(0.0, 1.0, 1.0, 0.0)), f - vec4<f32>(0.0, 1.0, 1.0, 0.0));
-    let n1110 = dot(grad4(base0, vec4<f32>(1.0, 1.0, 1.0, 0.0)), f - vec4<f32>(1.0, 1.0, 1.0, 0.0));
+    let n0000 = dot(grad4(base0 + vec4<i32>(0, 0, 0, 0), octSeed), f - vec4<f32>(0.0, 0.0, 0.0, 0.0));
+    let n1000 = dot(grad4(base0 + vec4<i32>(1, 0, 0, 0), octSeed), f - vec4<f32>(1.0, 0.0, 0.0, 0.0));
+    let n0100 = dot(grad4(base0 + vec4<i32>(0, 1, 0, 0), octSeed), f - vec4<f32>(0.0, 1.0, 0.0, 0.0));
+    let n1100 = dot(grad4(base0 + vec4<i32>(1, 1, 0, 0), octSeed), f - vec4<f32>(1.0, 1.0, 0.0, 0.0));
+    let n0010 = dot(grad4(base0 + vec4<i32>(0, 0, 1, 0), octSeed), f - vec4<f32>(0.0, 0.0, 1.0, 0.0));
+    let n1010 = dot(grad4(base0 + vec4<i32>(1, 0, 1, 0), octSeed), f - vec4<f32>(1.0, 0.0, 1.0, 0.0));
+    let n0110 = dot(grad4(base0 + vec4<i32>(0, 1, 1, 0), octSeed), f - vec4<f32>(0.0, 1.0, 1.0, 0.0));
+    let n1110 = dot(grad4(base0 + vec4<i32>(1, 1, 1, 0), octSeed), f - vec4<f32>(1.0, 1.0, 1.0, 0.0));
     // w=1 corners
-    let n0001 = dot(grad4(base1, vec4<f32>(0.0, 0.0, 0.0, 0.0)), f - vec4<f32>(0.0, 0.0, 0.0, 1.0));
-    let n1001 = dot(grad4(base1, vec4<f32>(1.0, 0.0, 0.0, 0.0)), f - vec4<f32>(1.0, 0.0, 0.0, 1.0));
-    let n0101 = dot(grad4(base1, vec4<f32>(0.0, 1.0, 0.0, 0.0)), f - vec4<f32>(0.0, 1.0, 0.0, 1.0));
-    let n1101 = dot(grad4(base1, vec4<f32>(1.0, 1.0, 0.0, 0.0)), f - vec4<f32>(1.0, 1.0, 0.0, 1.0));
-    let n0011 = dot(grad4(base1, vec4<f32>(0.0, 0.0, 1.0, 0.0)), f - vec4<f32>(0.0, 0.0, 1.0, 1.0));
-    let n1011 = dot(grad4(base1, vec4<f32>(1.0, 0.0, 1.0, 0.0)), f - vec4<f32>(1.0, 0.0, 1.0, 1.0));
-    let n0111 = dot(grad4(base1, vec4<f32>(0.0, 1.0, 1.0, 0.0)), f - vec4<f32>(0.0, 1.0, 1.0, 1.0));
-    let n1111 = dot(grad4(base1, vec4<f32>(1.0, 1.0, 1.0, 0.0)), f - vec4<f32>(1.0, 1.0, 1.0, 1.0));
+    let n0001 = dot(grad4(base1 + vec4<i32>(0, 0, 0, 0), octSeed), f - vec4<f32>(0.0, 0.0, 0.0, 1.0));
+    let n1001 = dot(grad4(base1 + vec4<i32>(1, 0, 0, 0), octSeed), f - vec4<f32>(1.0, 0.0, 0.0, 1.0));
+    let n0101 = dot(grad4(base1 + vec4<i32>(0, 1, 0, 0), octSeed), f - vec4<f32>(0.0, 1.0, 0.0, 1.0));
+    let n1101 = dot(grad4(base1 + vec4<i32>(1, 1, 0, 0), octSeed), f - vec4<f32>(1.0, 1.0, 0.0, 1.0));
+    let n0011 = dot(grad4(base1 + vec4<i32>(0, 0, 1, 0), octSeed), f - vec4<f32>(0.0, 0.0, 1.0, 1.0));
+    let n1011 = dot(grad4(base1 + vec4<i32>(1, 0, 1, 0), octSeed), f - vec4<f32>(1.0, 0.0, 1.0, 1.0));
+    let n0111 = dot(grad4(base1 + vec4<i32>(0, 1, 1, 0), octSeed), f - vec4<f32>(0.0, 1.0, 1.0, 1.0));
+    let n1111 = dot(grad4(base1 + vec4<i32>(1, 1, 1, 0), octSeed), f - vec4<f32>(1.0, 1.0, 1.0, 1.0));
     
     // Quadrilinear interpolation
     // First along x
@@ -139,29 +119,30 @@ fn noise4D(p: vec4<f32>) -> f32 {
 
 // FBM using 4D noise with periodic w for time.
 // OCTAVES is a compile-time const so the loop bound is static and the
-// optimizer fully unrolls it. RIDGES is a compile-time bool so the per-octave
-// branch is dead-code-eliminated.
+// optimizer fully unrolls it. RIDGES is a compile-time bool. Every octave
+// fills 0 to 1, and the RMS weight norm keeps that range for each octave count.
 fn fbm4D(p: vec4<f32>) -> f32 {
     var amplitude: f32 = 0.5;
     var frequency: f32 = 1.0;
     var sum: f32 = 0.0;
-    var maxVal: f32 = 0.0;
+    var weightNormAcc: f32 = 0.0;
+    let baseSeed = nm_seed_u32(seed);
 
     for (var i: i32 = 0; i < OCTAVES; i = i + 1) {
         let pos = vec4<f32>(p.xyz * frequency, p.w);
-        var n = noise4D(pos);
-        n = clamp(n * 1.5, -1.0, 1.0);
-        if (RIDGES) {
-            n = 1.0 - abs(n);
-        } else {
-            n = (n + 1.0) * 0.5;
-        }
-        sum = sum + n * amplitude;
-        maxVal = maxVal + amplitude;
+        let octSeed = nm_hash_u32(baseSeed ^ nm_hash_u32(u32(i)));
+        let n = clamp(noise4D(pos, octSeed) * 2.6, -1.0, 1.0);
+        sum = sum + n * 0.5 * amplitude;
+        weightNormAcc = weightNormAcc + amplitude * amplitude;
         frequency = frequency * 2.0;
         amplitude = amplitude * 0.5;
     }
-    return sum / maxVal;
+    let invRms = 1.0 / sqrt(max(weightNormAcc, 1e-12));
+    var value = clamp(0.5 + sum * invRms, 0.0, 1.0);
+    if (RIDGES) {
+        value = 4.0 * value * (1.0 - value);
+    }
+    return value;
 }
 
 @fragment

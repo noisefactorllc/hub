@@ -1,5 +1,8 @@
 #version 300 es
 precision highp float;
+precision highp int;
+
+#include "shared/hash.glsl"
 
 // OCTAVES, COLOR_MODE, RIDGES are compile-time #defines injected by the
 // expander. Baking them lets the GLSL compiler unroll the fbm4D loop and
@@ -21,31 +24,26 @@ layout(location = 1) out vec4 geoOut;
 // Pixel (x, y) maps to 3D coordinate (x, y % volumeSize, y / volumeSize)
 
 const float TAU = 6.283185307179586;
-const float W_PERIOD = 4.0;  // Period length in w-axis lattice units for seamless time loop
+const int W_CELLS = 4;  // Period length in w-axis lattice units for seamless time loop
+const float W_PERIOD = float(W_CELLS);
 
-// Improved hash using multiple rounds of mixing (4D version)
-float hash4(vec4 p) {
-    vec4 ps = p + float(seed) * 0.1;
-    uvec4 q = uvec4(ivec4(ps * 1000.0) + 65536);
-    q = q * 1664525u + 1013904223u;
-    q.x += q.y * q.z;
-    q.y += q.z * q.w;
-    q.z += q.w * q.x;
-    q.w += q.x * q.y;
-    q ^= q >> 16u;
-    q.x += q.y * q.z;
-    q.y += q.z * q.w;
-    q.z += q.w * q.x;
-    q.w += q.x * q.y;
-    return float(q.x ^ q.y ^ q.z ^ q.w) / 4294967295.0;
+// Fold signed lattice cells to unsigned without a branch in the octave loop.
+uvec4 foldIvec4(ivec4 c) {
+    return uvec4(
+        uint(abs(c.x)) * 2u + uint(c.x < 0),
+        uint(abs(c.y)) * 2u + uint(c.y < 0),
+        uint(abs(c.z)) * 2u + uint(c.z < 0),
+        uint(abs(c.w)) * 2u + uint(c.w < 0)
+    );
 }
 
-// Gradient from hash - returns normalized 4D vector
-vec4 grad4(vec4 p) {
-    float h1 = hash4(p);
-    float h2 = hash4(p + 127.1);
-    float h3 = hash4(p + 269.5);
-    float h4 = hash4(p + 419.2);
+// Gradient from the integer lattice cell - returns normalized 4D vector
+vec4 grad4(ivec4 cell, uint octSeed) {
+    uint base = nm_hash_uvec4(foldIvec4(cell)) ^ octSeed;
+    float h1 = nm_hash_to_unorm(nm_hash_u32(base));
+    float h2 = nm_hash_to_unorm(nm_hash_u32(base ^ 0x9e3779b9u));
+    float h3 = nm_hash_to_unorm(nm_hash_u32(base ^ 0x85ebca6bu));
+    float h4 = nm_hash_to_unorm(nm_hash_u32(base ^ 0xc2b2ae35u));
     vec4 g = vec4(
         h1 * 2.0 - 1.0,
         h2 * 2.0 - 1.0,
@@ -60,42 +58,40 @@ float quintic(float t) {
     return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
 }
 
-// Wrap w index for periodicity at lattice level
-float wrapW(float w) {
-    return mod(w, W_PERIOD);
-}
-
 // 4D gradient noise - Perlin-style with quintic interpolation
 // w-axis is periodic with period W_PERIOD for seamless time looping
-float noise4D(vec4 p) {
+float noise4D(vec4 p, uint octSeed) {
     vec4 i = floor(p);
     vec4 f = fract(p);
     
     vec4 u = vec4(quintic(f.x), quintic(f.y), quintic(f.z), quintic(f.w));
     
-    // Wrap w indices for periodicity
-    float iw0 = wrapW(i.w);
-    float iw1 = wrapW(i.w + 1.0);
+    // Integer lattice cells with wrapped w indices for periodicity
+    ivec4 cell = ivec4(i);
+    int iw0 = cell.w & (W_CELLS - 1);
+    int iw1 = (iw0 + 1) & (W_CELLS - 1);
+    ivec4 base0 = ivec4(cell.xyz, iw0);
+    ivec4 base1 = ivec4(cell.xyz, iw1);
     
     // 16 corners of 4D hypercube with wrapped w
     // w=0 corners
-    float n0000 = dot(grad4(vec4(i.xyz, iw0) + vec4(0,0,0,0)), f - vec4(0,0,0,0));
-    float n1000 = dot(grad4(vec4(i.xyz, iw0) + vec4(1,0,0,0)), f - vec4(1,0,0,0));
-    float n0100 = dot(grad4(vec4(i.xyz, iw0) + vec4(0,1,0,0)), f - vec4(0,1,0,0));
-    float n1100 = dot(grad4(vec4(i.xyz, iw0) + vec4(1,1,0,0)), f - vec4(1,1,0,0));
-    float n0010 = dot(grad4(vec4(i.xyz, iw0) + vec4(0,0,1,0)), f - vec4(0,0,1,0));
-    float n1010 = dot(grad4(vec4(i.xyz, iw0) + vec4(1,0,1,0)), f - vec4(1,0,1,0));
-    float n0110 = dot(grad4(vec4(i.xyz, iw0) + vec4(0,1,1,0)), f - vec4(0,1,1,0));
-    float n1110 = dot(grad4(vec4(i.xyz, iw0) + vec4(1,1,1,0)), f - vec4(1,1,1,0));
+    float n0000 = dot(grad4(base0 + ivec4(0,0,0,0), octSeed), f - vec4(0,0,0,0));
+    float n1000 = dot(grad4(base0 + ivec4(1,0,0,0), octSeed), f - vec4(1,0,0,0));
+    float n0100 = dot(grad4(base0 + ivec4(0,1,0,0), octSeed), f - vec4(0,1,0,0));
+    float n1100 = dot(grad4(base0 + ivec4(1,1,0,0), octSeed), f - vec4(1,1,0,0));
+    float n0010 = dot(grad4(base0 + ivec4(0,0,1,0), octSeed), f - vec4(0,0,1,0));
+    float n1010 = dot(grad4(base0 + ivec4(1,0,1,0), octSeed), f - vec4(1,0,1,0));
+    float n0110 = dot(grad4(base0 + ivec4(0,1,1,0), octSeed), f - vec4(0,1,1,0));
+    float n1110 = dot(grad4(base0 + ivec4(1,1,1,0), octSeed), f - vec4(1,1,1,0));
     // w=1 corners
-    float n0001 = dot(grad4(vec4(i.xyz, iw1) + vec4(0,0,0,0)), f - vec4(0,0,0,1));
-    float n1001 = dot(grad4(vec4(i.xyz, iw1) + vec4(1,0,0,0)), f - vec4(1,0,0,1));
-    float n0101 = dot(grad4(vec4(i.xyz, iw1) + vec4(0,1,0,0)), f - vec4(0,1,0,1));
-    float n1101 = dot(grad4(vec4(i.xyz, iw1) + vec4(1,1,0,0)), f - vec4(1,1,0,1));
-    float n0011 = dot(grad4(vec4(i.xyz, iw1) + vec4(0,0,1,0)), f - vec4(0,0,1,1));
-    float n1011 = dot(grad4(vec4(i.xyz, iw1) + vec4(1,0,1,0)), f - vec4(1,0,1,1));
-    float n0111 = dot(grad4(vec4(i.xyz, iw1) + vec4(0,1,1,0)), f - vec4(0,1,1,1));
-    float n1111 = dot(grad4(vec4(i.xyz, iw1) + vec4(1,1,1,0)), f - vec4(1,1,1,1));
+    float n0001 = dot(grad4(base1 + ivec4(0,0,0,0), octSeed), f - vec4(0,0,0,1));
+    float n1001 = dot(grad4(base1 + ivec4(1,0,0,0), octSeed), f - vec4(1,0,0,1));
+    float n0101 = dot(grad4(base1 + ivec4(0,1,0,0), octSeed), f - vec4(0,1,0,1));
+    float n1101 = dot(grad4(base1 + ivec4(1,1,0,0), octSeed), f - vec4(1,1,0,1));
+    float n0011 = dot(grad4(base1 + ivec4(0,0,1,0), octSeed), f - vec4(0,0,1,1));
+    float n1011 = dot(grad4(base1 + ivec4(1,0,1,0), octSeed), f - vec4(1,0,1,1));
+    float n0111 = dot(grad4(base1 + ivec4(0,1,1,0), octSeed), f - vec4(0,1,1,1));
+    float n1111 = dot(grad4(base1 + ivec4(1,1,1,0), octSeed), f - vec4(1,1,1,1));
     
     // Quadrilinear interpolation
     // First along x
@@ -123,29 +119,30 @@ float noise4D(vec4 p) {
 }
 
 // FBM using 4D noise with periodic w for time. OCTAVES is a compile-time
-// #define so the loop bound is static; RIDGES likewise lets the per-octave
-// branch get DCE'd.
+// #define so the loop bound is static; RIDGES likewise. Every octave fills
+// 0 to 1, and the RMS weight norm keeps that range for each octave count.
 float fbm4D(vec4 p) {
     float amplitude = 0.5;
     float frequency = 1.0;
     float sum = 0.0;
-    float maxVal = 0.0;
+    float weightNormAcc = 0.0;
+    uint baseSeed = nm_seed_u32(seed);
 
     for (int i = 0; i < OCTAVES; i++) {
         vec4 pos = vec4(p.xyz * frequency, p.w);
-        float n = noise4D(pos);
-        n = clamp(n * 1.5, -1.0, 1.0);
-        if (RIDGES) {
-            n = 1.0 - abs(n);
-        } else {
-            n = (n + 1.0) * 0.5;
-        }
-        sum += n * amplitude;
-        maxVal += amplitude;
+        uint octSeed = nm_hash_u32(baseSeed ^ nm_hash_u32(uint(i)));
+        float n = clamp(noise4D(pos, octSeed) * 2.6, -1.0, 1.0);
+        sum += n * 0.5 * amplitude;
+        weightNormAcc += amplitude * amplitude;
         frequency *= 2.0;
         amplitude *= 0.5;
     }
-    return sum / maxVal;
+    float invRms = 1.0 / sqrt(max(weightNormAcc, 1e-12));
+    float value = clamp(0.5 + sum * invRms, 0.0, 1.0);
+    if (RIDGES) {
+        value = 4.0 * value * (1.0 - value);
+    }
+    return value;
 }
 
 void main() {

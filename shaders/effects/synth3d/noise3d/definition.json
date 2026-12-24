@@ -4,6 +4,10 @@
     "name": "Noise3D",
     "namespace": "synth3d",
     "func": "noise3d",
+    "includes": [
+        "shared/hash.glsl",
+        "shared/hash.wgsl"
+    ],
     "description": "3D simplex noise volume",
     "tags": [
         "3d",
