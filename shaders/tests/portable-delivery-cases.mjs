@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
+import { deliveryExtensionNamespace } from './portable-presented-frames.mjs'
 import { hubRepository, pinnedCommit } from '../../scripts/prepare-hub-effects.mjs'
 import { execFileSync } from 'node:child_process'
 import { effectDirectories } from '../../scripts/lib/portable-catalog.mjs'
@@ -333,7 +334,7 @@ export async function prepareDeliveryCases(root, cases) {
         policy, caseFor, targetFor, movedIds, retiredIds, referenceIds, introducedIds, caseIds, requiredRefusals: {},
         optionsFor(coreLine, effectLine, effectId) {
             assert.ok(Object.hasOwn(caseIds, coreLine), 'unknown core delivery')
-            const extensionNamespace = coreLine === 'reference' && introduced.has(effectId) ? effectId.split('/')[0] : undefined
+            const extensionNamespace = deliveryExtensionNamespace(coreLine, effectId, introduced, referenceIds)
             return { renderCase: caseFor(effectLine, effectId), extensionNamespace }
         },
     }

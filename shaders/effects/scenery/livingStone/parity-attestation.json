@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/livingStone",
+  "sourceHash": "ceb9d66ef773068e547405181e67eb0d3ff72c2c2aecd0aba9e92c7c5758cffb",
+  "caseHash": "fa9197fd893f3dda4f9574955e039d98bd329fc9bbe9a4f8f77506f96fc3b6d8",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 65
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 65
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 1,
+    "webgpuTargetPasses": 1
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
+  }
+}

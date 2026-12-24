@@ -337,7 +337,7 @@ fn applyLighting(baseColor: vec3f, n_in: vec3f, rd: vec3f, worldLightDir: vec3f)
     let specular = u.specularColor * specularFactor * u.specularIntensity;
     
     // Fresnel rim lighting
-    let rim = pow(1.0 - max(dot(n, viewDir), 0.0), u.rimPower);
+    let rim = pow(1.0 - clamp(dot(n, viewDir), 0.0, 1.0), u.rimPower);
     let rimLight = vec3f(rim) * u.rimIntensity;
     
     return ambient + diffuse + specular + rimLight;

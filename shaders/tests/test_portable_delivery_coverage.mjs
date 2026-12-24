@@ -22,6 +22,7 @@ test('both cores exercise the pinned 2.x programs and the current Hub programs',
     assert.deepEqual(caseIds.reference.map(id => targetFor('reference', id)).sort(), referenceIds)
     assert.deepEqual(caseIds.candidate, Object.keys(cases).sort())
     for (const id of introducedIds) assert.throws(() => caseFor('reference', id), /unknown/)
+    const introduced = new Set(introducedIds)
     for (const line of coverage.DELIVERY_LINES) for (const id of caseIds[line]) {
         const program = caseFor(line, id)
         assert.ok(program.effects.includes(targetFor(line, id)))
@@ -31,7 +32,7 @@ test('both cores exercise the pinned 2.x programs and the current Hub programs',
             const selection = optionsFor(core, line, id)
             assert.equal(selection.renderCase, program)
             assert.equal(selection.expectedRefusal, undefined)
-            assert.equal(selection.extensionNamespace, core === 'reference' && introducedIds.includes(id) ? id.split('/')[0] : undefined)
+            assert.equal(selection.extensionNamespace, coverage.deliveryExtensionNamespace(core, id, introduced, referenceIds))
         }
     }
     assert.throws(() => caseFor('future', ids[0]), /unknown/)
@@ -125,15 +126,15 @@ test('moved effects pair one to one with the reference ID of the same effect', (
     assert.throws(() => pairMovedIds(['synth/b'], ['synth/b'], ['classic/gone']), /not in the reference delivery/)
     assert.throws(() => pairMovedIds(['synth/b'], ['synth/b'], ['synth/b']), /still in the 2\.x catalog/)
 })
-function report() {
+function report(effectIds = ids) {
     const deliveries = Object.fromEntries(['reference', 'candidate'].map((line, index) => [line, {
         source: String(index + 1).repeat(40), coreSha256: String(index + 1).repeat(64),
-        effectSha256: Object.fromEntries(ids.map(id => [id, String(index + 3).repeat(64)])),
+        effectSha256: Object.fromEntries(effectIds.map(id => [id, String(index + 3).repeat(64)])),
     }]))
     deliveries['reference'].version = '2.0.0-pre.37'
-    return { expectedEffectIds: ids, deliveries, skipped: [], failed: [],
+    return { expectedEffectIds: effectIds, deliveries, skipped: [], failed: [],
         observations: ['reference', 'candidate'].flatMap(coreLine => ['reference', 'candidate'].flatMap(effectLine =>
-            ['webgl2', 'webgpu'].flatMap(backend => ids.map(effectId => ({
+            ['webgl2', 'webgpu'].flatMap(backend => effectIds.map(effectId => ({
                 mode: 'bundles', scenario: 'catalog', coreLine, effectLine, backend, effectId, status: 'passed',
                 coreSha256: deliveries[coreLine].coreSha256,
                 effectSha256: { [effectId]: deliveries[effectLine].effectSha256[effectId] },
@@ -167,6 +168,20 @@ test('a new effect must render with both cores on both backends from its actual 
     const legacy = r.observations.find(o => o.coreLine === 'reference' && o.effectId === ids[0])
     delete legacy.registeredNamespace
     assert.throws(() => coverage.validateDeliveryCoverage(r, ids, {}, options), /extension namespace/)
+})
+
+test('a new scene uses the reference core namespace', () => {
+    const existing = 'scenery/sunEngine'
+    const added = 'scenery/livingStone'
+    const scenes = [added, existing]
+    const r = report(scenes)
+    const options = { introducedEffectIds: [added] }
+    delete r.deliveries.reference.effectSha256[added]
+    r.observations = r.observations.filter(o => o.effectLine === 'candidate' || o.effectId !== added)
+    assert.doesNotThrow(() => coverage.validateDeliveryCoverage(r, scenes, {}, options))
+    const legacy = r.observations.find(o => o.coreLine === 'reference' && o.effectId === added)
+    legacy.registeredNamespace = 'scenery'
+    assert.throws(() => coverage.validateDeliveryCoverage(r, scenes, {}, options), /extension namespace/)
 })
 
 function refusalReport() {

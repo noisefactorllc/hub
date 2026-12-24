@@ -317,7 +317,7 @@ vec3 applyLighting(vec3 baseColor, vec3 n, vec3 rd, vec3 worldLightDir) {
     vec3 specular = specularColor * specularFactor * specularIntensity;
     
     // Fresnel rim lighting
-    float rim = pow(1.0 - max(dot(n, viewDir), 0.0), rimPower);
+    float rim = pow(1.0 - clamp(dot(n, viewDir), 0.0, 1.0), rimPower);
     vec3 rimLight = vec3(rim) * rimIntensity;
     
     return ambient + diffuse + specular + rimLight;
