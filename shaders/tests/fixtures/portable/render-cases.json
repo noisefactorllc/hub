@@ -48416,6 +48416,55 @@
         }
       }
     },
+    "scenery/sunEngine": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/sunEngine"
+      ],
+      "dsl": "search scenery\n\nsunEngine().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 2
+        },
+        "webgpu": {
+          "budgetMs": 2
+        }
+      }
+    },
     "scenery/sunkenAqueduct": {
       "source": "parity-case",
       "effects": [

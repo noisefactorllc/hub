@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/sunEngine",
+  "sourceHash": "d4df981a5f8d5be65d648306c8744bae62ec8ce7cbec5adb5f5c3f399c676eda",
+  "caseHash": "cbc3f495195d0438984e67245d8f4c8de0e851259f92e69f3226429201ffdd43",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 300
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 300
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 1,
+    "webgpuTargetPasses": 1
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
+  }
+}

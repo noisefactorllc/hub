@@ -217247,6 +217247,45 @@
     "defaultProgram": "search scenery, filter, render\n\nlet duneGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet crestSway = osc(type: oscKind.sine, min: 0.40, max: 0.60, speed: 1, offset: 0.18)\nlet ridgeLift = osc(type: oscKind.sine, min: 0.44, max: 0.58, speed: 1, offset: 0.56)\nlet starBreath = osc(type: oscKind.sine, min: 0.76, max: 0.90, speed: 1, offset: 0.25)\n\nstarlightDunes(\n  travel: duneGlide,\n  drift: crestSway,\n  altitude: ridgeLift,\n  milkyway: starBreath,\n  stars: 0.84,\n  airglow: 0.72,\n  ripples: 0.78,\n  moonlight: 0.68\n)\n  .subchain(name: \"optics\", id: \"sdun\") {\n    .fxaa(strength: 0.50, sharpness: 1.0)\n    .bloom(threshold: 0.82, softKnee: 0.16, radius: 16, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/sunEngine": {
+    "func": "sunEngine",
+    "name": "Sun Engine",
+    "namespace": "scenery",
+    "description": "Golden shutters turn in one long wave. They let the evening sun in, and its light fills the whole museum.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "color": {
+        "type": "color",
+        "default": [
+          1,
+          0.74902,
+          0.278431
+        ],
+        "uniform": "color",
+        "ui": {
+          "label": "color",
+          "control": "color"
+        },
+        "name": "color"
+      }
+    },
+    "passes": [
+      {
+        "program": "brass",
+        "inputs": {},
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "main"
+      }
+    ],
+    "defaultProgram": "search scenery, filter\n// A museum in the evening sun. What the sun falls on lights the rest of the hall.\nsunEngine().write(o1)\n\nscene(\n  ambient: 0, exposure: 1.9, ssao: 0, reflections: 0, background: [0.3, 0.5, 0.85],\n  gi(mode: \"world\", intensity: 4),\n  camera(fov: 60, pos: [0.7 + 0.35 * sin(2 * Math.PI * time), 1.6, 6.9], target: [0, 1.55, -6]),\n  light(type: \"directional\", dir: [0.88, -0.21, 0.31], intensity: 7, color: [1, 0.81, 0.56], shadow: true),\n\n  // Three rows of shutters: dark wings, each with a golden one inside. Closed they show a sun, and one long wave opens them.\n  group(\n    iterate(tier: 3, iterate(blade: 36, mesh(\"cylinder\", radius: 1, height: 1.15, segments: 24, scale: [0.26, 1, 0.03], pos: [-3.62, 0.665 + 1.21 * tier.index, 7.02 - 0.5 * blade.index], rot: [0, 128 - 35 * cos(2 * Math.PI * (time + (blade.index + 23) / 36 + tier.index / 14)), 0]).material(solid(color: [0.08, 0.05, 0.02])))),\n    iterate(tier: 3, iterate(blade: 36, mesh(\"cylinder\", radius: 1, height: 1.14, segments: 24, scale: [0.24, 1, 0.03], pos: [-3.616, 0.665 + 1.21 * tier.index, 7.02 - 0.5 * blade.index], rot: [0, 128 - 35 * cos(2 * Math.PI * (time + (blade.index + 23) / 36 + tier.index / 14)), 0]).material(surface(o1, uvScale: [2 / 9, 1 / 3], uvOffset: [(blade.index - 1) / 9, tier.index / 3]))))\n  ),\n\n  // The hall\n  mesh(\"plane\", id: \"floor\", width: 7.5, height: 18.3, pos: [0, 0.02, -1.7]).material(solid(color: [0.72, 0.56, 0.38])),\n  group(\n    mesh(\"box\", size: [0.2, 3.8, 18.3], pos: [3.7, 1.91, -1.7]),\n    mesh(\"box\", size: [7.6, 0.12, 18.3], pos: [0, 3.81, -1.7]),\n    iterate(end: 2, mesh(\"box\", size: [7.4, 3.8, 0.2], pos: [0, 1.91, -10.75 + 18.15 * end.index]))\n  ).material(solid(color: [0.82, 0.79, 0.74])),\n\n  // Dark wood: the frame of the shutters, the frames of the pictures, and a plate\n  group(\n    iterate(rail: 4, mesh(\"box\", size: [0.1, 0.08, 18.1], pos: [-3.62, 0.06 + 1.21 * rail.index, -1.7])),\n    iterate(frame: 3, mesh(\"box\", size: [0.06, 1.66, 2.16], pos: [3.58, 1.8, 1.2 - 4 * frame.index])),\n    mesh(\"box\", size: [0.16, 0.08, 0.02], pos: [-1.4, 0.45, 1.757])\n  ).material(solid(color: [0.1, 0.07, 0.05])),\n\n  // Three pictures, a golden disc at the end of the hall, and a bench\n  iterate(picture: 3, mesh(\"box\", size: [0.05, 1.5, 2], pos: [3.55, 1.8, 1.2 - 4 * picture.index]).material(solid(color: [max(0.07, 0.75 - picture.index), 0.05 + 0.17 * picture.index, 0.04 + 0.56 * sin(1.3 * picture.index)]))),\n  mesh(\"cylinder\", id: \"disc\", radius: 0.95, height: 0.06, segments: 64, pos: [0, 2, -10.62], rot: [90, 0, 0]).material(solid(color: [0.95, 0.6, 0.1])),\n  group(\n    mesh(\"box\", size: [2, 0.08, 0.5], pos: [2.35, 0.42, 1.5]),\n    iterate(leg: 2, mesh(\"box\", size: [0.09, 0.36, 0.44], pos: [1.55 + 1.6 * leg.index, 0.2, 1.5]))\n  ).material(solid(color: [0.4, 0.22, 0.1])),\n\n  // Three sculptures: a ball that closes its round plinth, a ring on the tip of a cone, and a cube on its corner\n  group(\n    mesh(\"cylinder\", radius: 0.36, height: 0.68, segments: 64, pos: [-1.4, 0.36, 1.4]),\n    mesh(\"cone\", radius: 0.32, height: 1.67, segments: 64, pos: [-1.4, 0.855, -6.6]),\n    mesh(\"sphere\", radius: 0.54, segments: 64, pos: [-1.4, 1.1, 1.4]),\n    mesh(\"torus\", radius: 0.38, tube: 0.13, segments: 64, pos: [-1.4, 2.16, -6.6], rot: [90, 40, 0]),\n    group(pos: [1.9, 0.842, -2.6], rot: [0, 20, 0], mesh(\"box\", size: [0.95, 0.95, 0.95], rot: [45, 0, 35.264]))\n  ).material(solid(color: [0.84, 0.82, 0.78])),\n\n  // A rope around the ball\n  group(\n    iterate(post: 4, group(pos: [-1.4, 0.02, 1.4], rot: [0, 90 * post.index, 0],\n      mesh(\"cylinder\", radius: 0.16, height: 0.03, segments: 24, pos: [0.95, 0.015, 0.95]),\n      mesh(\"capsule\", radius: 0.032, height: 0.95, pos: [0.95, 0.475, 0.95])))\n  ).material(solid(color: [0.75, 0.5, 0.16])),\n  group(iterate(side: 4, group(pos: [-1.4, 0.02, 1.4], rot: [0, 90 * side.index, 0], iterate(half: 2, mesh(\"cylinder\", radius: 0.022, height: 0.97, segments: 10, pos: [0.95, 0.76, 0.475 - 0.95 * half.index], rot: [77 + 26 * half.index, 0, 0]))))).material(solid(color: [0.45, 0.02, 0.03])),\n\n  // A tall visitor and a small one\n  group(\n    iterate(guest: 2, group(pos: [0.35 + 0.6 * guest.index, 0.02, -4.4 + 0.15 * guest.index], rot: [0, 10 - 65 * guest.index, 0], scale: [1 - 0.16 * guest.index, 1 - 0.16 * guest.index, 1 - 0.16 * guest.index],\n      mesh(\"sphere\", radius: 0.115, pos: [0, 1.6, 0]),\n      mesh(\"capsule\", radius: 0.17, height: 0.72, pos: [0, 1.1, 0], scale: [1.2, 1, 0.8]),\n      iterate(leg: 2, mesh(\"cylinder\", radius: 0.075, height: 0.82, segments: 16, pos: [0.1 - 0.2 * leg.index, 0.41, 0]))))\n  ).material(solid(color: [0.1, 0.12, 0.2]))\n).fxaa().write(o0)\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/sunkenAqueduct": {
     "func": "sunkenAqueduct",
     "name": "Sunken Aqueduct",
