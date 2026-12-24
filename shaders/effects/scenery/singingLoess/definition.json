@@ -194,6 +194,56 @@
             "width": 80,
             "height": 24,
             "format": "rgba32f"
+        },
+        "_glow": {
+            "width": 192,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_glowFace": {
+            "width": 192,
+            "height": 96,
+            "format": "rgba16f"
+        },
+        "_soft": {
+            "width": 192,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_blur": {
+            "width": 192,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_chart": {
+            "width": 48,
+            "height": 74,
+            "format": "rgba32f"
+        },
+        "_gather": {
+            "width": 48,
+            "height": 74,
+            "format": "rgba32f"
+        },
+        "_settle": {
+            "width": 48,
+            "height": 74,
+            "format": "rgba32f"
+        },
+        "_spread": {
+            "width": 48,
+            "height": 74,
+            "format": "rgba32f"
+        },
+        "_even": {
+            "width": 48,
+            "height": 74,
+            "format": "rgba32f"
+        },
+        "_calm": {
+            "width": 48,
+            "height": 74,
+            "format": "rgba32f"
         }
     },
     "passes": {
@@ -246,15 +296,178 @@
                 "color": "_ribs"
             }
         },
-        "world": {
+        "glow": {
             "program": "world",
+            "defines": {
+                "GUIDE": 1
+            },
             "inputs": {
                 "poseTex": "_pose",
                 "boundsTex": "_bounds",
                 "solarTex": "_solar",
                 "landTex": "_land",
                 "wallsTex": "_walls",
-                "ribsTex": "_ribs"
+                "ribsTex": "_ribs",
+                "lightTex": "_walls"
+            },
+            "outputs": {
+                "color": "_glow"
+            }
+        },
+        "glowFace": {
+            "program": "world",
+            "defines": {
+                "GUIDE": 2
+            },
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "solarTex": "_solar",
+                "landTex": "_land",
+                "wallsTex": "_walls",
+                "ribsTex": "_ribs",
+                "lightTex": "_walls"
+            },
+            "outputs": {
+                "color": "_glowFace"
+            }
+        },
+        "chart": {
+            "program": "world",
+            "defines": {
+                "GUIDE": 3
+            },
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "solarTex": "_solar",
+                "landTex": "_land",
+                "wallsTex": "_walls",
+                "ribsTex": "_ribs",
+                "lightTex": "_walls"
+            },
+            "outputs": {
+                "color": "_chart"
+            }
+        },
+        "soft": {
+            "program": "gather",
+            "defines": {
+                "SPACING": 1,
+                "CHARTS": 0
+            },
+            "inputs": {
+                "lightTex": "_glow",
+                "faceTex": "_glowFace",
+                "chartTex": "_chart"
+            },
+            "outputs": {
+                "color": "_soft"
+            }
+        },
+        "blur": {
+            "program": "gather",
+            "defines": {
+                "SPACING": 4,
+                "CHARTS": 0
+            },
+            "inputs": {
+                "lightTex": "_soft",
+                "faceTex": "_glowFace",
+                "chartTex": "_chart"
+            },
+            "outputs": {
+                "color": "_blur"
+            }
+        },
+        "gather": {
+            "program": "gather",
+            "defines": {
+                "SPACING": 0,
+                "CHARTS": 0
+            },
+            "inputs": {
+                "lightTex": "_blur",
+                "faceTex": "_glowFace",
+                "chartTex": "_chart"
+            },
+            "outputs": {
+                "color": "_gather"
+            }
+        },
+        "settle": {
+            "program": "gather",
+            "defines": {
+                "SPACING": 1,
+                "CHARTS": 1
+            },
+            "inputs": {
+                "lightTex": "_gather",
+                "faceTex": "_chart",
+                "chartTex": "_chart"
+            },
+            "outputs": {
+                "color": "_settle"
+            }
+        },
+        "spread": {
+            "program": "gather",
+            "defines": {
+                "SPACING": 4,
+                "CHARTS": 1
+            },
+            "inputs": {
+                "lightTex": "_settle",
+                "faceTex": "_chart",
+                "chartTex": "_chart"
+            },
+            "outputs": {
+                "color": "_spread"
+            }
+        },
+        "even": {
+            "program": "gather",
+            "defines": {
+                "SPACING": 4,
+                "CHARTS": 1
+            },
+            "inputs": {
+                "lightTex": "_spread",
+                "faceTex": "_chart",
+                "chartTex": "_chart"
+            },
+            "outputs": {
+                "color": "_even"
+            }
+        },
+        "calm": {
+            "program": "gather",
+            "defines": {
+                "SPACING": 4,
+                "CHARTS": 1
+            },
+            "inputs": {
+                "lightTex": "_even",
+                "faceTex": "_chart",
+                "chartTex": "_chart"
+            },
+            "outputs": {
+                "color": "_calm"
+            }
+        },
+        "world": {
+            "program": "world",
+            "defines": {
+                "GUIDE": 0
+            },
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "solarTex": "_solar",
+                "landTex": "_land",
+                "wallsTex": "_walls",
+                "ribsTex": "_ribs",
+                "lightTex": "_calm"
             },
             "outputs": {
                 "color": "_world"
@@ -280,5 +493,9 @@
     "loopLevel": "exact",
     "tiling": "none",
     "tilingReason": "The winding canyon walls meet a perspective horizon that does not repeat across the frame.",
-    "namespace": "scenery"
+    "namespace": "scenery",
+    "includes": [
+        "shared/gi.glsl",
+        "shared/gi.wgsl"
+    ]
 }

@@ -23,6 +23,7 @@ struct Uniforms {
 
 @group(0) @binding(7) var<uniform> viewMatrix: mat4x4f;
 @group(0) @binding(8) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(9) var lightTex: texture_2d<f32>;
 
 // Apply the program view relative to the animated shot. Leave its original
 // camera and lens arithmetic intact when the program view is at rest.
@@ -68,6 +69,8 @@ fn hashCell(p: vec2i) -> f32 {
 }
 
 fn noise2(p: vec2f) -> f32 {
+    // The grain is finer than a guide pixel, so the guide has its mean.
+    if (GUIDE!=0) { return 0.5; }
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
@@ -437,15 +440,84 @@ fn slNoise2PY(p: vec2f, repY: f32) -> f32 {
     );
 }
 
+// Two eyes stand still in the canyon. One looks in from the near end, the other
+// back from behind the shaft. Their views lie side by side in one map.
+fn eyePlace(k: i32) -> vec3f { return select(vec3f(0.2,2.4,7.5),vec3f(0.1,2.5,2.4),k==0); }
+fn eyeAhead(k: i32) -> vec3f { return select(vec3f(0.0,-0.139173,-0.990268),vec3f(0.0,-0.241922,0.970296),k==0); }
+fn eyeRight(k: i32) -> vec3f { return select(vec3f(-1.05,0.0,0.0),vec3f(0.85,0.0,0.0),k==0); }
+fn eyeUp(k: i32) -> vec3f { return select(vec3f(0.0,0.742701,-0.10438),vec3f(0.0,0.970296,0.241922),k==0); }
+
+// The painted bounce keeps this share beside the light of the guide. The guide
+// shows the light of the sun and the sky only.
+const PAINT: f32 = select(0.684,0.0,GUIDE!=0);
+
+// The mean face of the rock, and of the sand, as far as reach on each side.
+fn wallFace(p: vec3f, side: f32, reach: f32) -> vec3f {
+    var d: vec2f = vec2f(reach,0.0);
+    return normalize(vec3f(2.0*reach*side,canyon(p+d.yxy)-canyon(p-d.yxy),canyon(p+d.yyx)-canyon(p-d.yyx)));
+}
+fn sandFace(p: vec3f, reach: f32) -> vec3f {
+    var d: vec2f = vec2f(reach,0.0);
+    return normalize(vec3f(floorAt(p.xz-d)-floorAt(p.xz+d),2.0*reach,floorAt(p.xz-d.yx)-floorAt(p.xz+d.yx)));
+}
+
+// Three flat charts lie above each other in one map: the left wall and the right
+// wall over z and y, and the sand over z and x. A cell is 0.2 wide. This gives the
+// face of a cell and its depth from a plane in the rock. Sand cells under the rock
+// take the foot of the wall, and all of the sand has its x in place of the face's y.
+fn chartCell(pixel: vec2i) -> vec4f {
+    var chart: i32 = min(pixel.y/20,2);
+    var z: f32 = 0.2*f32(pixel.x)+0.1;
+    var over: f32 = 0.2*f32(pixel.y-20*chart);
+    if (chart==2) {
+        var foot: vec2f = cliff(vec2f(z,0.2))+vec2f(0.1,-0.1);
+        var p: vec3f = vec3f(clamp(over-3.1,foot.x,foot.y),0.0,z);
+        p.y = floorAt(p.xz);
+        var n: vec3f = sandFace(p,0.4);
+        return vec4f(n.x,p.x,n.z,6.0-p.y);
+    }
+    var x: vec2f = cliff(vec2f(z,over+0.3));
+    if (chart==0) { return vec4f(wallFace(vec3f(x.x,over+0.3,z),1.0,0.4),6.0-x.x); }
+    return vec4f(wallFace(vec3f(x.y,over+0.3,z),-1.0,0.4),6.0+x.y);
+}
+
+// Light that the canyon sends to a place on a wall, with its side, or on the sand,
+// with side 0.
+fn canyonGlow(p: vec3f, side: f32) -> vec3f {
+    if (GUIDE!=0) { return vec3f(0.0); }
+    var low: vec2f = vec2f(0.0,select(0.0,20.0,side<0.0));
+    var high: vec2f = low+vec2f(47.0,19.0);
+    var cell: vec2f = vec2f(p.z,p.y-0.2)*5.0-vec2f(0.5);
+    if (side==0.0) {
+        // Behind the shaft the light of the sand is even.
+        low.y = 40.0;
+        high = vec2f(42.0,73.0);
+        cell.y = (p.x+3.2)*5.0-0.5;
+    }
+    cell = clamp(low+cell,low,high);
+    var i: vec2i = vec2i(cell);
+    var j: vec2i = min(i+vec2i(1),vec2i(high));
+    var part: vec2f = fract(cell);
+    var light: vec3f = mix(mix(textureLoad(lightTex,i,0).rgb,textureLoad(lightTex,vec2i(j.x,i.y),0).rgb,part.x),
+               mix(textureLoad(lightTex,vec2i(i.x,j.y),0).rgb,textureLoad(lightTex,j,0).rgb,part.x),part.y);
+    // Far behind the shaft the guide is too coarse for the folds of the walls. Their
+    // light is even there.
+    if (side!=0.0) {
+        var even: vec3f = vec3f(0.58,0.158,0.045)*mix(1.0,0.6,smoothstep(10.5,13.0,p.z));
+        light = mix(light,even,smoothstep(8.0,9.4,p.z));
+    }
+    return light;
+}
+
 // Bent bedding planes intersect the exposed face. Their displacement
 // gradient lies in the tangent plane, including under a hanging shelf.
-fn sandstone(p: vec3f, ray: vec3f, dist: f32, side: f32, t: f32) -> vec3f {
+fn sandstone(p: vec3f, ray: vec3f, dist: f32, side: f32, t: f32, glow: vec3f) -> vec3f {
     var d: vec2f = vec2f(0.031,0.0);
     var nearEye: f32 = smoothstep(1.37,5.73,dist);
     var dy: f32 = canyon(p+d.yxy)-canyon(p-d.yxy);
     var dz: f32 = canyon(p+d.yyx)-canyon(p-d.yyx);
     var n: vec3f = normalize(vec3f(0.062*side,dy,dz));
-    var scale: f32 = dist/min(uniforms.resolution.y,uniforms.resolution.x*1.31);
+    var scale: f32 = dist/select(min(uniforms.resolution.y,uniforms.resolution.x*1.31),96.0,GUIDE!=0);
     var cone: f32 = scale/max(0.12,abs(dot(n,ray)));
     var a: f32 = p.z*0.25+t;
     var even: f32 = a;
@@ -513,14 +585,14 @@ fn sandstone(p: vec3f, ray: vec3f, dist: f32, side: f32, t: f32) -> vec3f {
     var sunlit: f32 = pow(sat(0.81*dot(normal,sun())+0.138),2.0);
     var foot: f32 = exp(-0.73*y);
     var lower: vec3f = vec3f(1.11,0.117,0.021)*(0.031+0.311*bounce)*sat(0.211-0.771*normal.y);
-    var col: vec3f = oxide*(0.147+0.39*slope+0.17*bounce);
+    var col: vec3f = oxide*(vec3f(PAINT*(0.147+0.17*bounce)+0.39*slope)+glow);
     col += facing*(0.37+0.59*shell)*(0.19*slope+sunlit*(0.119+0.79*pocket));
-    col += vec3f(0.117,0.027,0.004)*bounce*(0.19+0.67*shell)*occlusion;
-    col += lower*ka+vec3f(0.91,0.273,0.062)*foot*(0.019+0.121*pocket);
+    col += PAINT*vec3f(0.117,0.027,0.004)*bounce*(0.19+0.67*shell)*occlusion;
+    col += PAINT*(lower*ka+vec3f(0.91,0.273,0.062)*foot*(0.019+0.121*pocket));
     col *= (0.41+0.59*occlusion)*(0.47+0.79*rind+0.43*grit);
     var layers: f32 = 0.31*cut*edge+0.417*micro*fine+0.39*flake;
     col *= 0.71+uniforms.striation*mix(0.231,layers,0.53+0.47*nearEye)+0.21*ka;
-    var rim: f32 = sq(1.0-abs(dot(n,ray)));
+    var rim: f32 = select(sq(1.0-abs(dot(n,ray))),0.0,GUIDE!=0);
     col += vec3f(2.19,0.723,0.29)*rim*(0.009+pocket*0.191)*sat(0.53+normal.y);
     var stepLight: f32 = exp(-sq((p.z-7.41+0.7*p.y+0.24*p.x)*1.9));
     var wet: f32 = smoothstep(0.17,0.913,dist*0.151);
@@ -532,12 +604,12 @@ fn sandstone(p: vec3f, ray: vec3f, dist: f32, side: f32, t: f32) -> vec3f {
     var furnace: f32 = exp(-sq((p.z-9.73+0.51*y)*0.49));
     var beam: f32 = exp(-0.731*dot(shaft(p),shaft(p)));
     col *= 0.67+0.89*sq(bounceWall);
-    col += vec3f(0.437,0.159,0.091)*(0.17+0.219*bounceWall)*ledge*(1.0-nearEye)*(0.379+broken);
+    col += PAINT*vec3f(0.437,0.159,0.091)*(0.17+0.219*bounceWall)*ledge*(1.0-nearEye)*(0.379+broken);
     col += vec3f(2.17,0.517,0.139)*furnace*sq(sat(0.33+normal.y))*(0.3+0.71*shell);
     col += vec3f(2.47,1.71,0.97)*beam*beam*(0.39+0.67*ledge);
     col += vec3f(3.17,1.39,0.59)*smoothstep(2.91,4.31,y)*beam*beam*beam;
     col += vec3f(1.71,0.371,0.057)*wet*(0.037+0.77*stepLight)*sat(0.19+dot(normal,sun()))*(0.31+0.83*broad);
-    col += vec3f(0.063,0.015,0.009)*(1.0-nearEye)*(0.63+0.17*shell+0.37*grit+0.37*flake)*occlusion;
+    col += PAINT*vec3f(0.063,0.015,0.009)*(1.0-nearEye)*(0.63+0.17*shell+0.37*grit+0.37*flake)*occlusion;
     var sandFill: f32 = smoothstep(0.31,0.82,skin);
     col += vec3f(0.099,0.027,0.013)*sandFill*sq(sat(0.73+normal.y))*sq(0.31+fiss);
     var deep: f32 = smoothstep(8.7,12.3,p.z+0.69*y);
@@ -547,12 +619,12 @@ fn sandstone(p: vec3f, ray: vec3f, dist: f32, side: f32, t: f32) -> vec3f {
 }
 
 // The light footprint on the dune shares the axis of the suspended column.
-fn duneFloor(p: vec3f, ray: vec3f, t: f32, sunlit: f32) -> vec3f {
+fn duneFloor(p: vec3f, ray: vec3f, t: f32, sunlit: f32, glow: vec3f) -> vec3f {
     var d: vec2f = vec2f(0.075, 0.0);
     var norm: vec3f = normalize(vec3f(floorAt(p.xz - d) - floorAt(p.xz + d), 0.150, floorAt(p.xz - d.yx) - floorAt(p.xz + d.yx)));
     var u: f32 = 0.25 * p.z + t;
     var sand: vec2f = vec2f(p.x + 1.45 * cos(u), 3.6 * sin(u));
-    var ripple: f32 = 0.5 + 0.5 * sin(u * 67.0 + p.x * 4.8 + fbm(sand * 0.97) * 7.1);
+    var ripple: f32 = select(0.5 + 0.5 * sin(u * 67.0 + p.x * 4.8 + fbm(sand * 0.97) * 7.1),0.61,GUIDE!=0);
     var fineGrain: f32 = fbm(sand * 18.0);
 
     // Split the footprint where shelves occlude the aperture.
@@ -567,7 +639,7 @@ fn duneFloor(p: vec3f, ray: vec3f, t: f32, sunlit: f32) -> vec3f {
     var cut: f32 = min(spotA,spotB*1.31)+pinch-0.087;
     var sunPool: f32 = (1.0-smoothstep(-0.093,0.061,cut))*sunlit;
     var sandAO: f32 = smoothstep(0.0,0.97,canyon(p));
-    var shade: f32 = 0.097+0.143*sandAO+0.571*exp(-1.731*max(0.0,spotA));
+    var shade: vec3f = vec3f(PAINT*0.097+0.143*sandAO+0.571*exp(-1.731*max(0.0,spotA)))+glow;
     var sandLight: vec3f = vec3f(0.97,0.349,0.109)*shade*(0.67+0.271*sq(ripple));
     sandLight += vec3f(3.791,1.57,0.513)*(sunPool+0.091*exp(-abs(cut)*3.19));
     var coarse: f32 = noise2(sand*73.0);
@@ -717,9 +789,9 @@ fn canyonLight(eye: vec3f, ray: vec3f, entry: f32, t: f32, uv: vec2f, rock: vec4
     }
     if (entry>0.0 && (p.y>roofLine(p.z) || abs(p.z)>31.9)) { return rock; }
     if (wall < min(hit.x,landT)) {
-        color = sandstone(p,way,wall,cliffHit.y,t);
+        color = sandstone(p,way,wall,cliffHit.y,t,canyonGlow(p,cliffHit.y));
     } else if (landT < hit.x) {
-        color = duneFloor(p,way,t,transmission(p));
+        color = duneFloor(p,way,t,transmission(p),canyonGlow(p,0.0));
     } else if (hit.y >= 0.0) {
         color = objectLight(p,way,hit,t,transmission(p));
     } else {
@@ -728,6 +800,42 @@ fn canyonLight(eye: vec3f, ray: vec3f, entry: f32, t: f32, uv: vec2f, rock: vec4
     var dither: f32 = hashCell(vec2i(floor(uv*uniforms.resolution)));
     var result: vec4f = vec4f(mist(eye,ray,color,depth,t,dither),depth+entry);
     return result;
+}
+
+// The guide asks the same functions as the picture. GUIDE 1 is the light and the
+// depth in the views of both eyes, GUIDE 2 the faces there, GUIDE 3 the charts.
+fn canyonGuide(uv: vec2f) -> vec4f {
+    moved = true;
+    viewShift = 1.0;
+    if (GUIDE==3) { return chartCell(vec2i(uv*vec2f(48.0,74.0))); }
+    var k: i32 = select(1,0,uv.x<0.5);
+    var film: vec2f = 2.0*vec2f(fract(2.0*uv.x),uv.y)-vec2f(1.0);
+    var ray: vec3f = normalize(eyeAhead(k)+film.x*eyeRight(k)+film.y*eyeUp(k));
+    var rock: vec2f = wallDepth(eyePlace(k),ray,180.0);
+    var ground: f32 = terrain(eyePlace(k),ray,rock.x);
+    var depth: f32 = min(rock.x,ground);
+    if (depth>100.0) { return vec4f(0.0); }
+    var p: vec3f = eyePlace(k)+ray*depth;
+    var way: vec3f = ray;
+    var end: f32 = 1.0;
+    if (p.z<0.0) {
+        p = mirrored(p);
+        way = mirrored(ray);
+        end = -1.0;
+    }
+    var sand: bool = ground<rock.x;
+    if (GUIDE==2) {
+        // Wider faces would let the lit front of a fold shine behind it.
+        var n: vec3f;
+        if (sand) { n = sandFace(p,0.15); } else { n = wallFace(p,rock.y,0.15); }
+        return vec4f(n.xy,end*n.z,1.0);
+    }
+    var t: f32 = 6.28318530718*fract(uniforms.time);
+    // Sun and glow on the rock change with the distance from the shot.
+    var light: vec3f;
+    if (sand) { light = duneFloor(p,way,t,transmission(p),vec3f(0.0)); }
+    else { light = sandstone(p,way,distance(p,camera()),rock.y,t,vec3f(0.0)); }
+    return vec4f(max(light,vec3f(0.0)),depth*dot(ray,eyeAhead(k)));
 }
 
 fn draw(uv: vec2f) -> vec4f {
@@ -752,5 +860,6 @@ fn draw(uv: vec2f) -> vec4f {
 
 @fragment
 fn main(@location(0) uv: vec2f) -> @location(0) vec4f {
+    if (GUIDE!=0) { return canyonGuide(vec2f(uv.x,1.0-uv.y)); }
     return draw(vec2f(uv.x,1.0-uv.y));
 }

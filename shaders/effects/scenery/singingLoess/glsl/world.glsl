@@ -21,6 +21,7 @@ uniform sampler2D solarTex;
 uniform sampler2D landTex;
 uniform sampler2D wallsTex;
 uniform sampler2D ribsTex;
+uniform sampler2D lightTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
@@ -70,6 +71,8 @@ float hashCell(ivec2 p) {
 }
 
 float noise2(vec2 p) {
+    // The grain is finer than a guide pixel, so the guide has its mean.
+    if (GUIDE!=0) { return 0.5; }
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
@@ -431,15 +434,84 @@ float slNoise2PY(vec2 p, float repY) {
     );
 }
 
+// Two eyes stand still in the canyon. One looks in from the near end, the other
+// back from behind the shaft. Their views lie side by side in one map.
+vec3 eyePlace(int k) { return k==0 ? vec3(0.1,2.5,2.4) : vec3(0.2,2.4,7.5); }
+vec3 eyeAhead(int k) { return k==0 ? vec3(0.0,-0.241922,0.970296) : vec3(0.0,-0.139173,-0.990268); }
+vec3 eyeRight(int k) { return k==0 ? vec3(0.85,0.0,0.0) : vec3(-1.05,0.0,0.0); }
+vec3 eyeUp(int k) { return k==0 ? vec3(0.0,0.970296,0.241922) : vec3(0.0,0.742701,-0.10438); }
+
+// The painted bounce keeps this share beside the light of the guide. The guide
+// shows the light of the sun and the sky only.
+const float PAINT = GUIDE!=0 ? 0.0 : 0.684;
+
+// The mean face of the rock, and of the sand, as far as reach on each side.
+vec3 wallFace(vec3 p, float side, float reach) {
+    vec2 d = vec2(reach,0.0);
+    return normalize(vec3(2.0*reach*side,canyon(p+d.yxy)-canyon(p-d.yxy),canyon(p+d.yyx)-canyon(p-d.yyx)));
+}
+vec3 sandFace(vec3 p, float reach) {
+    vec2 d = vec2(reach,0.0);
+    return normalize(vec3(floorAt(p.xz-d)-floorAt(p.xz+d),2.0*reach,floorAt(p.xz-d.yx)-floorAt(p.xz+d.yx)));
+}
+
+// Three flat charts lie above each other in one map: the left wall and the right
+// wall over z and y, and the sand over z and x. A cell is 0.2 wide. This gives the
+// face of a cell and its depth from a plane in the rock. Sand cells under the rock
+// take the foot of the wall, and all of the sand has its x in place of the face's y.
+vec4 chartCell(ivec2 pixel) {
+    int chart = min(pixel.y/20,2);
+    float z = 0.2*float(pixel.x)+0.1;
+    float over = 0.2*float(pixel.y-20*chart);
+    if (chart==2) {
+        vec2 foot = cliff(vec2(z,0.2))+vec2(0.1,-0.1);
+        vec3 p = vec3(clamp(over-3.1,foot.x,foot.y),0.0,z);
+        p.y = floorAt(p.xz);
+        vec3 n = sandFace(p,0.4);
+        return vec4(n.x,p.x,n.z,6.0-p.y);
+    }
+    vec2 x = cliff(vec2(z,over+0.3));
+    if (chart==0) { return vec4(wallFace(vec3(x.x,over+0.3,z),1.0,0.4),6.0-x.x); }
+    return vec4(wallFace(vec3(x.y,over+0.3,z),-1.0,0.4),6.0+x.y);
+}
+
+// Light that the canyon sends to a place on a wall, with its side, or on the sand,
+// with side 0.
+vec3 canyonGlow(vec3 p, float side) {
+    if (GUIDE!=0) { return vec3(0.0); }
+    vec2 low = vec2(0.0,side<0.0 ? 20.0 : 0.0);
+    vec2 high = low+vec2(47.0,19.0);
+    vec2 cell = vec2(p.z,p.y-0.2)*5.0-vec2(0.5);
+    if (side==0.0) {
+        // Behind the shaft the light of the sand is even.
+        low.y = 40.0;
+        high = vec2(42.0,73.0);
+        cell.y = (p.x+3.2)*5.0-0.5;
+    }
+    cell = clamp(low+cell,low,high);
+    ivec2 i = ivec2(cell);
+    ivec2 j = min(i+ivec2(1),ivec2(high));
+    vec2 part = fract(cell);
+    vec3 light = mix(mix(texelFetch(lightTex,i,0).rgb,texelFetch(lightTex,ivec2(j.x,i.y),0).rgb,part.x),
+               mix(texelFetch(lightTex,ivec2(i.x,j.y),0).rgb,texelFetch(lightTex,j,0).rgb,part.x),part.y);
+    // Far behind the shaft the guide is too coarse for the folds of the walls. Their
+    // light is even there.
+    if (side!=0.0) {
+        vec3 even = vec3(0.58,0.158,0.045)*mix(1.0,0.6,smoothstep(10.5,13.0,p.z));
+        light = mix(light,even,smoothstep(8.0,9.4,p.z));
+    }
+    return light;
+}
+
 // Bent bedding planes intersect the exposed face. Their displacement
 // gradient lies in the tangent plane, including under a hanging shelf.
-vec3 sandstone(vec3 p, vec3 ray, float dist, float side, float t) {
+vec3 sandstone(vec3 p, vec3 ray, float dist, float side, float t, vec3 glow) {
     vec2 d = vec2(0.031,0.0);
     float nearEye = smoothstep(1.37,5.73,dist);
     float dy = canyon(p+d.yxy)-canyon(p-d.yxy);
     float dz = canyon(p+d.yyx)-canyon(p-d.yyx);
     vec3 n = normalize(vec3(0.062*side,dy,dz));
-    float scale = dist/min(resolution.y,resolution.x*1.31);
+    float scale = dist/(GUIDE!=0 ? 96.0 : min(resolution.y,resolution.x*1.31));
     float cone = scale/max(0.12,abs(dot(n,ray)));
     float a = p.z*0.25+t;
     float even = a;
@@ -507,14 +579,14 @@ vec3 sandstone(vec3 p, vec3 ray, float dist, float side, float t) {
     float sunlit = pow(sat(0.81*dot(normal,sun())+0.138),2.0);
     float foot = exp(-0.73*y);
     vec3 lower = vec3(1.11,0.117,0.021)*(0.031+0.311*bounce)*sat(0.211-0.771*normal.y);
-    vec3 col = oxide*(0.147+0.39*slope+0.17*bounce);
+    vec3 col = oxide*(vec3(PAINT*(0.147+0.17*bounce)+0.39*slope)+glow);
     col += facing*(0.37+0.59*shell)*(0.19*slope+sunlit*(0.119+0.79*pocket));
-    col += vec3(0.117,0.027,0.004)*bounce*(0.19+0.67*shell)*occlusion;
-    col += lower*ka+vec3(0.91,0.273,0.062)*foot*(0.019+0.121*pocket);
+    col += PAINT*vec3(0.117,0.027,0.004)*bounce*(0.19+0.67*shell)*occlusion;
+    col += PAINT*(lower*ka+vec3(0.91,0.273,0.062)*foot*(0.019+0.121*pocket));
     col *= (0.41+0.59*occlusion)*(0.47+0.79*rind+0.43*grit);
     float layers = 0.31*cut*edge+0.417*micro*fine+0.39*flake;
     col *= 0.71+striation*mix(0.231,layers,0.53+0.47*nearEye)+0.21*ka;
-    float rim = sq(1.0-abs(dot(n,ray)));
+    float rim = GUIDE!=0 ? 0.0 : sq(1.0-abs(dot(n,ray)));
     col += vec3(2.19,0.723,0.29)*rim*(0.009+pocket*0.191)*sat(0.53+normal.y);
     float stepLight = exp(-sq((p.z-7.41+0.7*p.y+0.24*p.x)*1.9));
     float wet = smoothstep(0.17,0.913,dist*0.151);
@@ -526,12 +598,12 @@ vec3 sandstone(vec3 p, vec3 ray, float dist, float side, float t) {
     float furnace = exp(-sq((p.z-9.73+0.51*y)*0.49));
     float beam = exp(-0.731*dot(shaft(p),shaft(p)));
     col *= 0.67+0.89*sq(bounceWall);
-    col += vec3(0.437,0.159,0.091)*(0.17+0.219*bounceWall)*ledge*(1.0-nearEye)*(0.379+broken);
+    col += PAINT*vec3(0.437,0.159,0.091)*(0.17+0.219*bounceWall)*ledge*(1.0-nearEye)*(0.379+broken);
     col += vec3(2.17,0.517,0.139)*furnace*sq(sat(0.33+normal.y))*(0.3+0.71*shell);
     col += vec3(2.47,1.71,0.97)*beam*beam*(0.39+0.67*ledge);
     col += vec3(3.17,1.39,0.59)*smoothstep(2.91,4.31,y)*beam*beam*beam;
     col += vec3(1.71,0.371,0.057)*wet*(0.037+0.77*stepLight)*sat(0.19+dot(normal,sun()))*(0.31+0.83*broad);
-    col += vec3(0.063,0.015,0.009)*(1.0-nearEye)*(0.63+0.17*shell+0.37*grit+0.37*flake)*occlusion;
+    col += PAINT*vec3(0.063,0.015,0.009)*(1.0-nearEye)*(0.63+0.17*shell+0.37*grit+0.37*flake)*occlusion;
     float sandFill = smoothstep(0.31,0.82,skin);
     col += vec3(0.099,0.027,0.013)*sandFill*sq(sat(0.73+normal.y))*sq(0.31+fiss);
     float deep = smoothstep(8.7,12.3,p.z+0.69*y);
@@ -541,12 +613,12 @@ vec3 sandstone(vec3 p, vec3 ray, float dist, float side, float t) {
 }
 
 // The light footprint on the dune shares the axis of the suspended column.
-vec3 duneFloor(vec3 p, vec3 ray, float t, float sunlit) {
+vec3 duneFloor(vec3 p, vec3 ray, float t, float sunlit, vec3 glow) {
     vec2 d = vec2(0.075, 0.0);
     vec3 norm = normalize(vec3(floorAt(p.xz - d) - floorAt(p.xz + d), 0.150, floorAt(p.xz - d.yx) - floorAt(p.xz + d.yx)));
     float u = 0.25 * p.z + t;
     vec2 sand = vec2(p.x + 1.45 * cos(u), 3.6 * sin(u));
-    float ripple = 0.5 + 0.5 * sin(u * 67.0 + p.x * 4.8 + fbm(sand * 0.97) * 7.1);
+    float ripple = GUIDE!=0 ? 0.61 : 0.5 + 0.5 * sin(u * 67.0 + p.x * 4.8 + fbm(sand * 0.97) * 7.1);
     float fineGrain = fbm(sand * 18.0);
 
     // Split the footprint where shelves occlude the aperture.
@@ -561,7 +633,7 @@ vec3 duneFloor(vec3 p, vec3 ray, float t, float sunlit) {
     float cut = min(spotA,spotB*1.31)+pinch-0.087;
     float sunPool = (1.0-smoothstep(-0.093,0.061,cut))*sunlit;
     float sandAO = smoothstep(0.0,0.97,canyon(p));
-    float shade = 0.097+0.143*sandAO+0.571*exp(-1.731*max(0.0,spotA));
+    vec3 shade = vec3(PAINT*0.097+0.143*sandAO+0.571*exp(-1.731*max(0.0,spotA)))+glow;
     vec3 sandLight = vec3(0.97,0.349,0.109)*shade*(0.67+0.271*sq(ripple));
     sandLight += vec3(3.791,1.57,0.513)*(sunPool+0.091*exp(-abs(cut)*3.19));
     float coarse = noise2(sand*73.0);
@@ -708,9 +780,9 @@ vec4 canyonLight(vec3 eye, vec3 ray, float entry, float t, vec2 uv, vec4 rock) {
     }
     if (entry>0.0 && (p.y>roofLine(p.z) || abs(p.z)>31.9)) { return rock; }
     if (wall < min(hit.x,landT)) {
-        color = sandstone(p,way,wall,cliffHit.y,t);
+        color = sandstone(p,way,wall,cliffHit.y,t,canyonGlow(p,cliffHit.y));
     } else if (landT < hit.x) {
-        color = duneFloor(p,way,t,transmission(p));
+        color = duneFloor(p,way,t,transmission(p),canyonGlow(p,0.0));
     } else if (hit.y >= 0.0) {
         color = objectLight(p,way,hit,t,transmission(p));
     } else {
@@ -719,6 +791,39 @@ vec4 canyonLight(vec3 eye, vec3 ray, float entry, float t, vec2 uv, vec4 rock) {
     float dither = hashCell(ivec2(floor(uv*resolution)));
     vec4 result = vec4(mist(eye,ray,color,depth,t,dither),depth+entry);
     return result;
+}
+
+// The guide asks the same functions as the picture. GUIDE 1 is the light and the
+// depth in the views of both eyes, GUIDE 2 the faces there, GUIDE 3 the charts.
+vec4 canyonGuide(vec2 uv) {
+    moved = true;
+    viewShift = 1.0;
+    if (GUIDE==3) { return chartCell(ivec2(uv*vec2(48.0,74.0))); }
+    int k = uv.x<0.5 ? 0 : 1;
+    vec2 film = 2.0*vec2(fract(2.0*uv.x),uv.y)-vec2(1.0);
+    vec3 ray = normalize(eyeAhead(k)+film.x*eyeRight(k)+film.y*eyeUp(k));
+    vec2 rock = wallDepth(eyePlace(k),ray,180.0);
+    float ground = terrain(eyePlace(k),ray,rock.x);
+    float depth = min(rock.x,ground);
+    if (depth>100.0) { return vec4(0.0); }
+    vec3 p = eyePlace(k)+ray*depth;
+    vec3 way = ray;
+    float end = 1.0;
+    if (p.z<0.0) {
+        p = mirrored(p);
+        way = mirrored(ray);
+        end = -1.0;
+    }
+    bool sand = ground<rock.x;
+    if (GUIDE==2) {
+        // Wider faces would let the lit front of a fold shine behind it.
+        vec3 n = sand ? sandFace(p,0.15) : wallFace(p,rock.y,0.15);
+        return vec4(n.xy,end*n.z,1.0);
+    }
+    float t = 6.28318530718*fract(time);
+    // Sun and glow on the rock change with the distance from the shot.
+    vec3 light = sand ? duneFloor(p,way,t,transmission(p),vec3(0.0)) : sandstone(p,way,distance(p,camera()),rock.y,t,vec3(0.0));
+    return vec4(max(light,vec3(0.0)),depth*dot(ray,eyeAhead(k)));
 }
 
 vec4 draw(vec2 uv) {
@@ -741,4 +846,7 @@ vec4 draw(vec2 uv) {
     return mix(outside,cut,weight);
 }
 
-void main() { fragColor = draw(v_texCoord); }
+void main() {
+    if (GUIDE!=0) { fragColor = canyonGuide(v_texCoord); }
+    else { fragColor = draw(v_texCoord); }
+}
