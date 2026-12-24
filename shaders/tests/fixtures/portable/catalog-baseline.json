@@ -911,6 +911,7 @@
     "scenery/palouse",
     "scenery/paperLanternCanal",
     "scenery/periapsis",
+    "scenery/pictureHouse",
     "scenery/redLibrary",
     "scenery/romanCistern",
     "scenery/saguaroElectric",
@@ -28912,6 +28913,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/pictureHouse",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/redLibrary",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32607,6 +32614,10 @@
     ],
     [
       "scenery/periapsis",
+      "instance"
+    ],
+    [
+      "scenery/pictureHouse",
       "instance"
     ],
     [
@@ -307782,6 +307793,102 @@
         "namespace": "scenery"
       }
     },
+    "scenery/pictureHouse": {
+      "id": "scenery/pictureHouse",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "pictureHouse",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "Effect"
+      ],
+      "customMethods": [],
+      "passOrder": [
+        [
+          "main",
+          "film",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "The film on the screen is the only light in the cinema, and the hall changes color with every shot.",
+        "glsl": {
+          "film": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "color"
+        ],
+        "wgsl": {
+          "film": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/film.glsl",
+        "wgsl/film.wgsl"
+      ],
+      "definition": {
+        "name": "Picture House",
+        "namespace": "scenery",
+        "func": "pictureHouse",
+        "description": "The film on the screen is the only light in the cinema, and the hall changes color with every shot.",
+        "tags": [
+          "3d",
+          "color"
+        ],
+        "globals": {
+          "color": {
+            "type": "color",
+            "default": [
+              1,
+              1,
+              1
+            ],
+            "uniform": "color",
+            "ui": {
+              "label": "color",
+              "control": "color"
+            }
+          }
+        },
+        "passes": [
+          {
+            "name": "main",
+            "program": "film",
+            "inputs": {},
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "defaultProgram": "search scenery, filter\n// The film is the only light in the house. At every cut the hall changes color with it.\npictureHouse().write(o1)\n\nscene(\n  ambient: 0, exposure: 2.2, ssao: 0, reflections: 0, background: [0, 0, 0],\n  gi(mode: \"world\", intensity: 4),\n  camera(fov: 52, pos: [0.35 * sin(2 * Math.PI * time), 2.85, 4.5], target: [0, 2.75, -6.4]),\n\n  // The screen, with black around it\n  mesh(\"plane\", id: \"screen\", width: 6.9, height: 3.88, pos: [0, 2.95, -6.38], rot: [90, 0, 0]).material(surface(o1).emit(strength: 0.8)),\n  mesh(\"box\", size: [8.6, 5.28, 0.1], pos: [0, 2.65, -6.45]).material(solid(color: [0.03, 0.03, 0.03])),\n\n  // Curtains\n  group(\n    iterate(side: 2, iterate(fold: 3, mesh(\"cylinder\", radius: 0.13, height: 5.28, pos: [-4.1 + 7.66 * side.index + 0.27 * fold.index, 2.65, -6.1])))\n  ).material(solid(color: [0.45, 0.02, 0.03])),\n\n  // A white hall with four portals\n  group(\n    iterate(side: 2, mesh(\"box\", size: [0.06, 5.28, 11.55], pos: [-4.33 + 8.66 * side.index, 2.65, -0.725])),\n    mesh(\"box\", size: [8.72, 0.1, 11.55], pos: [0, 5.35, -0.725]),\n    mesh(\"box\", size: [8.72, 5.28, 0.05], pos: [0, 2.65, 5.025]),\n    iterate(portal: 4, group(pos: [0, 0, -5 + 2.1 * portal.index],\n      iterate(side: 2, mesh(\"box\", size: [0.3, 5.28, 0.4], pos: [-4.15 + 8.3 * side.index, 2.65, 0])),\n      mesh(\"box\", size: [8.6, 0.3, 0.4], pos: [0, 5.15, 0])))\n  ).material(solid(color: [0.8, 0.79, 0.77])),\n\n  // The floor rises toward the back, with five rows of eight seats\n  group(pos: [0, 0.67, 0], rot: [-5, 0, 0],\n    mesh(\"box\", size: [8.6, 0.1, 11.4], pos: [0, -0.05, -0.7]).material(solid(color: [0.16, 0.05, 0.05])),\n    iterate(row: 5, group(pos: [0, 0, -2.7 + 1.25 * row.index],\n      mesh(\"box\", size: [6.3, 0.16, 0.5], pos: [0, 0.4, -0.35]),\n      iterate(seat: 8, group(pos: [-2.8 + 0.8 * seat.index, 0.68, 0], rot: [8, 0, 0],\n        mesh(\"box\", size: [0.62, 0.5, 0.12], pos: [0, -0.1, 0]),\n        mesh(\"cylinder\", radius: 0.31, height: 0.12, pos: [0, 0.14, 0], rot: [90, 0, 0])))\n    ).material(solid(color: [0.6, 0.04, 0.045]))),\n\n    // The audience\n    iterate(guest: 7, group(pos: [-2.8 + 0.8 * floor(8 * fract(0.57 + 0.79 * guest.index)), 1.3, -2.8 + 1.25 * floor(guest.index / 2)],\n      mesh(\"sphere\", radius: 0.125),\n      mesh(\"capsule\", radius: 0.11, height: 0.5, pos: [0, -0.25, 0.02], rot: [0, 0, 90])\n    ).material(solid(color: [0.2, 0.13, 0.1])))\n  )\n).fxaa().write(o0)\nrender(o0)\n",
+        "tiling": "none",
+        "tilingReason": "The cinema shows the whole picture on its screen.",
+        "loopLevel": "exact"
+      }
+    },
     "scenery/redLibrary": {
       "id": "scenery/redLibrary",
       "namespace": {
@@ -310699,6 +310806,31 @@
           null
         ],
         [
+          "court",
+          "world",
+          null
+        ],
+        [
+          "courtFace",
+          "world",
+          null
+        ],
+        [
+          "gather",
+          "gather",
+          null
+        ],
+        [
+          "settle",
+          "gather",
+          null
+        ],
+        [
+          "spread",
+          "gather",
+          null
+        ],
+        [
           "world",
           "world",
           null
@@ -310717,10 +310849,15 @@
         "description": "Drift past stepped limestone galleries as a desert wind crosses the reservoir. Sunlight breaks through a carved gateway and pools in the worn steps.",
         "glsl": {
           "finish": "combined",
+          "gather": "combined",
           "stone": "combined",
           "waves": "combined",
           "world": "combined"
         },
+        "includes": [
+          "shared/gi.glsl",
+          "shared/gi.wgsl"
+        ],
         "starter": true,
         "tags": [
           "3d",
@@ -310728,6 +310865,7 @@
         ],
         "wgsl": {
           "finish": 1,
+          "gather": 1,
           "stone": 1,
           "waves": 1,
           "world": 1
@@ -310736,10 +310874,12 @@
       "attachments": [
         "definition.js",
         "glsl/finish.glsl",
+        "glsl/gather.glsl",
         "glsl/stone.glsl",
         "glsl/waves.glsl",
         "glsl/world.glsl",
         "wgsl/finish.wgsl",
+        "wgsl/gather.wgsl",
         "wgsl/stone.wgsl",
         "wgsl/waves.wgsl",
         "wgsl/world.wgsl"
@@ -310934,6 +311074,31 @@
             "width": 512,
             "height": 512,
             "format": "rgba16f"
+          },
+          "_court": {
+            "width": 160,
+            "height": 120,
+            "format": "rgba32f"
+          },
+          "_courtFace": {
+            "width": 160,
+            "height": 120,
+            "format": "rgba16f"
+          },
+          "_gather": {
+            "width": 320,
+            "height": 120,
+            "format": "rgba32f"
+          },
+          "_settle": {
+            "width": 320,
+            "height": 120,
+            "format": "rgba32f"
+          },
+          "_spread": {
+            "width": 320,
+            "height": 120,
+            "format": "rgba32f"
           }
         },
         "passes": [
@@ -310954,14 +311119,93 @@
             }
           },
           {
+            "name": "court",
+            "program": "world",
+            "inputs": {
+              "stoneTex": "_stone",
+              "wavesTex": "_waves",
+              "lightTex": "_stone",
+              "faceTex": "_stone"
+            },
+            "outputs": {
+              "color": "_court"
+            },
+            "defines": {
+              "COURT": 1
+            }
+          },
+          {
+            "name": "courtFace",
+            "program": "world",
+            "inputs": {
+              "stoneTex": "_stone",
+              "wavesTex": "_waves",
+              "lightTex": "_stone",
+              "faceTex": "_stone"
+            },
+            "outputs": {
+              "color": "_courtFace"
+            },
+            "defines": {
+              "COURT": 2
+            }
+          },
+          {
+            "name": "gather",
+            "program": "gather",
+            "defines": {
+              "FILTER_STEP": 0
+            },
+            "inputs": {
+              "lightTex": "_court",
+              "faceTex": "_courtFace"
+            },
+            "outputs": {
+              "color": "_gather"
+            }
+          },
+          {
+            "name": "settle",
+            "program": "gather",
+            "defines": {
+              "FILTER_STEP": 1
+            },
+            "inputs": {
+              "lightTex": "_gather",
+              "faceTex": "_courtFace"
+            },
+            "outputs": {
+              "color": "_settle"
+            }
+          },
+          {
+            "name": "spread",
+            "program": "gather",
+            "defines": {
+              "FILTER_STEP": 4
+            },
+            "inputs": {
+              "lightTex": "_settle",
+              "faceTex": "_courtFace"
+            },
+            "outputs": {
+              "color": "_spread"
+            }
+          },
+          {
             "name": "world",
             "program": "world",
             "inputs": {
               "stoneTex": "_stone",
-              "wavesTex": "_waves"
+              "wavesTex": "_waves",
+              "lightTex": "_spread",
+              "faceTex": "_courtFace"
             },
             "outputs": {
               "color": "_world"
+            },
+            "defines": {
+              "COURT": 0
             }
           },
           {

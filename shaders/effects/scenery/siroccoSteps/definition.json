@@ -191,6 +191,31 @@
             "width": 512,
             "height": 512,
             "format": "rgba16f"
+        },
+        "_court": {
+            "width": 160,
+            "height": 120,
+            "format": "rgba32f"
+        },
+        "_courtFace": {
+            "width": 160,
+            "height": 120,
+            "format": "rgba16f"
+        },
+        "_gather": {
+            "width": 320,
+            "height": 120,
+            "format": "rgba32f"
+        },
+        "_settle": {
+            "width": 320,
+            "height": 120,
+            "format": "rgba32f"
+        },
+        "_spread": {
+            "width": 320,
+            "height": 120,
+            "format": "rgba32f"
         }
     },
     "passes": {
@@ -208,14 +233,88 @@
                 "color": "_waves"
             }
         },
+        "court": {
+            "program": "world",
+            "inputs": {
+                "stoneTex": "_stone",
+                "wavesTex": "_waves",
+                "lightTex": "_stone",
+                "faceTex": "_stone"
+            },
+            "outputs": {
+                "color": "_court"
+            },
+            "defines": {
+                "COURT": 1
+            }
+        },
+        "courtFace": {
+            "program": "world",
+            "inputs": {
+                "stoneTex": "_stone",
+                "wavesTex": "_waves",
+                "lightTex": "_stone",
+                "faceTex": "_stone"
+            },
+            "outputs": {
+                "color": "_courtFace"
+            },
+            "defines": {
+                "COURT": 2
+            }
+        },
+        "gather": {
+            "program": "gather",
+            "defines": {
+                "FILTER_STEP": 0
+            },
+            "inputs": {
+                "lightTex": "_court",
+                "faceTex": "_courtFace"
+            },
+            "outputs": {
+                "color": "_gather"
+            }
+        },
+        "settle": {
+            "program": "gather",
+            "defines": {
+                "FILTER_STEP": 1
+            },
+            "inputs": {
+                "lightTex": "_gather",
+                "faceTex": "_courtFace"
+            },
+            "outputs": {
+                "color": "_settle"
+            }
+        },
+        "spread": {
+            "program": "gather",
+            "defines": {
+                "FILTER_STEP": 4
+            },
+            "inputs": {
+                "lightTex": "_settle",
+                "faceTex": "_courtFace"
+            },
+            "outputs": {
+                "color": "_spread"
+            }
+        },
         "world": {
             "program": "world",
             "inputs": {
                 "stoneTex": "_stone",
-                "wavesTex": "_waves"
+                "wavesTex": "_waves",
+                "lightTex": "_spread",
+                "faceTex": "_courtFace"
             },
             "outputs": {
                 "color": "_world"
+            },
+            "defines": {
+                "COURT": 0
             }
         },
         "finish": {
@@ -238,5 +337,9 @@
     "loopLevel": "exact",
     "tiling": "none",
     "tilingReason": "The moving camera looks down the sandstone steps to the water and out across the dunes.",
-    "namespace": "scenery"
+    "namespace": "scenery",
+    "includes": [
+        "shared/gi.glsl",
+        "shared/gi.wgsl"
+    ]
 }

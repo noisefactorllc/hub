@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/pictureHouse",
+  "sourceHash": "bfb753c5ac931e2deeb87022bf6bf0a39d28069f2136507bfd272ed3874efd9d",
+  "caseHash": "5b90067926bdc36cc125133757044da643ef460ec33ac004cf1acd393cca1950",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 1381
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 1381
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 1,
+    "webgpuTargetPasses": 1
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
+  }
+}

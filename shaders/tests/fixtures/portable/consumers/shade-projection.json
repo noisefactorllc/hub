@@ -214233,6 +214233,45 @@
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.18)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.07, max: 0.93, speed: 1, offset: 0.88)\nlet ringTilt = osc(type: oscKind.sine, min: 0.12, max: 0.87, speed: 1, offset: 0.42)\nlet horizonRoll = osc(type: oscKind.sine, min: 0.16, max: 0.83, speed: 1, offset: 0.8)\nlet solarTransit = osc(type: oscKind.sine, min: 0.15, max: 0.94, speed: 2, offset: 0.25)\nlet stormShear = osc(type: oscKind.sine, min: 0.18, max: 0.89, speed: 2, offset: 0.36)\nlet iceScatter = osc(type: oscKind.sine, min: 0.34, max: 0.74, speed: 2, offset: 0.65)\nlet rubbleDrift = osc(type: oscKind.sine, min: 0.36, max: 0.91, speed: 2, offset: 0.12)\nlet focalDepth = osc(type: oscKind.sine, min: 0.14, max: 0.85, speed: 3, offset: 0.65)\nlet coronalLight = osc(type: oscKind.sine, min: 0.36, max: 0.93, speed: 3, offset: 0.22)\nlet lensBloom = osc(type: oscKind.sine, min: 0.41, max: 0.91, speed: 2, offset: 0.14)\n\nperiapsis(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  inclination: ringTilt,\n  bank: horizonRoll,\n  eclipse: solarTransit,\n  shear: stormShear,\n  ice: iceScatter,\n  debris: rubbleDrift,\n  focus: focalDepth,\n  corona: coronalLight,\n  halo: lensBloom\n)\n  .subchain(name: \"orbital optics\", id: \"or8t\") {\n    .chromaticAberration(aberration: 1.65)\n    .grade(exposure: 0.02, vibrance: 0.12, curveMidtones: 0.08, highlights: -0.04, vignetteAmount: 0.14, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/pictureHouse": {
+    "func": "pictureHouse",
+    "name": "Picture House",
+    "namespace": "scenery",
+    "description": "The film on the screen is the only light in the cinema, and the hall changes color with every shot.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "color": {
+        "type": "color",
+        "default": [
+          1,
+          1,
+          1
+        ],
+        "uniform": "color",
+        "ui": {
+          "label": "color",
+          "control": "color"
+        },
+        "name": "color"
+      }
+    },
+    "passes": [
+      {
+        "program": "film",
+        "inputs": {},
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "main"
+      }
+    ],
+    "defaultProgram": "search scenery, filter\n// The film is the only light in the house. At every cut the hall changes color with it.\npictureHouse().write(o1)\n\nscene(\n  ambient: 0, exposure: 2.2, ssao: 0, reflections: 0, background: [0, 0, 0],\n  gi(mode: \"world\", intensity: 4),\n  camera(fov: 52, pos: [0.35 * sin(2 * Math.PI * time), 2.85, 4.5], target: [0, 2.75, -6.4]),\n\n  // The screen, with black around it\n  mesh(\"plane\", id: \"screen\", width: 6.9, height: 3.88, pos: [0, 2.95, -6.38], rot: [90, 0, 0]).material(surface(o1).emit(strength: 0.8)),\n  mesh(\"box\", size: [8.6, 5.28, 0.1], pos: [0, 2.65, -6.45]).material(solid(color: [0.03, 0.03, 0.03])),\n\n  // Curtains\n  group(\n    iterate(side: 2, iterate(fold: 3, mesh(\"cylinder\", radius: 0.13, height: 5.28, pos: [-4.1 + 7.66 * side.index + 0.27 * fold.index, 2.65, -6.1])))\n  ).material(solid(color: [0.45, 0.02, 0.03])),\n\n  // A white hall with four portals\n  group(\n    iterate(side: 2, mesh(\"box\", size: [0.06, 5.28, 11.55], pos: [-4.33 + 8.66 * side.index, 2.65, -0.725])),\n    mesh(\"box\", size: [8.72, 0.1, 11.55], pos: [0, 5.35, -0.725]),\n    mesh(\"box\", size: [8.72, 5.28, 0.05], pos: [0, 2.65, 5.025]),\n    iterate(portal: 4, group(pos: [0, 0, -5 + 2.1 * portal.index],\n      iterate(side: 2, mesh(\"box\", size: [0.3, 5.28, 0.4], pos: [-4.15 + 8.3 * side.index, 2.65, 0])),\n      mesh(\"box\", size: [8.6, 0.3, 0.4], pos: [0, 5.15, 0])))\n  ).material(solid(color: [0.8, 0.79, 0.77])),\n\n  // The floor rises toward the back, with five rows of eight seats\n  group(pos: [0, 0.67, 0], rot: [-5, 0, 0],\n    mesh(\"box\", size: [8.6, 0.1, 11.4], pos: [0, -0.05, -0.7]).material(solid(color: [0.16, 0.05, 0.05])),\n    iterate(row: 5, group(pos: [0, 0, -2.7 + 1.25 * row.index],\n      mesh(\"box\", size: [6.3, 0.16, 0.5], pos: [0, 0.4, -0.35]),\n      iterate(seat: 8, group(pos: [-2.8 + 0.8 * seat.index, 0.68, 0], rot: [8, 0, 0],\n        mesh(\"box\", size: [0.62, 0.5, 0.12], pos: [0, -0.1, 0]),\n        mesh(\"cylinder\", radius: 0.31, height: 0.12, pos: [0, 0.14, 0], rot: [90, 0, 0])))\n    ).material(solid(color: [0.6, 0.04, 0.045]))),\n\n    // The audience\n    iterate(guest: 7, group(pos: [-2.8 + 0.8 * floor(8 * fract(0.57 + 0.79 * guest.index)), 1.3, -2.8 + 1.25 * floor(guest.index / 2)],\n      mesh(\"sphere\", radius: 0.125),\n      mesh(\"capsule\", radius: 0.11, height: 0.5, pos: [0, -0.25, 0.02], rot: [0, 0, 90])\n    ).material(solid(color: [0.2, 0.13, 0.1])))\n  )\n).fxaa().write(o0)\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/redLibrary": {
     "func": "redLibrary",
     "name": "Red Library",
@@ -216504,10 +216543,89 @@
         "program": "world",
         "inputs": {
           "stoneTex": "_stone",
-          "wavesTex": "_waves"
+          "wavesTex": "_waves",
+          "lightTex": "_stone",
+          "faceTex": "_stone"
+        },
+        "outputs": {
+          "color": "_court"
+        },
+        "defines": {
+          "COURT": 1
+        },
+        "name": "court"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "stoneTex": "_stone",
+          "wavesTex": "_waves",
+          "lightTex": "_stone",
+          "faceTex": "_stone"
+        },
+        "outputs": {
+          "color": "_courtFace"
+        },
+        "defines": {
+          "COURT": 2
+        },
+        "name": "courtFace"
+      },
+      {
+        "program": "gather",
+        "defines": {
+          "FILTER_STEP": 0
+        },
+        "inputs": {
+          "lightTex": "_court",
+          "faceTex": "_courtFace"
+        },
+        "outputs": {
+          "color": "_gather"
+        },
+        "name": "gather"
+      },
+      {
+        "program": "gather",
+        "defines": {
+          "FILTER_STEP": 1
+        },
+        "inputs": {
+          "lightTex": "_gather",
+          "faceTex": "_courtFace"
+        },
+        "outputs": {
+          "color": "_settle"
+        },
+        "name": "settle"
+      },
+      {
+        "program": "gather",
+        "defines": {
+          "FILTER_STEP": 4
+        },
+        "inputs": {
+          "lightTex": "_settle",
+          "faceTex": "_courtFace"
+        },
+        "outputs": {
+          "color": "_spread"
+        },
+        "name": "spread"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "stoneTex": "_stone",
+          "wavesTex": "_waves",
+          "lightTex": "_spread",
+          "faceTex": "_courtFace"
         },
         "outputs": {
           "color": "_world"
+        },
+        "defines": {
+          "COURT": 0
         },
         "name": "world"
       },
@@ -216542,6 +216660,31 @@
         "width": 512,
         "height": 512,
         "format": "rgba16f"
+      },
+      "_court": {
+        "width": 160,
+        "height": 120,
+        "format": "rgba32f"
+      },
+      "_courtFace": {
+        "width": 160,
+        "height": 120,
+        "format": "rgba16f"
+      },
+      "_gather": {
+        "width": 320,
+        "height": 120,
+        "format": "rgba32f"
+      },
+      "_settle": {
+        "width": 320,
+        "height": 120,
+        "format": "rgba32f"
+      },
+      "_spread": {
+        "width": 320,
+        "height": 120,
+        "format": "rgba32f"
       }
     },
     "uniformLayout": {

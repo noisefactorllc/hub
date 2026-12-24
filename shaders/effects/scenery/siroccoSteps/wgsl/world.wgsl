@@ -20,6 +20,8 @@ struct Uniforms {
 
 @group(0) @binding(3) var<uniform> viewMatrix: mat4x4f;
 @group(0) @binding(4) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(5) var lightTex: texture_2d<f32>;
+@group(0) @binding(6) var faceTex: texture_2d<f32>;
 
 // Apply the program view relative to the animated shot. Leave its original
 // camera and lens arithmetic intact when the program view is at rest.
@@ -226,7 +228,7 @@ fn masonry(ro: vec3f, rd: vec3f, farT: f32) -> vec4f {
             if (recess < 0.0) {
                 var inside: f32 = reveal(vec2f(center,q.y-base+1.44),rd.zy,0.74,0.93*inv.x);
                 if (lo+inside >= capT) { break; }
-                return vec4f(lo+inside,4.0,-recess,0.071+0.39*exp(-3.0*inside));
+                return vec4f(lo+inside,4.0,-recess,0.071+0.39*exp(-3.0*select(1.0,abs(rd.x),COURT!=0)*inside));
             }
             return vec4f(lo,1.0,min(abs(recess),abs(q.y-base)),0.71);
         }
@@ -249,7 +251,7 @@ fn masonry(ro: vec3f, rd: vec3f, farT: f32) -> vec4f {
                 if (arcade < 0.0 && pos.y < height-0.21) {
                     var recess: f32 = reveal(vec2f(opening,pos.y-base-1.41),rd.zy,0.96,1.13*inv.x);
                     if (start+recess>=capT) { break; }
-                    return vec4f(start+recess,4.0,abs(arcade),0.05+0.45*exp(-3.7*recess));
+                    return vec4f(start+recess,4.0,abs(arcade),0.05+0.45*exp(-3.7*select(1.0,abs(rd.x),COURT!=0)*recess));
                 }
                 return vec4f(start,1.0,min(min(height-y,abs(arcade)),edge+0.21),occlusion);
             }
@@ -574,18 +576,19 @@ fn filigree(q: vec2f) -> f32 {
     return 1.0-smoothstep(0.006,0.061,min(star,dotwork));
 }
 
-fn chiseledStepwellStone(p: vec3f, n: vec3f, cut: vec4f, grain: vec4f, pointing: f32, carving: f32, lip: f32, wet: f32, lit: f32, occlusion: f32, ao: f32, broad: f32) -> vec3f {
+fn chiseledStepwellStone(p: vec3f, n: vec3f, cut: vec4f, grain: vec4f, pointing: f32, carving: f32, lip: f32, wet: f32, lit: f32, occlusion: f32, ao: f32, broad: f32, warm: vec3f, inside: f32) -> vec3f {
     var honeyGold: vec3f = vec3f(1.16, 0.72, 0.30);
     var burntSienna: vec3f = vec3f(0.46, 0.19, 0.065);
     var stone: vec3f = mix(burntSienna, honeyGold, sat(0.24 + 0.68 * cut.x + 0.14 * broad));
     stone *= (0.42 + 0.52 * cut.g + 0.44 * grain.g) * (0.26 + 0.74 * pointing);
     stone *= (1.0 - 0.68 * carving + 0.64 * lip) * (1.0 - 0.46 * wet);
-    var coolShadowAmb: vec3f = mix(vec3f(0.11, 0.14, 0.21), vec3f(0.52, 0.29, 0.13), 0.26 + 0.34 * broad);
+    var share: f32 = 0.26 + 0.34 * broad;
+    var coolShadowAmb: vec3f = mix(vec3f(0.11, 0.14, 0.21), mix(vec3f(0.52, 0.29, 0.13), vec3f(0.0), inside), share) + warm;
     var emeraldWaterBounce: vec3f = vec3f(0.04, 0.26, 0.22) * exp(-0.55 * max(0.0, p.y)) * (0.65 + 0.35 * sat(-n.y + 0.4));
     var directSun: vec3f = vec3f(5.85, 2.95, 0.92) * lit * occlusion * ao;
     var shadowAO: f32 = 0.12 + 0.88 * smoothstep(0.0, 1.12, ao);
     var col: vec3f = stone * ((coolShadowAmb + emeraldWaterBounce) * shadowAO + directSun);
-    col += vec3f(1.15, 0.74, 0.30) * (0.22 + 0.65 * wet) * sq(grain.z) * ao * (0.4 + 0.6 * lit);
+    if (COURT==0) { col += vec3f(1.15, 0.74, 0.30) * (0.22 + 0.65 * wet) * sq(grain.z) * ao * (0.4 + 0.6 * lit); }
     return col;
 }
 fn backlitSilkBanner(id: f32, u: f32, v: f32, fold: f32, thread: f32, side: f32) -> vec3f {
@@ -602,14 +605,14 @@ fn backlitSilkBanner(id: f32, u: f32, v: f32, fold: f32, thread: f32, side: f32)
 }
 
 // Quartz sand and iron run through the riser and tread continuously.
-fn coping(p: vec3f, rd: vec3f, face: f32, rim: f32, exposed: f32, dist: f32) -> vec3f {
+fn coping(p: vec3f, rd: vec3f, face: f32, rim: f32, exposed: f32, dist: f32, warm: vec3f) -> vec3f {
     var q: vec2f = vec2f(0.97*p.z+0.31*p.y-0.17*p.x,0.91*p.x+0.97*p.y+0.379*p.z);
     var along: f32 = dot(p,vec3f(0.137,0.73,0.113));
     var block: vec4f = stoneAt(0.157*q+vec2f(0.43*exposed));
     var grit: vec4f = stoneAt(0.37*q+vec2f(0.031*block.g));
     var facing: f32 = abs(rd.x);
     if (face==8.0) { facing = abs(rd.y); }
-    var cone: f32 = dist/(max(0.069,facing)*min(uniforms.resolution.y,uniforms.resolution.x*1.33));
+    var cone: f32 = dist/(max(0.069,facing)*select(min(uniforms.resolution.y,uniforms.resolution.x*1.33),120.0,COURT!=0));
     var keep: f32 = 1.0-smoothstep(0.0057,0.041,cone);
     grit = mix(vec4f(0.511,0.517,0.5,0.051),grit,0.231+0.769*keep);
     block = mix(vec4f(0.511,0.517,0.5,0.051),block,0.571+0.429*keep);
@@ -629,11 +632,13 @@ fn coping(p: vec3f, rd: vec3f, face: f32, rim: f32, exposed: f32, dist: f32) -> 
     var lip: f32 = exp(-16.71*rim);
     var grain: f32 = 0.811+0.317*grit.z;
     var col: vec3f = stone*(0.49+0.63*pore)*(0.471+0.81*block.g)*grain*broken;
-    col *= ao*exposed*(0.197+0.719*slope+0.117*lip)*(1.0-0.47*wet);
+    col *= ao*exposed*(warm+vec3f(0.719*slope+0.117*lip))*(1.0-0.47*wet);
     var toe: f32 = step(0.11,p.y)*step(p.y,0.23);
     var glint: f32 = pow(sat(grit.y+0.21*block.z),7.0)*smoothstep(0.117,0.491,grit.x);
-    col += vec3f(1.731,0.981,0.431)*glint*(0.217*lip+0.471*wet+0.317*n);
-    col += vec3f(0.051,0.083,0.091)*wet*sq(1.0-abs(rd.y))*(0.35+0.53*glint+0.11*toe);
+    if (COURT==0) {
+        col += vec3f(1.731,0.981,0.431)*glint*(0.217*lip+0.471*wet+0.317*n);
+        col += vec3f(0.051,0.083,0.091)*wet*sq(1.0-abs(rd.y))*(0.35+0.53*glint+0.11*toe);
+    }
     var weathering: f32 = noise2(q*1.19+vec2f(0.37*block.y));
     var cutEdge: f32 = smoothstep(0.019,0.137,abs(weathering-0.51+0.097*grit.g));
     col *= 0.651+0.237*cutEdge+0.217*weathering;
@@ -641,9 +646,76 @@ fn coping(p: vec3f, rd: vec3f, face: f32, rim: f32, exposed: f32, dist: f32) -> 
     return col;
 }
 
+// The guide stands still in the court. It looks along the water from behind the
+// middle, above the galleries, and shows both banks.
+const COURT_EYE: vec3f = vec3f(0.0,16.5,-9.5);
+// The right half of the light is for faces that are too narrow for the guide.
+// There all stone of the banks receives light as a riser does, and all stone of
+// the quay as the side of a step does.
+var<private> narrow: bool = false;
+var<private> receiver: vec2i = vec2i(-1);
+fn nm_gi_size() -> vec2i { return vec2i(textureDimensions(faceTex,0)); }
+fn nm_gi_texel(p: vec2i) -> vec4f {
+    var q: vec2i = p;
+    if (narrow) { q.x += vec2i(textureDimensions(lightTex,0)).x-vec2i(textureDimensions(faceTex,0)).x; }
+    return textureLoad(lightTex,q,0);
+}
+fn nm_gi_normal(p: vec2i) -> vec3f {
+    let face: vec4f = textureLoad(faceTex,p,0);
+    if (narrow && (receiver.x<0 || (p.x==receiver.x && p.y==receiver.y))) {
+        if (face.w>0.5) { return vec3f(select(-1.0,1.0,2*p.x<nm_gi_size().x),0.0,0.0); }
+        return vec3f(0.0,0.0,-1.0);
+    }
+    return face.xyz;
+}
+fn nm_gi_parallel() -> bool { return false; }
+fn nm_gi_forward() -> vec3f { return vec3f(0.0,-0.358368,0.93358); }
+fn nm_gi_right() -> vec3f { return vec3f(1.25,0.0,0.0); }
+fn nm_gi_up() -> vec3f { return vec3f(0.0,1.026938,0.394205); }
+#include "shared/gi.wgsl"
+
+// The direction of a face in the half ahead.
+fn facing(side: f32, m: f32) -> vec3f {
+    if (m==2.0 || m==8.0) { return vec3f(0.0,1.0,0.0); }
+    if (m==3.0 || m==6.0 || m==9.0) { return vec3f(0.0,0.0,-1.0); }
+    if (m==10.0) { return vec3f(-0.7071068*side,0.7071068,0.0); }
+    return vec3f(-side,0.0,0.0);
+}
+
+// Light that the stone of the court sends to a place, over all of its faces.
+fn courtLight(p: vec3f, rd: vec3f, m: f32) -> vec3f {
+    var place: vec3f = p;
+    if (m==3.0) {
+        // A riser that looks away from the middle lies in no view of the guide.
+        // Each flight has its mirror image on the other side of a landing.
+        if (rd.z<0.0) { place.z = abs(8.8*floor(p.z/4.4+0.5)-p.z); }
+        // The guide shows too little in front of the nearest flights. The same
+        // flights stand again behind them.
+        if (place.z<8.8) { place.z += 8.8; }
+    }
+    // Behind the quay the guide shows the foot of the wall too narrow.
+    if (m==1.0 && p.x>0.0) { place.y = max(place.y,2.4); }
+    place -= COURT_EYE;
+    let depth: f32 = dot(place,nm_gi_forward());
+    let uv: vec2f = vec2f(place.x/1.25,dot(place,nm_gi_up())/1.21)/depth*0.5+vec2f(0.5);
+    narrow = m==3.0 || m==7.0;
+    // The gather finds less of the light that comes along the court.
+    var gain: f32 = select(1.64,2.87,m==3.0);
+    // High up the shaded wall less light arrives than the guide finds.
+    if (p.x>5.0 && m!=3.0 && m!=6.0) { gain *= mix(1.0,0.72,smoothstep(7.0,13.0,p.y)); }
+    // The ends of the quay are too narrow as well. They take the light of its top.
+    return gain*nm_gi_upsample(uv,depth,facing(2.0*step(0.0,p.x)-1.0,select(m,8.0,m==9.0)));
+}
+
 fn carved(p: vec3f, rd: vec3f, hit: vec4f, t: f32) -> vec3f {
     var m: f32 = hit.y;
-    if (m>6.0) { return coping(p,rd,m,hit.z,hit.w,hit.x); }
+    var outer: bool = moved && abs(p.x)>11.0;
+    // Around the court the painted light stays.
+    var inside: f32 = 1.0;
+    if ((outer && m!=6.0) || (m==2.0 && p.y>13.0) || (m==6.0 && rd.z<0.0)) { inside = 0.0; }
+    var warm: vec3f = vec3f(0.0);
+    if (COURT==0 && inside>0.5 && m!=4.0) { warm = courtLight(p,rd,m); }
+    if (m>6.0) { return coping(p,rd,m,hit.z,hit.w,hit.x,warm); }
     if (m==4.0) {
         var rock: vec4f = stoneAt(vec2f(p.z+p.x*0.71,p.y-p.x*0.37)*0.251);
         var shade: f32 = smoothstep(0.0,0.69,hit.z);
@@ -655,13 +727,12 @@ fn carved(p: vec3f, rd: vec3f, hit: vec4f, t: f32) -> vec3f {
     var q: vec2f = p.zy;
     if (m == 2.0) { q = p.xz; n = vec3f(0.0,1.0,0.0); }
     if (m == 3.0 || m == 6.0) { q = p.xy; n = vec3f(0.0,0.0,-1.0); }
-    var outer: bool = moved && abs(p.x)>11.0;
     if (outer && m==5.0) { n = -n; }
 
     var bank: f32 = floor((abs(p.x)-5.87)/1.27);
     if (p.x>0.0) { bank = floor((p.x-8.377)/0.437); }
     var side: f32 = (2.0*step(0.0,p.x)-1.0);
-    var footprint: f32 = hit.x/(max(0.16,abs(dot(n,rd)))*uniforms.resolution.y);
+    var footprint: f32 = hit.x/(max(0.16,abs(dot(n,rd)))*select(uniforms.resolution.y,120.0,COURT!=0));
     var brick: vec2f = q*vec2f(1.61,3.125);
     brick.x += 0.47*floor(brick.y)+0.11*bank;
     var cell: vec2f = floor(brick);
@@ -730,8 +801,8 @@ fn carved(p: vec3f, rd: vec3f, hit: vec4f, t: f32) -> vec3f {
     }
     if (m == 6.0) { lit = 0.034+0.11*chipped+0.057*lip; }
     if (outer || (moved && p.y>13.0 && m==2.0)) { occlusion = 1.0; }
-    var ambient: vec3f = mix(vec3f(0.122,0.174,0.247),vec3f(0.71,0.41,0.186),0.18+0.29*broad);
-    ambient += vec3f(0.021,0.13,0.116)*exp(-0.63*p.y)*(0.56+0.44*sin(p.z*6.11+3.0*t));
+    var ambient: vec3f = mix(vec3f(0.122,0.174,0.247),vec3f(0.71,0.41,0.186)*(1.0-inside),0.18+0.29*broad)+warm;
+    ambient += vec3f(0.021,0.13,0.116)*exp(-0.63*p.y)*(0.56+select(0.44,0.0,COURT!=0)*sin(p.z*6.11+3.0*t));
     var tread: f32 = 0.0;
     if (m == 1.0 && bank >= 0.0) {
         var head: f32 = stepHeight(p.z,bank)-p.y;
@@ -764,9 +835,9 @@ fn carved(p: vec3f, rd: vec3f, hit: vec4f, t: f32) -> vec3f {
     }
     var shadow: f32 = 0.116+0.884*smoothstep(0.0,1.16,ao);
     var color: vec3f = limestone*(ambient*shadow+vec3f(5.49,2.63,0.83)*lit*occlusion*ao);
-    color += vec3f(0.91,0.57,0.21)*(0.18+wet)*sq(chipped)*sq(grainTap.z)*ao;
+    if (COURT==0) { color += vec3f(0.91,0.57,0.21)*(0.18+wet)*sq(chipped)*sq(grainTap.z)*ao; }
     color *= (0.73+0.41*grainTap.z)*(0.71+0.61*broad);
-    var pores: vec3f = chiseledStepwellStone(p,normal,cut,grainTap,pointing,carving,lip,wet,lit,occlusion,ao,broad);
+    var pores: vec3f = chiseledStepwellStone(p,normal,cut,grainTap,pointing,carving,lip,wet,lit,occlusion,ao,broad,warm,inside);
     var mass: f32 = smoothstep(0.0,0.16,hit.z+0.031*(grainTap.b-0.5));
     var grain: f32 = (cut.b-0.5)+0.57*(grainTap.z-0.5);
     var pit: f32 = sq(cut.a)+0.61*grainTap.a;
@@ -1078,6 +1149,22 @@ fn buried(eye: vec3f) -> bool {
     return x>5.033 && eye.y<0.177;
 }
 
+// The guide asks the same functions as the picture. COURT 1 is the light and the
+// depth, COURT 2 the direction of each surface, with 1 in alpha on the quay.
+fn courtGuide(uv: vec2f) -> vec4f {
+    moved = true;
+    viewShift = 1.0;
+    let film: vec2f = uv*2.0-vec2f(1.0);
+    let ray: vec3f = normalize(nm_gi_forward()+film.x*nm_gi_right()+film.y*nm_gi_up());
+    var limit: f32 = 109.0;
+    if (ray.y<0.0) { limit = min(limit,-COURT_EYE.y/ray.y); }
+    let h: vec4f = trace(COURT_EYE,ray,limit);
+    if (h.y<0.5) { return vec4f(0.0); }
+    let p: vec3f = COURT_EYE+ray*h.x;
+    if (COURT==2) { return vec4f(facing(2.0*step(0.0,p.x)-1.0,h.y),step(6.5,h.y)); }
+    return vec4f(lit(p,ray,h,6.28318530718*fract(uniforms.time)),h.x*dot(ray,nm_gi_forward()));
+}
+
 fn draw(uv: vec2f) -> vec4f {
     moved = rigChanged();
     if (moved) { viewShift = leaving(); }
@@ -1150,5 +1237,6 @@ fn draw(uv: vec2f) -> vec4f {
 
 @fragment
 fn main(@location(0) uv: vec2f) -> @location(0) vec4f {
+    if (COURT!=0) { return courtGuide(vec2f(uv.x,1.0-uv.y)); }
     return draw(vec2f(uv.x,1.0-uv.y));
 }
