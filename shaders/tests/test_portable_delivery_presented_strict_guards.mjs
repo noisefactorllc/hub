@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 import {
     fetchDeliveryReference,
-    verifyMergedDeliveryReference,
+    mergedDeliveryReference,
 } from './portable-delivery-reference.mjs'
 import {
     collectionAdditions,
@@ -19,12 +19,12 @@ import {
     zeroDensityParticleDsl,
 } from './portable-presented-frames.mjs'
 
-test('portable-delivery-reference.mjs rejects NUL-byte paths, flag-prefixed refs, and malformed pinned/options', async () => {
-    assert.throws(() => verifyMergedDeliveryReference('/tmp/repo\0bad', { version: '2.0.0-pre.1', source: '0'.repeat(40) }), /without NUL bytes/i)
-    assert.throws(() => verifyMergedDeliveryReference('/tmp/repo', { version: '2.0.0-pre.1', source: '0'.repeat(40) }, '--all'), /flag prefix|must not start with/i)
-    assert.throws(() => verifyMergedDeliveryReference('/tmp/repo', { version: '2.0.0-pre.1', source: '0'.repeat(40) }, 'HEAD\0bad'), /without NUL bytes/i)
-    assert.throws(() => verifyMergedDeliveryReference('/tmp/repo', null), /plain object|pinned/i)
-    assert.throws(() => verifyMergedDeliveryReference('/tmp/repo', []), /plain object|pinned/i)
+test('portable-delivery-reference.mjs rejects NUL-byte paths, flag-prefixed refs, and malformed refs and options', async () => {
+    assert.throws(() => mergedDeliveryReference('/tmp/repo\0bad'), /without NUL bytes/i)
+    assert.throws(() => mergedDeliveryReference('/tmp/repo', '--all'), /flag prefix|must not start with/i)
+    assert.throws(() => mergedDeliveryReference('/tmp/repo', 'HEAD\0bad'), /without NUL bytes/i)
+    assert.throws(() => mergedDeliveryReference('/tmp/repo', null), /candidate ref/i)
+    assert.throws(() => mergedDeliveryReference('/tmp/repo', []), /candidate ref/i)
     await assert.rejects(
         () => fetchDeliveryReference('/tmp/dest\0bad', { expectedIds: [], version: '2.0.0-pre.1', source: '0'.repeat(40) }),
         /without NUL bytes/i,

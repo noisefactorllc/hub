@@ -224,7 +224,12 @@ test('each hosted trial follows the gallery and validates independently of the o
     assert.ok(render.includes('NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence'))
     const script=readFileSync(file,'utf8')
     assert.match(script,/const source = execFileSync\('git', \['rev-parse', 'HEAD'\].*\n +assertPresentedSource\(source\)/)
-    if(suite==='delivery_matrix')assert.match(script,/verifyMergedDeliveryReference\(root, pinned, [^,]+, process\.env\.NOISEMAKER_RUN_CREATED_AT\)/)
+    if(suite==='delivery_matrix'){
+      const cases=readFileSync('shaders/tests/portable-delivery-cases.mjs','utf8')
+      assert.match(cases,/mergedDeliveryReference\(root, 'HEAD', process\.env\.NOISEMAKER_RUN_CREATED_AT\)/)
+      assert.match(script,/reference: pinned, .* = await prepareDeliveryCases\(root, cases\)/)
+      assert.match(script,/fetchDeliveryReference\(referenceDirectory, \{ expectedIds: referenceIds, \.\.\.pinned \}\)/)
+    }
     const upload=step(name,'Upload Portable rendering evidence')
     assert.ok(upload.includes('name: portable-trial-'+kind+'-${{ matrix.shard }}'))
     assert.match(upload,/if: always\(\)/)

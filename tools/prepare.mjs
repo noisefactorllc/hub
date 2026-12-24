@@ -19,7 +19,8 @@ function unpack(repo,revision,directory,paths) {
 const tools=[
   'package.json','package-lock.json','LICENSE','scripts','vendor/shade-mcp/harness','shaders/src','shaders/scripts','share',
   'shaders/tests/definition-schema.js','shaders/tests/blank.html','shaders/tests/test_portable_presented_canvas.mjs',
-  'shaders/tests/portable-presented-canvas.js','shaders/tests/portable-presented-frames.mjs'
+  'shaders/tests/portable-presented-canvas.js','shaders/tests/portable-presented-frames.mjs',
+  'shaders/tests/portable-delivery-reference.mjs'
 ]
 if(source)tools.push(
   'shaders/tests/frame-metrics.js',

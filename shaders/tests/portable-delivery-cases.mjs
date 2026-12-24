@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
+import { mergedDeliveryReference } from './portable-delivery-reference.mjs'
 import { deliveryExtensionNamespace } from './portable-presented-frames.mjs'
 import { hubRepository, pinnedCommit } from '../../scripts/prepare-hub-effects.mjs'
 import { execFileSync } from 'node:child_process'
@@ -267,7 +268,7 @@ export async function prepareDeliveryCases(root, cases) {
     assertExistingDirectory(root, 'prepareDeliveryCases')
     const policy = JSON.parse(fs.readFileSync(path.join(root, 'shaders/tests/fixtures/portable/delivery-migrations.json'), 'utf8'))
     assert.equal(policy.schemaVersion, 1)
-    const pin = JSON.parse(fs.readFileSync(path.join(root, 'shaders/tests/fixtures/portable/delivery-reference.json'), 'utf8'))
+    const pin = mergedDeliveryReference(root, 'HEAD', process.env.NOISEMAKER_RUN_CREATED_AT)
     assert.match(pin.source, /^[0-9a-f]{40}$/)
     assert.ok(isAncestor(root, pin.source, 'HEAD'), 'reference must be in the candidate history')
     policy.historicalSource.commit = pin.source
@@ -331,7 +332,7 @@ export async function prepareDeliveryCases(root, cases) {
     }
     const caseFor = (line, id) => (line === 'reference' ? historical : cases)[targetFor(line, id)]
     return {
-        policy, caseFor, targetFor, movedIds, retiredIds, referenceIds, introducedIds, caseIds, requiredRefusals: {},
+        reference: pin, policy, caseFor, targetFor, movedIds, retiredIds, referenceIds, introducedIds, caseIds, requiredRefusals: {},
         optionsFor(coreLine, effectLine, effectId) {
             assert.ok(Object.hasOwn(caseIds, coreLine), 'unknown core delivery')
             const extensionNamespace = deliveryExtensionNamespace(coreLine, effectId, introduced, referenceIds)
