@@ -95,74 +95,32 @@ fn drift(d: vec3f, t: f32, tint: f32) -> vec3f {
     return light;
 }
 
-// Compress the long axis of a twig to its radius before the sphere test.
-fn twigHit(delta: vec3f, rd: vec3f, a: vec3f, size: f32, k: f32, limit: f32) -> f32 {
-    var radius: f32 = 0.147 - 0.009 * k;
-    var scale: f32 = radius / 0.58 - 1.0;
-    var origin: vec3f = delta + (scale * dot(delta, a)) * a;
-    var ray: vec3f = rd + (scale * dot(rd, a)) * a;
-    var inv: f32 = 1.0 / dot(ray, ray);
-    var centre: f32 = dot(origin, ray) * inv;
-    var foot: vec3f = origin - centre * ray;
-    var disc: f32 = radius * radius * size * size - dot(foot, foot);
-    if (disc <= 0.0) { return limit; }
-    var depth: f32 = centre - sqrt(disc * inv);
-    if (depth <= 0.0) { return limit; }
-    return min(limit, depth);
+// Integrate the light along a tapering fibre. Keep the closest point on
+// the finite segment so adjacent fibres meet even at grazing angles.
+fn fibre(ro: vec3f, rd: vec3f, a: vec3f, b: vec3f, width: f32, limit: f32) -> vec2f {
+    var root: vec3f = a - ro;
+    var axis: vec3f = b - a;
+    var across: vec3f = axis - rd * dot(axis, rd);
+    var u: f32 = clamp(-dot(root, across) / max(0.000001, dot(across, across)), 0.0, 1.0);
+    var point: vec3f = root + axis * u;
+    var z: f32 = dot(point, rd);
+    var gap: vec3f = point - rd * z;
+    var r: f32 = width * (1.0 - 0.37 * u);
+    var blur: f32 = 0.61 * abs(z) / (resolution.y * zoom);
+    if (rigChanged()) { blur *= rigFov(); }
+    var d2: f32 = dot(gap, gap);
+    var core: f32 = r * (r + blur) / (d2 + (r + blur) * (r + blur));
+    var halo: f32 = r * r / (d2 + 29.0 * r * r);
+    var through: f32 = smoothstep(0.0, 0.061, min(z, limit - z));
+    var veil: f32 = through * (1.0 - smoothstep(0.018, 0.033, d2)) / (0.7 + 0.27 * abs(z));
+    return vec2f(core, halo) * veil;
 }
 
-// Resolve a single surface before evaluating its metal and engravings.
-fn finishCrown(pos: vec3f, ray: vec3f, index: i32, t: f32) -> vec3f {
-    var address: i32 = 3 * (index / 2);
-    var axis: vec3f = vec3f(1.0, 0.0, 0.0);
-    var across: vec3f = vec3f(0.0, 1.0, 0.0);
-    var tint: f32 = 0.857;
-    var radii: vec3f = vec3f(1.0);
-    var p: vec3f = vec3f(0.0);
-    if (index % 2 == 1) {
-        var bud: vec4f = textureLoad(branchTex, vec2i(address + 2, 0), 0);
-        radii = vec3f(0.033 + 0.021 * 0.16f + 0.023 * bud.w);
-        p = pos - bud.xyz;
-    } else {
-        var origin: vec4f = textureLoad(branchTex, vec2i(address, 0), 0);
-        var dir: vec4f = textureLoad(branchTex, vec2i(address + 1, 0), 0);
-        axis = dir.xyz;
-        var refAxis: vec3f = vec3f(0.0, 0.0, 1.0);
-        if (abs(axis.z) > 0.9999) { refAxis = vec3f(1.0, 0.0, 0.0); }
-        across = normalize(cross(axis, refAxis));
-        var r: f32 = (0.147 - 0.009 * dir.w) * origin.w;
-        radii = vec3f(0.58 * origin.w, r, r);
-        p = pos - origin.xyz;
-        tint = 0.058 + 0.051 * dir.w;
-    }
-    var w: vec3f = cross(axis, across);
-    var uv: vec3f = vec3f(dot(p, axis), dot(p, across), dot(p, w)) / radii;
-    var local: vec3f = uv / radii;
-    var n: vec3f = normalize(local.x * axis + local.y * across + local.z * w);
-    var facing: f32 = max(0.0, -dot(n, ray));
-    var r: vec3f = reflect(ray, n);
-    var view: f32 = 1.0 - facing;
-    var bend: f32 = dot(uv, vec3f(2.73, 6.12, 1.82));
-    var braid: f32 = sin(4.0 * uv.x + 2.76 * sin(bend + t)) + 0.53 * cos(13.0 * uv.y - t);
-    var groove: f32 = bell(9.2 * braid);
-    var lint: f32 = crest(cos(29.0 * uv.x + 4.2 * braid + 11.0 * uv.z));
-    var diffuse: f32 = 0.53 + 0.43 * dot(n, normalize(vec3f(-0.48, 0.83, -0.41)));
-    var lamp: f32 = crest(1.0 - abs(r.y + 0.27 * sin(5.0 * r.x + t) - 0.2));
-    var sparks: f32 = crest(1.0 - abs(0.61 * r.x + 0.82 * r.z + 0.37)) * crest(abs(r.y));
-    var metal: vec3f = pigment(tint + 0.092 * braid + 0.241 * view) * (0.181 + 0.27 * lint + 0.52 * diffuse);
-    metal += pigment(tint + 0.29) * (0.32 * view + (0.48 + 0.16f) * groove + 0.87 * lamp);
-    metal += vec3f(0.91, 0.88, 1.0) * (0.276 * lamp * lamp + 2.4 * sparks + 0.57 * crest(view));
-    return metal;
-}
-
-// The low address bits select a common ancestor. Group its descendants
-// around that bud. Their reach is bounded by the next two lengths plus
-// the glow radius. This also contains the stem leading to the ancestor.
-fn traceCrown(ro: vec3f, rd: vec3f, sky: vec3f, limit: f32, t: f32) -> vec4f {
-    var col: vec3f = sky;
-    var nearest: f32 = limit;
-    var index: i32 = -1;
-    var halo: vec3f = vec3f(0.0);
+// Fork addresses share a common ancestor. The two remaining branch
+// lengths, terminal filaments and their halos fit inside its culling bound.
+fn traceCrown(ro: vec3f, rd: vec3f, limit: f32, t: f32) -> vec4f {
+    var emission: vec3f = vec3f(0.0);
+    var extinction: f32 = 0.0;
     for (var groupId: i32 = -1; groupId < 8; groupId++) {
         // The first group holds the trunk and its first two generations.
         if (groupId >= 0) {
@@ -180,38 +138,45 @@ fn traceCrown(ro: vec3f, rd: vec3f, sky: vec3f, limit: f32, t: f32) -> vec4f {
             var offset: vec3f = toBud - rd * depth;
             var gap2: f32 = dot(offset, offset);
             var origin: vec4f = textureLoad(branchTex, vec2i(3 * i, 0), 0);
-            var bound: f32 = max(0.40, 1.09 * origin.w);
+            var bound: f32 = max(0.40, origin.w + 0.19);
             if (gap2 > bound * bound || depth < -bound || depth > limit + bound) { continue; }
             var dir: vec4f = textureLoad(branchTex, vec2i(3 * i + 1, 0), 0);
             var k: f32 = dir.w;
-            var visible: f32 = clamp(11.0 * min(depth, limit - depth), 0.0, 1.0) * clamp(10.0 * bud.y + 0.6, 0.0, 1.0);
-            visible *= 1.0 - smoothstep(0.048, 0.15, gap2);
-            halo += pigment(0.063 + 0.061 * k) * (bud.w * visible / (1.0 + 2304.0 * gap2));
-            var radius: f32 = 0.033 + 0.021 * 0.16f + 0.023 * bud.w;
-            var disc: f32 = radius * radius - gap2;
-            if (disc > 0.0) {
-                var d: f32 = depth - sqrt(disc);
-                if (d > 0.0 && d < nearest) {
-                    nearest = d;
-                    index = 2 * i + 1;
+            var a: vec3f = origin.xyz - 0.5 * origin.w * dir.xyz;
+            var lag: f32 = 3.0 * t - 4.61 * origin.y - 1.23 * origin.z;
+            var seed: f32 = 3.83 * f32(i) + 0.47 * sin(lag);
+            var fork: vec3f = vec3f(cos(seed), 0.28 * sin(seed + t), sin(seed));
+            var side: vec3f = cross(dir.xyz, fork);
+            var mid: vec3f = origin.xyz + origin.w * (0.12 * side + 0.079 * sin(lag) * fork);
+            var r: f32 = 0.021 / (1.0 + 0.64 * k);
+            var haze: vec2f = fibre(ro, rd, a, mid, r, limit);
+            haze += fibre(ro, rd, mid, bud.xyz, r * 0.63, limit);
+            // Split a thinner return path at the elbow. A wave of new
+            // capillaries continues past the last stored fork.
+            var bow: vec3f = mid - origin.w * (0.24 * side + 0.076 * fork);
+            haze += 0.52 * fibre(ro, rd, a, bow, r * 0.33, limit);
+            haze += 0.52 * fibre(ro, rd, bow, bud.xyz, r * 0.27, limit);
+            if (k >= 3.0 && gap2 < 0.15) {
+                for (var tip: i32 = 0; tip < 4; tip++) {
+                    var level: f32 = f32(tip);
+                    var wave: f32 = seed + level * 2.31 + 0.28 * sin(lag + level);
+                    var spread: vec3f = vec3f(cos(wave), 0.59 + 0.43 * sin(wave - t), sin(wave));
+                    var reach: f32 = 0.061 + 0.041 * bud.w + 0.018 * cos(wave);
+                    var apex: vec3f = bud.xyz + reach * (spread + 0.31 * dir.xyz);
+                    haze += fibre(ro, rd, bud.xyz, apex, 0.0041, limit);
+                    var barb: vec3f = mix(bud.xyz, apex, 0.41) + 0.051 * (side * cos(wave) + dir.xyz);
+                    haze += 0.82 * fibre(ro, rd, mix(bud.xyz, apex, 0.41), barb, 0.0027, limit);
                 }
             }
-            var delta: vec3f = origin.xyz - ro;
-            var perpendicular: vec3f = cross(rd, delta);
-            if (dot(perpendicular, perpendicular) > 0.337 * origin.w * origin.w) { continue; }
-            var a: vec3f = dir.xyz;
-            var d: f32 = twigHit(delta, rd, a, origin.w, k, nearest);
-            if (d < nearest) {
-                nearest = d;
-                index = 2 * i;
-            }
+            var pulse: f32 = 0.43 + 0.61 * bud.w + 0.51 * crest(cos(lag));
+            var flame: vec3f = pigment(0.079 + 0.052 * k + 0.16 * sin(lag));
+            emission += (flame + vec3f(0.23, 0.16, 0.31)) * pulse * (0.97 * haze.x + (2.1 + glow) * haze.y);
+            extinction += 0.42 * haze.x;
         }
     }
-    if (index >= 0) { col = finishCrown(ro + nearest * rd, rd, index, t); }
-    return vec4f(col + halo * (1.07 + 0.16f) * (1.51 + glow), nearest);
+    var transmit: f32 = exp(-extinction);
+    return vec4f(emission * (0.46 + 0.54 * transmit), transmit);
 }
-
-
 
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
@@ -226,13 +191,13 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var sky: vec3f = drift(rd, t, 0.153) * 0.51;
     var plane: f32 = min(99.0, ro.y / max(0.0001, -rd.y));
     var wave: vec2f = ro.xz + plane * rd.xz;
-    var front: vec4f = vec4f(sky, plane);
+    var front: vec4f = vec4f(0.0, 0.0, 0.0, 1.0);
     // Bound the near shore by all fork lengths plus the glow radius.
     if (plane == 99.0 || wave.y > -2.81) {
-        front = traceCrown(ro, rd, sky, plane, t);
+        front = traceCrown(ro, rd, plane, t);
     }
-    var col: vec3f = front.rgb;
-    if (plane < 99.0 && front.w >= plane && wave.y < 1.82) {
+    var col: vec3f = front.rgb + sky * front.w;
+    if (plane < 99.0 && wave.y < 1.82) {
         var r: f32 = length(wave);
         var chop: f32 = sin(wave.x * 8.31 + wave.y * 17.0 - t) * cos(wave.y * 13.71 + t);
         var swell: f32 = sin(11.7 * r - 3.0 * t + 0.56 * chop);
@@ -241,15 +206,15 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         // A reflection begins at the surface, so a branch in front stays intact.
         var mirror: vec3f = vec3f(wave.x, 0.0, wave.y);
         var bounce: vec3f = normalize(vec3f(rd.x + 0.028 * chop, -rd.y + 0.061 * ripple, rd.z));
-        var reflected: vec4f = traceCrown(mirror, bounce, sky, 99.0, t);
+        var reflected: vec4f = traceCrown(mirror, bounce, 99.0, t);
         var light: f32 = crest(cos(24.0 * r + 0.81 * chop - 6.0 * t));
         var water: vec3f = pigment(0.296) * (0.069 + 0.09 * swell + 0.057 * chop);
         water += pigment(0.131) * (0.47 + 0.16f) * light * bell(1.38 * r);
         water += pigment(0.073) * (0.021 + 0.13 * crest(chop)) * bell(2.1 * wave.x);
         var shore: f32 = 1.0 - smoothstep(-0.12, 1.82, wave.y);
-        // The direct ray missed the wood. Its glow lies in front of the water.
-        col = mix(sky, mix(water, reflected.rgb, attenuation), shore) + (front.rgb - sky);
-        col += pigment(0.156) * 0.24 * bell(14.0 * (p.y + 0.317)) * shore;
+        var surface: vec3f = mix(water, reflected.rgb + sky * reflected.w, attenuation);
+        surface += pigment(0.156) * 0.24 * bell(14.0 * (p.y + 0.317));
+        col = front.rgb + front.w * mix(sky, surface, shore);
     }
     return vec4f(clamp(col, vec3f(0.0), vec3f(128.0)), 1.0);
 }

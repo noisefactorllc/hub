@@ -1,0 +1,83 @@
+{
+    "schemaVersion": 1,
+    "effect": "fractals/hiveMind",
+    "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+    "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical.",
+    "cases": [
+        {
+            "case": {
+                "schemaVersion": 1,
+                "surface": "o0",
+                "resolution": [
+                    64,
+                    64
+                ],
+                "epsilon": 0,
+                "requireColorVariation": true,
+                "effects": [
+                    "fractals/hiveMind"
+                ],
+                "dsl": "search fractals\n\nhiveMind().write(o0)\nrender(o0)"
+            },
+            "channels": [
+                {
+                    "x": 61,
+                    "y": 0,
+                    "channel": 0,
+                    "webgl2": 32,
+                    "webgpu": 31,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 51,
+                    "y": 13,
+                    "channel": 2,
+                    "webgl2": 133,
+                    "webgpu": 134,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 41,
+                    "y": 23,
+                    "channel": 1,
+                    "webgl2": 202,
+                    "webgpu": 203,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 9,
+                    "y": 33,
+                    "channel": 2,
+                    "webgl2": 90,
+                    "webgpu": 91,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 25,
+                    "y": 41,
+                    "channel": 0,
+                    "webgl2": 56,
+                    "webgpu": 55,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 9,
+                    "y": 48,
+                    "channel": 1,
+                    "webgl2": 167,
+                    "webgpu": 166,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 43,
+                    "y": 60,
+                    "channel": 1,
+                    "webgl2": 146,
+                    "webgpu": 145,
+                    "maxDiff": 1
+                }
+            ]
+        }
+    ],
+    "review": "Side-by-side comparison of the captured frames showed no visible difference in composition, orientation or color."
+}

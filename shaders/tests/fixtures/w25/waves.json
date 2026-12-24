@@ -1261,6 +1261,7 @@
         "materials/argyleNap",
         "materials/bambooGlaze",
         "materials/bambooJoint",
+        "materials/basaltOrgan",
         "materials/basketStamp",
         "materials/blindStamp",
         "materials/boundGrip",
@@ -1282,6 +1283,7 @@
         "materials/copperGong",
         "materials/cordedSpine",
         "materials/crackleBasin",
+        "materials/crazedHide",
         "materials/crumpledFoil",
         "materials/crushedPeacock",
         "materials/curlyMaple",
@@ -1331,6 +1333,7 @@
         "materials/ribbonCoral",
         "materials/rimstonePools",
         "materials/rivetedBronze",
+        "materials/rustBlossom",
         "materials/saddleSeam",
         "materials/sandDollar",
         "materials/scallopFan",
@@ -2967,6 +2970,10 @@
           "param": "outputMode"
         },
         {
+          "effectId": "materials/basaltOrgan",
+          "param": "outputMode"
+        },
+        {
           "effectId": "materials/basketStamp",
           "param": "outputMode"
         },
@@ -3048,6 +3055,10 @@
         },
         {
           "effectId": "materials/crackleBasin",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/crazedHide",
           "param": "outputMode"
         },
         {
@@ -3244,6 +3255,10 @@
         },
         {
           "effectId": "materials/rivetedBronze",
+          "param": "outputMode"
+        },
+        {
+          "effectId": "materials/rustBlossom",
           "param": "outputMode"
         },
         {

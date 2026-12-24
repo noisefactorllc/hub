@@ -78,31 +78,38 @@ float cycle() {
 
 // Height toward the detector, reflectance, material mix and grain.
 vec4 specimen(vec2 p, float t, float drive) {
-    vec2 q = p + vec2(0.196, -0.057);
+    vec2 q = rot(p * 0.76 + vec2(0.34, -0.16), -0.43);
     float n = fbm(p * 9.1);
+    q.y *= 1.34;
     float r = length(q);
     float core = sqrt(max(0.0, 0.27 - r * r));
-    float m = smoothstep(-0.012, 0.016, 0.52 - r + 0.029 * (n - 0.5));
+    float m = smoothstep(-0.012, 0.016, 0.52 - r + 0.063 * (n - 0.5));
     float pitting = bell(6.0 * (noise2(q * 18.0) - 0.54));
     float high = mix(0.06 + 0.21 * n, 0.366 + 0.457 * core + 0.051 * n - 0.037 * pitting, m);
     float dye = 0.15 + 0.47 * m;
     float albedo = 0.26 + 0.34 * m + 0.17 * n;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 6; i++) {
         float k = float(i);
-        float opening = 0.17 + 0.413 * shape + 0.183 * drive * sin(k + t);
-        vec2 u = rot(q, k * PI * 0.5 - 0.36);
+        float opening = 0.16 + 0.37 * shape + 0.19 * drive * sin(1.5 * k + t);
+        vec2 u = rot(q, k * 2.39 + 0.47 * sin(k) - 0.36);
         float a = atan(u.y, u.x + 0.00001) + PI;
-        float arclen = (a - 0.38) / 4.61;
+        float arclen = (a - 0.42) / (4.33 + 0.61 * cos(2.7 * k));
+        if (arclen < -0.08 || arclen > 1.08) { continue; }
         float twist = 0.28 + 0.72 * pulse(11.53 * arclen + 1.369 * k - drive * sin(t));
-        float breadth = 0.031 + 0.103 * twist + 0.093 * bell(13.0 * (arclen - 0.918));
-        float v = r - (0.34 + opening * arclen + 0.51 * arclen * arclen + 0.024 * cos(4.0 * a + k));
-        float side = smax(abs(v) - breadth, max(-arclen, arclen - 1.0), 0.122);
+        float breadth = 0.028 + 0.086 * twist + 0.078 * bell(9.0 * (arclen - 0.922));
+        float v = r - (0.278 + opening * arclen + (0.76 + 0.33 * sin(k)) * arclen * arclen + 0.034 * cos(4.0 * a + k) + 0.041 * n);
+        float axis = v / breadth;
+        float ribs = pulse(109.0 * arclen + 0.91 * axis * axis + n);
+        float stria = pulse(axis * 12.3 + 4.3 * n + twist);
+        float tip = 1.0 - arclen - 0.068 * stria * smoothstep(0.83, 1.0, arclen);
+        float side = smax(abs(v) - breadth * (0.88 + 0.13 * ribs), max(-arclen, -tip), 0.063);
         float bias = sin(6.0 * arclen + k + 0.45 * drive * cos(t));
-        float h = 0.54 + 0.12 * bias + 0.059 * bell(15.0 * arclen) + clamp(v, -0.2, 0.2) * 0.81 * bias + 0.043 * bell(47.0 * (side + 0.019)) + 0.014 * pulse(v * 178.0) + 0.09 * bell(v / breadth);
+        float h = 0.49 + 0.107 * bias + 0.055 * bell(15.0 * arclen) + clamp(v, -0.2, 0.2) * 0.81 * bias;
+        h += 0.036 * bell(47.0 * (side + 0.019)) + 0.021 * stria + 0.11 * bell(axis) + 0.029 * ribs;
         float edge = smoothstep(-0.005 - 0.75 * px(), 0.014 + 0.88 * px(), -side);
         float take = edge * smoothstep(-0.022, 0.025, h - high);
         high = mix(high, h, take);
-        albedo = mix(albedo, 0.487 + 0.17 * arclen + 0.159 * twist + 0.114 * n, take);
+        albedo = mix(albedo, 0.35 + 0.108 * arclen + 0.098 * twist + 0.134 * n + 0.11 * ribs + 0.078 * stria, take);
         dye = mix(dye, 0.49 + 0.24 * bias, take);
     }
     return vec4(high, albedo, dye, n * 0.5 + 0.15);

@@ -73,31 +73,38 @@ fn cycle() -> f32 {
 
 // Height toward the detector, reflectance, material mix and grain.
 fn specimen(p: vec2f, t: f32, drive: f32) -> vec4f {
-    var q: vec2f = p + vec2f(0.196, -0.057);
+    var q: vec2f = rot(p * 0.76 + vec2f(0.34, -0.16), -0.43);
     var n: f32 = fbm(p * 9.1);
+    q.y *= 1.34;
     var r: f32 = length(q);
     var core: f32 = sqrt(max(0.0, 0.27 - r * r));
-    var m: f32 = smoothstep(-0.012, 0.016, 0.52 - r + 0.029 * (n - 0.5));
+    var m: f32 = smoothstep(-0.012, 0.016, 0.52 - r + 0.063 * (n - 0.5));
     var pitting: f32 = bell(6.0 * (noise2(q * 18.0) - 0.54));
     var high: f32 = mix(0.06 + 0.21 * n, 0.366 + 0.457 * core + 0.051 * n - 0.037 * pitting, m);
     var dye: f32 = 0.15 + 0.47 * m;
     var albedo: f32 = 0.26 + 0.34 * m + 0.17 * n;
-    for (var i: i32 = 0; i < 4; i++) {
+    for (var i: i32 = 0; i < 6; i++) {
         var k: f32 = f32(i);
-        var opening: f32 = 0.17 + 0.413 * shape + 0.183 * drive * sin(k + t);
-        var u: vec2f = rot(q, k * PI * 0.5 - 0.36);
+        var opening: f32 = 0.16 + 0.37 * shape + 0.19 * drive * sin(1.5 * k + t);
+        var u: vec2f = rot(q, k * 2.39 + 0.47 * sin(k) - 0.36);
         var a: f32 = atan2(u.y, u.x + 0.00001) + PI;
-        var arclen: f32 = (a - 0.38) / 4.61;
+        var arclen: f32 = (a - 0.42) / (4.33 + 0.61 * cos(2.7 * k));
+        if (arclen < -0.08 || arclen > 1.08) { continue; }
         var twist: f32 = 0.28 + 0.72 * pulse(11.53 * arclen + 1.369 * k - drive * sin(t));
-        var breadth: f32 = 0.031 + 0.103 * twist + 0.093 * bell(13.0 * (arclen - 0.918));
-        var v: f32 = r - (0.34 + opening * arclen + 0.51 * arclen * arclen + 0.024 * cos(4.0 * a + k));
-        var side: f32 = smax(abs(v) - breadth, max(-arclen, arclen - 1.0), 0.122);
+        var breadth: f32 = 0.028 + 0.086 * twist + 0.078 * bell(9.0 * (arclen - 0.922));
+        var v: f32 = r - (0.278 + opening * arclen + (0.76 + 0.33 * sin(k)) * arclen * arclen + 0.034 * cos(4.0 * a + k) + 0.041 * n);
+        var axis: f32 = v / breadth;
+        var ribs: f32 = pulse(109.0 * arclen + 0.91 * axis * axis + n);
+        var stria: f32 = pulse(axis * 12.3 + 4.3 * n + twist);
+        var tip: f32 = 1.0 - arclen - 0.068 * stria * smoothstep(0.83, 1.0, arclen);
+        var side: f32 = smax(abs(v) - breadth * (0.88 + 0.13 * ribs), max(-arclen, -tip), 0.063);
         var bias: f32 = sin(6.0 * arclen + k + 0.45 * drive * cos(t));
-        var h: f32 = 0.54 + 0.12 * bias + 0.059 * bell(15.0 * arclen) + clamp(v, -0.2, 0.2) * 0.81 * bias + 0.043 * bell(47.0 * (side + 0.019)) + 0.014 * pulse(v * 178.0) + 0.09 * bell(v / breadth);
+        var h: f32 = 0.49 + 0.107 * bias + 0.055 * bell(15.0 * arclen) + clamp(v, -0.2, 0.2) * 0.81 * bias;
+        h += 0.036 * bell(47.0 * (side + 0.019)) + 0.021 * stria + 0.11 * bell(axis) + 0.029 * ribs;
         var edge: f32 = smoothstep(-0.005 - 0.75 * px(), 0.014 + 0.88 * px(), -side);
         var take: f32 = edge * smoothstep(-0.022, 0.025, h - high);
         high = mix(high, h, take);
-        albedo = mix(albedo, 0.487 + 0.17 * arclen + 0.159 * twist + 0.114 * n, take);
+        albedo = mix(albedo, 0.35 + 0.108 * arclen + 0.098 * twist + 0.134 * n + 0.11 * ribs + 0.078 * stria, take);
         dye = mix(dye, 0.49 + 0.24 * bias, take);
     }
     return vec4f(high, albedo, dye, n * 0.5 + 0.15);

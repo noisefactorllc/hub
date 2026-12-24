@@ -72,14 +72,18 @@ fn tree(p: vec3f, radius: f32, fork: f32, pulse: f32) -> f32 {
     var a: vec3f = p/radius;
     var c: f32 = cos(fork);
     var s: f32 = sin(fork);
-    var tw: f32 = 1.183+0.155*pulse;
+    var tw: f32 = 1.089+0.234*pulse+0.117*radius;
     var spin: vec2f = vec2f(cos(tw),sin(tw));
     var distanceToTree: f32 = 35.0;
     for (var j: i32 =0; j<7; j++) {
         var h: f32 = clamp(a.y,0.0,1.0);
-        var twig: f32 = length(a-vec3f(0.0,h,0.0))-0.176+0.099*h;
+        // Cross sections narrow into sloping planes at the tips.
+        var edge: vec2f = abs(vec2f(a.x+0.26*a.z,a.z-0.26*a.x));
+        var facet: f32 = max(0.8660254*edge.x+0.5*edge.y,edge.y);
+        var crown: f32 = max(-a.y-0.069,a.y-1.061+0.53*a.x);
+        var twig: f32 = max(facet-0.159+0.105*h,crown);
         distanceToTree = min(distanceToTree,twig*shrink);
-        a.y -= 0.963;
+        a.y -= 0.914;
         a.x = abs(a.x);
         a = vec3f(a.x*c-a.y*s,a.x*s+a.y*c,a.z);
         a = vec3f(a.x*spin.x-a.z*spin.y,a.y,a.x*spin.y+a.z*spin.x)*1.524;
@@ -102,7 +106,9 @@ fn land(w: vec3f, t: f32) -> vec3f {
     var carrier: f32 = sin(arrival);
     var blossom: f32 = motion*(1.45*smoothstep(-0.15,0.94,carrier)-0.45);
     var trunk: vec3f = vec3f(abs(bank)-1.982,y+0.698,rep(z,4.022));
-    var root: f32 = tree(trunk,1.763+0.341*sin(row*1.637)+0.223*blossom,0.714+0.44*s,blossom);
+    var lean: f32 = sin(row*1.637+0.48*bank);
+    trunk.z += 0.12*lean*clamp(y+0.67,0.0,3.8);
+    var root: f32 = tree(trunk,1.763+0.286*lean+0.186*blossom,0.709+0.38*s+0.12*lean,blossom);
     var mass: f32 = soft(root,y+0.48-0.456*ridge(w.xz),0.236);
     q = vec3f(trunk.x,y,trunk.z);
 
@@ -112,12 +118,13 @@ fn land(w: vec3f, t: f32) -> vec3f {
     if (mass < sc*0.762) {
         var u: vec3f = q/sc;
 
+        var bed: f32 = 1.0-smoothstep(0.11,2.41,y);
         u.y *= 0.368;
         for (var j: i32 =0; j<4; j++) {
             var a: vec3f = abs(fract(0.5*u+vec3f(0.5))*2.0-vec3f(1.0));
             var stem: f32 = length(vec2f(a.x-0.391*a.y,a.z-0.211*a.y));
             var bone: f32 = max(0.0,0.717-stem);
-            d -= bone*sc*(0.113+0.209*form);
+            d -= bone*sc*(0.093+0.186*form)*(0.21+0.79*bed);
             trap = min(trap,abs(stem-0.144));
             u = vec3f(u.x*0.89-u.z*0.455,u.y+0.138*u.x,u.x*0.455+u.z*0.89)*2.57+vec3f(0.917,0.331,0.59);
             sc *= 0.3891;

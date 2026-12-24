@@ -99,74 +99,32 @@ vec3 drift(vec3 d, float t, float tint) {
     return light;
 }
 
-// Compress the long axis of a twig to its radius before the sphere test.
-float twigHit(vec3 delta, vec3 rd, vec3 a, float size, float k, float limit) {
-    float radius = 0.147 - 0.009 * k;
-    float scale = radius / 0.58 - 1.0;
-    vec3 origin = delta + (scale * dot(delta, a)) * a;
-    vec3 ray = rd + (scale * dot(rd, a)) * a;
-    float inv = 1.0 / dot(ray, ray);
-    float centre = dot(origin, ray) * inv;
-    vec3 foot = origin - centre * ray;
-    float disc = radius * radius * size * size - dot(foot, foot);
-    if (disc <= 0.0) { return limit; }
-    float depth = centre - sqrt(disc * inv);
-    if (depth <= 0.0) { return limit; }
-    return min(limit, depth);
+// Integrate the light along a tapering fibre. Keep the closest point on
+// the finite segment so adjacent fibres meet even at grazing angles.
+vec2 fibre(vec3 ro, vec3 rd, vec3 a, vec3 b, float width, float limit) {
+    vec3 root = a - ro;
+    vec3 axis = b - a;
+    vec3 across = axis - rd * dot(axis, rd);
+    float u = clamp(-dot(root, across) / max(0.000001, dot(across, across)), 0.0, 1.0);
+    vec3 point = root + axis * u;
+    float z = dot(point, rd);
+    vec3 gap = point - rd * z;
+    float r = width * (1.0 - 0.37 * u);
+    float blur = 0.61 * abs(z) / (resolution.y * zoom);
+    if (rigChanged()) { blur *= rigFov(); }
+    float d2 = dot(gap, gap);
+    float core = r * (r + blur) / (d2 + (r + blur) * (r + blur));
+    float halo = r * r / (d2 + 29.0 * r * r);
+    float through = smoothstep(0.0, 0.061, min(z, limit - z));
+    float veil = through * (1.0 - smoothstep(0.018, 0.033, d2)) / (0.7 + 0.27 * abs(z));
+    return vec2(core, halo) * veil;
 }
 
-// Resolve a single surface before evaluating its metal and engravings.
-vec3 finishCrown(vec3 pos, vec3 ray, int index, float t) {
-    int address = 3 * (index / 2);
-    vec3 axis = vec3(1.0, 0.0, 0.0);
-    vec3 across = vec3(0.0, 1.0, 0.0);
-    float tint = 0.857;
-    vec3 radii = vec3(1.0);
-    vec3 p = vec3(0.0);
-    if (index % 2 == 1) {
-        vec4 bud = texelFetch(branchTex, ivec2(address + 2, 0), 0);
-        radii = vec3(0.033 + 0.021 * 0.16 + 0.023 * bud.w);
-        p = pos - bud.xyz;
-    } else {
-        vec4 origin = texelFetch(branchTex, ivec2(address, 0), 0);
-        vec4 dir = texelFetch(branchTex, ivec2(address + 1, 0), 0);
-        axis = dir.xyz;
-        vec3 refAxis = vec3(0.0, 0.0, 1.0);
-        if (abs(axis.z) > 0.9999) { refAxis = vec3(1.0, 0.0, 0.0); }
-        across = normalize(cross(axis, refAxis));
-        float r = (0.147 - 0.009 * dir.w) * origin.w;
-        radii = vec3(0.58 * origin.w, r, r);
-        p = pos - origin.xyz;
-        tint = 0.058 + 0.051 * dir.w;
-    }
-    vec3 w = cross(axis, across);
-    vec3 uv = vec3(dot(p, axis), dot(p, across), dot(p, w)) / radii;
-    vec3 local = uv / radii;
-    vec3 n = normalize(local.x * axis + local.y * across + local.z * w);
-    float facing = max(0.0, -dot(n, ray));
-    vec3 r = reflect(ray, n);
-    float view = 1.0 - facing;
-    float bend = dot(uv, vec3(2.73, 6.12, 1.82));
-    float braid = sin(4.0 * uv.x + 2.76 * sin(bend + t)) + 0.53 * cos(13.0 * uv.y - t);
-    float groove = bell(9.2 * braid);
-    float lint = crest(cos(29.0 * uv.x + 4.2 * braid + 11.0 * uv.z));
-    float diffuse = 0.53 + 0.43 * dot(n, normalize(vec3(-0.48, 0.83, -0.41)));
-    float lamp = crest(1.0 - abs(r.y + 0.27 * sin(5.0 * r.x + t) - 0.2));
-    float sparks = crest(1.0 - abs(0.61 * r.x + 0.82 * r.z + 0.37)) * crest(abs(r.y));
-    vec3 metal = pigment(tint + 0.092 * braid + 0.241 * view) * (0.181 + 0.27 * lint + 0.52 * diffuse);
-    metal += pigment(tint + 0.29) * (0.32 * view + (0.48 + 0.16) * groove + 0.87 * lamp);
-    metal += vec3(0.91, 0.88, 1.0) * (0.276 * lamp * lamp + 2.4 * sparks + 0.57 * crest(view));
-    return metal;
-}
-
-// The low address bits select a common ancestor. Group its descendants
-// around that bud. Their reach is bounded by the next two lengths plus
-// the glow radius. This also contains the stem leading to the ancestor.
-vec4 traceCrown(vec3 ro, vec3 rd, vec3 sky, float limit, float t) {
-    vec3 col = sky;
-    float nearest = limit;
-    int index = -1;
-    vec3 halo = vec3(0.0);
+// Fork addresses share a common ancestor. The two remaining branch
+// lengths, terminal filaments and their halos fit inside its culling bound.
+vec4 traceCrown(vec3 ro, vec3 rd, float limit, float t) {
+    vec3 emission = vec3(0.0);
+    float extinction = 0.0;
     for (int groupId = -1; groupId < 8; groupId++) {
         // The first group holds the trunk and its first two generations.
         if (groupId >= 0) {
@@ -184,38 +142,45 @@ vec4 traceCrown(vec3 ro, vec3 rd, vec3 sky, float limit, float t) {
             vec3 offset = toBud - rd * depth;
             float gap2 = dot(offset, offset);
             vec4 origin = texelFetch(branchTex, ivec2(3 * i, 0), 0);
-            float bound = max(0.40, 1.09 * origin.w);
+            float bound = max(0.40, origin.w + 0.19);
             if (gap2 > bound * bound || depth < -bound || depth > limit + bound) { continue; }
             vec4 dir = texelFetch(branchTex, ivec2(3 * i + 1, 0), 0);
             float k = dir.w;
-            float visible = clamp(11.0 * min(depth, limit - depth), 0.0, 1.0) * clamp(10.0 * bud.y + 0.6, 0.0, 1.0);
-            visible *= 1.0 - smoothstep(0.048, 0.15, gap2);
-            halo += pigment(0.063 + 0.061 * k) * (bud.w * visible / (1.0 + 2304.0 * gap2));
-            float radius = 0.033 + 0.021 * 0.16 + 0.023 * bud.w;
-            float disc = radius * radius - gap2;
-            if (disc > 0.0) {
-                float d = depth - sqrt(disc);
-                if (d > 0.0 && d < nearest) {
-                    nearest = d;
-                    index = 2 * i + 1;
+            vec3 a = origin.xyz - 0.5 * origin.w * dir.xyz;
+            float lag = 3.0 * t - 4.61 * origin.y - 1.23 * origin.z;
+            float seed = 3.83 * float(i) + 0.47 * sin(lag);
+            vec3 fork = vec3(cos(seed), 0.28 * sin(seed + t), sin(seed));
+            vec3 side = cross(dir.xyz, fork);
+            vec3 mid = origin.xyz + origin.w * (0.12 * side + 0.079 * sin(lag) * fork);
+            float r = 0.021 / (1.0 + 0.64 * k);
+            vec2 haze = fibre(ro, rd, a, mid, r, limit);
+            haze += fibre(ro, rd, mid, bud.xyz, r * 0.63, limit);
+            // Split a thinner return path at the elbow. A wave of new
+            // capillaries continues past the last stored fork.
+            vec3 bow = mid - origin.w * (0.24 * side + 0.076 * fork);
+            haze += 0.52 * fibre(ro, rd, a, bow, r * 0.33, limit);
+            haze += 0.52 * fibre(ro, rd, bow, bud.xyz, r * 0.27, limit);
+            if (k >= 3.0 && gap2 < 0.15) {
+                for (int tip = 0; tip < 4; tip++) {
+                    float level = float(tip);
+                    float wave = seed + level * 2.31 + 0.28 * sin(lag + level);
+                    vec3 spread = vec3(cos(wave), 0.59 + 0.43 * sin(wave - t), sin(wave));
+                    float reach = 0.061 + 0.041 * bud.w + 0.018 * cos(wave);
+                    vec3 apex = bud.xyz + reach * (spread + 0.31 * dir.xyz);
+                    haze += fibre(ro, rd, bud.xyz, apex, 0.0041, limit);
+                    vec3 barb = mix(bud.xyz, apex, 0.41) + 0.051 * (side * cos(wave) + dir.xyz);
+                    haze += 0.82 * fibre(ro, rd, mix(bud.xyz, apex, 0.41), barb, 0.0027, limit);
                 }
             }
-            vec3 delta = origin.xyz - ro;
-            vec3 perpendicular = cross(rd, delta);
-            if (dot(perpendicular, perpendicular) > 0.337 * origin.w * origin.w) { continue; }
-            vec3 a = dir.xyz;
-            float d = twigHit(delta, rd, a, origin.w, k, nearest);
-            if (d < nearest) {
-                nearest = d;
-                index = 2 * i;
-            }
+            float pulse = 0.43 + 0.61 * bud.w + 0.51 * crest(cos(lag));
+            vec3 flame = pigment(0.079 + 0.052 * k + 0.16 * sin(lag));
+            emission += (flame + vec3(0.23, 0.16, 0.31)) * pulse * (0.97 * haze.x + (2.1 + glow) * haze.y);
+            extinction += 0.42 * haze.x;
         }
     }
-    if (index >= 0) { col = finishCrown(ro + nearest * rd, rd, index, t); }
-    return vec4(col + halo * (1.07 + 0.16) * (1.51 + glow), nearest);
+    float transmit = exp(-extinction);
+    return vec4(emission * (0.46 + 0.54 * transmit), transmit);
 }
-
-
 
 void main() {
     vec2 p = (2.0 * gl_FragCoord.xy - resolution) / (resolution.y * zoom);
@@ -229,13 +194,13 @@ void main() {
     vec3 sky = drift(rd, t, 0.153) * 0.51;
     float plane = min(99.0, ro.y / max(0.0001, -rd.y));
     vec2 wave = ro.xz + plane * rd.xz;
-    vec4 front = vec4(sky, plane);
+    vec4 front = vec4(0.0, 0.0, 0.0, 1.0);
     // Bound the near shore by all fork lengths plus the glow radius.
     if (plane == 99.0 || wave.y > -2.81) {
-        front = traceCrown(ro, rd, sky, plane, t);
+        front = traceCrown(ro, rd, plane, t);
     }
-    vec3 col = front.rgb;
-    if (plane < 99.0 && front.w >= plane && wave.y < 1.82) {
+    vec3 col = front.rgb + sky * front.w;
+    if (plane < 99.0 && wave.y < 1.82) {
         float r = length(wave);
         float chop = sin(wave.x * 8.31 + wave.y * 17.0 - t) * cos(wave.y * 13.71 + t);
         float swell = sin(11.7 * r - 3.0 * t + 0.56 * chop);
@@ -244,15 +209,15 @@ void main() {
         // A reflection begins at the surface, so a branch in front stays intact.
         vec3 mirror = vec3(wave.x, 0.0, wave.y);
         vec3 bounce = normalize(vec3(rd.x + 0.028 * chop, -rd.y + 0.061 * ripple, rd.z));
-        vec4 reflected = traceCrown(mirror, bounce, sky, 99.0, t);
+        vec4 reflected = traceCrown(mirror, bounce, 99.0, t);
         float light = crest(cos(24.0 * r + 0.81 * chop - 6.0 * t));
         vec3 water = pigment(0.296) * (0.069 + 0.09 * swell + 0.057 * chop);
         water += pigment(0.131) * (0.47 + 0.16) * light * bell(1.38 * r);
         water += pigment(0.073) * (0.021 + 0.13 * crest(chop)) * bell(2.1 * wave.x);
         float shore = 1.0 - smoothstep(-0.12, 1.82, wave.y);
-        // The direct ray missed the wood. Its glow lies in front of the water.
-        col = mix(sky, mix(water, reflected.rgb, attenuation), shore) + (front.rgb - sky);
-        col += pigment(0.156) * 0.24 * bell(14.0 * (p.y + 0.317)) * shore;
+        vec3 surface = mix(water, reflected.rgb + sky * reflected.w, attenuation);
+        surface += pigment(0.156) * 0.24 * bell(14.0 * (p.y + 0.317));
+        col = front.rgb + front.w * mix(sky, surface, shore);
     }
     fragColor = vec4(clamp(col, vec3(0.0), vec3(128.0)), 1.0);
 }

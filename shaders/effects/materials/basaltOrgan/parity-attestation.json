@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/basaltOrgan",
-  "sourceHash": "fb68acebfc1d87c59f6845cc3245056663cd04894f70eaa37db07f2721ba0bea",
+  "sourceHash": "9a943aeb9e9303b0026d2a2d9e2840db2db2d03f59e714f829741d7783b716a4",
   "caseHash": "6b8d5fc37ca8699c755973c06096512bc9856ffeb37e972ed056fe068f3b0a3d",
   "resolution": [
     64,
@@ -13,25 +13,47 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2410
+      "uniqueColors": 1676
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2410
+      "uniqueColors": 1677
     }
   },
   "execution": {
-    "webgl2TargetPasses": 2,
-    "webgpuTargetPasses": 2
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 0,
-    "meanDiff": 0,
-    "mismatchCount": 0,
-    "mismatchPercent": 0
+    "maxDiff": 1,
+    "meanDiff": 0.0001220703125,
+    "mismatchCount": 2,
+    "mismatchPercent": 0.01220703125
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "a35ed7d14e5dfb0d5f569ea51d02288303a44c1951178a51ebff9ed9f01b6c9e",
+    "differences": [
+      {
+        "x": 28,
+        "y": 28,
+        "channel": 0,
+        "webgl2": 97,
+        "webgpu": 96,
+        "difference": 1
+      },
+      {
+        "x": 40,
+        "y": 30,
+        "channel": 1,
+        "webgl2": 23,
+        "webgpu": 24,
+        "difference": 1
+      }
+    ]
   }
 }

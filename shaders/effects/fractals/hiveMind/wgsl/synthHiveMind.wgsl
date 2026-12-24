@@ -65,14 +65,20 @@ fn land(w: vec3f, t: f32) -> vec3f {
     var arrival: f32 = t-(0.577*x+0.847*y-0.41*z);
     var carrier: f32 = sin(arrival);
     var cellPressure: f32 = motion*(carrier*(0.51+0.49*carrier*carrier));
-    var cells: f32 = 2.126+0.383*s-length(c)+0.283*cellPressure;
-    var shaft: f32 = 1.847-length(vec2f(x-0.648*cos(z),y-0.617*z));
-    var mass: f32 = max(cells,shaft);
-    q = vec3f(x,y-0.147*z,z+0.171*cellPressure);
+    // Inclined chambers share a thin, convoluted web around the central shaft.
+    var wall: vec3f = abs(c);
+    var septum: f32 = max(dot(wall,vec3f(0.61,0.51,0.606)),0.944*max(wall.x,wall.z));
+    var cells: f32 = 1.604+0.31*s-septum+0.189*cellPressure;
+    var shaft: f32 = 1.74+0.47*smoothstep(0.0,2.6,-z)-length(vec2f(x-0.648*cos(z),y-0.617*z));
+    q = vec3f(x+0.25*y,y-0.147*z,z+0.26*cellPressure);
+    var curl: vec3f = 2.354*q.yzx;
+    var throat: f32 = abs(dot(sin(curl),cos(curl.zxy)));
+    var membrane: f32 = (throat-0.535-0.202*form-0.11*cellPressure)*0.191;
+    var mass: f32 = max(max(cells,shaft),membrane);
 
     var d: f32 = mass;
-    var sc: f32 = 2.31600;
-    var trap: f32 = 0.99;
+    var sc: f32 = 0.973;
+    var trap: f32 = min(abs(membrane-0.021),abs(cells-shaft));
     if (mass < sc*0.762) {
         var u: vec3f = q/sc;
         // Advance the delayed response through the folds without another sine per level.
@@ -82,9 +88,12 @@ fn land(w: vec3f, t: f32) -> vec3f {
         for(var j: i32 =0; j<4; j++) {
             u = fract(u*0.5+vec3f(0.5))*2.0-vec3f(1.0);
             var r2: f32 = max(dot(u,u),0.045);
-            var sphere: f32 = sqrt(r2);
-            d = max(d,min((0.403+0.391*form+0.118*echo-sphere)*sc,mass+1.06*sc));
-            trap = min(trap,abs(sphere-0.791));
+            var chamber: vec3f = abs(u);
+            var hex: f32 = max(chamber.x,0.5*chamber.x+0.8660254*chamber.z);
+            var aperture: f32 = max(hex,0.46*hex+0.73*chamber.y);
+            var pore: f32 = 0.318+0.231*form+0.077*echo-aperture;
+            d = max(d,min(pore*sc,mass+0.486*sc));
+            trap = min(trap,abs(pore+0.043));
             var magnification: f32 = 1.855/r2;
             u *= magnification;
             sc /= magnification;
@@ -239,9 +248,12 @@ fn scene(p: vec2f, t: f32) -> vec4f {
         var caustic: vec3f = vec3f(0.07334, 0.76303, 0.53416)*attenuation*lightGain;
         col = albedo*(bounceK+direct*keyK)*cavity;
         col += caustic*(albedo*(0.547+3.633*side)+vec3f(0.021+0.126*side))*cavity;
-        col += 0.57000*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3f(0.05698, 0.17047, 0.22200)*0.338+caustic*0.825));
+        col += 0.326*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3f(0.05698, 0.17047, 0.22200)*0.338+caustic*0.825));
         var flash: f32 = 0.53+0.46*cos(2.13*w.y+0.791*w.x-1.26*w.z+1.17*coarse+3.11*b.x+1.648*b.y);
-        var crack: f32 = 1.0-smoothstep(0.003,0.024+0.024*detail,h.y);
+        var crack: f32 = 1.0-smoothstep(0.002,0.013+0.009*detail,h.y);
+        var rim: f32 = abs(dot(sin(etch*0.81),cos(etch.zxy*0.81))+0.094*fineK);
+        var capillary: f32 = 1.0-smoothstep(0.028,0.12+7.0*eps,rim);
+        col += vec3f(0.054,0.36,0.47)*capillary*(0.12+0.48*flash)*cavity*detail*lighting;
         col += vec3f(0.07334, 0.76303, 0.53416)*(0.49000*crack*flash*lightGain)*(0.256+1.221*attenuation);
         focusZ = clamp(0.061+0.871*travel/(travel+4.90000),0.04,0.961);
     } else {

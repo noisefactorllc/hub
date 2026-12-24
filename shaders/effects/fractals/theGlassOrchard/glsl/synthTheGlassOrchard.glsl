@@ -77,14 +77,18 @@ float tree(vec3 p, float radius, float fork, float pulse) {
     vec3 a = p/radius;
     float c = cos(fork);
     float s = sin(fork);
-    float tw = 1.183+0.155*pulse;
+    float tw = 1.089+0.234*pulse+0.117*radius;
     vec2 spin = vec2(cos(tw),sin(tw));
     float distanceToTree = 35.0;
     for (int j=0; j<7; j++) {
         float h = clamp(a.y,0.0,1.0);
-        float twig = length(a-vec3(0.0,h,0.0))-0.176+0.099*h;
+        // Cross sections narrow into sloping planes at the tips.
+        vec2 edge = abs(vec2(a.x+0.26*a.z,a.z-0.26*a.x));
+        float facet = max(0.8660254*edge.x+0.5*edge.y,edge.y);
+        float crown = max(-a.y-0.069,a.y-1.061+0.53*a.x);
+        float twig = max(facet-0.159+0.105*h,crown);
         distanceToTree = min(distanceToTree,twig*shrink);
-        a.y -= 0.963;
+        a.y -= 0.914;
         a.x = abs(a.x);
         a = vec3(a.x*c-a.y*s,a.x*s+a.y*c,a.z);
         a = vec3(a.x*spin.x-a.z*spin.y,a.y,a.x*spin.y+a.z*spin.x)*1.524;
@@ -107,7 +111,9 @@ vec3 land(vec3 w, float t) {
     float carrier = sin(arrival);
     float blossom = motion*(1.45*smoothstep(-0.15,0.94,carrier)-0.45);
     vec3 trunk = vec3(abs(bank)-1.982,y+0.698,rep(z,4.022));
-    float root = tree(trunk,1.763+0.341*sin(row*1.637)+0.223*blossom,0.714+0.44*s,blossom);
+    float lean = sin(row*1.637+0.48*bank);
+    trunk.z += 0.12*lean*clamp(y+0.67,0.0,3.8);
+    float root = tree(trunk,1.763+0.286*lean+0.186*blossom,0.709+0.38*s+0.12*lean,blossom);
     float mass = soft(root,y+0.48-0.456*ridge(w.xz),0.236);
     q = vec3(trunk.x,y,trunk.z);
 
@@ -117,12 +123,13 @@ vec3 land(vec3 w, float t) {
     if (mass < sc*0.762) {
         vec3 u = q/sc;
 
+        float bed = 1.0-smoothstep(0.11,2.41,y);
         u.y *= 0.368;
         for (int j=0; j<4; j++) {
             vec3 a = abs(fract(0.5*u+vec3(0.5))*2.0-vec3(1.0));
             float stem = length(vec2(a.x-0.391*a.y,a.z-0.211*a.y));
             float bone = max(0.0,0.717-stem);
-            d -= bone*sc*(0.113+0.209*form);
+            d -= bone*sc*(0.093+0.186*form)*(0.21+0.79*bed);
             trap = min(trap,abs(stem-0.144));
             u = vec3(u.x*0.89-u.z*0.455,u.y+0.138*u.x,u.x*0.455+u.z*0.89)*2.57+vec3(0.917,0.331,0.59);
             sc *= 0.3891;

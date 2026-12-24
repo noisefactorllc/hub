@@ -70,14 +70,20 @@ vec3 land(vec3 w, float t) {
     float arrival = t-(0.577*x+0.847*y-0.41*z);
     float carrier = sin(arrival);
     float cellPressure = motion*(carrier*(0.51+0.49*carrier*carrier));
-    float cells = 2.126+0.383*s-length(c)+0.283*cellPressure;
-    float shaft = 1.847-length(vec2(x-0.648*cos(z),y-0.617*z));
-    float mass = max(cells,shaft);
-    q = vec3(x,y-0.147*z,z+0.171*cellPressure);
+    // Inclined chambers share a thin, convoluted web around the central shaft.
+    vec3 wall = abs(c);
+    float septum = max(dot(wall,vec3(0.61,0.51,0.606)),0.944*max(wall.x,wall.z));
+    float cells = 1.604+0.31*s-septum+0.189*cellPressure;
+    float shaft = 1.74+0.47*smoothstep(0.0,2.6,-z)-length(vec2(x-0.648*cos(z),y-0.617*z));
+    q = vec3(x+0.25*y,y-0.147*z,z+0.26*cellPressure);
+    vec3 curl = 2.354*q.yzx;
+    float throat = abs(dot(sin(curl),cos(curl.zxy)));
+    float membrane = (throat-0.535-0.202*form-0.11*cellPressure)*0.191;
+    float mass = max(max(cells,shaft),membrane);
 
     float d = mass;
-    float sc = 2.31600;
-    float trap = 0.99;
+    float sc = 0.973;
+    float trap = min(abs(membrane-0.021),abs(cells-shaft));
     if (mass < sc*0.762) {
         vec3 u = q/sc;
         // Advance the delayed response through the folds without another sine per level.
@@ -87,9 +93,12 @@ vec3 land(vec3 w, float t) {
         for(int j=0; j<4; j++) {
             u = fract(u*0.5+vec3(0.5))*2.0-vec3(1.0);
             float r2 = max(dot(u,u),0.045);
-            float sphere = sqrt(r2);
-            d = max(d,min((0.403+0.391*form+0.118*echo-sphere)*sc,mass+1.06*sc));
-            trap = min(trap,abs(sphere-0.791));
+            vec3 chamber = abs(u);
+            float hex = max(chamber.x,0.5*chamber.x+0.8660254*chamber.z);
+            float aperture = max(hex,0.46*hex+0.73*chamber.y);
+            float pore = 0.318+0.231*form+0.077*echo-aperture;
+            d = max(d,min(pore*sc,mass+0.486*sc));
+            trap = min(trap,abs(pore+0.043));
             float magnification = 1.855/r2;
             u *= magnification;
             sc /= magnification;
@@ -244,9 +253,12 @@ vec4 scene(vec2 p, float t) {
         vec3 caustic = vec3(0.07334, 0.76303, 0.53416)*attenuation*lightGain;
         col = albedo*(bounceK+direct*keyK)*cavity;
         col += caustic*(albedo*(0.547+3.633*side)+vec3(0.021+0.126*side))*cavity;
-        col += 0.57000*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3(0.05698, 0.17047, 0.22200)*0.338+caustic*0.825));
+        col += 0.326*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3(0.05698, 0.17047, 0.22200)*0.338+caustic*0.825));
         float flash = 0.53+0.46*cos(2.13*w.y+0.791*w.x-1.26*w.z+1.17*coarse+3.11*b.x+1.648*b.y);
-        float crack = 1.0-smoothstep(0.003,0.024+0.024*detail,h.y);
+        float crack = 1.0-smoothstep(0.002,0.013+0.009*detail,h.y);
+        float rim = abs(dot(sin(etch*0.81),cos(etch.zxy*0.81))+0.094*fineK);
+        float capillary = 1.0-smoothstep(0.028,0.12+7.0*eps,rim);
+        col += vec3(0.054,0.36,0.47)*capillary*(0.12+0.48*flash)*cavity*detail*lighting;
         col += vec3(0.07334, 0.76303, 0.53416)*(0.49000*crack*flash*lightGain)*(0.256+1.221*attenuation);
         focusZ = clamp(0.061+0.871*travel/(travel+4.90000),0.04,0.961);
     } else {

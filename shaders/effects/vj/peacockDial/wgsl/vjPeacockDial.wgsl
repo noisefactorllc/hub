@@ -98,60 +98,6 @@ fn turn(q: vec3f, yaw: f32, pitch: f32) -> vec3f {
     return vec3f(v.x, rot(vec2f(q.y, v.y), pitch));
 }
 
-// A local orthonormal frame gives the same ray parameter for every shell.
-// Intersect the scaled sphere and transform its normal by the inverse radii.
-fn jewel(under: vec4f, origin: vec3f, ray: vec3f, centre: vec3f, axis: vec3f, across: vec3f, radii: vec3f, tint: f32, t: f32, marking: f32) -> vec4f {
-    var w: vec3f = cross(axis, across);
-    var p: vec3f = origin - centre;
-    // The longest semi-axis bounds the whole surface. Reject rays
-    // outside that sphere before entering the ellipsoid frame.
-    var miss: vec3f = cross(p, ray);
-    var bound: f32 = max(radii.x, max(radii.y, radii.z));
-    if (dot(miss, miss) > bound * bound) { return under; }
-    var ro: vec3f = vec3f(dot(p, axis), dot(p, across), dot(p, w)) / radii;
-    var rd: vec3f = vec3f(dot(ray, axis), dot(ray, across), dot(ray, w)) / radii;
-    var inv: f32 = 1.0 / dot(rd, rd);
-    var along: f32 = -dot(rd, ro) * inv;
-    if (along <= 0.0) { return under; }
-    var foot: vec3f = ro + along * rd;
-    var disc: f32 = 1.0 - dot(foot, foot);
-    if (disc <= 0.0) { return under; }
-    var chord: f32 = sqrt(disc * inv);
-    var depth: f32 = along - chord;
-    if (depth > under.w || depth < 0.0) { return under; }
-    var uv: vec3f = foot - chord * rd;
-    var local: vec3f = uv / radii;
-    var n: vec3f = normalize(local.x * axis + local.y * across + local.z * w);
-    var facing: f32 = max(0.0, -dot(n, ray));
-    var r: vec3f = reflect(ray, n);
-    var view: f32 = 1.0 - facing;
-    var bend: f32 = dot(uv, vec3f(2.73, 6.12, 1.82));
-    var braid: f32 = sin(8.0 * uv.x + 2.76 * sin(bend + t)) + 0.53 * cos(15.0 * uv.y - t);
-    var groove: f32 = bell(9.2 * braid);
-    var lint: f32 = crest(cos(53.0 * uv.x + 4.2 * braid + 11.0 * uv.z));
-    var diffuse: f32 = 0.53 + 0.43 * dot(n, normalize(vec3f(-0.48, 0.83, -0.41)));
-    var lamp: f32 = crest(1.0 - abs(r.y + 0.27 * sin(5.0 * r.x + t) - 0.2));
-    var sparks: f32 = crest(1.0 - abs(0.61 * r.x + 0.82 * r.z + 0.37)) * crest(abs(r.y));
-    var metal: vec3f = pigment(tint + 0.092 * braid + 0.241 * view) * (0.181 + 0.27 * lint + 0.52 * diffuse);
-    metal += pigment(tint + 0.29) * (0.32 * view + (0.48 + 0.16f) * groove + 0.87 * lamp);
-    metal += vec3f(0.91, 0.88, 1.0) * (0.846 * lamp * lamp + 2.4 * sparks + 0.57 * crest(view));
-    if (marking > 0.0) {
-        var eye: vec2f = vec2f(1.63 * (uv.x - 0.38), uv.y);
-        var ring: f32 = length(eye) + 0.025 * sin(12.0 * uv.x + t);
-        var radials: f32 = crest(cos(17.0 * atan2(eye.y, eye.x + 0.00001) + 23.0 * ring + t));
-        var spokes: f32 = bell(12.0 * cell(11.0 * (uv.x + 0.34 * abs(uv.y)) + braid * 0.12));
-        var corona: vec3f = pigment(tint + 0.31 + 0.17 * ring) * (0.41 + radials + 0.49 * groove);
-        corona += pigment(tint - 0.16) * (bell(28.0 * (ring - 0.36)) + bell(48.0 * (ring - 0.55))) * 1.51;
-        metal += pigment(tint + 0.08) * spokes * (0.31 + 0.49 * 0.16f);
-        metal = mix(metal, corona * smoothstep(0.09, 0.21, ring) + vec3f(0.92 * lamp), (1.0 - smoothstep(0.45, 0.64, ring)) * marking);
-    }
-    return vec4f(metal, depth);
-}
-
-fn bead(under: vec4f, o: vec3f, d: vec3f, centre: vec3f, radii: vec3f, tint: f32, t: f32) -> vec4f {
-    return jewel(under, o, d, centre, vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), radii, tint, t, 0.0);
-}
-
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var p: vec2f = (2.0 * position.xy - resolution) / (resolution.y * zoom);
@@ -166,29 +112,37 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var tilt: f32 = 0.28 + 0.18 * cos(t);
     var o: vec3f = turn(rayEye, yaw, tilt);
     var d: vec3f = turn(ray, yaw, tilt);
-    var hit: vec4f = vec4f(drift(ray, t, 0.342) * 0.62, 100.0);
-    // Nested, independently opening rows sit on a curved crown.
-    for (var i: i32 = 0; i < 36; i++) {
-        var row: f32 = floor(f32(i) / 12.0);
-        var k: f32 = f32(i) - row * 12.0 - 5.5;
-        var fan: f32 = 0.219 + 0.091 * 0.18f + 0.057 * sin(t + 0.53 * row);
-        var a: f32 = k * fan + 0.062 * sin(k - 2.0 * t - 1.73 * row) + 0.109 * row;
-        var roll: f32 = 0.383 * cos(a + 2.0 * t + 1.12 * sin(t - 0.69 * k + 1.68 * row)) - 0.314 * row + 0.21 * 0.24f;
-        var axis: vec3f = vec3f(sin(a) * cos(roll), cos(a) * cos(roll), sin(roll));
-        var across: vec3f = vec3f(cos(a), -sin(a), 0.0);
-        var scale: f32 = 1.0 - 0.254 * row;
-        var root: vec3f = vec3f(0.0, 0.0, 0.139 - 0.19 * row);
-        var centre: vec3f = root + axis * scale * (1.31 + 0.22 * sin(k * 0.54 + 2.0 * t - 1.37 * row));
-        var r: vec3f = scale * vec3f(0.786, 0.229 + 0.039 * 0.16f, 0.102);
-        hit = jewel(hit, o, d, centre, axis, across, r, 0.402 + k * 0.021 + 0.08 * row, t + k, 1.0);
-    }
-    hit = bead(hit, o, d, vec3f(0.0, 0.0, -0.45), vec3f(0.389), 0.54, t);
-    var col: vec3f = hit.rgb;
-    if (hit.w > 50.0) {
-        var polar: f32 = atan2(p.y + 0.52, p.x + 0.00001);
-        var radial: f32 = length(p + vec2f(0.0, 0.52));
-        var rays: f32 = crest(cos(42.0 * polar + 5.07 * radial - t)) * bell(2.72 * (radial - 1.3));
-        col += pigment(0.49 + 0.137 * sin(6.0 * polar + t)) * (0.13 + 0.77 * rays);
+    var col: vec3f = drift(ray, t, 0.342) * 0.59;
+    // Interference sweeps out from the pivot across overlapping fans. The
+    // changing pitch of the aligned fibres separates gold from turquoise.
+    for (var i: i32 = 0; i < 6; i++) {
+        var z: f32 = -0.72 + 0.46 * f32(i);
+        if (d.z > 0.0) { z = 0.86 - z; }
+        var depth: f32 = (z - o.z) * sign(d.z) / max(abs(d.z), 0.018);
+        var q: vec2f = o.xy + d.xy * depth + vec2f(0.117 * sin(2.0 * t + z), 0.38 + 0.28 * z);
+        var r: f32 = length(q);
+        var a: f32 = atan2(q.x, q.y + 0.00001);
+        var arrival: f32 = 2.0 * t - 2.41 * r + 1.47 * z + 0.67 * sin(4.0 * a - t);
+        var sweep: f32 = a + 0.196 * sin(arrival) + 0.121 * sin(5.0 * a + z * 1.73 + t);
+        var gap: f32 = 1.69 + 0.59 * z + 0.28 * cos(5.0 * sweep + z) + 0.18 * sin(arrival - 2.0 * sweep);
+        var track: f32 = r - gap;
+        var spoke: f32 = 39.0 * sweep + 3.96 * r + 0.63 * sin(15.0 * sweep - 1.41 * r) + 1.3 * z;
+        var u: f32 = cell(spoke / TAU);
+        var barb: f32 = 8.81 * track - 0.91 * abs(u) + 0.21 * sin(spoke - t);
+        var silk: f32 = bell(18.0 * cell(barb)) * (1.0 - smoothstep(0.24, 0.64, fwidth(barb)));
+        var quill: f32 = bell(14.0 * u) * (1.0 - smoothstep(1.46, 3.89, fwidth(spoke)));
+        var flare: f32 = crest(cos(3.0 * sweep - arrival + track * 4.3));
+        var ink: f32 = 0.5 + 0.5 * sin(7.0 * sweep + 6.4 * track - t + 0.86 * sin(spoke));
+        var coat: f32 = (1.0 - smoothstep(-0.08, 0.41, track + 0.13 * abs(u))) * smoothstep(-1.18, -0.27, track);
+        var feather: f32 = coat * (0.36 + 0.61 * ink) + 0.16 * bell(7.1 * track);
+        var gate: f32 = smoothstep(0.03, 0.32, depth) * smoothstep(0.21, 0.49, r) * smoothstep(-0.31, 0.12, q.y);
+        var border: f32 = bell(31.0 * (track + 0.087 * sin(spoke)));
+        var iridescence: vec3f = pigment(0.43 + 0.26 * ink - 0.08 * z + 0.13 * cos(arrival));
+        var gold: vec3f = pigment(0.77 + 0.058 * ink) + vec3f(0.27, 0.19, 0.08);
+        var plumage: vec3f = iridescence * (0.29 + 1.36 * silk + 0.77 * quill + 0.42 * ink);
+        plumage += gold * (0.87 * quill + 1.1 * silk * flare + 0.62 * border);
+        col = mix(col, plumage, gate * feather * 0.85);
+        col += gate * (0.25 + 0.81 * flare) * (gold * border + vec3f(1.2, 0.85, 0.61) * quill * feather);
     }
     return vec4f(clamp(col, vec3f(0.0), vec3f(128.0)), 1.0);
 }

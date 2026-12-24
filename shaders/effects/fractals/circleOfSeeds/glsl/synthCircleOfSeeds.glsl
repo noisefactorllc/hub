@@ -106,18 +106,27 @@ vec3 land(vec3 w, float t) {
 
     vec2 a = petal(w.xz,8.0,0.277);
     float r = length(w.xz)-2.611-0.676*s;
-    float arrival = t-(1.83*r+0.68*y+0.38*a.y*a.y);
+    float arrival = t-(1.41*r+0.68*y+0.38*a.y*a.y+0.43*x-0.28*z);
     float carrier = sin(arrival);
     float germination = motion*(carrier*(0.51+0.49*carrier*carrier));
-    float pod = length(vec3(a.x-2.594-0.676*s,0.712*y,a.y))-0.861-0.37*germination;
+    // The shell curls towards the hollow. Two ridged valves part from the tip down.
+    float flank = abs(a.y);
+    float crown = clamp(y+0.25,0.0,1.67);
+    float spine = a.x-2.594-0.676*s+0.29*crown-0.12*flank;
+    float twist = sin(2.97*spine+1.74*y+0.68*w.x+0.56*z);
+    float crease = abs(fract(3.7*flank-0.89*crown+0.43*spine+0.21*twist)-0.5);
+    float pod = length(vec3(spine,0.49*y,flank))-0.874+0.132*crown-0.179*germination+0.084*twist;
+    pod += (0.037+0.061*detail)*(crease-0.23);
+    float split = 0.048+(0.088+0.086*germination)*crown-flank;
+    pod = max(pod,min(split,y+0.11-0.23*spine));
     float mass = soft(pod,max(-r,y+0.267),0.373);
     mass = min(mass,y+1.261-0.397*ridge(w.xz));
     baseD = tree(vec3(a.y,2.291-a.x,y+0.518),0.727+0.14*germination,0.833,germination);
-    q = vec3(a.x,a.y,y+0.462);
+    q = vec3(a.x+0.28*y+0.172*twist,1.38*a.y,y+0.462-0.53*flank);
 
     float d = mass;
-    float sc = 1.38200;
-    float trap = 0.99;
+    float sc = 0.864;
+    float trap = min(0.99,abs(split)+0.74*abs(pod));
     if (mass < sc*0.762) {
         vec3 u = q/sc;
         // Advance the delayed response through the folds without another sine per level.
@@ -127,9 +136,10 @@ vec3 land(vec3 w, float t) {
         for(int j=0; j<4; j++) {
             u = fract(u*0.5+vec3(0.5))*2.0-vec3(1.0);
             float r2 = max(dot(u,u),0.045);
-            float sphere = sqrt(r2);
-            d = max(d,min((0.403+0.391*form+0.118*echo-sphere)*sc,mass+1.06*sc));
-            trap = min(trap,abs(sphere-0.791));
+            float grain = dot(abs(u),vec3(0.57,0.67,0.41));
+            float cleft = 0.282+0.269*form+0.073*echo-grain;
+            d = max(d,min(cleft*sc,mass+1.06*sc));
+            trap = min(trap,abs(cleft+0.071));
             float magnification = 1.855/r2;
             u *= magnification;
             sc /= magnification;
@@ -264,7 +274,8 @@ vec4 scene(vec2 p, float t) {
         float coarse = dot(sin(etch),cos(etch.yzx*0.613));
         float fineK = dot(sin(4.13*etch.zxy+vec3(coarse)),cos(etch*3.21));
         float tint = clamp(0.31+0.139*coarse+0.089*fineK*detail+0.23*oc3+0.27*h.y,0.0,1.0);
-        float densityK = mix(0.421,tint,0.73000);
+        float fibrous = abs(sin(41.0*w.y+18.0*w.x+coarse+1.48*fineK));
+        float densityK = mix(0.421,tint,0.73)*(0.61+0.39*fibrous);
         vec3 albedo = mix(vec3(0.01241, 0.03308, 0.02738),vec3(0.18693, 0.18693, 0.06697),densityK);
         float facing = clamp(dot(n,-ray),0.0,1.0);
         float fresnel = pow(1.0-facing,3.17);
@@ -279,7 +290,7 @@ vec4 scene(vec2 p, float t) {
         vec3 caustic = vec3(0.92718, 0.51231, 0.13102)*attenuation*lightGain;
         col = albedo*(bounceK+direct*keyK)*cavity;
         col += caustic*(albedo*(0.547+3.633*side)+vec3(0.021+0.126*side))*cavity;
-        col += 0.32000*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3(0.16408, 0.35763, 0.27181)*0.338+caustic*0.825));
+        col += (0.104+0.087*fibrous)*(keyK*beam+caustic*polish*1.269+fresnel*cavity*(vec3(0.16408, 0.35763, 0.27181)*0.338+caustic*0.825));
         float flash = 0.53+0.46*cos(2.13*w.y+0.791*w.x-1.26*w.z+1.17*coarse+3.11*b.x+1.648*b.y);
         float crack = 1.0-smoothstep(0.003,0.024+0.024*detail,h.y);
         col += vec3(0.92718, 0.51231, 0.13102)*(0.22000*crack*flash*lightGain)*(0.256+1.221*attenuation);

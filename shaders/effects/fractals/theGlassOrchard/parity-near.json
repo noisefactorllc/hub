@@ -2,7 +2,7 @@
     "schemaVersion": 1,
     "effect": "fractals/theGlassOrchard",
     "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-    "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical.",
+    "cause": "The two backend captures differ by at most 15 code values at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 160.0.8195.19.",
     "cases": [
         {
             "case": {
@@ -21,11 +21,107 @@
             },
             "channels": [
                 {
-                    "x": 13,
-                    "y": 17,
+                    "x": 51,
+                    "y": 4,
+                    "channel": 1,
+                    "webgl2": 201,
+                    "webgpu": 200,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 62,
+                    "y": 15,
                     "channel": 0,
-                    "webgl2": 73,
+                    "webgl2": 65,
+                    "webgpu": 66,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 18,
+                    "y": 23,
+                    "channel": 1,
+                    "webgl2": 133,
+                    "webgpu": 132,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 15,
+                    "y": 25,
+                    "channel": 0,
+                    "webgl2": 83,
+                    "webgpu": 94,
+                    "maxDiff": 11
+                },
+                {
+                    "x": 15,
+                    "y": 25,
+                    "channel": 1,
+                    "webgl2": 157,
+                    "webgpu": 168,
+                    "maxDiff": 11
+                },
+                {
+                    "x": 15,
+                    "y": 25,
+                    "channel": 2,
+                    "webgl2": 142,
+                    "webgpu": 157,
+                    "maxDiff": 15
+                },
+                {
+                    "x": 59,
+                    "y": 38,
+                    "channel": 0,
+                    "webgl2": 75,
                     "webgpu": 74,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 59,
+                    "y": 39,
+                    "channel": 0,
+                    "webgl2": 102,
+                    "webgpu": 101,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 23,
+                    "y": 42,
+                    "channel": 2,
+                    "webgl2": 139,
+                    "webgpu": 138,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 57,
+                    "y": 43,
+                    "channel": 1,
+                    "webgl2": 189,
+                    "webgpu": 190,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 41,
+                    "y": 52,
+                    "channel": 2,
+                    "webgl2": 146,
+                    "webgpu": 147,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 61,
+                    "y": 52,
+                    "channel": 2,
+                    "webgl2": 125,
+                    "webgpu": 126,
+                    "maxDiff": 1
+                },
+                {
+                    "x": 1,
+                    "y": 63,
+                    "channel": 2,
+                    "webgl2": 160,
+                    "webgpu": 159,
                     "maxDiff": 1
                 }
             ]

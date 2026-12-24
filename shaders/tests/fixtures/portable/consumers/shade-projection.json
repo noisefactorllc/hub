@@ -114484,14 +114484,32 @@
   },
   "materials/basaltOrgan": {
     "func": "basaltOrgan",
-    "name": "Basalt Organ",
+    "name": "Columnar Basalt",
     "namespace": "materials",
-    "description": "Jointed volcanic columns end in broad chipped facets darkened by rain.",
+    "description": "Columnar basalt fractures into dark prismatic faces with weathered joint edges.",
     "starter": true,
     "tags": [
       "pattern"
     ],
     "globals": {
+      "outputMode": {
+        "type": "int",
+        "default": 0,
+        "uniform": "outputMode",
+        "choices": {
+          "albedo": 1,
+          "full": 0,
+          "height": 2,
+          "metallic": 5,
+          "normalMap": 4,
+          "roughness": 3
+        },
+        "ui": {
+          "label": "output mode",
+          "control": "dropdown"
+        },
+        "name": "outputMode"
+      },
       "zoom": {
         "type": "float",
         "min": 0.35,
@@ -114529,7 +114547,11 @@
         "ui": {
           "label": "loop phase",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "phase"
       },
@@ -114543,7 +114565,11 @@
         "ui": {
           "label": "motion",
           "control": "slider",
-          "category": "motion"
+          "category": "motion",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "motion"
       },
@@ -114555,7 +114581,7 @@
         "default": 0.5,
         "uniform": "form",
         "ui": {
-          "label": "relief height",
+          "label": "form",
           "control": "slider"
         },
         "name": "form"
@@ -114568,9 +114594,8 @@
         "default": 0.5,
         "uniform": "spread",
         "ui": {
-          "label": "field of view",
-          "control": "slider",
-          "category": "view"
+          "label": "spread",
+          "control": "slider"
         },
         "name": "spread"
       },
@@ -114587,6 +114612,27 @@
         },
         "name": "detail"
       },
+      "roughness": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "default": 0.7,
+        "uniform": "roughness",
+        "ui": {
+          "label": "roughness",
+          "control": "slider",
+          "category": "lighting",
+          "enabledBy": {
+            "param": "outputMode",
+            "in": [
+              0,
+              3
+            ]
+          }
+        },
+        "name": "roughness"
+      },
       "lighting": {
         "type": "float",
         "min": 0,
@@ -114597,7 +114643,11 @@
         "ui": {
           "label": "lighting",
           "control": "slider",
-          "category": "lighting"
+          "category": "lighting",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "lighting"
       },
@@ -114611,7 +114661,11 @@
         "ui": {
           "label": "focus plane",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "focus"
       },
@@ -114620,12 +114674,16 @@
         "min": 0,
         "max": 1,
         "step": 0.001,
-        "default": 0.358,
+        "default": 0.1,
         "uniform": "aperture",
         "ui": {
           "label": "aperture",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "aperture"
       },
@@ -114639,7 +114697,11 @@
         "ui": {
           "label": "focus tilt",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "tilt"
       },
@@ -114653,7 +114715,11 @@
         "ui": {
           "label": "focus travel",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "rack"
       },
@@ -114666,15 +114732,33 @@
         "ui": {
           "label": "hue rotate",
           "control": "slider",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "outputMode",
+            "in": [
+              0,
+              1
+            ]
+          }
         },
         "name": "hueRotation"
       }
     },
     "passes": [
       {
-        "program": "synthBasaltOrgan",
+        "program": "field",
         "inputs": {},
+        "outputs": {
+          "fragColor": "field"
+        },
+        "blend": false,
+        "name": "field"
+      },
+      {
+        "program": "synthBasaltOrgan",
+        "inputs": {
+          "fieldTex": "field"
+        },
         "outputs": {
           "fragColor": "exposure"
         },
@@ -114695,6 +114779,11 @@
     ],
     "feature": "effects.spatialCamera",
     "textures": {
+      "field": {
+        "width": "screen",
+        "height": "screen",
+        "format": "rgba16f"
+      },
       "exposure": {
         "width": "screen",
         "height": "screen",
@@ -121237,14 +121326,32 @@
   },
   "materials/crazedHide": {
     "func": "crazedHide",
-    "name": "Crazed Hide",
+    "name": "Distressed Leather",
     "namespace": "materials",
-    "description": "Dry pigment opens into narrow fault lines where the underlying hide bends.",
+    "description": "An ivory finish fractures along the flex lines of an aged leather grain.",
     "starter": true,
     "tags": [
       "pattern"
     ],
     "globals": {
+      "outputMode": {
+        "type": "int",
+        "default": 0,
+        "uniform": "outputMode",
+        "choices": {
+          "albedo": 1,
+          "full": 0,
+          "height": 2,
+          "metallic": 5,
+          "normalMap": 4,
+          "roughness": 3
+        },
+        "ui": {
+          "label": "output mode",
+          "control": "dropdown"
+        },
+        "name": "outputMode"
+      },
       "zoom": {
         "type": "float",
         "min": 0.35,
@@ -121282,7 +121389,11 @@
         "ui": {
           "label": "loop phase",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "phase"
       },
@@ -121296,7 +121407,11 @@
         "ui": {
           "label": "motion",
           "control": "slider",
-          "category": "motion"
+          "category": "motion",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "motion"
       },
@@ -121308,7 +121423,7 @@
         "default": 0.5,
         "uniform": "form",
         "ui": {
-          "label": "relief height",
+          "label": "form",
           "control": "slider"
         },
         "name": "form"
@@ -121321,9 +121436,8 @@
         "default": 0.5,
         "uniform": "spread",
         "ui": {
-          "label": "field of view",
-          "control": "slider",
-          "category": "view"
+          "label": "spread",
+          "control": "slider"
         },
         "name": "spread"
       },
@@ -121340,6 +121454,27 @@
         },
         "name": "detail"
       },
+      "roughness": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "default": 0.82,
+        "uniform": "roughness",
+        "ui": {
+          "label": "roughness",
+          "control": "slider",
+          "category": "lighting",
+          "enabledBy": {
+            "param": "outputMode",
+            "in": [
+              0,
+              3
+            ]
+          }
+        },
+        "name": "roughness"
+      },
       "lighting": {
         "type": "float",
         "min": 0,
@@ -121350,7 +121485,11 @@
         "ui": {
           "label": "lighting",
           "control": "slider",
-          "category": "lighting"
+          "category": "lighting",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "lighting"
       },
@@ -121364,7 +121503,11 @@
         "ui": {
           "label": "focus plane",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "focus"
       },
@@ -121373,12 +121516,16 @@
         "min": 0,
         "max": 1,
         "step": 0.001,
-        "default": 0.31,
+        "default": 0.1,
         "uniform": "aperture",
         "ui": {
           "label": "aperture",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "aperture"
       },
@@ -121392,7 +121539,11 @@
         "ui": {
           "label": "focus tilt",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "tilt"
       },
@@ -121406,7 +121557,11 @@
         "ui": {
           "label": "focus travel",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "rack"
       },
@@ -121419,15 +121574,33 @@
         "ui": {
           "label": "hue rotate",
           "control": "slider",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "outputMode",
+            "in": [
+              0,
+              1
+            ]
+          }
         },
         "name": "hueRotation"
       }
     },
     "passes": [
       {
-        "program": "synthCrazedHide",
+        "program": "field",
         "inputs": {},
+        "outputs": {
+          "fragColor": "field"
+        },
+        "blend": false,
+        "name": "field"
+      },
+      {
+        "program": "synthCrazedHide",
+        "inputs": {
+          "fieldTex": "field"
+        },
         "outputs": {
           "fragColor": "exposure"
         },
@@ -121448,6 +121621,11 @@
     ],
     "feature": "effects.spatialCamera",
     "textures": {
+      "field": {
+        "width": "screen",
+        "height": "screen",
+        "format": "rgba16f"
+      },
       "exposure": {
         "width": "screen",
         "height": "screen",
@@ -136699,14 +136877,32 @@
   },
   "materials/rustBlossom": {
     "func": "rustBlossom",
-    "name": "Rust Blossom",
+    "name": "Rusted Steel",
     "namespace": "materials",
-    "description": "An oxide bloom spreads outward from a jagged crack in iron plate.",
+    "description": "Scaly orange corrosion spreads from clustered pits across blued steel.",
     "starter": true,
     "tags": [
       "pattern"
     ],
     "globals": {
+      "outputMode": {
+        "type": "int",
+        "default": 0,
+        "uniform": "outputMode",
+        "choices": {
+          "albedo": 1,
+          "full": 0,
+          "height": 2,
+          "metallic": 5,
+          "normalMap": 4,
+          "roughness": 3
+        },
+        "ui": {
+          "label": "output mode",
+          "control": "dropdown"
+        },
+        "name": "outputMode"
+      },
       "zoom": {
         "type": "float",
         "min": 0.35,
@@ -136744,7 +136940,11 @@
         "ui": {
           "label": "loop phase",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "phase"
       },
@@ -136758,7 +136958,11 @@
         "ui": {
           "label": "motion",
           "control": "slider",
-          "category": "motion"
+          "category": "motion",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "motion"
       },
@@ -136770,7 +136974,7 @@
         "default": 0.5,
         "uniform": "form",
         "ui": {
-          "label": "relief height",
+          "label": "form",
           "control": "slider"
         },
         "name": "form"
@@ -136783,9 +136987,8 @@
         "default": 0.5,
         "uniform": "spread",
         "ui": {
-          "label": "field of view",
-          "control": "slider",
-          "category": "view"
+          "label": "spread",
+          "control": "slider"
         },
         "name": "spread"
       },
@@ -136802,6 +137005,27 @@
         },
         "name": "detail"
       },
+      "roughness": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "default": 0.34,
+        "uniform": "roughness",
+        "ui": {
+          "label": "roughness",
+          "control": "slider",
+          "category": "lighting",
+          "enabledBy": {
+            "param": "outputMode",
+            "in": [
+              0,
+              3
+            ]
+          }
+        },
+        "name": "roughness"
+      },
       "lighting": {
         "type": "float",
         "min": 0,
@@ -136812,7 +137036,11 @@
         "ui": {
           "label": "lighting",
           "control": "slider",
-          "category": "lighting"
+          "category": "lighting",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "lighting"
       },
@@ -136826,7 +137054,11 @@
         "ui": {
           "label": "focus plane",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "focus"
       },
@@ -136835,12 +137067,16 @@
         "min": 0,
         "max": 1,
         "step": 0.001,
-        "default": 0.334,
+        "default": 0.1,
         "uniform": "aperture",
         "ui": {
           "label": "aperture",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "aperture"
       },
@@ -136854,7 +137090,11 @@
         "ui": {
           "label": "focus tilt",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "tilt"
       },
@@ -136868,7 +137108,11 @@
         "ui": {
           "label": "focus travel",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "outputMode",
+            "eq": 0
+          }
         },
         "name": "rack"
       },
@@ -136881,15 +137125,33 @@
         "ui": {
           "label": "hue rotate",
           "control": "slider",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "outputMode",
+            "in": [
+              0,
+              1
+            ]
+          }
         },
         "name": "hueRotation"
       }
     },
     "passes": [
       {
-        "program": "synthRustBlossom",
+        "program": "field",
         "inputs": {},
+        "outputs": {
+          "fragColor": "field"
+        },
+        "blend": false,
+        "name": "field"
+      },
+      {
+        "program": "synthRustBlossom",
+        "inputs": {
+          "fieldTex": "field"
+        },
         "outputs": {
           "fragColor": "exposure"
         },
@@ -136910,6 +137172,11 @@
     ],
     "feature": "effects.spatialCamera",
     "textures": {
+      "field": {
+        "width": "screen",
+        "height": "screen",
+        "format": "rgba16f"
+      },
       "exposure": {
         "width": "screen",
         "height": "screen",
@@ -158210,7 +158477,7 @@
     "func": "horsetailCoil",
     "name": "Horsetail Coil",
     "namespace": "nano",
-    "description": "Straps curl back from a round spore. The loose ends fan out as the curved ribbons lift.",
+    "description": "Ribbed bands wind around a dense spiral. The outer folds lift and separate as the coil turns.",
     "starter": true,
     "tags": [
       "geometric"
@@ -253971,7 +254238,7 @@
     "func": "peacockDial",
     "name": "Peacock Dial",
     "namespace": "vj",
-    "description": "Rows of iridescent eyes fan out from a central jewel.",
+    "description": "Pulses of light spread through a fan of luminous filaments.",
     "starter": true,
     "tags": [
       "geometric"
@@ -255612,7 +255879,7 @@
     "func": "rootMemory",
     "name": "Root Memory",
     "namespace": "vj",
-    "description": "A branching crystal turns above its reflection.",
+    "description": "Luminous branches split into finer threads above their reflection.",
     "starter": true,
     "tags": [
       "geometric"
