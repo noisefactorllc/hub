@@ -1,0 +1,41 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Lantern Walk",
+    "namespace": "scenery",
+    "func": "lanternWalk",
+    "description": "Paper lanterns swing over still water. Each lights up as you come near and colors the gates around it.",
+    "tags": [
+        "3d",
+        "color"
+    ],
+    "starter": true,
+    "globals": {
+        "color": {
+            "type": "color",
+            "default": [
+                1,
+                1,
+                1
+            ],
+            "uniform": "color",
+            "ui": {
+                "label": "color",
+                "control": "color"
+            }
+        }
+    },
+    "passes": {
+        "main": {
+            "program": "paper",
+            "inputs": {},
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "tiling": "none",
+    "tilingReason": "Each lantern carries the whole picture as its paper.",
+    "loopLevel": "exact",
+    "defaultProgram": "search scenery, filter\n// A walk without an end over a pond at night. The lanterns light up as you come near.\nlanternWalk().write(o1)\n\nscene(\n  ambient: 0, exposure: 3.5, ssao: 0, reflections: 1, background: [0.0004, 0.001, 0.0032],\n  gi(intensity: 4),\n  fog(distance: \"plane\", color: [0.0004, 0.001, 0.0032], near: 8, far: 25),\n  camera(fov: 60, far: 25, pos: [0.25 * sin(2 * Math.PI * time), 1.4, 0], target: [0, 0.65, -6]),\n\n  // Still water, and the moon: a disc that looks round in the sky and in the water\n  mesh(\"plane\", id: \"water\", width: 90, height: 60, pos: [0, 0.01, -26]).reflector().material(solid(color: [0.55, 0.6, 0.65]).pbr(metallic: 0.9, roughness: 0.3)),\n  mesh(\"cylinder\", id: \"moon\", radius: 0.6, height: 0.01, segments: 64, scale: [1, 1, 0.84], pos: [6.4, 4.6, -12], rot: [133, 0, -54]).material(solid(color: [0.8, 0.86, 1]).emit(strength: 0.6)),\n\n  // Everything on the way comes toward you, passes by, and starts again in the mist ahead.\n  // Round gates and stepping stones. The water completes each half circle.\n  group(\n    iterate(gate: 12, mesh(\"torus\", radius: 3.6, tube: 0.2, segments: 96, pos: [0, 0, 3.2 - 38.4 * fract((gate.index - 4 * time) / 12)], rot: [90, 0, 0])),\n    iterate(step: 48, mesh(\"cylinder\", radius: 0.3, height: 0.09, segments: 24, scale: [0.8 + 0.4 * fract(5 / 16 * step.index), 1, 0.95],\n      pos: [-0.9 + 0.12 * sin(5 / 8 * Math.PI * step.index), 0.02, 0.4 - 38.4 * fract((step.index - 16 * time) / 48)]))\n  ).material(solid(color: [0.85, 0.84, 0.82])),\n\n  // The shore, tufts of reeds, and lily pads, some in bloom\n  iterate(part: 3, group(pos: [0, 0, 12.8 - 38.4 * fract((part.index - time) / 3)],\n    group(iterate(side: 2, iterate(bank: 2, mesh(\"sphere\", radius: 1, segments: 24, scale: [2.1, 0.5 - 0.16 * bank.index, 4.6], pos: [(2 * side.index - 1) * (7.6 - 0.5 * bank.index), 0, -3 - 6.4 * bank.index])))).material(solid(color: [0.12, 0.13, 0.07])),\n    group(iterate(side: 2, iterate(tuft: 3, iterate(reed: 4, mesh(\"cylinder\", radius: 0.024, height: 1, segments: 5, scale: [1, 1.3 + 1.2 * fract(0.618 * (reed.index + 2 * tuft.index)), 1],\n      pos: [(2 * side.index - 1) * (5.4 + 0.5 * sin(4 * tuft.index + side.index) + 0.22 * cos(2.5 * reed.index)), 0.55, -2 - 4.2 * tuft.index - 1.1 * side.index + 0.3 * sin(2.5 * reed.index)], rot: [8 * sin(5 * reed.index), 0, 8 * sin(3 * reed.index + 2 * tuft.index)]))))).material(solid(color: [0.36, 0.44, 0.16])),\n    group(iterate(pad: 14, mesh(\"cylinder\", radius: 0.32, height: 0.02, segments: 24, scale: [0.6 + 0.6 * fract(0.37 * pad.index), 1, 0.6 + 0.5 * fract(0.37 * pad.index)], pos: [4.4 * sin(2.4 * pad.index + 1), 0.025, -0.91 * pad.index]))).material(solid(color: [0.14, 0.34, 0.1])),\n    group(iterate(bud: 4, mesh(\"cone\", radius: 0.11, height: 0.2, segments: 9, pos: [4.4 * sin(9.6 * bud.index + 1), 0.13, -3.64 * bud.index]))).material(solid(color: [0.95, 0.7, 0.78]))\n  )),\n\n  // A lantern in each gate: its cord and dark caps, and the paper. Each is a lamp of its own shape and swings with the next one.\n  group(iterate(lantern: 12, group(pos: [0, 3.4, 6.4 - 38.4 * fract((lantern.index - 4 * time) / 12)], rot: [0, 0, 12 * sin(6 * Math.PI * time - Math.PI / 2 * lantern.index)],\n    mesh(\"cylinder\", radius: 0.012, height: 0.4, segments: 5, pos: [0, -0.2, 0]),\n    iterate(end: 2, mesh(\"cylinder\", radius: 0.2, height: 0.07, segments: 24, pos: [0, -0.4 - 0.9 * end.index, 0]))\n  ))).material(solid(color: [0.05, 0.04, 0.035])),\n  iterate(turn: 3, group(pos: [0, 3.4, 6.4 - 38.4 * fract((turn.index - time) / 3)], rot: [0, 0, 12 * sin(6 * Math.PI * time)],\n    mesh(\"sphere\", radius: 0.45, pos: [0, -0.85, 0]).material(surface(o1, tint: [1, 0.04, 0.02], uvScale: [6, 1]).emit(strength: min(1, max(0, 2.8 - abs(2.8 - 9.6 * fract((turn.index - time) / 3)))))))),\n  iterate(turn: 3, group(pos: [0, 3.4, 6.4 - 38.4 * fract((turn.index - time) / 3 + 1 / 12)], rot: [0, 0, 12 * sin(6 * Math.PI * time - Math.PI / 2)],\n    mesh(\"box\", size: [0.66, 0.84, 0.66], pos: [0, -0.85, 0]).material(surface(o1, tint: [1, 0.32, 0.02]).emit(strength: min(1, max(0, 2.8 - abs(2.8 - 9.6 * fract((turn.index - time) / 3 + 1 / 12)))))))),\n  iterate(turn: 3, group(pos: [0, 3.4, 6.4 - 38.4 * fract((turn.index - time) / 3 + 1 / 6)], rot: [0, 0, 12 * sin(6 * Math.PI * time - Math.PI)],\n    mesh(\"cylinder\", radius: 0.42, height: 0.84, segments: 6, pos: [0, -0.85, 0]).material(surface(o1, tint: [0.02, 0.8, 0.3], uvScale: [6, 1]).emit(strength: min(1, max(0, 2.8 - abs(2.8 - 9.6 * fract((turn.index - time) / 3 + 1 / 6)))))))),\n  iterate(turn: 3, group(pos: [0, 3.4, 6.4 - 38.4 * fract((turn.index - time) / 3 + 1 / 4)], rot: [0, 0, 12 * sin(6 * Math.PI * time + Math.PI / 2)],\n    mesh(\"cylinder\", radius: 0.33, height: 0.88, pos: [0, -0.85, 0]).material(surface(o1, tint: [0.06, 0.1, 1], uvScale: [6, 1]).emit(strength: min(1, max(0, 2.8 - abs(2.8 - 9.6 * fract((turn.index - time) / 3 + 1 / 4))))))))\n).fxaa().write(o0)\nrender(o0)\n"
+}

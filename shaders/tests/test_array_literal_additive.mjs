@@ -79,6 +79,7 @@ async function collectDefaultPrograms() {
 // default program must contain no `[` or `]` and lex to no bracket tokens.
 const ARRAY_LITERAL_PROGRAMS = new Set([
     'scenery/colorChapel', // camera and light vectors, mesh transforms and material colors
+    'scenery/lanternWalk', // camera vectors, mesh transforms and material colors
     'scenery/pictureHouse', // camera vectors, mesh transforms and material colors
     'synth/remap', // zone vertex lists (be6bb0eb)
     'points/heightGrid', // the program camera's position and the content's rotation and translation
