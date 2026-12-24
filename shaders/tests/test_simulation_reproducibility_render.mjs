@@ -129,7 +129,7 @@ try {
         page.on('pageerror', error => errors.push(error.message))
         page.on('console', message => {
             if (isReadbackPerformanceWarning(message.type(), message.text())) return
-            if (['error', 'warning'].includes(message.type())) errors.push(message.text())
+            if (['error', 'warning'].includes(message.type())) errors.push({ type: message.type(), text: message.text() })
         })
         try {
             await page.goto(`${baseUrl}/shaders/tests/blank.html`)
@@ -151,7 +151,15 @@ try {
             assert.equal(actual, backend, 'the requested backend must execute')
             const stateful = []
             for (const program of programs) {
+                const start = errors.length
                 if (await classify(page, program.dsl)) stateful.push(program.id)
+                if (program.id === 'scenery/livingStone') {
+                    // This volume receives world light. Require its receiver warning on this compile alone.
+                    assert.deepEqual(errors.splice(start), [{
+                        type: 'warning',
+                        text: '[noisemaker] S018: gi() at line 8 col 3 with mode "world" lights volumes and loaded meshes, but they send and stop no world light. This scene has 1',
+                    }], backend + ' ' + program.id)
+                }
             }
             assert.deepEqual(stateful, STATEFUL.filter(id => ids.includes(id)), `${backend}: the stateful effects`)
             console.log(`PASS ${backend}: ${stateful.length} of ${ids.length} effects have simulation state, as STATEFUL lists`)
