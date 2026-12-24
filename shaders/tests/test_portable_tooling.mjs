@@ -33,7 +33,8 @@ import {
     isolatedGitEnv, recordConsumers, recordEffects,
 } from '../../scripts/audit-portable-migration.mjs'
 import { convertEffects, wrapperDrift } from '../../scripts/migrate-portable-effects.mjs'
-import { computeFileHash, computeParitySourceHash, paritySourceFiles } from '../../scripts/lib/shader-parity-attestation.mjs'
+import { computeParitySourceHash } from '../../scripts/lib/shader-parity.mjs'
+import { computeFileHash, paritySourceFiles } from '../../scripts/lib/shader-parity-attestation.mjs'
 import { W25_WAVES_RELATIVE, readW25Waves } from '../../scripts/lib/w25-waves.mjs'
 import { checkPinBatch, classifyPinReplacement, verifyPinReplacement } from '../scripts/pin-effect-pixels.mjs'
 import { bundleResults } from './test_portable_bundle_render.mjs'
@@ -1321,6 +1322,8 @@ test('pin-effect-pixels checks dependent awaiting cases by replacement and keeps
         git(['config', 'user.email', 'test@example.com'])
         fs.writeFileSync(path.join(dir, '.gitattributes'), '* -text\n')
 
+        // The attestations also hash the shared shaders that an effect includes.
+        fs.cpSync(path.join(ROOT, 'shaders/shared'), path.join(dir, 'shaders/shared'), { recursive: true })
         const catalog = await prepareHubEffects()
         const copyEffectWithSources = (id) => {
             const srcDir = path.join(ROOT, 'shaders/effects', id)
