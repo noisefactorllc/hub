@@ -193,3 +193,42 @@ test('the bundle artifact reaches both backends and the release evidence gates',
   assertPresentedSource(head,{GITHUB_SHA:head})
   assert.throws(()=>assertPresentedSource(named,{GITHUB_SHA:head}),/same CI source/)
 })
+
+test('a release builds the gallery independently and sends its immutable artifact after verification',()=>{
+  const early=job('trigger-scaffold-release')
+  const gallery=job('hub-gallery')
+  const submit=job('publish-gallery')
+  for(const body of [early,gallery]){
+    assert.ok(body.includes("github.event_name == 'push'"))
+    assert.ok(body.includes("github.ref == 'refs/heads/main'"))
+    assert.ok(body.includes(release))
+    assert.match(body,/^    needs: test$/m)
+  }
+  assert.match(early,/-f hub_gallery=effects/)
+  assert.match(gallery,/runs-on: macos-latest/)
+  assert.doesNotMatch(gallery,/secrets\.|release-token|workflow run/)
+  assert.match(gallery,/node tools\/prepare\.mjs engine\n +node tools\/release\.mjs\n +node tools\/capture\.mjs\n +node tools\/verify-packages\.mjs \.build\/engine\n/)
+  assert.match(gallery,/name: hub-gallery\n +path: cdn\n +overwrite: true\n +if-no-files-found: error/)
+  assert.ok(gallery.includes('artifact: ${{ steps.gallery.outputs.artifact-id }}'))
+  assert.match(submit,/needs: \[trigger-scaffold-release, hub-gallery\]/)
+  assert.doesNotMatch(submit,/always\(|!cancelled|actions\/checkout/)
+  assert.ok(submit.includes('GALLERY_ID: ${{ needs.hub-gallery.outputs.artifact }}'))
+  assert.ok(submit.includes('-f hub_gallery="$GALLERY_ID"'))
+  for(const body of [early,submit])assert.ok(body.includes('-f sha=${{ github.sha }}'))
+})
+
+test('the hosted trial uses unchanged release inputs and the same Portable commands',()=>{
+  const source=job('test')
+  assert.ok(source.includes("github.event_name == 'push' && steps.source.outputs.release == 'false'"))
+  assert.ok(source.includes('git cat-file -e HEAD^:release.json'))
+  assert.ok(source.includes('git diff --quiet HEAD^ HEAD -- engine.json shaders'))
+  const trial=job('portable-trial')
+  assert.match(trial,/needs: \[test, contracts\]/)
+  assert.ok(trial.includes("if: needs.test.outputs.pilot == 'true'"))
+  assert.match(trial,/runs-on: macos-latest/)
+  assert.doesNotMatch(trial,/secrets\.|release-token|workflow run|against the pins/)
+  for(const name of ['Render the complete Portable catalog','Qualify every supported Portable delivery pairing','Upload Portable rendering evidence']){
+    const existing=step('gpu-bundles',name).trim()
+    assert.equal(step('portable-trial',name).trim(),existing.replace(' && '+release,'').replace('portable-rendering-evidence','portable-trial-evidence'))
+  }
+})

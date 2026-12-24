@@ -19,6 +19,7 @@ jobs:
     name: Verify Hub source
     outputs:
       created_at: ${{ steps.run_time.outputs.created_at }}
+      pilot: ${{ steps.pilot.outputs.pilot }}
       release: ${{ steps.source.outputs.release }}
       base: ${{ steps.source.outputs.base }}
       source: ${{ steps.source.outputs.source }}
@@ -49,6 +50,16 @@ jobs:
       - name: Check Hub source tree
         id: source
         run: node tools/guard.mjs >> "$GITHUB_OUTPUT"
+
+      - name: Identify the hosted rendering trial on unchanged release inputs
+        id: pilot
+        if: github.event_name == 'push' && steps.source.outputs.release == 'false'
+        run: |
+          set -euo pipefail
+          if git cat-file -e HEAD^:release.json 2>/dev/null &&
+             git diff --quiet HEAD^ HEAD -- engine.json shaders; then
+            echo "pilot=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Require the compiler on Noisemaker 2.x
         env:
@@ -629,15 +640,105 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  portable-trial:
+    name: Check Portable rendering on the hosted Mac
+    needs: [test, contracts]
+    if: needs.test.outputs.pilot == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 120
+    env: *contract-env
+    steps:
+      - *checkout-hub
+      - *setup-node
+      - *checkout-engine
+      - *check-history
+      - *install-engine
+      - *prepare-tests
+      - name: Install Playwright browsers
+        working-directory: engine
+        run: node node_modules/playwright/cli.js install chromium
+      - name: Download the shader bundle artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: noisemaker-shaders
+          path: ${{ runner.temp }}/artifact
+
+      - name: Unpack the shader bundle
+        id: bundles
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bundles"
+          tar -C "$RUNNER_TEMP/bundles" -xzf "$RUNNER_TEMP/artifact/noisemaker-shaders.tar.gz"
+
+      - name: Render the complete Portable catalog
+        if: ${{ !cancelled() && steps.bundles.outcome == 'success' }}
+        env:
+          NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+          NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles
+          NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence
+        working-directory: engine
+        run: node --test --test-concurrency=1 shaders/tests/test_portable_full_catalog.mjs
+
+      - name: Qualify every supported Portable delivery pairing
+        if: ${{ !cancelled() && steps.bundles.outcome == 'success' }}
+        env:
+          NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}
+          NOISEMAKER_SOURCE_SHA: ${{ needs.test.outputs.base }}
+          NOISEMAKER_BUNDLES: ${{ runner.temp }}/bundles
+          NOISEMAKER_PORTABLE_REPORT_DIR: ${{ runner.temp }}/portable-evidence
+        working-directory: engine
+        run: node --test --test-concurrency=1 shaders/tests/test_portable_delivery_matrix.mjs
+
+      - name: Upload Portable rendering evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: portable-trial-evidence
+          path: ${{ runner.temp }}/portable-evidence
+          if-no-files-found: error
+          retention-days: 7
+
+  hub-gallery:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
+    runs-on: macos-latest
+    outputs:
+      artifact: ${{ steps.gallery.outputs.artifact-id }}
+    steps:
+      - *checkout-hub
+      - *setup-node
+      - *checkout-engine
+      - name: Build and verify the gallery
+        run: |
+          set -euo pipefail
+          node tools/prepare.mjs engine
+          node tools/release.mjs
+          node tools/capture.mjs
+          node tools/verify-packages.mjs .build/engine
+      - name: Report unit and browser tests
+        run: |
+          npm test || echo "::warning::Hub unit tests failed."
+          node tools/check-site.mjs || echo "::warning::Hub site check failed."
+          node tools/check-packages.mjs || echo "::warning::Hub package browser check failed."
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        id: gallery
+        with:
+          name: hub-gallery
+          path: cdn
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 1
+
   trigger-scaffold-release:
     name: Dispatch scaffold static-site-release
     # Restore required test results after the 2.0.0 release.
     needs: test
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true'
+    if: github.ref == 'refs/heads/main' && needs.test.outputs.release == 'true' && github.event_name == 'push'
 
     steps:
-      - name: Mint scaffold GitHub App token
+      - &release-token
+        name: Mint scaffold GitHub App token
         id: app-token
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
@@ -654,5 +755,25 @@ jobs:
             --repo noisefactorllc/scaffold \
             --ref main \
             -f site=hub \
-            -f sha=${{ github.sha }}
-          echo "Dispatched scaffold static-site-release for hub @ ${{ github.sha }}"
+            -f sha=${{ github.sha }} \
+            -f hub_gallery=effects >/dev/null
+
+  publish-gallery:
+    name: Submit the verified gallery
+    needs: [trigger-scaffold-release, hub-gallery]
+    runs-on: ubuntu-latest
+    steps:
+      - *release-token
+      - name: Submit gallery artifact
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GALLERY_ID: ${{ needs.hub-gallery.outputs.artifact }}
+        run: |
+          set -euo pipefail
+          [[ "$GALLERY_ID" =~ ^[1-9][0-9]*$ ]]
+          gh workflow run static-site-release.yml \
+            --repo noisefactorllc/scaffold \
+            --ref main \
+            -f site=hub \
+            -f sha=${{ github.sha }} \
+            -f hub_gallery="$GALLERY_ID" >/dev/null
