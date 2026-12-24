@@ -9,7 +9,8 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { launchShaderTestBrowser } from '../../scripts/lib/shader-test-browser.mjs'
-import { assertPresentedSource, preparePresentedCatalog } from './portable-presented-catalog.mjs'
+import { shardSpec } from '../../scripts/run-js-tests.js'
+import { assertPresentedSource, catalogPartition, preparePresentedCatalog } from './portable-presented-catalog.mjs'
 import { fetchDeliveryReference, verifyMergedDeliveryReference } from './portable-delivery-reference.mjs'
 import {
     CATALOG_BACKENDS, DELIVERY_LINES, buildParticleDepositControl, particleDepositCaseIds,
@@ -34,6 +35,13 @@ test('each delivered catalog renders with both cores on both backends', { timeou
     const source = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
     assertPresentedSource(source)
     const report = { source, casePolicy: { ...policy, particleDepositCaseIds: depositIds, movedEffectIds: movedIds, retiredReferenceIds: retiredIds, introducedEffectIds: introducedIds }, expectedEffectIds: ids, deliveries: {}, observations: [], skipped: [], failed: [], started: new Date().toISOString() }
+    const shard = shardSpec()
+    const parts = new Map(DELIVERY_LINES.map(line => [line, catalogPartition(caseIds[line], CATALOG_BACKENDS, shard)]))
+    if (shard) {
+        const bundle = process.env.NOISEMAKER_BUNDLE_SHA256
+        assert.match(bundle, /^[0-9a-f]{64}$/)
+        Object.assign(report, { shard, bundle })
+    }
     fs.mkdirSync(output, { recursive: true })
     const save = () => fs.writeFileSync(path.join(output, 'delivery-matrix.json'), `${JSON.stringify(report, null, 2)}\n`)
     const referenceDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'portable-delivery-reference-'))
@@ -64,7 +72,7 @@ test('each delivered catalog renders with both cores on both backends', { timeou
         const baseUrl = await harness.acquireServer(0, root, path.join(root, 'shaders/effects'))
         browser = await launchShaderTestBrowser()
         report.browser = browser.version()
-        for (const backend of CATALOG_BACKENDS) for (const effectLine of DELIVERY_LINES) for (const effectId of caseIds[effectLine]) {
+        for (const backend of parts.get('candidate').backends) for (const effectLine of DELIVERY_LINES) for (const effectId of parts.get(effectLine).ids) {
             for (const coreLine of DELIVERY_LINES) {
                 t.signal.throwIfAborted()
                 await t.test(`${coreLine}/${effectLine}/${backend}/${effectId}`, { timeout: 90000 }, async () => {
@@ -108,6 +116,13 @@ test('each delivered catalog renders with both cores on both backends', { timeou
                     } finally { save() }
                 })
             }
+        }
+        if (shard) {
+            const size = DELIVERY_LINES.reduce((total, line) => total + parts.get(line).ids.length, 0)
+            assert.deepEqual(report.failed, [])
+            assert.equal(report.observations.length, size * DELIVERY_LINES.length)
+            report.shardComplete = true
+            return
         }
         validateDeliveryCoverage(report, ids, requiredRefusals, { particleDepositIds: depositIds, movedEffectIds: movedIds, retiredReferenceIds: retiredIds, introducedEffectIds: introducedIds })
         for (const coreLine of DELIVERY_LINES) for (const effectLine of DELIVERY_LINES) for (const backend of CATALOG_BACKENDS) {

@@ -81,3 +81,53 @@ export function preparePresentedCatalog(root) {
     }
     return { ids: [...ids], cases }
 }
+
+/** Keep native frames and all comparisons for one effect on the same device. */
+export function catalogPartition(ids, backends, shard) {
+    if (!shard) return { ids, backends }
+    const { index, count } = shard
+    assert.equal(count, backends.length * 2, 'Expected two halves per backend')
+    assert.ok(Number.isInteger(index) && index >= 0 && index < count, 'Invalid catalog shard index')
+    const subset = ids.filter((_, rank) => rank % 2 === index % 2)
+    assert.ok(subset.length, 'Empty catalog partition')
+    return { ids: subset, backends: [backends[Math.floor(index / 2)]] }
+}
+
+/** A partial report never establishes coverage. Check its assignment before pooling observations. */
+export function mergeCatalogPartitions(reports, ids, backends, modes, source, caseIds) {
+    const count = backends.length * 2
+    assert.equal(reports.length, count)
+    const { browser, bundle } = reports[0]
+    assert.ok(typeof browser === 'string' && browser.trim())
+    assert.match(bundle, /^[0-9a-f]{64}$/)
+    const observations = []
+    for (const [index, report] of reports.entries()) {
+        const shard = { index, count }
+        assert.deepEqual(report.shard, shard)
+        assert.equal(report.shardComplete, true)
+        assert.equal(report.error, undefined)
+        assert.equal(report.source, source)
+        assert.equal(report.browser, browser)
+        assert.equal(report.bundle, bundle)
+        assert.deepEqual(report.expectedEffectIds, ids)
+        assert.deepEqual(report.failed, [])
+        assert.deepEqual(report.skipped, [])
+        const part = catalogPartition(ids, backends, shard)
+        const [backend] = part.backends
+        const expected = caseIds
+            ? modes.flatMap(line => catalogPartition(caseIds[line], backends, shard).ids.flatMap(
+                id => modes.map(core => [id, core, line, backend])))
+            : part.ids.flatMap(id => modes.map(mode => [id, mode, backend]))
+        const actual = report.observations.map(row => caseIds
+            ? [row.effectId, row.coreLine, row.effectLine, row.backend]
+            : [row.effectId, row.mode, row.backend])
+        if (caseIds) {
+            assert.deepEqual(report.casePolicy, reports[0].casePolicy)
+            assert.deepEqual(report.deliveries, reports[0].deliveries)
+        }
+        assert.deepEqual(actual, expected, 'Catalog observations differ from the shard assignment')
+        observations.push(...report.observations)
+    }
+    const pair = caseIds ? { casePolicy: reports[0].casePolicy, deliveries: reports[0].deliveries } : {}
+    return { ...pair, source, browser, bundle, expectedEffectIds: ids, observations, failed: [], skipped: [] }
+}

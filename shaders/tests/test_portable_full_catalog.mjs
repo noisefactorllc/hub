@@ -7,7 +7,8 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { launchShaderTestBrowser } from '../../scripts/lib/shader-test-browser.mjs'
-import { assertPresentedSource, preparePresentedCatalog } from './portable-presented-catalog.mjs'
+import { shardSpec } from '../../scripts/run-js-tests.js'
+import { assertPresentedSource, catalogPartition, preparePresentedCatalog } from './portable-presented-catalog.mjs'
 import { CATALOG_BACKENDS, CATALOG_LOADING_MODES, validatePresentedCoverage } from './portable-presented-frames.mjs'
 import { renderCatalogCase } from './portable-catalog-render.mjs'
 
@@ -22,6 +23,13 @@ test('every catalog identity presents advancing finite frames through every load
     const source = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
     assertPresentedSource(source)
     const report = { source, expectedEffectIds: ids, observations: [], skipped: [], failed: [], started: new Date().toISOString() }
+    const shard = shardSpec()
+    const part = catalogPartition(ids, CATALOG_BACKENDS, shard)
+    if (shard) {
+        const bundle = process.env.NOISEMAKER_BUNDLE_SHA256
+        assert.match(bundle, /^[0-9a-f]{64}$/)
+        Object.assign(report, { shard, bundle })
+    }
     fs.mkdirSync(output, { recursive: true })
     const save = () => fs.writeFileSync(path.join(output, 'full-catalog.json'), `${JSON.stringify(report, null, 2)}\n`)
     let browser, releaseServer
@@ -33,7 +41,7 @@ test('every catalog identity presents advancing finite frames through every load
         const baseUrl = await harness.acquireServer(0, root, path.join(root, 'shaders/effects'))
         browser = await launchShaderTestBrowser()
         report.browser = browser.version()
-        for (const backend of CATALOG_BACKENDS) for (const effectId of ids) {
+        for (const backend of part.backends) for (const effectId of part.ids) {
             let reference
             for (const mode of CATALOG_LOADING_MODES) {
                 t.signal.throwIfAborted()
@@ -55,6 +63,12 @@ test('every catalog identity presents advancing finite frames through every load
                     } finally { save() }
                 })
             }
+        }
+        if (shard) {
+            assert.deepEqual(report.failed, [])
+            assert.equal(report.observations.length, part.ids.length * CATALOG_LOADING_MODES.length)
+            report.shardComplete = true
+            return
         }
         validatePresentedCoverage(report, ids)
         for (const mode of CATALOG_LOADING_MODES) for (const backend of CATALOG_BACKENDS) {

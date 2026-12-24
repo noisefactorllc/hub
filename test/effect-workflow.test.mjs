@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import test from 'node:test'
-import {assertPresentedSource} from '../shaders/tests/portable-presented-catalog.mjs'
+import {assertPresentedSource,catalogPartition,mergeCatalogPartitions} from '../shaders/tests/portable-presented-catalog.mjs'
 
 const workflow=readFileSync('.github/workflows/deploy.yml','utf8')
 const scripts=JSON.parse(readFileSync('package.json','utf8')).scripts
@@ -217,18 +217,96 @@ test('a release builds the gallery independently and sends its immutable artifac
   for(const body of [early,submit])assert.ok(body.includes('-f sha=${{ github.sha }}'))
 })
 
-test('the hosted trial uses unchanged release inputs and the same Portable commands',()=>{
-  const source=job('test')
-  assert.ok(source.includes("github.event_name == 'push' && steps.source.outputs.release == 'false'"))
-  assert.ok(source.includes('git cat-file -e HEAD^:release.json'))
-  assert.ok(source.includes('git diff --quiet HEAD^ HEAD -- engine.json shaders'))
-  const trial=job('portable-trial')
-  assert.match(trial,/needs: \[test, contracts\]/)
-  assert.ok(trial.includes("if: needs.test.outputs.pilot == 'true'"))
-  assert.match(trial,/runs-on: macos-latest/)
-  assert.doesNotMatch(trial,/secrets\.|release-token|workflow run|against the pins/)
-  for(const name of ['Render the complete Portable catalog','Qualify every supported Portable delivery pairing','Upload Portable rendering evidence']){
-    const existing=step('gpu-bundles',name).trim()
-    assert.equal(step('portable-trial',name).trim(),existing.replace(' && '+release,'').replace('portable-rendering-evidence','portable-trial-evidence'))
+test('each hosted trial follows the gallery and validates independently of the other trial',()=>{
+  assert.doesNotMatch(job('test'),/pilot/)
+  for(const [name,kind,join,command] of [
+    ['portable-trial','catalog','portable-coverage','Render the complete Portable catalog'],
+    ['portable-pairings','pairings','portable-pairing-coverage','Qualify every supported Portable delivery pairing']
+  ]){
+    const trial=job(name)
+    assert.match(trial,/needs: \[test, contracts, hub-gallery\]/)
+    assert.ok(trial.includes("if: needs.test.outputs.release == 'true'"))
+    assert.match(trial,/runs-on: macos-latest/)
+    assert.match(trial,/fail-fast: false/)
+    assert.match(trial,/max-parallel: 2$/m)
+    assert.ok(trial.includes('shard: [0, 1, 2, 3]'))
+    assert.doesNotMatch(trial,/secrets\.|release-token|workflow run|against the pins/)
+    const render=step(name,command)
+    assert.ok(render.includes("NM_SHARD_COUNT: '4'"))
+    assert.ok(render.includes('NM_SHARD_INDEX: ${{ matrix.shard }}'))
+    assert.ok(render.includes('NOISEMAKER_BUNDLE_SHA256: ${{ steps.bundles.outputs.sha256 }}'))
+    if(kind==='pairings')assert.ok(render.includes('NOISEMAKER_RUN_CREATED_AT: ${{ needs.test.outputs.created_at }}'))
+    assert.equal(render.split('run: ')[1].trim(),step('gpu-bundles',command).split('run: ')[1].trim())
+    const upload=step(name,'Upload Portable rendering evidence')
+    assert.ok(upload.includes('name: portable-trial-'+kind+'-${{ matrix.shard }}'))
+    assert.match(upload,/overwrite: true/)
+    const coverage=job(join)
+    assert.ok(coverage.includes('needs: [test, '+name+']'))
+    assert.ok(coverage.includes('pattern: portable-trial-'+kind+'-*'))
+    assert.ok(coverage.includes('run: node shaders/tests/portable-catalog-coverage.mjs '+kind))
+    assert.doesNotMatch(coverage,/always\(|!cancelled/)
   }
+  assert.doesNotMatch(job('gpu-bundles'),/NM_SHARD|NOISEMAKER_BUNDLE_SHA256/)
+})
+
+test('the hosted trial keeps every loading mode for each effect on the same device',()=>{
+  const {ids,backends,modes,source,reports}=renderedTrial()
+  assert.deepEqual(reports.map(r=>r.observations.length),[6,3,6,3])
+  assert.deepEqual(catalogPartition(ids,backends,null),{ids,backends})
+  assert.throws(()=>catalogPartition(ids,backends,{index:0,count:3}))
+  assert.throws(()=>catalogPartition(ids,backends,{index:4,count:4}))
+  const merge=()=>mergeCatalogPartitions(reports,ids,backends,modes,source)
+  assert.equal(merge().observations.length,18)
+  const [a,b]=reports
+  ;[a.observations[0],b.observations[0]]=[b.observations[0],a.observations[0]]
+  assert.throws(merge,/assignment/)
+})
+
+function renderedTrial(){
+  const ids=['a','b','c'],backends=['webgl2','webgpu'],modes=['native','modules','bundles']
+  const source='a'.repeat(40)
+  const reports=[0,1,2,3].map(index=>{
+    const shard={count:4,index}
+    const part=catalogPartition(ids,backends,shard)
+    const observations=part.ids.flatMap(effectId=>modes.map(mode=>({effectId,mode,backend:part.backends[0]})))
+    return {source,expectedEffectIds:ids.slice(),browser:'130',bundle:'f'.repeat(64),shard,observations,
+      skipped:[],failed:[],shardComplete:true}
+  })
+  return {ids,backends,modes,source,reports}
+}
+
+test('the hosted trial rejects incomplete or incompatible evidence before full coverage validation',()=>{
+  for(const breakInput of [
+    r=>r.pop(), r=>r.push(r[0]), r=>r[1]=r[0], r=>delete r[0].shardComplete, r=>r[1].failed.push('failed'),
+    r=>r[1].skipped.push('skipped'), r=>r[2].error='timeout', r=>r[3].observations.pop(),
+    r=>r[2].source='b'.repeat(40), r=>r[3].browser='120', r=>r[0].bundle='0'.repeat(64),
+    r=>r.forEach(x=>x.expectedEffectIds[0]='z'), r=>r[1].observations[0].backend='webgpu',
+    r=>r[0].observations[0]=r[0].observations[1]
+  ]){
+    const {ids,backends,modes,source,reports}=renderedTrial()
+    breakInput(reports)
+    assert.throws(()=>mergeCatalogPartitions(reports,ids,backends,modes,source),undefined,breakInput.toString())
+  }
+})
+
+test('the delivery split partitions each effect line after excluding new IDs from the reference',()=>{
+  const {backends,source,reports}=renderedTrial()
+  const ids=['a','b','c','d','e'],lines=['reference','candidate']
+  const cases={reference:['a','b','d','e'],candidate:ids}
+  const halves={reference:[['a','d'],['b','e']],candidate:[['a','c','e'],['b','d']]}
+  for(const [index,report] of reports.entries()){
+    report.expectedEffectIds=ids
+    report.casePolicy={introducedEffectIds:['c']}
+    report.deliveries={reference:{coreSha256:'f'.repeat(64)}}
+    const backend=backends[Math.floor(index/2)]
+    report.observations=lines.flatMap(effectLine=>halves[effectLine][index%2].flatMap(effectId=>
+      lines.map(coreLine=>({effectId,backend,effectLine,coreLine}))))
+  }
+  const merge=()=>mergeCatalogPartitions(reports,ids,backends,lines,source,cases)
+  assert.equal(merge().observations.length,36)
+  reports[2].deliveries.reference.coreSha256='b'.repeat(64)
+  assert.throws(merge)
+  reports[2].deliveries=reports[0].deliveries
+  reports[1].observations[0].coreLine='candidate'
+  assert.throws(merge,/assignment/)
 })
