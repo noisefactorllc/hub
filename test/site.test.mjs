@@ -15,6 +15,14 @@ test('the page loads scripts and styles from fresh addresses',async()=>{
   }
 })
 
+test('the 2.x notice precedes the header',async()=>{
+  const html=await readFile('public/index.html','utf8')
+  const start=html.indexOf('<div id="notice" role="note">')
+  assert(start>0&&start<html.indexOf('<header>'))
+  const text=html.slice(start,html.indexOf('</div>',start)).replace(/<[^>]*>/g,'').trim()
+  assert.equal(text,"Unstable 2.x Prerelease: You're looking at Noisemaker 2.x. These effects and the underlying engine have not been finalized and are subject to change before release (ETA June 2027).")
+})
+
 const scenery={release:{id:'scenery',version:'2.0.0-pre.34'},entries:[
   {link:'packages/scenery/2.0.0-pre.34/dystopia'}
 ]}
