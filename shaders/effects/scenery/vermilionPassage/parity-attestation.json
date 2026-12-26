@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/vermilionPassage",
+  "sourceHash": "6737460e9fff420632ed596450e9cbe100eccfffdf60ff22b0159838095d8303",
+  "caseHash": "22edc6fcdf33e112e629e8c8880988d93e9298ee694cb2d943336fa68855ecb5",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3371
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3371
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
+  }
+}

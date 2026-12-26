@@ -218708,6 +218708,291 @@
     "defaultProgram": "search scenery, filter, render\n\nlet shrineGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet tidalBreath = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.15)\nlet duskShift = osc(type: oscKind.sine, min: 0.44, max: 0.68, speed: 1, offset: 0.08)\nlet candleBreath = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 2, offset: 0.22)\nlet seaMist = osc(type: oscKind.sine, min: 0.34, max: 0.56, speed: 1, offset: 0.40)\nlet bayRipple = osc(type: oscKind.sine, min: 0.38, max: 0.60, speed: 2, offset: 0.10)\nlet boatDrift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 1, offset: 0.25)\n\ntidalTorii(\n  travel: shrineGlide,\n  tide: tidalBreath,\n  dusk: duskShift,\n  lanterns: candleBreath,\n  mist: seaMist,\n  ripple: bayRipple,\n  weathering: 0.56,\n  drift: boatDrift\n)\n  .subchain(name: \"optics\", id: \"tdtr\") {\n    .fxaa(strength: 0.52, sharpness: 1.02)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 16, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/vermilionPassage": {
+    "func": "vermilionPassage",
+    "name": "Vermilion Passage",
+    "namespace": "scenery",
+    "description": "A moving woodblock print. Wind scatters petals across a mountain shrine and its rippling reflection. Ink controls the pigment density. Grain brings out the paper fibres.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.48,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.48,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "solar": {
+        "type": "float",
+        "default": 0.49,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "solar",
+        "ui": {
+          "label": "solar",
+          "control": "slider"
+        },
+        "name": "solar"
+      },
+      "mist": {
+        "type": "float",
+        "default": 0.555,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "mist",
+        "ui": {
+          "label": "mist",
+          "control": "slider"
+        },
+        "name": "mist"
+      },
+      "torrent": {
+        "type": "float",
+        "default": 0.585,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "torrent",
+        "ui": {
+          "label": "torrent",
+          "control": "slider"
+        },
+        "name": "torrent"
+      },
+      "breeze": {
+        "type": "float",
+        "default": 0.495,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "breeze",
+        "ui": {
+          "label": "breeze",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "breeze"
+      },
+      "flock": {
+        "type": "float",
+        "default": 0.48,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "flock",
+        "ui": {
+          "label": "flock",
+          "control": "slider"
+        },
+        "name": "flock"
+      },
+      "petals": {
+        "type": "float",
+        "default": 0.665,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "petals",
+        "ui": {
+          "label": "petals",
+          "control": "slider"
+        },
+        "name": "petals"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.48,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "ink": {
+        "type": "float",
+        "default": 0.68,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "ink",
+        "ui": {
+          "label": "ink",
+          "control": "slider"
+        },
+        "name": "ink"
+      },
+      "grain": {
+        "type": "float",
+        "default": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "grain",
+        "ui": {
+          "label": "grain",
+          "control": "slider"
+        },
+        "name": "grain"
+      }
+    },
+    "passes": [
+      {
+        "program": "ranges",
+        "inputs": {},
+        "outputs": {
+          "color": "_ranges"
+        },
+        "name": "ranges"
+      },
+      {
+        "program": "shrine",
+        "inputs": {
+          "rangeTex": "_ranges"
+        },
+        "outputs": {
+          "color": "_shrine"
+        },
+        "name": "shrine"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "printTex": "_shrine"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_ranges": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_shrine": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "solar": {
+        "slot": 1,
+        "components": "z"
+      },
+      "mist": {
+        "slot": 1,
+        "components": "w"
+      },
+      "torrent": {
+        "slot": 2,
+        "components": "x"
+      },
+      "breeze": {
+        "slot": 2,
+        "components": "y"
+      },
+      "flock": {
+        "slot": 2,
+        "components": "z"
+      },
+      "petals": {
+        "slot": 2,
+        "components": "w"
+      },
+      "focus": {
+        "slot": 3,
+        "components": "x"
+      },
+      "ink": {
+        "slot": 3,
+        "components": "y"
+      },
+      "grain": {
+        "slot": 3,
+        "components": "z"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.035, max: 0.965, speed: 1, offset: 0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.05, max: 0.91, speed: 1, offset: 0.72)\nlet cameraLift = osc(type: oscKind.sine, min: 0.24, max: 0.72, speed: 2, offset: 0.14)\nlet sunElevation = osc(type: oscKind.sine, min: 0.26, max: 0.72, speed: 1, offset: 0.42)\nlet cloudBank = osc(type: oscKind.sine, min: 0.28, max: 0.83, speed: 2, offset: 0.1)\nlet riverPulse = osc(type: oscKind.sine, min: 0.32, max: 0.85, speed: 3, offset: 0.76)\nlet pineWind = osc(type: oscKind.sine, min: 0.18, max: 0.81, speed: 3, offset: 0.2)\nlet birdFlight = osc(type: oscKind.sine, min: 0.1, max: 0.86, speed: 1, offset: 0.7)\nlet petalFall = osc(type: oscKind.sine, min: 0.38, max: 0.95, speed: 2, offset: 0.6)\nlet focalDepth = osc(type: oscKind.sine, min: 0.2, max: 0.76, speed: 2, offset: 0.3)\n\nvermilionPassage(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  solar: sunElevation,\n  mist: cloudBank,\n  torrent: riverPulse,\n  breeze: pineWind,\n  flock: birdFlight,\n  petals: petalFall,\n  focus: focalDepth\n)\n  .subchain(name: \"woodblock print\", id: \"wo6d\") {\n    .fxaa(strength: 0.44, sharpness: 1.3)\n    .texture(alpha: 0.16, scale: 1.45)\n    .grade(temperature: 0.04, vibrance: 0.07, highlights: -0.055, vignetteAmount: 0.1, vigHiProtect: 0.18)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "synth/bitwise": {
     "func": "bitwise",
     "name": "Bitwise",
