@@ -78,7 +78,7 @@ fn desaturate(color : vec3<f32>) -> vec3<f32> {
     return hsv2rgb(c);
 }
 
-fn blend_colors(color1_in : vec3<f32>, color2_in : vec3<f32>) -> vec3<f32> {
+fn blend_colors(color1_in : vec3<f32>, color2_in : vec3<f32>, inputColor : vec3<f32>) -> vec3<f32> {
     var color = vec3<f32>(0.0);
     var color1 = color1_in;
     var color2 = color2_in;
@@ -187,7 +187,7 @@ fn main(@builtin(position) position : vec4<f32>) -> @location(0) vec4<f32> {
     let color2 = textureSample(tex, samp, st);
 
     var color = vec4<f32>(0.0, 0.0, 1.0, 1.0);
-    color = vec4<f32>(blend_colors(color1.rgb, color2.rgb), mix(color1.a, color2.a, mixAmt * 0.01));
+    color = vec4<f32>(blend_colors(color1.rgb, color2.rgb, vec3<f32>(inputColor)), mix(color1.a, color2.a, mixAmt * 0.01));
 
     return color;
 }
