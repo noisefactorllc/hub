@@ -41,6 +41,7 @@ const float Z_PERIOD = 4.0;  // Period length in z-axis lattice units
 
 // Integer lattice hashes: PCG over ivec3 inputs keeps WebGL2
 // and WebGPU bit-identical; the fold keeps negative cells unique.
+#if DIMENSIONS == 2
 uvec3 foldIvec3(ivec3 p) {
     return uvec3(
         p.x >= 0 ? uint(p.x) * 2u : uint(-p.x) * 2u + 1u,
@@ -48,29 +49,23 @@ uvec3 foldIvec3(ivec3 p) {
         p.z >= 0 ? uint(p.z) * 2u : uint(-p.z) * 2u + 1u
     );
 }
+#else
+uvec3 foldIvec3(ivec3 p) {
+    return uvec3(abs(p)) * 2u + (uvec3(p) >> 31u);
+}
 
 // Gradient from hash - returns normalized 3D vector
 vec3 grad3(ivec3 p, int seed) {
-    // Compute the folded base lattice once and evaluate the three axis hashes
-    // in a runtime-bounded loop so software WebGL2 does not unroll 24 hashes
-    // into a single basic block.
     uvec3 base = foldIvec3(p + ivec3(seed));
-    vec3 g = vec3(0.0);
-    int axisCount = (resolution.x >= 0.0) ? 3 : 0;
-    for (int k = 0; k < axisCount; k++) {
-        uvec3 f = uvec3(base.x, base.y, base.z ^ (uint(k) * 0x9E3779B9u));
-        float h = nm_hash_to_unorm(nm_hash_uvec3(f)) * 2.0 - 1.0;
-        if (k == 0) {
-            g.x = h;
-        } else if (k == 1) {
-            g.y = h;
-        } else {
-            g.z = h;
-        }
-    }
+    vec3 g = vec3(
+        nm_hash_to_unorm(nm_hash_uvec3(base)) * 2.0 - 1.0,
+        nm_hash_to_unorm(nm_hash_uvec3(uvec3(base.x, base.y, base.z ^ 0x9E3779B9u))) * 2.0 - 1.0,
+        nm_hash_to_unorm(nm_hash_uvec3(uvec3(base.x, base.y, base.z ^ 0x3C6EF372u))) * 2.0 - 1.0
+    );
 
     return normalize(g);
 }
+#endif
 
 // Quintic interpolation for smooth transitions (no visible seams)
 float quintic(float t) {
@@ -131,26 +126,15 @@ float noise3D(vec3 p) {
     ivec3 cellA = ivec3(int(i.x), int(i.y), int(iz0));
     ivec3 cellB = ivec3(int(i.x), int(i.y), int(iz1));
 
-    // 8 corners of 3D cube with wrapped z, evaluated in a runtime-bounded loop
-    // to keep software WebGL2 shader compilation fast while preserving exact mix order.
-    float n000 = 0.0, n100 = 0.0, n010 = 0.0, n110 = 0.0;
-    float n001 = 0.0, n101 = 0.0, n011 = 0.0, n111 = 0.0;
-    int cornerCount = (resolution.x >= 0.0) ? 8 : 0;
-    for (int idx = 0; idx < cornerCount; idx++) {
-        int dx = idx & 1;
-        int dy = (idx >> 1) & 1;
-        int dz = (idx >> 2) & 1;
-        ivec3 cell = (dz == 0 ? cellA : cellB) + ivec3(dx, dy, 0);
-        float v = dot(grad3(cell, seed), f - vec3(float(dx), float(dy), float(dz)));
-        if (idx == 0) n000 = v;
-        else if (idx == 1) n100 = v;
-        else if (idx == 2) n010 = v;
-        else if (idx == 3) n110 = v;
-        else if (idx == 4) n001 = v;
-        else if (idx == 5) n101 = v;
-        else if (idx == 6) n011 = v;
-        else n111 = v;
-    }
+    // Corners of the periodic 3D lattice cell
+    float n000 = dot(grad3(cellA + ivec3(0, 0, 0), seed), f - vec3(0,0,0));
+    float n100 = dot(grad3(cellA + ivec3(1, 0, 0), seed), f - vec3(1,0,0));
+    float n010 = dot(grad3(cellA + ivec3(0, 1, 0), seed), f - vec3(0,1,0));
+    float n110 = dot(grad3(cellA + ivec3(1, 1, 0), seed), f - vec3(1,1,0));
+    float n001 = dot(grad3(cellB + ivec3(0, 0, 0), seed), f - vec3(0,0,1));
+    float n101 = dot(grad3(cellB + ivec3(1, 0, 0), seed), f - vec3(1,0,1));
+    float n011 = dot(grad3(cellB + ivec3(0, 1, 0), seed), f - vec3(0,1,1));
+    float n111 = dot(grad3(cellB + ivec3(1, 1, 0), seed), f - vec3(1,1,1));
     
     // Trilinear interpolation along x
     float nx00 = mix(n000, n100, u.x);

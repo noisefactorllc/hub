@@ -50,22 +50,12 @@ fn foldIvec3(p: vec3<i32>) -> vec3<u32> {
 
 // Gradient from hash - returns normalized 3D vector
 fn grad3(p: vec3<i32>, seed: i32) -> vec3<f32> {
-    // Compute the folded base lattice once and evaluate the three axis hashes
-    // in a runtime-bounded loop to mirror the GLSL shader structure.
     let base = foldIvec3(p + vec3<i32>(seed));
-    var g = vec3<f32>(0.0);
-    let axisCount: i32 = select(0, 3, params.resolution.x >= 0.0);
-    for (var k: i32 = 0; k < axisCount; k = k + 1) {
-        let f = vec3<u32>(base.x, base.y, base.z ^ (u32(k) * 0x9E3779B9u));
-        let h = nm_hash_to_unorm(nm_hash_uvec3(f)) * 2.0 - 1.0;
-        if (k == 0) {
-            g.x = h;
-        } else if (k == 1) {
-            g.y = h;
-        } else {
-            g.z = h;
-        }
-    }
+    let g = vec3<f32>(
+        nm_hash_to_unorm(nm_hash_uvec3(base)) * 2.0 - 1.0,
+        nm_hash_to_unorm(nm_hash_uvec3(vec3<u32>(base.x, base.y, base.z ^ 0x9E3779B9u))) * 2.0 - 1.0,
+        nm_hash_to_unorm(nm_hash_uvec3(vec3<u32>(base.x, base.y, base.z ^ 0x3C6EF372u))) * 2.0 - 1.0
+    );
 
     return normalize(g);
 }
@@ -125,32 +115,15 @@ fn noise3D(p: vec3<f32>) -> f32 {
     let cellA = vec3<i32>(i32(i.x), i32(i.y), i32(iz0));
     let cellB = vec3<i32>(i32(i.x), i32(i.y), i32(iz1));
 
-    // 8 corners of 3D cube with wrapped z, evaluated in a runtime-bounded loop
-    // while preserving exact trilinear mix order.
-    var n000: f32 = 0.0;
-    var n100: f32 = 0.0;
-    var n010: f32 = 0.0;
-    var n110: f32 = 0.0;
-    var n001: f32 = 0.0;
-    var n101: f32 = 0.0;
-    var n011: f32 = 0.0;
-    var n111: f32 = 0.0;
-    let cornerCount: i32 = select(0, 8, params.resolution.x >= 0.0);
-    for (var idx: i32 = 0; idx < cornerCount; idx = idx + 1) {
-        let dx = idx & 1;
-        let dy = (idx >> 1u) & 1;
-        let dz = (idx >> 2u) & 1;
-        let cell = select(cellB, cellA, dz == 0) + vec3<i32>(dx, dy, 0);
-        let v = dot(grad3(cell, params.seed), f - vec3<f32>(f32(dx), f32(dy), f32(dz)));
-        if (idx == 0) { n000 = v; }
-        else if (idx == 1) { n100 = v; }
-        else if (idx == 2) { n010 = v; }
-        else if (idx == 3) { n110 = v; }
-        else if (idx == 4) { n001 = v; }
-        else if (idx == 5) { n101 = v; }
-        else if (idx == 6) { n011 = v; }
-        else { n111 = v; }
-    }
+    // Corners of the periodic 3D lattice cell
+    let n000 = dot(grad3(cellA + vec3<i32>(0, 0, 0), params.seed), f - vec3<f32>(0.0, 0.0, 0.0));
+    let n100 = dot(grad3(cellA + vec3<i32>(1, 0, 0), params.seed), f - vec3<f32>(1.0, 0.0, 0.0));
+    let n010 = dot(grad3(cellA + vec3<i32>(0, 1, 0), params.seed), f - vec3<f32>(0.0, 1.0, 0.0));
+    let n110 = dot(grad3(cellA + vec3<i32>(1, 1, 0), params.seed), f - vec3<f32>(1.0, 1.0, 0.0));
+    let n001 = dot(grad3(cellB + vec3<i32>(0, 0, 0), params.seed), f - vec3<f32>(0.0, 0.0, 1.0));
+    let n101 = dot(grad3(cellB + vec3<i32>(1, 0, 0), params.seed), f - vec3<f32>(1.0, 0.0, 1.0));
+    let n011 = dot(grad3(cellB + vec3<i32>(0, 1, 0), params.seed), f - vec3<f32>(0.0, 1.0, 1.0));
+    let n111 = dot(grad3(cellB + vec3<i32>(1, 1, 0), params.seed), f - vec3<f32>(1.0, 1.0, 1.0));
 
     let nx00 = mix(n000, n100, u.x);
     let nx10 = mix(n010, n110, u.x);
