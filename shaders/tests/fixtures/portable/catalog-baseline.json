@@ -329193,6 +329193,10 @@
         "glsl": {
           "precompute": "combined"
         },
+        "includes": [
+          "shared/hash.glsl",
+          "shared/hash.wgsl"
+        ],
         "starter": true,
         "tags": [
           "3d",
