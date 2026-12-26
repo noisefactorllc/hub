@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/blueHourLaundry",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
+  "review": "The hanging wash, glazed window, bough, tiled roofs and steps coincide down to the waterline.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/blueHourLaundry"
+        ],
+        "dsl": "search scenery\n\nblueHourLaundry().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 27,
+          "y": 12,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 85,
+          "webgpu": 84
+        },
+        {
+          "x": 26,
+          "y": 13,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 75,
+          "webgpu": 74
+        },
+        {
+          "x": 42,
+          "y": 17,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 135,
+          "webgpu": 136
+        },
+        {
+          "x": 12,
+          "y": 26,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 121,
+          "webgpu": 120
+        },
+        {
+          "x": 2,
+          "y": 29,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 68,
+          "webgpu": 67
+        },
+        {
+          "x": 49,
+          "y": 29,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 98,
+          "webgpu": 99
+        },
+        {
+          "x": 51,
+          "y": 32,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 66,
+          "webgpu": 65
+        },
+        {
+          "x": 27,
+          "y": 47,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 159,
+          "webgpu": 160
+        },
+        {
+          "x": 15,
+          "y": 54,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 166,
+          "webgpu": 165
+        },
+        {
+          "x": 61,
+          "y": 61,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 122,
+          "webgpu": 123
+        }
+      ]
+    }
+  ]
+}

@@ -46621,6 +46621,55 @@
         }
       }
     },
+    "scenery/blueHourLaundry": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/blueHourLaundry"
+      ],
+      "dsl": "search scenery\n\nblueHourLaundry().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 6.45
+        },
+        "webgpu": {
+          "budgetMs": 10.35
+        }
+      }
+    },
     "scenery/brassSouk": {
       "source": "parity-case",
       "effects": [
