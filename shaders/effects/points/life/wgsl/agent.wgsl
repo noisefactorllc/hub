@@ -152,6 +152,37 @@ fn birthType(id: i32, epoch: u32) -> i32 {
     return min(u.typeCount - 1, i32(hash(u32(id) + epoch + 4u) * f32(u.typeCount)));
 }
 
+fn addNeighborForce2D(
+    pos: vec2f,
+    other: vec2i,
+    nextId: i32,
+    myType: i32,
+    epoch: u32,
+    weight: f32,
+    maxRadiusSq: f32,
+    totalForce: ptr<function, vec2f>,
+) {
+    let otherXyz = textureLoad(xyzTex, other, 0);
+    if (otherXyz.w < 0.5) { return; }
+
+    var d2 = otherXyz.xy - pos;
+    if (u.boundaryMode == 0) {
+        d2 -= floor(d2 + vec2f(0.5));
+    }
+    let distSq = dot(d2, d2);
+    if (distSq < 0.00000001 || distSq > maxRadiusSq) { return; }
+
+    let otherData = textureLoad(dataTex, other, 0);
+    var otherType = i32(otherData.x) % u.typeCount;
+    if (otherXyz.w > 1.5 || otherData.y == 0.0) {
+        otherType = birthType(nextId, epoch);
+    }
+    let params = textureLoad(forceMatrix, vec2i(myType, otherType), 0);
+    let dist = sqrt(distSq);
+    let forceMag = radialForce(dist, params.x, params.y, params.z);
+    *totalForce += (d2 / dist) * (forceMag * weight);
+}
+
 @fragment
 fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     let coord = vec2i(fragCoord.xy);
@@ -195,77 +226,125 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
         }
     }
 
-    // The private half-float texture can hold exact one-based state
-    // coordinates. Remember one close encounter while the sample set
-    // turns over. Validate position and liveness again every step.
-    let remembered = vec2i(data.zw) - vec2i(1);
-    let hasNeighbor = volume && !birth && remembered.x >= 0 && remembered.y >= 0 &&
-        remembered.x < stateSize.x && remembered.y < stateSize.y;
-    var nearest = u.maxRadius * u.maxRadius;
     var nextNeighbor = vec2f(0.0);
     var totalForce = vec3f(0.0);
     let bounds = vec3f(1.0, 1.0, select(1.0, u.particleDepth, volume));
-    let dims = latticeShape(stateSize.x);
-    let cell = vec3i(id % dims.x, (id / dims.x) % dims.y, id / (dims.x * dims.y));
-    let myCell = vec2i(clamp(pos.xy * 16.0, vec2f(0.0), vec2f(15.0)));
-    let bucket = i32(fract(u.time) * 7.0);
-    // Exchange one sampled neighbor continuously across each interval.
-    // Keep the sum of weights and the accumulation order constant.
-    let phase = fract(u.time * 7.0);
-    let transfer = phase * phase * phase * (phase * (phase * 6.0 - 15.0) + 10.0);
-    let samples = select(13, 12, volume);
-    let sweep = i32(fract(u.time) * 125.0);
-    for (var dy = -1; dy <= 1; dy++) {
-        for (var dx = -1; dx <= 1; dx++) {
-            var checkCell = (myCell + vec2i(dx, dy) + vec2i(16)) % vec2i(16);
-            let cellSeed = u32(checkCell.y * 16 + checkCell.x);
-            for (var s = 0; s < samples; s++) {
-                var weight = 1.0;
-                var nextId: i32;
-                if (volume) {
-                    let k = ((dy + 1) * 3 + dx + 1) * 12 + s;
+    let maxRadiusSq = u.maxRadius * u.maxRadius;
+    if (volume) {
+        // The private half-float texture can hold exact one-based state
+        // coordinates. Remember one close encounter while the sample set
+        // turns over. Validate position and liveness again every step.
+        let remembered = vec2i(data.zw) - vec2i(1);
+        let hasNeighbor = !birth && remembered.x >= 0 && remembered.y >= 0 &&
+            remembered.x < stateSize.x && remembered.y < stateSize.y;
+        let rememberedId = remembered.y * stateSize.x + remembered.x;
+        var nearest = maxRadiusSq;
+        let dims = latticeShape(stateSize.x);
+        let cell = vec3i(id % dims.x, (id / dims.x) % dims.y, id / (dims.x * dims.y));
+        let sweep = i32(fract(u.time) * 125.0);
+        for (var dy = -1; dy <= 1; dy++) {
+            for (var dx = -1; dx <= 1; dx++) {
+                let kBase = ((dy + 1) * 3 + dx + 1) * 12;
+                for (var s = 0; s < 12; s++) {
+                    let k = kBase + s;
+                    var nextId: i32;
                     if (hasNeighbor && k == 107) {
-                        nextId = remembered.y * stateSize.x + remembered.x;
+                        nextId = rememberedId;
                     } else {
                         nextId = volumeNeighbor(k, id, cell, dims, total, sweep);
-                        if (hasNeighbor && nextId == remembered.y * stateSize.x + remembered.x) { continue; }
+                        if (hasNeighbor && nextId == rememberedId) { continue; }
                     }
-                } else {
-                    if (s >= 6) {
-                        let offset = (s + 1 - bucket) % 7;
-                        if (offset == 0) { weight = 1.0 - transfer; }
-                        if (offset == 6) { weight = transfer; }
-                    }
-                    let sampleSeed = cellSeed * 31u + u32(s);
-                    nextId = i32(hash_uint(sampleSeed) % u32(total));
-                }
-                if (nextId == id) { continue; }
-                let other = vec2i(nextId % stateSize.x, nextId / stateSize.x);
-                let otherXyz = textureLoad(xyzTex, other, 0);
-                if (otherXyz.w < 0.5) { continue; }
+                    if (nextId == id) { continue; }
+                    let other = vec2i(nextId % stateSize.x, nextId / stateSize.x);
+                    let otherXyz = textureLoad(xyzTex, other, 0);
+                    if (otherXyz.w < 0.5) { continue; }
 
-                var diff = otherXyz.xyz - pos;
-                if (!volume) { diff.z = 0.0; }
-                if (u.boundaryMode == 0) {
-                    diff -= floor(diff / bounds + vec3f(0.5)) * bounds;
+                    var diff = otherXyz.xyz - pos;
+                    if (u.boundaryMode == 0) {
+                        diff -= floor(diff / bounds + vec3f(0.5)) * bounds;
+                    }
+                    let distSq = dot(diff, diff);
+                    if (distSq < 0.00000001 || distSq > maxRadiusSq) { continue; }
+                    if (distSq < nearest) {
+                        nearest = distSq;
+                        nextNeighbor = vec2f(other + vec2i(1));
+                    }
+                    let otherData = textureLoad(dataTex, other, 0);
+                    var otherType = i32(otherData.x) % u.typeCount;
+                    if (otherXyz.w > 1.5 || otherData.y == 0.0) {
+                        otherType = birthType(nextId, epoch);
+                    }
+                    let params = textureLoad(forceMatrix, vec2i(myType, otherType), 0);
+                    let dist = sqrt(distSq);
+                    let forceMag = radialForce(dist, params.x, params.y, params.z);
+                    totalForce += (diff / dist) * forceMag;
                 }
-                let distSq = dot(diff, diff);
-                if (distSq < 0.00000001 || distSq > u.maxRadius * u.maxRadius) { continue; }
-                if (volume && distSq < nearest) {
-                    nearest = distSq;
-                    nextNeighbor = vec2f(other + vec2i(1));
-                }
-                let otherData = textureLoad(dataTex, other, 0);
-                var otherType = i32(otherData.x) % u.typeCount;
-                if (otherXyz.w > 1.5 || otherData.y == 0.0) {
-                    otherType = birthType(nextId, epoch);
-                }
-                let params = textureLoad(forceMatrix, vec2i(myType, otherType), 0);
-                let dist = sqrt(distSq);
-                let forceMag = radialForce(dist, params.x, params.y, params.z);
-                totalForce += (diff / dist) * (forceMag * weight);
             }
         }
+    } else {
+        let myCell = vec2i(clamp(pos.xy * 16.0, vec2f(0.0), vec2f(15.0)));
+        let bucket = i32(fract(u.time) * 7.0) % 7;
+        // Exchange one sampled neighbor continuously across each interval.
+        // Keep the sum of weights and the accumulation order constant.
+        let phase = fract(u.time * 7.0);
+        let transfer = phase * phase * phase * (phase * (phase * 6.0 - 15.0) + 10.0);
+        let fadeOut = bucket + 6;
+        let fadeIn = select(bucket + 5, 12, bucket == 0);
+        let side = u32(stateSize.x);
+        let totalU = u32(total);
+        let pow2 = stateSize.x > 0 && stateSize.y > 0 &&
+            (side & (side - 1u)) == 0u && (totalU & (totalU - 1u)) == 0u;
+        var force2 = vec2f(0.0);
+        if (pow2) {
+            let totalMask = totalU - 1u;
+            let sideMask = side - 1u;
+            let sideShift = countTrailingZeros(side);
+            for (var dy = -1; dy <= 1; dy++) {
+                let cy = (myCell.y + dy + 16) & 15;
+                let cyBase = u32(cy * 16);
+                for (var dx = -1; dx <= 1; dx++) {
+                    let cx = (myCell.x + dx + 16) & 15;
+                    let cellSeed = cyBase + u32(cx);
+                    for (var s = 0; s < 13; s++) {
+                        var weight = 1.0;
+                        if (s == fadeOut) {
+                            weight = 1.0 - transfer;
+                        } else if (s == fadeIn) {
+                            weight = transfer;
+                        }
+                        let sampleSeed = cellSeed * 31u + u32(s);
+                        let nextU = hash_uint(sampleSeed) & totalMask;
+                        let nextId = i32(nextU);
+                        if (nextId == id) { continue; }
+                        let other = vec2i(i32(nextU & sideMask), i32(nextU >> sideShift));
+                        addNeighborForce2D(pos.xy, other, nextId, myType, epoch, weight, maxRadiusSq, &force2);
+                    }
+                }
+            }
+        } else {
+            for (var dy = -1; dy <= 1; dy++) {
+                let cy = (myCell.y + dy + 16) & 15;
+                let cyBase = u32(cy * 16);
+                for (var dx = -1; dx <= 1; dx++) {
+                    let cx = (myCell.x + dx + 16) & 15;
+                    let cellSeed = cyBase + u32(cx);
+                    for (var s = 0; s < 13; s++) {
+                        var weight = 1.0;
+                        if (s == fadeOut) {
+                            weight = 1.0 - transfer;
+                        } else if (s == fadeIn) {
+                            weight = transfer;
+                        }
+                        let sampleSeed = cellSeed * 31u + u32(s);
+                        let nextId = i32(hash_uint(sampleSeed) % totalU);
+                        if (nextId == id) { continue; }
+                        let other = vec2i(nextId % stateSize.x, nextId / stateSize.x);
+                        addNeighborForce2D(pos.xy, other, nextId, myType, epoch, weight, maxRadiusSq, &force2);
+                    }
+                }
+            }
+        }
+        totalForce = vec3f(force2, 0.0);
     }
 
     // Smooth repeated contacts in dense volumes before applying drag.
