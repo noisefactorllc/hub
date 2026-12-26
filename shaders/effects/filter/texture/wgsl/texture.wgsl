@@ -358,7 +358,8 @@ fn main(in: VertexOutput) -> @location(0) vec4<f32> {
     var freq_scale: f32 = 24.0;
     if (MODE == 4) { freq_scale = 48.0; }
     let base_freq: vec2<f32> = freq_for_shape(freq_scale * (10.01 - scale), globalDims);
-    let motion: f32 = time * f32(Z_LOOP);
+    // Wrap paper grain before adding the octave offsets so the loop endpoints round alike.
+    let motion: f32 = select(time, fract(time), MODE == 3) * f32(Z_LOOP);
     let globalUV: vec2<f32> = select(
         globalPixel / globalDims,
         uv,

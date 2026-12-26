@@ -356,7 +356,8 @@ void main() {
     float freq_scale = 24.0;
 #endif
     vec2 base_freq = freq_for_shape(freq_scale * (10.01 - scale), globalDims);
-    float motion = time * float(Z_LOOP);
+    // Wrap paper grain before adding the octave offsets so the loop endpoints round alike.
+    float motion = (MODE == 3 ? fract(time) : time) * float(Z_LOOP);
     vec2 globalUV = (tileOffset == vec2(0.0) && globalDims == dims)
         ? v_texCoord
         : globalPixel / globalDims;
