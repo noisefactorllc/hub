@@ -8,10 +8,11 @@ test('blendMode3d keeps the mixer controls and the color-only volume pass contra
     const mixer = definition('mixer/blendMode')
     const palette = definition('filter3d/palette3d')
     const volume = definition('filter3d/blendMode3d')
+    const { blendTex, ...controls } = mixer.globals
     assert.deepEqual(volume.globals, {
         volumeSize: palette.globals.volumeSize,
-        ...mixer.globals,
-        blendTex: { ...mixer.globals.blendTex, type: 'volume' },
+        ...controls,
+        blendVol: { ...blendTex, type: 'volume' },
     })
     assert.deepEqual(volume.textures, palette.textures)
     assert.equal(volume.outputGeo, 'inputGeo')
@@ -19,7 +20,7 @@ test('blendMode3d keeps the mixer controls and the color-only volume pass contra
     assert.deepEqual(volume.passes.render, {
         ...palette.passes.render,
         program: volume.func,
-        inputs: { ...palette.passes.render.inputs, tex: 'blendTex' },
+        inputs: { ...palette.passes.render.inputs, tex: 'blendVol' },
         uniforms: mixer.passes.render.uniforms,
     })
 })

@@ -29,7 +29,7 @@
                 "control": "dropdown"
             }
         },
-        "blendTex": {
+        "blendVol": {
             "type": "volume",
             "default": "none",
             "unset": "black",
@@ -112,7 +112,7 @@
             },
             "inputs": {
                 "inputTex3d": "inputTex3d",
-                "tex": "blendTex"
+                "tex": "blendVol"
             },
             "outputs": {
                 "fragColor": "volumeCache"
@@ -140,5 +140,5 @@
     "outputGeo": "inputGeo",
     "tiling": "exact",
     "loopLevel": "exact",
-    "defaultProgram": "search synth3d, filter3d, render\n\nnoise3d(volumeSize: x32, seed: 7).palette3d().write3d(vol1, none)\nnoise3d(volumeSize: x16).blendMode3d(blendTex: read3d(vol1), mode: screen).render3d().write(o0)"
+    "defaultProgram": "search synth3d, filter3d, render\n\nnoise3d(volumeSize: x32, seed: 7).palette3d().write3d(vol1, none)\nnoise3d(volumeSize: x16).blendMode3d(blendVol: read3d(vol1), mode: screen).render3d().write(o0)"
 }

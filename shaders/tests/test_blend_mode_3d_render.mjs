@@ -20,7 +20,7 @@ try {
             const dsl = [
                 'search synth3d, filter3d, render',
                 `noise3d(volumeSize: x${b}, seed: 7).write3d(vol1, none)`,
-                `noise3d(volumeSize: x${a}).blendMode3d(blendTex: read3d(vol1), mode: mix, mix: 100).render3d().write(o0)`,
+                `noise3d(volumeSize: x${a}).blendMode3d(blendVol: read3d(vol1), mode: mix, mix: 100).render3d().write(o0)`,
                 'render(o0)',
             ].join('\n')
             const { gpu } = await render(dsl, effect)

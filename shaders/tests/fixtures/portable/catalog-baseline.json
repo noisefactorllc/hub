@@ -29017,6 +29017,102 @@
       "change": "added",
       "commit": "9038c773641583aec6f1b86ab58a19b24a7ff2cf",
       "reason": "Added in Hub with the 3D blend processor registered by this engine commit."
+    },
+    {
+      "effectId": "render/renderCubemapSurface",
+      "change": "changed",
+      "commit": "b93990b9f40b96870d7ed720f6adc9a46700bb04",
+      "reason": "Preserve extended colors when rendering a cubemap surface."
+    },
+    {
+      "effectId": "synth3d/cell3d",
+      "change": "changed",
+      "commit": "4f5cdc832de5540826ba2184e13098ff12460895",
+      "reason": "Restore the inline integer hash for volume simulation."
+    },
+    {
+      "effectId": "synth3d/cellularAutomata3d",
+      "change": "changed",
+      "commit": "4f5cdc832de5540826ba2184e13098ff12460895",
+      "reason": "Restore the inline integer hash for volume simulation."
+    },
+    {
+      "effectId": "synth3d/flythrough3d",
+      "change": "changed",
+      "commit": "96096a677803cc2985f07a600ef592e8ad1874be",
+      "reason": "Bound camera displacement over the flythrough orbit."
+    },
+    {
+      "effectId": "synth3d/reactionDiffusion3d",
+      "change": "changed",
+      "commit": "8ca8ce5d5d3b25f5c3855ba2e36d4b25456e4896",
+      "reason": "Handle out-of-range seed texture loads in WGSL."
+    },
+    {
+      "effectId": "render/render3d",
+      "change": "changed",
+      "commit": "2326e4ad700f365a231e473e5cdc041998e80bc6",
+      "reason": "Bound rim lighting in the Hub volume renderers."
+    },
+    {
+      "effectId": "render/renderCubemap3d",
+      "change": "changed",
+      "commit": "2326e4ad700f365a231e473e5cdc041998e80bc6",
+      "reason": "Bound rim lighting in the Hub volume renderers."
+    },
+    {
+      "effectId": "render/renderLit3d",
+      "change": "changed",
+      "commit": "2326e4ad700f365a231e473e5cdc041998e80bc6",
+      "reason": "Bound rim lighting in the Hub volume renderers."
+    },
+    {
+      "effectId": "synth3d/noise3d",
+      "change": "changed",
+      "commit": "db56c9b6cf180a29c78bad521adc38056ea06461",
+      "reason": "Normalize the noise range across ridge and octave settings in Hub."
+    },
+    {
+      "effectId": "synth/perlin",
+      "change": "changed",
+      "commit": "9bea28a9aa8cb29476d239c4598d985c989268e0",
+      "reason": "Unroll the volume lattice gradients and corners in Hub."
+    },
+    {
+      "effectId": "points/life",
+      "change": "changed",
+      "commit": "9bea28a9aa8cb29476d239c4598d985c989268e0",
+      "reason": "Reduce neighboring cell reads in the Hub WGSL simulation."
+    },
+    {
+      "effectId": "classicNoisedeck/glitch",
+      "change": "changed",
+      "commit": "9bea28a9aa8cb29476d239c4598d985c989268e0",
+      "reason": "Declare whole-image printing for shifted sampling in Hub."
+    },
+    {
+      "effectId": "filter/scroll",
+      "change": "changed",
+      "commit": "9bea28a9aa8cb29476d239c4598d985c989268e0",
+      "reason": "Declare whole-image printing for shifted sampling in Hub."
+    },
+    {
+      "effectId": "filter/translate",
+      "change": "changed",
+      "commit": "9bea28a9aa8cb29476d239c4598d985c989268e0",
+      "reason": "Declare whole-image printing for shifted sampling in Hub."
+    },
+    {
+      "effectId": "mixer/coalesce",
+      "change": "added",
+      "commit": "9bea28a9aa8cb29476d239c4598d985c989268e0",
+      "reason": "Declare whole-image printing for shifted sampling in Hub."
+    },
+    {
+      "effectId": "mixer/composite",
+      "change": "added",
+      "commit": "9bea28a9aa8cb29476d239c4598d985c989268e0",
+      "reason": "Pass the input color by value to the Hub WGSL compositor."
     }
   ],
   "exportKinds": [
@@ -112382,7 +112478,7 @@
         "is3dGenerator": false,
         "is3dProcessor": true,
         "volGeoParams": {
-          "volParam": "blendTex",
+          "volParam": "blendVol",
           "geoParam": null
         }
       },
@@ -112450,7 +112546,7 @@
               "control": "dropdown"
             }
           },
-          "blendTex": {
+          "blendVol": {
             "type": "volume",
             "default": "none",
             "unset": "black",
@@ -112534,7 +112630,7 @@
             },
             "inputs": {
               "inputTex3d": "inputTex3d",
-              "tex": "blendTex"
+              "tex": "blendVol"
             },
             "outputs": {
               "fragColor": "volumeCache"
@@ -112560,7 +112656,7 @@
         },
         "outputTex3d": "volumeCache",
         "outputGeo": "inputGeo",
-        "defaultProgram": "search synth3d, filter3d, render\n\nnoise3d(volumeSize: x32, seed: 7).palette3d().write3d(vol1, none)\nnoise3d(volumeSize: x16).blendMode3d(blendTex: read3d(vol1), mode: screen).render3d().write(o0)",
+        "defaultProgram": "search synth3d, filter3d, render\n\nnoise3d(volumeSize: x32, seed: 7).palette3d().write3d(vol1, none)\nnoise3d(volumeSize: x16).blendMode3d(blendVol: read3d(vol1), mode: screen).render3d().write(o0)",
         "tiling": "exact",
         "loopLevel": "exact"
       }

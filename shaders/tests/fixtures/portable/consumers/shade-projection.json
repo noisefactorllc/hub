@@ -59952,7 +59952,7 @@
         },
         "name": "volumeSize"
       },
-      "blendTex": {
+      "blendVol": {
         "type": "volume",
         "default": "none",
         "unset": "black",
@@ -59961,8 +59961,8 @@
           "control": "surface",
           "category": "input"
         },
-        "name": "blendTex",
-        "uniform": "blendTex"
+        "name": "blendVol",
+        "uniform": "blendVol"
       },
       "mode": {
         "type": "int",
@@ -60039,7 +60039,7 @@
         },
         "inputs": {
           "inputTex3d": "inputTex3d",
-          "tex": "blendTex"
+          "tex": "blendVol"
         },
         "outputs": {
           "fragColor": "volumeCache"
@@ -60064,7 +60064,7 @@
         "format": "rgba16f"
       }
     },
-    "defaultProgram": "search synth3d, filter3d, render\n\nnoise3d(volumeSize: x32, seed: 7).palette3d().write3d(vol1, none)\nnoise3d(volumeSize: x16).blendMode3d(blendTex: read3d(vol1), mode: screen).render3d().write(o0)",
+    "defaultProgram": "search synth3d, filter3d, render\n\nnoise3d(volumeSize: x32, seed: 7).palette3d().write3d(vol1, none)\nnoise3d(volumeSize: x16).blendMode3d(blendVol: read3d(vol1), mode: screen).render3d().write(o0)",
     "outputTex3d": "volumeCache",
     "outputGeo": "inputGeo",
     "format": "json"

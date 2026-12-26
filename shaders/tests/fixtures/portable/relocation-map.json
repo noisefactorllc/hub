@@ -709,6 +709,9 @@
         "shaders/tests/portable-presented-catalog.mjs": {
             "role": "discovery"
         },
+        "shaders/tests/test_portable_delivery_coverage.mjs": {
+            "role": "generated-module"
+        },
         "shaders/tests/test_portable_presented_catalog.mjs": {
             "role": "fixture"
         },
