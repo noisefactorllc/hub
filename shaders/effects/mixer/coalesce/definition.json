@@ -184,7 +184,8 @@
             }
         }
     },
-    "tiling": "exact",
+    "tiling": "none",
+    "tilingReason": "refracts each input using samples from across the full frame",
     "paramAliases": {
         "tex": "blendTex"
     },

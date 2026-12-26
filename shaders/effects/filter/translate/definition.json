@@ -64,6 +64,7 @@
         }
     },
     "defaultProgram": "search filter, synth\n\ntestPattern()\n  .translate(x: 0.05, y: -0.05)\n  .write(o0)",
-    "tiling": "exact",
+    "tiling": "none",
+    "tilingReason": "shifts input coordinates across the full frame",
     "loopLevel": "exact"
 }

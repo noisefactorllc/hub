@@ -143,5 +143,6 @@
             }
         }
     },
-    "tiling": "exact"
+    "tiling": "none",
+    "tilingReason": "distorts input coordinates and shifts color channels across the full frame"
 }
