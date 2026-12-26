@@ -1433,7 +1433,7 @@ render(o0)`
                 const { maxDelta, diffPixels } = diffRgba(refPng.data, cur.data)
                 const hasVolume = /\bvolume\s*\(/.test(dsl)
                 const isVoxel = hasVolume && /mode\s*:\s*"voxel"/.test(dsl)
-                const ceiling = !hasVolume || name.startsWith('gi-')
+                const ceiling = !hasVolume || name.startsWith('gi-') || name === 'bindings-volume-scene.dsl'
                     ? RGBA8_PARITY_CEILING
                     : (isVoxel ? VOXEL_VOLUME_PARITY_CEILING : SMOOTH_VOLUME_PARITY_CEILING)
                 assert.ok(
