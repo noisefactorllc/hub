@@ -333,10 +333,13 @@ try {
 
     async function setupPage(backend, pageSize, payload, { loadAll = false, registerProbes = false } = {}) {
         const page = await browser.newPage({ viewport: { width: pageSize, height: pageSize } })
-        const errorRef = { list: [] }
+        const errorRef = { list: [], effectId: null }
         page.on('pageerror', error => errorRef.list.push(error.message))
         page.on('console', message => {
             if (isReadbackPerformanceWarning(message.type(), message.text())) return
+            // The stone volume receives world light without casting it.
+            if (errorRef.effectId === 'scenery/livingStone' && message.type() === 'warning' &&
+                message.text().startsWith('[noisemaker] S018: ')) return
             if (['error', 'warning'].includes(message.type())) errorRef.list.push(message.text())
         })
         await page.goto(`${baseUrl}/shaders/effects/manifest.json`)
@@ -498,6 +501,7 @@ try {
             try {
                 for (const c of catalogCases) {
                     errorRef.list = []
+                    errorRef.effectId = c.id
                     const label = `${backend} ${c.id} [${c.name}]`
                     const key = `${c.id}|${c.name}`
                     try {
