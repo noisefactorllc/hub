@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {existsSync,readFileSync,readdirSync} from 'node:fs'
-import {publishedReader,checkRequest,collections,sha256,nextVersion,verifyEvolution} from '../tools/release-build.mjs'
+import {publishedReader,checkRequest,collections,sha256,nextVersion,verifyEvolution,previousGallery,json,describe} from '../tools/release-build.mjs'
 import {verified} from '../public/js/packages.js'
 
 test('the gallery accepts the exact paired prerelease version',()=>{
@@ -154,4 +154,94 @@ test('patch versions advance independently and do not change the existing effect
   verifyEvolution(old,{...addition,version:'2.1.0'})
   assert.throws(()=>verifyEvolution(old,{...old,members:[{...member,sha256:'changed'}]}),/visual/)
   assert.throws(()=>verifyEvolution(old,{...old,members:[{...member,paramAliases:{a:'b'}}]}),/aliases/)
+})
+
+test('dependency pins tolerate a relocated library but no other changes',()=>{
+  const pin={id:'filter/example',base:'assets/library/old/',file:'effects/filter/example.zip',
+    bytes:11,sha256:sha256('example zip'),paramAliases:{a:'b'}}
+  const old={version:'2.0.0',members:[],dependencies:[pin]}
+  const check=changes=>verifyEvolution(old,{...old,version:'2.0.1',dependencies:[{...pin,base:'assets/library/new/',...changes}]})
+  check({})
+  for(const change of [{id:'other'},{file:'other.zip'},{bytes:12},{sha256:sha256('other')},{paramAliases:{}}]) {
+    assert.throws(()=>check(change),/Changed pinned dependency/)
+  }
+})
+
+test('stable versions cannot go backwards even across major lines',()=>{
+  const previous={version:'2.10.1',members:[],dependencies:[]}
+  for(const version of ['2.10.0','2.9.9','2.0.0','1.11.0']) {
+    assert.throws(()=>verifyEvolution(previous,{...previous,version}),/regression/)
+  }
+  verifyEvolution(previous,{...previous,version:'3.0.0'})
+})
+
+test('the stable patch after a prerelease is numeric',()=>{
+  assert.equal(nextVersion([{version:'2.0.0-pre.44'}],'2.0'),'2.0.0')
+  assert.equal(nextVersion([{version:'2.0.3-pre.1'}],'2.0'),'2.0.3')
+})
+
+test('prereleases can change bindings on either side of a comparison',()=>{
+  const previous={version:'2.0.0-pre.44',members:[{id:'vj/example',sha256:'old'}],dependencies:[]}
+  const current={version:'2.0.0-pre.45',members:[],dependencies:[]}
+  verifyEvolution(previous,current)
+  verifyEvolution({...previous,version:'2.0.0'},current)
+  verifyEvolution(previous,{...current,version:'2.0.0'})
+})
+
+const history=()=>[
+  {commit:'a'.repeat(40),version:'2.2.0-pre.1'},
+  {commit:'b'.repeat(40),version:'2.1.0'},
+  {commit:'c'.repeat(40),version:'2.0.0'}
+]
+
+test('previews and prereleases read no history or network and a first stable release needs no gallery',async()=>{
+  const unexpected=()=>assert.fail('unexpected read')
+  for(const version of [undefined,'2.0.0-pre.45']) {
+    assert.equal((await previousGallery(version,{history:unexpected,request:unexpected})).size,0)
+  }
+  assert.equal((await previousGallery('2.0.0',{history:()=>history().slice(0,1),request:unexpected})).size,0)
+})
+
+test('only an unpublished stable index can be skipped in favor of an older gallery',async()=>{
+  const [,missing,prior]=history()
+  const {version}=prior
+  const files=new Map()
+  const packages=collections.map(id=>{
+    const base='assets/packages/'+id+'/'+version+'/'
+    const data=json({package:id,version,members:[{id:id+'/example',sha256:'old'}],dependencies:[]})
+    files.set(base+'manifest.json',data)
+    return {id,version,base,manifest:describe('manifest.json',data)}
+  })
+  files.set('packages.json',json({packages}))
+  const root='https://shaders.noisedeck.app/hub/'
+  const request=async (url,{redirect,signal})=>{
+    assert.equal(redirect,'error')
+    assert(signal instanceof AbortSignal)
+    if(url.href===root+missing.commit+'/packages.json')return new Response(null,{status:404})
+    assert(url.href.startsWith(root+prior.commit+'/'))
+    const bytes=files.get(url.href.slice((root+prior.commit+'/').length))
+    return bytes?new Response(bytes):new Response(null,{status:404})
+  }
+  const load=()=>previousGallery('2.2.0',{history,request})
+  const old=await load()
+  assert.deepEqual([...old.keys()],collections)
+  assert.throws(()=>verifyEvolution(old.get('vj'),{version:'2.2.0',members:[],dependencies:[]}),/visual/)
+  const path=packages.at(-1).base+'manifest.json'
+  files.set(path,Buffer.from(files.get(path).toString().replace('old','bad')))
+  await assert.rejects(load(),/sha256/)
+  files.delete(path)
+  await assert.rejects(load(),/404/)
+})
+
+test('a broken gallery request stops the search',async()=>{
+  for(const failure of [500,new Error('offline')]) {
+    let calls=0
+    const request=async()=>{
+      calls++
+      if(failure instanceof Error)throw failure
+      return new Response(null,{status:failure})
+    }
+    await assert.rejects(previousGallery('2.2.0',{history,request}),/500|offline/)
+    assert.equal(calls,1)
+  }
 })

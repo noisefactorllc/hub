@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url'
 import {tmpdir} from 'node:os'
 import {json,describe} from './release-build.mjs'
 
-export async function buildLibrary(engine,source,collectionIds,out) {
+export async function buildLibrary(engine,source,collectionIds,out,write) {
   const root=resolve(engine)
   const read=path=>readFileSync(join(root,path))
   const load=file=>import(pathToFileURL(join(root,file)))
@@ -21,9 +21,7 @@ export async function buildLibrary(engine,source,collectionIds,out) {
   const members=[]
   const base='assets/library/'+source+'/'
   const save=(file,bytes)=>{
-    const dest=join(out,base,file)
-    mkdirSync(dirname(dest),{recursive:true})
-    writeFileSync(dest,bytes,{flag:'wx'})
+    write(join(out,base,file),bytes)
     return describe(file,bytes)
   }
   const license=read('LICENSE')

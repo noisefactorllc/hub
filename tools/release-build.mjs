@@ -38,11 +38,13 @@ export function publishedReader(origin,{request=fetch,now=()=>performance.now(),
   }
 }
 
+const stableVersion=/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+
 export function checkRequest(source,version,names) {
   checkNamespaces(names)
   assert(names.length && names.every(ns=>collections.includes(ns)),'Unexpected collection')
   assert.match(source,/^[0-9a-f]{40}$/)
-  if(!prereleaseVersion.test(version))assert.match(version,/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
+  if(!prereleaseVersion.test(version))assert.match(version,stableVersion)
 }
 
 export function verifyBundle(engine,ids) {
@@ -79,8 +81,7 @@ export async function buildRelease() {
   run('scripts/bundle-effects.js','--effects-root','shaders/effects','--effects-tree',treeId,
     '--shared-root','shaders','--out','dist/effects')
   verifyBundle(cwd,ids)
-  const version=inputs.version||nextVersion([],parse(cwd+'/package.json').version)
-  await buildGallery(cwd,source,base,version,entries,assets)
+  await buildGallery(cwd,source,base,inputs.version,entries,assets)
   console.log('Verified Hub effects',source,'with compiler',base)
 }
 
@@ -91,10 +92,63 @@ const save=(file,bytes)=>{
 }
 const fields=(id,d)=>({id,...(d.paramAliases?{paramAliases:d.paramAliases}:{})})
 
-async function buildGallery(engine,source,engineCommit,version,entries,assets) {
+function* releaseHistory() {
+  const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{encoding:'utf8'}).trim()
+  const commits=git('log','--first-parent','--diff-filter=AM','--format=%H','HEAD~1','--','release.json')
+  for(const commit of commits.split('\n').filter(Boolean)) {
+    const {version}=JSON.parse(git('show',commit+':release.json'))
+    yield {commit,version}
+  }
+}
+
+export async function previousGallery(version,{history=releaseHistory,request=fetch}={}) {
+  const records=new Map()
+  if(version===undefined || prereleaseVersion.test(version))return records
+  assert.match(version,stableVersion)
+  for(const prior of history()) {
+    if(prereleaseVersion.test(prior.version))continue
+    assert.match(prior.version,stableVersion)
+    assert.match(prior.commit,/^[0-9a-f]{40}$/)
+    const origin='https://shaders.noisedeck.app/hub/'+prior.commit+'/'
+    const get=file=>request(new URL(file,origin),{redirect:'error',signal:AbortSignal.timeout(30000)})
+    const index=await get('packages.json')
+    if(index.status===404) {
+      await index.body?.cancel()
+      console.log('Skipping unpublished gallery',prior.commit)
+      continue
+    }
+    assert.equal(index.status,200,origin+'packages.json HTTP '+index.status)
+    const {packages}=await index.json()
+    assert.deepEqual(packages.map(p=>p.id).sort(),collections.slice().sort(),'Incomplete previous gallery')
+    for(const {id,version,base,manifest} of packages) {
+      assert.equal(version,prior.version)
+      assert.equal(base,'assets/packages/'+id+'/'+version+'/')
+      assert.equal(manifest.file,'manifest.json')
+      const file=base+manifest.file
+      const response=await get(file)
+      assert.equal(response.status,200,file+' HTTP '+response.status)
+      const bytes=Buffer.from(await response.arrayBuffer())
+      assert.equal(bytes.length,manifest.bytes,file+' length')
+      assert.equal(sha256(bytes),manifest.sha256,file+' sha256')
+      const record=JSON.parse(bytes)
+      assert.equal(record.package,id)
+      assert.equal(record.version,version)
+      records.set(id,record)
+    }
+    break
+  }
+  return records
+}
+
+async function buildGallery(engine,source,engineCommit,requested,entries,assets) {
+  const version=requested||nextVersion([],parse(join(engine,'package.json')).version)
   checkRequest(source,version,collections)
   const out='cdn'
   assert(!existsSync(out),'Expected an empty gallery destination')
+  const previous=await previousGallery(requested)
+  // Keep stable gallery writes pending until every collection passes comparison.
+  const pending=[]
+  const write=previous.size?(path,bytes)=>pending.push([path,bytes]):save
   const root=resolve(engine)
   const license=readFileSync(join(root,'LICENSE'))
   const effects=join(root,'shaders/effects')
@@ -105,11 +159,11 @@ async function buildGallery(engine,source,engineCommit,version,entries,assets) {
     abstract:'colorDrift',clouds:'ashTraverse',flows:'filamentColumn',fractals:'axialDrift',
     materials:'abaloneLip',nano:'carbonUnderstory',retro:'afterTheGrid',scenery:'lavenderHills',tiles:'copperCross',vj:'chromaticHarp'
   }
-  const library=await buildLibrary(engine,source,ids,out)
+  const library=await buildLibrary(engine,source,ids,out,write)
   const bindings=new Map(entries.map(e=>[e.slug,e]))
   const registry=describe('effects/manifest.json',json(catalog))
-  save(join(out,registry.file),json(catalog))
-  save(join(out,'LICENSE'),license)
+  write(join(out,registry.file),json(catalog))
+  write(join(out,'LICENSE'),license)
   const releases=[]
   for (const namespace of collections) {
     const base='assets/packages/'+namespace+'/'+version+'/'
@@ -117,7 +171,7 @@ async function buildGallery(engine,source,engineCommit,version,entries,assets) {
     const members=[],deps=new Map()
     function add(file,bytes) {
       const path=join(dir,file)
-      save(path,bytes)
+      write(path,bytes)
       return describe(file,bytes)
     }
     for (const id of ids.filter(key=>key.startsWith(namespace+'/'))) {
@@ -149,6 +203,7 @@ async function buildGallery(engine,source,engineCommit,version,entries,assets) {
       engine:{line:'2.x',commit:engineCommit},format:'noisemaker-portable-effect',formatVersion:2,
       dependencies:[...deps.values()],members
     }
+    verifyEvolution(previous.get(namespace),record)
     const metadata=add('manifest.json',json(record))
     const cover=covers[namespace]
     assert(members.some(e=>e.id===namespace+'/'+cover),'Unknown cover for '+namespace)
@@ -161,26 +216,36 @@ async function buildGallery(engine,source,engineCommit,version,entries,assets) {
     write:false,bundle:true,platform:'browser',format:'esm',target:'es2022',minify:true,legalComments:'none'
   })
   const script=client.outputFiles[0].contents
-  save(join(out,app,'preview.js'),script)
+  write(join(out,app,'preview.js'),script)
   const preview=describe(app+'preview.js',script)
   const packages=releases.map(release=>({...release,preview}))
-  save(join(out,'packages.json'),json({packages,library:library.finish(packages),registry}))
+  write(join(out,'packages.json'),json({packages,library:library.finish(packages),registry}))
+  for(const [path,bytes] of pending)save(path,bytes)
 }
 
 // Packages have independent histories. The first version on a new line starts at patch zero.
 export function nextVersion(history,series) {
   assert.match(series,/^(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
   if (!history.length)return series+'.0'
-  const [major,minor,patch]=history.at(-1).version.split('.').map(Number)
+  const {version}=history.at(-1)
+  const prerelease=prereleaseVersion.test(version)
+  if(!prerelease)assert.match(version,stableVersion)
+  const [major,minor,patch]=version.split('-')[0].split('.').map(Number)
   const [nextMajor,nextMinor]=series.split('.').map(Number)
   assert(nextMajor>major || nextMajor===major && nextMinor>=minor,'Version regression')
-  return series+'.'+(nextMajor===major && nextMinor===minor?patch+1:0)
+  return series+'.'+(nextMajor===major && nextMinor===minor?patch+(prerelease?0:1):0)
 }
 
 // Exact preservation is automatic. A changed program requires a new major line
 // until the publisher can prove visual compatibility by replay on both backends.
 export function verifyEvolution(previous,current) {
-  if(!previous || previous.version.split('.')[0]!==current.version.split('.')[0])return
+  if(!previous || prereleaseVersion.test(previous.version) || prereleaseVersion.test(current.version))return
+  assert.match(previous.version,stableVersion)
+  assert.match(current.version,stableVersion)
+  const [major,minor,patch]=previous.version.split('.').map(Number)
+  const [nextMajor,nextMinor,nextPatch]=current.version.split('.').map(Number)
+  assert(nextMajor>major || nextMajor===major && (nextMinor>minor || nextMinor===minor && nextPatch>=patch),'Version regression')
+  if(major!==nextMajor)return
   const entries=new Map(current.members.map(e=>[e.id,e]))
   for(const old of previous.members) {
     const member=entries.get(old.id)
@@ -188,10 +253,12 @@ export function verifyEvolution(previous,current) {
     assert.deepEqual(member.paramAliases,old.paramAliases,old.id+' aliases changed')
     assert.deepEqual(member.dependencies,old.dependencies,old.id+' dependencies changed')
   }
+  const pin=({base,...binding})=>binding
   for(const old of previous.dependencies) {
-    assert.deepEqual(current.dependencies.find(d=>d.id===old.id),old,'Changed pinned dependency')
+    const dependency=current.dependencies.find(d=>d.id===old.id)
+    assert.deepEqual(dependency && pin(dependency),pin(old),'Changed pinned dependency')
   }
-  if(previous.version.split('.')[1]===current.version.split('.')[1]) {
+  if(minor===nextMinor) {
     assert.equal(previous.members.length,current.members.length,'New exports require a minor version')
   }
 }
