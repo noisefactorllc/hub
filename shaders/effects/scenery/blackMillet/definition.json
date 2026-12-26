@@ -1,0 +1,400 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Black Millet",
+    "func": "blackMillet",
+    "description": "A low walk through a field of charred grain. Red kernels kindle in sequence while a pale cloud races over the ridge.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+                "label": "veil",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "ember": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ember",
+            "ui": {
+                "label": "ember",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet gustFront = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet kernelFire = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nblackMillet(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  wind: gustFront,\n  ember: kernelFire\n)\n  .subchain(name: \"optics\", id: \"blet\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "veil": {
+            "slot": 1,
+            "components": "z"
+        },
+        "motes": {
+            "slot": 1,
+            "components": "w"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "x"
+        },
+        "wind": {
+            "slot": 2,
+            "components": "y"
+        },
+        "ember": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_field": {
+            "width": 129,
+            "height": 17,
+            "format": "rgba16f"
+        },
+        "_pose": {
+            "width": 3,
+            "height": 3840,
+            "format": "rgba32f"
+        },
+        "_grains": {
+            "width": 216,
+            "height": 140,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 1,
+            "height": 3840,
+            "format": "rgba32f"
+        },
+        "_tiles": {
+            "width": 3840,
+            "height": 80,
+            "format": "rgba32f"
+        },
+        "_land": {
+            "width": 640,
+            "height": 720,
+            "format": "rgba16f"
+        },
+        "_lobes": {
+            "width": 32,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_solar": {
+            "width": {
+                "scale": 0.602
+            },
+            "height": {
+                "scale": 0.602
+            },
+            "format": "rgba16f"
+        },
+        "_world": {
+            "width": {
+                "scale": 0.788
+            },
+            "height": {
+                "scale": 0.788
+            },
+            "format": "rgba16f"
+        },
+        "_scatter": {
+            "width": 1024,
+            "height": 1024,
+            "format": "rgba16f"
+        },
+        "_density": {
+            "width": 1024,
+            "height": 1024,
+            "format": "rgba16f"
+        },
+        "_crests": {
+            "width": 3328,
+            "height": 48,
+            "format": "rgba32f"
+        },
+        "_hills": {
+            "width": 3328,
+            "height": 192,
+            "format": "rgba32f"
+        },
+        "_clumps": {
+            "width": 1152,
+            "height": 960,
+            "format": "rgba32f"
+        },
+        "_bristles": {
+            "width": 72,
+            "height": 140,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "field": {
+            "program": "field",
+            "inputs": {},
+            "outputs": {
+                "color": "_field"
+            }
+        },
+        "pose": {
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+                "color": "_pose"
+            }
+        },
+        "grains": {
+            "program": "grains",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_grains"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "poseTex": "_pose",
+                "grainsTex": "_grains"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "bristles": {
+            "program": "bristles",
+            "inputs": {
+                "grainsTex": "_grains"
+            },
+            "outputs": {
+                "color": "_bristles"
+            }
+        },
+        "clumps": {
+            "program": "clumps",
+            "inputs": {
+                "boundsTex": "_bounds",
+                "bristleTex": "_bristles"
+            },
+            "outputs": {
+                "color": "_clumps"
+            }
+        },
+        "tiles": {
+            "program": "tiles",
+            "inputs": {
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_tiles"
+            }
+        },
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "lobes": {
+            "program": "lobes",
+            "inputs": {},
+            "outputs": {
+                "color": "_lobes"
+            }
+        },
+        "density": {
+            "program": "density",
+            "inputs": {
+                "fieldTex": "_field",
+                "lobesTex": "_lobes"
+            },
+            "outputs": {
+                "color": "_density"
+            }
+        },
+        "scatter": {
+            "program": "scatter",
+            "inputs": {
+                "densityTex": "_density"
+            },
+            "outputs": {
+                "color": "_scatter"
+            }
+        },
+        "solar": {
+            "program": "solar",
+            "inputs": {
+                "scatterTex": "_scatter"
+            },
+            "outputs": {
+                "color": "_solar"
+            }
+        },
+        "hills": {
+            "program": "hills",
+            "inputs": {},
+            "outputs": {
+                "color": "_hills"
+            }
+        },
+        "crests": {
+            "program": "crests",
+            "inputs": {
+                "hillTex": "_hills"
+            },
+            "outputs": {
+                "color": "_crests"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "poseTex": "_pose",
+                "tilesTex": "_tiles",
+                "grainsTex": "_grains",
+                "solarTex": "_solar",
+                "landTex": "_land",
+                "hillTex": "_hills",
+                "crestTex": "_crests",
+                "clumpTex": "_clumps"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the grain field and ember trails in a single continuous view.",
+    "namespace": "scenery"
+}
