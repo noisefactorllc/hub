@@ -198,6 +198,7 @@ fn traceBanks(eye: vec3f, ray: vec3f, limit: f32) -> vec2f {
         if (min(gap.x,gap.y)<0.0) {
             var a: f32 = last;
             var b: f32 = t;
+            // Direct3D would write out a loop whose length it knows.
             for (var j: i32 = select(0,1,uniforms.resolution.x<0.0); j<6; j++) {
                 var mid: f32 = 0.5*(a+b);
                 var g: vec2f = clearances(eye+mid*ray);
@@ -251,7 +252,7 @@ fn mapleHit(eye: vec3f, d: vec3f, top: vec3f, limit: f32) -> vec4f {
     if (nearT>limit) { return vec4f(0.0,0.0,0.0,limit); }
     var farT: f32 = (-B+sqrt(disc))/A;
     var wind: f32 = 0.27*sin(0.8*top.x+fract(uniforms.time)*TAU+top.z*TAU/6.0);
-    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<3; i++) {
+    for (var i: i32 = 0; i<3; i++) {
         var dist: f32 = mix(nearT,farT,0.13+0.32*f32(i));
         if (dist>limit) { break; }
         if (dist<0.03) { continue; }
@@ -259,15 +260,8 @@ fn mapleHit(eye: vec3f, d: vec3f, top: vec3f, limit: f32) -> vec4f {
         var rel: vec3f = v+u*dist;
         var span: f32 = dot(rel,rel);
         var q: vec2f = vec2f(3.74*p.x-4.62*p.y,p.z*3.0+4.62*p.y);
-        var a: f32 = 0.0;
-        var b: f32 = 0.0;
-        for (var m: i32 = select(0,1,uniforms.resolution.x<0.0); m<2; m++) {
-            var mp: vec2f = q;
-            var period: f32 = 108.0;
-            if (m==1) { mp = vec2f(8.71*p.x+wind,9.0*p.z+6.71*p.y+a); period = 324.0; }
-            var value: f32 = mappedNoise(mp,period);
-            if (m==0) { a = value; } else { b = value; }
-        }
+        var a: f32 = mappedNoise(q,108.0);
+        var b: f32 = mappedNoise(vec2f(8.71*p.x+wind,9.0*p.z+6.71*p.y+a),324.0);
         var leaf: f32 = mineralAt(p+vec3f(0.071*wind,0.012*b,0.0),15.0);
         var density: f32 = a*0.32+b*0.17+leaf*0.51;
         if (density<0.488+0.49*span-0.01*uniforms.maple) { continue; }
@@ -461,21 +455,8 @@ fn bridgeLight(p: vec3f, ray: vec3f, id: f32) -> vec3f {
     var y: f32 = u.y - 2.86 + 0.071 * u.x * u.x;
     var g: f32 = mappedNoise(vec2f(2.7 * u.x + 5.0 * u.z, y * 66.0), 128.0);
     var e: vec2f = vec2f(0.004, 0.0);
-    // The bridge distance at the hit and along each axis, by one call.
-    var h: f32 = 0.0;
-    var grad: vec3f = vec3f(0.0);
-    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<4; i++) {
-        var at: vec3f = u;
-        if (i==1) { at = u + e.xyy; }
-        if (i==2) { at = u + e.yxy; }
-        if (i==3) { at = u + e.yyx; }
-        var d: f32 = bridge(at).x;
-        if (i==0) { h = d; }
-        if (i==1) { grad.x = d; }
-        if (i==2) { grad.y = d; }
-        if (i==3) { grad.z = d; }
-    }
-    var normal: vec3f = normalize(grad - vec3f(h) + vec3f(0.000001));
+    var h: f32 = bridge(u).x;
+    var normal: vec3f = normalize(vec3f(bridge(u + e.xyy).x, bridge(u + e.yxy).x, bridge(u + e.yyx).x) - vec3f(h) + vec3f(0.000001));
     var shine: f32 = pow(sat(dot(reflect(ray, normal), normalize(vec3f(0.56, 0.6, 0.92)))), 24.0);
     var rim: f32 = pow(1.0 - sat(-dot(ray, normal)), 3.0);
     var amount: f32 = 0.35 + 0.92 * sat(normal.y) + 0.22 * g + 0.30 * mineralAt(p, 21.0);
@@ -486,22 +467,11 @@ fn bridgeLight(p: vec3f, ray: vec3f, id: f32) -> vec3f {
         var jx: f32 = min(fract(block.x), 1.0 - fract(block.x));
         var jy: f32 = min(fract(block.y), 1.0 - fract(block.y));
         var seam: f32 = smoothstep(0.015, 0.092, min(jx, jy));
-        // Pier grain, weathering and moss, by one call.
-        var chip: f32 = 0.0;
-        var weather: f32 = 0.0;
-        var mossNoise: f32 = 0.0;
-        for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<3; i++) {
-            var mp: vec2f = block * 5.8;
-            var period: f32 = 64.0;
-            if (i==1) { mp = block * 24.0; period = 128.0; }
-            if (i==2) { mp = vec2f((u.x + u.z) * 3.6, u.y * 3.2); period = 48.0; }
-            var value: f32 = mappedNoise(mp, period);
-            if (i==0) { chip = value; }
-            if (i==1) { weather = value; }
-            if (i==2) { mossNoise = value; }
-        }
+        var chip: f32 = mappedNoise(block * 5.8, 64.0);
+        var weather: f32 = mappedNoise(block * 24.0, 128.0);
         var stoneVar: f32 = 0.38 * hash21(vec2i(floor((vec2f(floor(block.x), rowId))*vec2f(71.0,83.0)+vec2f(4.0,3.0)))) + 0.30 * chip + 0.32 * weather;
         var rockCol: vec3f = mix(vec3f(0.018, 0.017, 0.016), vec3f(0.118, 0.106, 0.088), seam * stoneVar);
+        var mossNoise: f32 = mappedNoise(vec2f((u.x + u.z) * 3.6, u.y * 3.2), 48.0);
         var mossMask: f32 = sat((1.0 - smoothstep(0.25, 2.25, p.y)) * 0.72 + (1.0 - seam) * 0.55) * smoothstep(0.19, 0.65, 0.71*mossNoise+0.29*weather);
         var mossCol: vec3f = mix(vec3f(0.022, 0.044, 0.012), vec3f(0.068, 0.096, 0.022), weather);
         rockCol = mix(rockCol, mossCol, mossMask * 0.88);
@@ -598,127 +568,32 @@ fn fallColor(p: vec3f, m: vec3f, d: vec3f) -> vec3f {
 }
 
 fn rockLight(p: vec3f, dir: vec3f, dist: f32, cliff: bool) -> vec3f {
-    var lightDir: vec3f = normalize(vec3f(0.43,0.51,0.82));
+    var layer: vec4f = readBed(p.xz);
     var epsilon: f32 = min(0.136,0.016+0.0021*dist);
     var edge: vec2f = vec2f(epsilon,0.0);
-    // Bed height, slope, concavity and shadow lookahead, by one call.
-    var layer: vec4f = vec4f(0.0);
-    var bedRise: vec2f = vec2f(0.0);
-    var bedConc: f32 = 0.0;
-    var overBed: f32 = 0.0;
-    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<10; i++) {
-        var at: vec2f = p.xz+lightDir.xz*0.39;
-        if (i==1) { at = p.xz; }
-        if (i==2) { at = p.xz-edge; }
-        if (i==3) { at = p.xz+edge; }
-        if (i==4) { at = p.xz-edge.yx; }
-        if (i==5) { at = p.xz+edge.yx; }
-        if (i==6) { at = p.xz+vec2f(0.085,0.0); }
-        if (i==7) { at = p.xz-vec2f(0.085,0.0); }
-        if (i==8) { at = p.xz+vec2f(0.0,0.085); }
-        if (i==9) { at = p.xz-vec2f(0.0,0.085); }
-        var sampleBed: vec4f = readBed(at);
-        if (i==0) {
-            overBed = sampleBed.x;
-            if (cliff) { break; }
-        }
-        if (i==1) { layer = sampleBed; }
-        if (i==2) { bedRise.x = sampleBed.x; }
-        if (i==3) { bedRise.x -= sampleBed.x; }
-        if (i==4) { bedRise.y = sampleBed.x; }
-        if (i==5) { bedRise.y -= sampleBed.x; }
-        if (i==6) { bedConc = sampleBed.x; }
-        if (i>6) { bedConc += sampleBed.x; }
-    }
-    var n: vec3f = vec3f(0.0);
-    var concavity: f32 = 0.0;
-    var over: f32 = overBed-p.y-0.39*lightDir.y;
-    if (!cliff) {
-        n = normalize(vec3f(bedRise.x,2.0*epsilon,bedRise.y));
-        concavity = 0.25*bedConc-p.y;
-    } else {
+    var n: vec3f = normalize(vec3f(readBed(p.xz-edge).x-readBed(p.xz+edge).x,2.0*epsilon,
+                           readBed(p.xz-edge.yx).x-readBed(p.xz+edge.yx).x));
+    if (cliff) {
         var u: vec2f = wallSpace(p);
-        // Wall height and slope, by one call.
-        var wallRise: vec2f = vec2f(0.0);
-        for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<5; i++) {
-            var at: vec2f = u;
-            if (i==1) { at = u+edge; }
-            if (i==2) { at = u-edge; }
-            if (i==3) { at = u+edge.yx; }
-            if (i==4) { at = u-edge.yx; }
-            var sampleWall: vec4f = readWall(at);
-            if (i==0) { layer = sampleWall; }
-            if (i==1) { wallRise.x = sampleWall.x; }
-            if (i==2) { wallRise.x -= sampleWall.x; }
-            if (i==3) { wallRise.y = sampleWall.x; }
-            if (i==4) { wallRise.y -= sampleWall.x; }
-        }
-        n = normalize(vec3f(-1.0,wallRise.x*sign(u.x)/(2.0*epsilon),
-                          wallRise.y/(2.0*epsilon)))*sign(u.x);
-        // Cliff concavity and shadow lookahead, by one call.
-        var cliffSum: f32 = 0.0;
-        var overCliff: f32 = 0.0;
-        for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<5; i++) {
-            var at: vec3f = p+vec3f(0.0,0.095,0.0);
-            if (i==1) { at = p-vec3f(0.0,0.095,0.0); }
-            if (i==2) { at = p+vec3f(0.0,0.0,0.095); }
-            if (i==3) { at = p-vec3f(0.0,0.0,0.095); }
-            if (i==4) { at = p+lightDir*0.39; }
-            var g: f32 = cliffGap(at);
-            if (i==0) { cliffSum = g; }
-            else if (i<4) { cliffSum += g; }
-            else { overCliff = g; }
-        }
-        concavity = -0.25*cliffSum;
-        over = max(over,-overCliff);
+        layer = readWall(u);
+        n = normalize(vec3f(-1.0,(readWall(u+edge).x-readWall(u-edge).x)*sign(u.x)/(2.0*epsilon),
+                          (readWall(u+edge.yx).x-readWall(u-edge.yx).x)/(2.0*epsilon)))*sign(u.x);
     }
     var q: vec2f = vec2f(3.82*p.x+3.38*p.y,p.z*3.0-2.11*p.y);
     if (cliff) { q = vec2f(p.y*4.23+p.x*0.68,p.z*3.0+0.47*p.y); }
-    // Rock mineral layers, by one call.
-    var grain: f32 = 0.0;
-    var salt: f32 = 0.0;
-    var mica: f32 = 0.0;
-    var dust: f32 = 0.0;
-    var quartz: f32 = 0.0;
-    var jointVal: f32 = 0.0;
-    var grains: f32 = 0.0;
-    var lichen: f32 = 0.0;
-    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<8; i++) {
-        var at: vec3f = p;
-        var cycles: f32 = 7.0;
-        if (i==1) { cycles = 18.0; }
-        if (i==2) { at = p+vec3f(1.32,0.0,0.0); cycles = 47.0; }
-        if (i==3) { cycles = 76.0; }
-        if (i==4) { cycles = 31.0; }
-        if (i==5) { at = p*vec3f(1.1,1.83,1.0)+vec3f(0.047*grain); cycles = 3.0; }
-        if (i==6) { at = p+vec3f(0.0,0.51,0.13); cycles = 36.0; }
-        if (i==7) { cycles = 15.0; }
-        var value: f32 = mineralAt(at,cycles);
-        if (i==0) { grain = value; }
-        if (i==1) { salt = value; }
-        if (i==2) { mica = value; }
-        if (i==3) { dust = value; }
-        if (i==4) { quartz = value; }
-        if (i==5) { jointVal = value; }
-        if (i==6) { grains = value; }
-        if (i==7) { lichen = value; }
-    }
-    var fissure: f32 = 0.0;
-    var sunNoise: f32 = 0.0;
-    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<2; i++) {
-        var mp: vec2f = q*vec2f(2.6,0.5)+vec2f(0.28*grain,0.0);
-        var period: f32 = 54.0;
-        if (i==1) { mp = vec2f(p.x*1.27-p.y*1.06,p.z*0.75-1.02*p.y); period = 27.0; }
-        var value: f32 = mappedNoise(mp,period);
-        if (i==0) { fissure = value; } else { sunNoise = value; }
-    }
+    var salt: f32 = mineralAt(p,18.0);
+    var mica: f32 = mineralAt(p+vec3f(1.32,0.0,0.0),47.0);
+    var grain: f32 = mineralAt(p,7.0);
+    var fissure: f32 = mappedNoise(q*vec2f(2.6,0.5)+vec2f(0.28*grain,0.0),54.0);
+    var dust: f32 = mineralAt(p,76.0);
+    var quartz: f32 = mineralAt(p,31.0);
     // Fade unresolved grit into the mean albedo as the viewing footprint grows.
     var footprint: f32 = dist/(max(1.0,min(uniforms.resolution.x,uniforms.resolution.y))*max(0.22,abs(dot(dir,n))));
     dust = mix(dust,0.5,smoothstep(0.004,0.025,footprint));
     mica = mix(mica,0.5,smoothstep(0.008,0.027,footprint));
     quartz = mix(quartz,0.5,smoothstep(0.014,0.047,footprint));
     salt = mix(salt,0.5,smoothstep(0.022,0.063,footprint));
-    var joint: f32 = abs(2.0*jointVal-1.0);
+    var joint: f32 = abs(2.0*mineralAt(p*vec3f(1.1,1.83,1.0)+vec3f(0.047*grain),3.0)-1.0);
     var mineral: f32 = (0.48+0.70*grain+0.56*salt)*(0.39+0.74*mica+0.43*dust);
     var tone: f32 = (0.35+layer.y*0.42+0.36*quartz)*min(1.58,mineral);
     var crack: f32 = mix(0.28,1.0,smoothstep(0.015,0.12,joint));
@@ -734,13 +609,22 @@ fn rockLight(p: vec3f, dir: vec3f, dist: f32, cliff: bool) -> vec3f {
     moss = max(0.72*moss,pad*(1.0-moisture));
     var velvet: vec3f = mix(vec3f(0.018,0.038,0.014),vec3f(0.201,0.249,0.029),smoothstep(0.30,0.80,0.61*grain+0.39*dust));
     stone = mix(stone,velvet*mineral,moss);
+    var lightDir: vec3f = normalize(vec3f(0.43,0.51,0.82));
     var ao: f32 = smoothstep(0.0,0.09,layer.w)*0.68+0.32;
+    var concavity: f32 = 0.25*(readBed(p.xz+vec2f(0.085,0.0)).x+readBed(p.xz-vec2f(0.085,0.0)).x+
+                            readBed(p.xz+vec2f(0.0,0.085)).x+readBed(p.xz-vec2f(0.0,0.085)).x)-p.y;
+    if (cliff) {
+        concavity = -0.25*(cliffGap(p+vec3f(0.0,0.095,0.0))+cliffGap(p-vec3f(0.0,0.095,0.0))+
+                           cliffGap(p+vec3f(0.0,0.0,0.095))+cliffGap(p-vec3f(0.0,0.0,0.095)));
+    }
     ao *= 0.46+0.54*(1.0-smoothstep(-0.034,0.024,concavity));
+    var over: f32 = readBed(p.xz+lightDir.xz*0.39).x-p.y-0.39*lightDir.y;
+    if (cliff) { over = max(over,-cliffGap(p+lightDir*0.39)); }
     ao *= 0.44+0.56*(1.0-smoothstep(-0.13,0.15,over));
     var micro: vec3f = normalize(n+vec3f(salt-0.5,grain-0.5,mica-0.5)*(0.48-0.22*moisture));
     var lambert: f32 = sat(dot(micro,lightDir));
 
-    var sun: f32 = smoothstep(0.35,0.81,sunNoise+salt*0.14);
+    var sun: f32 = smoothstep(0.35,0.81,mappedNoise(vec2f(p.x*1.27-p.y*1.06,p.z*0.75-1.02*p.y),27.0)+salt*0.14);
     var fill: vec3f = vec3f(0.405,0.47,0.537)*(0.65+0.35*sat(micro.y));
     var col: vec3f = stone*(fill+vec3f(1.15,0.72,0.36)*lambert*(sun*1.58*uniforms.sunbeams+0.12))*ao;
     var rim: f32 = 0.02+0.73*pow(1.0-sat(dot(micro,-dir)),4.0);
@@ -749,6 +633,8 @@ fn rockLight(p: vec3f, dir: vec3f, dist: f32, cliff: bool) -> vec3f {
     var polish: f32 = pow(sat(dot(reflect(dir,micro),normalize(vec3f(0.17,0.35,0.93)))),57.0);
     col = mix(col*(1.0-0.64*moisture),sky,moisture*(0.036+rim));
     col += vec3f(1.03,0.79,0.43)*moisture*(0.09+0.91*sun)*polish*ao;
+    var grains: f32 = mineralAt(p+vec3f(0.0,0.51,0.13),36.0);
+    var lichen: f32 = mineralAt(p,15.0);
     var aggregate: f32 = 0.059+1.45*grains+0.49*lichen;
     col *= mix(aggregate,1.0,smoothstep(5.0,15.0,dist));
     // A narrow hollow along each stone catches fallen maple leaves.
@@ -797,34 +683,18 @@ fn water(p: vec3f, ray: vec3f, dist: f32) -> vec3f {
     // fine strands attached to their wakes as the boat heads upstream.
     var u: vec2f = vec2f(x, p.z + 18.0 * fract(uniforms.time));
     u.x += 0.013 * flow.w + 0.046 * flow.z + 0.024 * sin(12.0 * x + u.y * TAU / 3.0);
-    var stamp: f32 = TAU*fract(uniforms.time);
-    // Foam strands, bubbles, standing ripples and grit, by one call.
-    var fold: f32 = 0.0;
-    var streakA: f32 = 0.0;
-    var streakB: f32 = 0.0;
-    var bubble: f32 = 0.0;
-    var driftWave: f32 = 0.0;
-    var grit: f32 = 0.0;
-    for (var i: i32 = select(0,1,uniforms.resolution.x<0.0); i<5; i++) {
-        var mp: vec2f = u * vec2f(11.0, 2.0);
-        var period: f32 = 36.0;
-        if (i==1) { mp = u * vec2f(23.0, 3.5) + vec2f(0.65 * streakA, 0.0); period = 63.0; }
-        if (i==2) { mp = u * vec2f(37.0, 4.5) + vec2f(0.39 * streakB, 0.0); period = 81.0; }
-        if (i==3) { mp = vec2f(9.4*fold+0.64*streakB,4.75*p.z+0.32*cos(stamp)); period = 171.0; }
-        if (i==4) { mp = vec2f(67.0*fold+0.56*driftWave,(174.0/PERIOD_Z)*p.z+0.35*sin(stamp)); period = 174.0; }
-        var value: f32 = mappedNoise(mp, period);
-        if (i==0) { streakA = value; fold = x+0.019*flow.z+0.027*streakA; }
-        if (i==1) { streakB = value; }
-        if (i==2) { bubble = value; }
-        if (i==3) { driftWave = value; }
-        if (i==4) { grit = value; }
-    }
+    var streakA: f32 = mappedNoise(u * vec2f(11.0, 2.0), 36.0);
+    var streakB: f32 = mappedNoise(u * vec2f(23.0, 3.5) + vec2f(0.65 * streakA, 0.0), 63.0);
+    var bubble: f32 = mappedNoise(u * vec2f(37.0, 4.5) + vec2f(0.39 * streakB, 0.0), 81.0);
     var footprint: f32 = smoothstep(1.8, 10.0, dist);
     bubble = mix(bubble, 0.5, 0.96 * footprint);
     n = normalize(n + vec3f(streakB - 0.5, 0.35 * (bubble - 0.5), streakA - 0.5) * (0.20 + 0.18 * flow.y));
 
     // Carry fine breaking curls over slower, oblique standing ripples.
     // The long axis of each curl follows the local channel bend.
+    var stamp: f32 = TAU*fract(uniforms.time);
+    var fold: f32 = x+0.019*flow.z+0.027*streakA;
+    var driftWave: f32 = mappedNoise(vec2f(9.4*fold+0.64*streakB,4.75*p.z+0.32*cos(stamp)),171.0);
     var cap0: f32 = TAU*(0.94*streakB+1.08*bubble+0.32*driftWave);
     var cap1: f32 = TAU*(1.19*driftWave+1.28*flow.w+0.79*bubble);
     var flank: f32 = 0.5-0.5*cos(cap1+sin(cap0));
@@ -832,6 +702,7 @@ fn water(p: vec3f, ray: vec3f, dist: f32) -> vec3f {
     var small: f32 = (sin(cap1)+0.47*sin(cap0+cap1))*0.064;
     var freshet: f32 = (1.0-footprint)*(0.53+0.38*uniforms.rapids+0.81*flow.y);
     n = normalize(n+vec3f(micro,0.0,small)*freshet);
+    var grit: f32 = mappedNoise(vec2f(67.0*fold+0.56*driftWave,(174.0/PERIOD_Z)*p.z+0.35*sin(stamp)),174.0);
     var tick: f32 = (grit-0.5)*(1.0-footprint);
     n = normalize(n+vec3f(0.174,0.0,0.118)*tick);
     var dir: vec3f = reflect(ray, n);

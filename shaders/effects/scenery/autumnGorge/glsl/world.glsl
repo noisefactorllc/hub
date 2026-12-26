@@ -201,6 +201,7 @@ vec2 traceBanks(vec3 eye, vec3 ray, float limit) {
         if (min(gap.x,gap.y)<0.0) {
             float a = last;
             float b = t;
+            // Direct3D would write out a loop whose length it knows.
             for (int j = resolution.x<0.0 ? 1 : 0; j<6; j++) {
                 float mid = 0.5*(a+b);
                 vec2 g = clearances(eye+mid*ray);
@@ -254,7 +255,7 @@ vec4 mapleHit(vec3 eye, vec3 d, vec3 top, float limit) {
     if (nearT>limit) { return vec4(0.0,0.0,0.0,limit); }
     float farT = (-B+sqrt(disc))/A;
     float wind = 0.27*sin(0.8*top.x+fract(time)*TAU+top.z*TAU/6.0);
-    for (int i = resolution.x<0.0 ? 1 : 0; i<3; i++) {
+    for (int i = 0; i<3; i++) {
         float dist = mix(nearT,farT,0.13+0.32*float(i));
         if (dist>limit) { break; }
         if (dist<0.03) { continue; }
@@ -262,15 +263,8 @@ vec4 mapleHit(vec3 eye, vec3 d, vec3 top, float limit) {
         vec3 rel = v+u*dist;
         float span = dot(rel,rel);
         vec2 q = vec2(3.74*p.x-4.62*p.y,p.z*3.0+4.62*p.y);
-        float a = 0.0;
-        float b = 0.0;
-        for (int m = resolution.x<0.0 ? 1 : 0; m<2; m++) {
-            vec2 mp = q;
-            float period = 108.0;
-            if (m==1) { mp = vec2(8.71*p.x+wind,9.0*p.z+6.71*p.y+a); period = 324.0; }
-            float value = mappedNoise(mp,period);
-            if (m==0) { a = value; } else { b = value; }
-        }
+        float a = mappedNoise(q,108.0);
+        float b = mappedNoise(vec2(8.71*p.x+wind,9.0*p.z+6.71*p.y+a),324.0);
         float leaf = mineralAt(p+vec3(0.071*wind,0.012*b,0.0),15.0);
         float density = a*0.32+b*0.17+leaf*0.51;
         if (density<0.488+0.49*span-0.01*maple) { continue; }
@@ -464,21 +458,8 @@ vec3 bridgeLight(vec3 p, vec3 ray, float id) {
     float y = u.y - 2.86 + 0.071 * u.x * u.x;
     float g = mappedNoise(vec2(2.7 * u.x + 5.0 * u.z, y * 66.0), 128.0);
     vec2 e = vec2(0.004, 0.0);
-    // The bridge distance at the hit and along each axis, by one call.
-    float h = 0.0;
-    vec3 grad = vec3(0.0);
-    for (int i = resolution.x<0.0 ? 1 : 0; i<4; i++) {
-        vec3 at = u;
-        if (i==1) { at = u + e.xyy; }
-        if (i==2) { at = u + e.yxy; }
-        if (i==3) { at = u + e.yyx; }
-        float d = bridge(at).x;
-        if (i==0) { h = d; }
-        if (i==1) { grad.x = d; }
-        if (i==2) { grad.y = d; }
-        if (i==3) { grad.z = d; }
-    }
-    vec3 normal = normalize(grad - vec3(h) + vec3(0.000001));
+    float h = bridge(u).x;
+    vec3 normal = normalize(vec3(bridge(u + e.xyy).x, bridge(u + e.yxy).x, bridge(u + e.yyx).x) - vec3(h) + vec3(0.000001));
     float shine = pow(sat(dot(reflect(ray, normal), normalize(vec3(0.56, 0.6, 0.92)))), 24.0);
     float rim = pow(1.0 - sat(-dot(ray, normal)), 3.0);
     float amount = 0.35 + 0.92 * sat(normal.y) + 0.22 * g + 0.30 * mineralAt(p, 21.0);
@@ -489,22 +470,11 @@ vec3 bridgeLight(vec3 p, vec3 ray, float id) {
         float jx = min(fract(block.x), 1.0 - fract(block.x));
         float jy = min(fract(block.y), 1.0 - fract(block.y));
         float seam = smoothstep(0.015, 0.092, min(jx, jy));
-        // Pier grain, weathering and moss, by one call.
-        float chip = 0.0;
-        float weather = 0.0;
-        float mossNoise = 0.0;
-        for (int i = resolution.x<0.0 ? 1 : 0; i<3; i++) {
-            vec2 mp = block * 5.8;
-            float period = 64.0;
-            if (i==1) { mp = block * 24.0; period = 128.0; }
-            if (i==2) { mp = vec2((u.x + u.z) * 3.6, u.y * 3.2); period = 48.0; }
-            float value = mappedNoise(mp, period);
-            if (i==0) { chip = value; }
-            if (i==1) { weather = value; }
-            if (i==2) { mossNoise = value; }
-        }
+        float chip = mappedNoise(block * 5.8, 64.0);
+        float weather = mappedNoise(block * 24.0, 128.0);
         float stoneVar = 0.38 * hash21(ivec2(floor((vec2(floor(block.x), rowId))*vec2(71.0,83.0)+vec2(4.0,3.0)))) + 0.30 * chip + 0.32 * weather;
         vec3 rockCol = mix(vec3(0.018, 0.017, 0.016), vec3(0.118, 0.106, 0.088), seam * stoneVar);
+        float mossNoise = mappedNoise(vec2((u.x + u.z) * 3.6, u.y * 3.2), 48.0);
         float mossMask = sat((1.0 - smoothstep(0.25, 2.25, p.y)) * 0.72 + (1.0 - seam) * 0.55) * smoothstep(0.19, 0.65, 0.71*mossNoise+0.29*weather);
         vec3 mossCol = mix(vec3(0.022, 0.044, 0.012), vec3(0.068, 0.096, 0.022), weather);
         rockCol = mix(rockCol, mossCol, mossMask * 0.88);
@@ -601,127 +571,32 @@ vec3 fallColor(vec3 p, vec3 m, vec3 d) {
 }
 
 vec3 rockLight(vec3 p, vec3 dir, float dist, bool cliff) {
-    vec3 lightDir = normalize(vec3(0.43,0.51,0.82));
+    vec4 layer = readBed(p.xz);
     float epsilon = min(0.136,0.016+0.0021*dist);
     vec2 edge = vec2(epsilon,0.0);
-    // Bed height, slope, concavity and shadow lookahead, by one call.
-    vec4 layer = vec4(0.0);
-    vec2 bedRise = vec2(0.0);
-    float bedConc = 0.0;
-    float overBed = 0.0;
-    for (int i = resolution.x<0.0 ? 1 : 0; i<10; i++) {
-        vec2 at = p.xz+lightDir.xz*0.39;
-        if (i==1) { at = p.xz; }
-        if (i==2) { at = p.xz-edge; }
-        if (i==3) { at = p.xz+edge; }
-        if (i==4) { at = p.xz-edge.yx; }
-        if (i==5) { at = p.xz+edge.yx; }
-        if (i==6) { at = p.xz+vec2(0.085,0.0); }
-        if (i==7) { at = p.xz-vec2(0.085,0.0); }
-        if (i==8) { at = p.xz+vec2(0.0,0.085); }
-        if (i==9) { at = p.xz-vec2(0.0,0.085); }
-        vec4 sampleBed = readBed(at);
-        if (i==0) {
-            overBed = sampleBed.x;
-            if (cliff) { break; }
-        }
-        if (i==1) { layer = sampleBed; }
-        if (i==2) { bedRise.x = sampleBed.x; }
-        if (i==3) { bedRise.x -= sampleBed.x; }
-        if (i==4) { bedRise.y = sampleBed.x; }
-        if (i==5) { bedRise.y -= sampleBed.x; }
-        if (i==6) { bedConc = sampleBed.x; }
-        if (i>6) { bedConc += sampleBed.x; }
-    }
-    vec3 n = vec3(0.0);
-    float concavity = 0.0;
-    float over = overBed-p.y-0.39*lightDir.y;
-    if (!cliff) {
-        n = normalize(vec3(bedRise.x,2.0*epsilon,bedRise.y));
-        concavity = 0.25*bedConc-p.y;
-    } else {
+    vec3 n = normalize(vec3(readBed(p.xz-edge).x-readBed(p.xz+edge).x,2.0*epsilon,
+                           readBed(p.xz-edge.yx).x-readBed(p.xz+edge.yx).x));
+    if (cliff) {
         vec2 u = wallSpace(p);
-        // Wall height and slope, by one call.
-        vec2 wallRise = vec2(0.0);
-        for (int i = resolution.x<0.0 ? 1 : 0; i<5; i++) {
-            vec2 at = u;
-            if (i==1) { at = u+edge; }
-            if (i==2) { at = u-edge; }
-            if (i==3) { at = u+edge.yx; }
-            if (i==4) { at = u-edge.yx; }
-            vec4 sampleWall = readWall(at);
-            if (i==0) { layer = sampleWall; }
-            if (i==1) { wallRise.x = sampleWall.x; }
-            if (i==2) { wallRise.x -= sampleWall.x; }
-            if (i==3) { wallRise.y = sampleWall.x; }
-            if (i==4) { wallRise.y -= sampleWall.x; }
-        }
-        n = normalize(vec3(-1.0,wallRise.x*sign(u.x)/(2.0*epsilon),
-                          wallRise.y/(2.0*epsilon)))*sign(u.x);
-        // Cliff concavity and shadow lookahead, by one call.
-        float cliffSum = 0.0;
-        float overCliff = 0.0;
-        for (int i = resolution.x<0.0 ? 1 : 0; i<5; i++) {
-            vec3 at = p+vec3(0.0,0.095,0.0);
-            if (i==1) { at = p-vec3(0.0,0.095,0.0); }
-            if (i==2) { at = p+vec3(0.0,0.0,0.095); }
-            if (i==3) { at = p-vec3(0.0,0.0,0.095); }
-            if (i==4) { at = p+lightDir*0.39; }
-            float g = cliffGap(at);
-            if (i==0) { cliffSum = g; }
-            else if (i<4) { cliffSum += g; }
-            else { overCliff = g; }
-        }
-        concavity = -0.25*cliffSum;
-        over = max(over,-overCliff);
+        layer = readWall(u);
+        n = normalize(vec3(-1.0,(readWall(u+edge).x-readWall(u-edge).x)*sign(u.x)/(2.0*epsilon),
+                          (readWall(u+edge.yx).x-readWall(u-edge.yx).x)/(2.0*epsilon)))*sign(u.x);
     }
     vec2 q = vec2(3.82*p.x+3.38*p.y,p.z*3.0-2.11*p.y);
     if (cliff) { q = vec2(p.y*4.23+p.x*0.68,p.z*3.0+0.47*p.y); }
-    // Rock mineral layers, by one call.
-    float grain = 0.0;
-    float salt = 0.0;
-    float mica = 0.0;
-    float dust = 0.0;
-    float quartz = 0.0;
-    float jointVal = 0.0;
-    float grains = 0.0;
-    float lichen = 0.0;
-    for (int i = resolution.x<0.0 ? 1 : 0; i<8; i++) {
-        vec3 at = p;
-        float cycles = 7.0;
-        if (i==1) { cycles = 18.0; }
-        if (i==2) { at = p+vec3(1.32,0.0,0.0); cycles = 47.0; }
-        if (i==3) { cycles = 76.0; }
-        if (i==4) { cycles = 31.0; }
-        if (i==5) { at = p*vec3(1.1,1.83,1.0)+vec3(0.047*grain); cycles = 3.0; }
-        if (i==6) { at = p+vec3(0.0,0.51,0.13); cycles = 36.0; }
-        if (i==7) { cycles = 15.0; }
-        float value = mineralAt(at,cycles);
-        if (i==0) { grain = value; }
-        if (i==1) { salt = value; }
-        if (i==2) { mica = value; }
-        if (i==3) { dust = value; }
-        if (i==4) { quartz = value; }
-        if (i==5) { jointVal = value; }
-        if (i==6) { grains = value; }
-        if (i==7) { lichen = value; }
-    }
-    float fissure = 0.0;
-    float sunNoise = 0.0;
-    for (int i = resolution.x<0.0 ? 1 : 0; i<2; i++) {
-        vec2 mp = q*vec2(2.6,0.5)+vec2(0.28*grain,0.0);
-        float period = 54.0;
-        if (i==1) { mp = vec2(p.x*1.27-p.y*1.06,p.z*0.75-1.02*p.y); period = 27.0; }
-        float value = mappedNoise(mp,period);
-        if (i==0) { fissure = value; } else { sunNoise = value; }
-    }
+    float salt = mineralAt(p,18.0);
+    float mica = mineralAt(p+vec3(1.32,0.0,0.0),47.0);
+    float grain = mineralAt(p,7.0);
+    float fissure = mappedNoise(q*vec2(2.6,0.5)+vec2(0.28*grain,0.0),54.0);
+    float dust = mineralAt(p,76.0);
+    float quartz = mineralAt(p,31.0);
     // Fade unresolved grit into the mean albedo as the viewing footprint grows.
     float footprint = dist/(max(1.0,min(resolution.x,resolution.y))*max(0.22,abs(dot(dir,n))));
     dust = mix(dust,0.5,smoothstep(0.004,0.025,footprint));
     mica = mix(mica,0.5,smoothstep(0.008,0.027,footprint));
     quartz = mix(quartz,0.5,smoothstep(0.014,0.047,footprint));
     salt = mix(salt,0.5,smoothstep(0.022,0.063,footprint));
-    float joint = abs(2.0*jointVal-1.0);
+    float joint = abs(2.0*mineralAt(p*vec3(1.1,1.83,1.0)+vec3(0.047*grain),3.0)-1.0);
     float mineral = (0.48+0.70*grain+0.56*salt)*(0.39+0.74*mica+0.43*dust);
     float tone = (0.35+layer.y*0.42+0.36*quartz)*min(1.58,mineral);
     float crack = mix(0.28,1.0,smoothstep(0.015,0.12,joint));
@@ -737,13 +612,22 @@ vec3 rockLight(vec3 p, vec3 dir, float dist, bool cliff) {
     moss = max(0.72*moss,pad*(1.0-moisture));
     vec3 velvet = mix(vec3(0.018,0.038,0.014),vec3(0.201,0.249,0.029),smoothstep(0.30,0.80,0.61*grain+0.39*dust));
     stone = mix(stone,velvet*mineral,moss);
+    vec3 lightDir = normalize(vec3(0.43,0.51,0.82));
     float ao = smoothstep(0.0,0.09,layer.w)*0.68+0.32;
+    float concavity = 0.25*(readBed(p.xz+vec2(0.085,0.0)).x+readBed(p.xz-vec2(0.085,0.0)).x+
+                            readBed(p.xz+vec2(0.0,0.085)).x+readBed(p.xz-vec2(0.0,0.085)).x)-p.y;
+    if (cliff) {
+        concavity = -0.25*(cliffGap(p+vec3(0.0,0.095,0.0))+cliffGap(p-vec3(0.0,0.095,0.0))+
+                           cliffGap(p+vec3(0.0,0.0,0.095))+cliffGap(p-vec3(0.0,0.0,0.095)));
+    }
     ao *= 0.46+0.54*(1.0-smoothstep(-0.034,0.024,concavity));
+    float over = readBed(p.xz+lightDir.xz*0.39).x-p.y-0.39*lightDir.y;
+    if (cliff) { over = max(over,-cliffGap(p+lightDir*0.39)); }
     ao *= 0.44+0.56*(1.0-smoothstep(-0.13,0.15,over));
     vec3 micro = normalize(n+vec3(salt-0.5,grain-0.5,mica-0.5)*(0.48-0.22*moisture));
     float lambert = sat(dot(micro,lightDir));
 
-    float sun = smoothstep(0.35,0.81,sunNoise+salt*0.14);
+    float sun = smoothstep(0.35,0.81,mappedNoise(vec2(p.x*1.27-p.y*1.06,p.z*0.75-1.02*p.y),27.0)+salt*0.14);
     vec3 fill = vec3(0.405,0.47,0.537)*(0.65+0.35*sat(micro.y));
     vec3 col = stone*(fill+vec3(1.15,0.72,0.36)*lambert*(sun*1.58*sunbeams+0.12))*ao;
     float rim = 0.02+0.73*pow(1.0-sat(dot(micro,-dir)),4.0);
@@ -752,6 +636,8 @@ vec3 rockLight(vec3 p, vec3 dir, float dist, bool cliff) {
     float polish = pow(sat(dot(reflect(dir,micro),normalize(vec3(0.17,0.35,0.93)))),57.0);
     col = mix(col*(1.0-0.64*moisture),sky,moisture*(0.036+rim));
     col += vec3(1.03,0.79,0.43)*moisture*(0.09+0.91*sun)*polish*ao;
+    float grains = mineralAt(p+vec3(0.0,0.51,0.13),36.0);
+    float lichen = mineralAt(p,15.0);
     float aggregate = 0.059+1.45*grains+0.49*lichen;
     col *= mix(aggregate,1.0,smoothstep(5.0,15.0,dist));
     // A narrow hollow along each stone catches fallen maple leaves.
@@ -800,34 +686,18 @@ vec3 water(vec3 p, vec3 ray, float dist) {
     // fine strands attached to their wakes as the boat heads upstream.
     vec2 u = vec2(x, p.z + 18.0 * fract(time));
     u.x += 0.013 * flow.w + 0.046 * flow.z + 0.024 * sin(12.0 * x + u.y * TAU / 3.0);
-    float stamp = TAU*fract(time);
-    // Foam strands, bubbles, standing ripples and grit, by one call.
-    float fold = 0.0;
-    float streakA = 0.0;
-    float streakB = 0.0;
-    float bubble = 0.0;
-    float driftWave = 0.0;
-    float grit = 0.0;
-    for (int i = resolution.x<0.0 ? 1 : 0; i<5; i++) {
-        vec2 mp = u * vec2(11.0, 2.0);
-        float period = 36.0;
-        if (i==1) { mp = u * vec2(23.0, 3.5) + vec2(0.65 * streakA, 0.0); period = 63.0; }
-        if (i==2) { mp = u * vec2(37.0, 4.5) + vec2(0.39 * streakB, 0.0); period = 81.0; }
-        if (i==3) { mp = vec2(9.4*fold+0.64*streakB,4.75*p.z+0.32*cos(stamp)); period = 171.0; }
-        if (i==4) { mp = vec2(67.0*fold+0.56*driftWave,(174.0/PERIOD_Z)*p.z+0.35*sin(stamp)); period = 174.0; }
-        float value = mappedNoise(mp, period);
-        if (i==0) { streakA = value; fold = x+0.019*flow.z+0.027*streakA; }
-        if (i==1) { streakB = value; }
-        if (i==2) { bubble = value; }
-        if (i==3) { driftWave = value; }
-        if (i==4) { grit = value; }
-    }
+    float streakA = mappedNoise(u * vec2(11.0, 2.0), 36.0);
+    float streakB = mappedNoise(u * vec2(23.0, 3.5) + vec2(0.65 * streakA, 0.0), 63.0);
+    float bubble = mappedNoise(u * vec2(37.0, 4.5) + vec2(0.39 * streakB, 0.0), 81.0);
     float footprint = smoothstep(1.8, 10.0, dist);
     bubble = mix(bubble, 0.5, 0.96 * footprint);
     n = normalize(n + vec3(streakB - 0.5, 0.35 * (bubble - 0.5), streakA - 0.5) * (0.20 + 0.18 * flow.y));
 
     // Carry fine breaking curls over slower, oblique standing ripples.
     // The long axis of each curl follows the local channel bend.
+    float stamp = TAU*fract(time);
+    float fold = x+0.019*flow.z+0.027*streakA;
+    float driftWave = mappedNoise(vec2(9.4*fold+0.64*streakB,4.75*p.z+0.32*cos(stamp)),171.0);
     float cap0 = TAU*(0.94*streakB+1.08*bubble+0.32*driftWave);
     float cap1 = TAU*(1.19*driftWave+1.28*flow.w+0.79*bubble);
     float flank = 0.5-0.5*cos(cap1+sin(cap0));
@@ -835,6 +705,7 @@ vec3 water(vec3 p, vec3 ray, float dist) {
     float small = (sin(cap1)+0.47*sin(cap0+cap1))*0.064;
     float freshet = (1.0-footprint)*(0.53+0.38*rapids+0.81*flow.y);
     n = normalize(n+vec3(micro,0.0,small)*freshet);
+    float grit = mappedNoise(vec2(67.0*fold+0.56*driftWave,(174.0/PERIOD_Z)*p.z+0.35*sin(stamp)),174.0);
     float tick = (grit-0.5)*(1.0-footprint);
     n = normalize(n+vec3(0.174,0.0,0.118)*tick);
     vec3 dir = reflect(ray, n);
