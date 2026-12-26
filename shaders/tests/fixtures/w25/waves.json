@@ -1153,6 +1153,7 @@
         "filter/wind",
         "filter/wobble",
         "filter/wormhole",
+        "filter3d/blendMode3d",
         "filter3d/flow3d",
         "filter3d/palette3d",
         "flows/apertureInk",
@@ -2276,6 +2277,14 @@
         {
           "effectId": "filter/wormhole",
           "param": "wrap"
+        },
+        {
+          "effectId": "filter3d/blendMode3d",
+          "param": "mode"
+        },
+        {
+          "effectId": "filter3d/blendMode3d",
+          "param": "volumeSize"
         },
         {
           "effectId": "filter3d/flow3d",
@@ -4668,6 +4677,7 @@
       "filter/wobble",
       "filter/wormhole",
       "filter/zoomBlur",
+      "filter3d/blendMode3d",
       "filter3d/flow3d",
       "filter3d/palette3d",
       "flows/apertureInk",
@@ -6408,6 +6418,7 @@
         "classicNoisedeck/shapes3d",
         "filter/lighting",
         "filter/parallax",
+        "filter3d/blendMode3d",
         "flows/apertureInk",
         "flows/capillaryFan",
         "flows/catherineWheel",
@@ -6568,6 +6579,11 @@
           "effectId": "filter/parallax",
           "param": "heightTex",
           "type": "surface"
+        },
+        {
+          "effectId": "filter3d/blendMode3d",
+          "param": "blendTex",
+          "type": "volume"
         },
         {
           "effectId": "flows/apertureInk",
@@ -7616,6 +7632,7 @@
         "filter/palette",
         "filter/refract",
         "filter/texture",
+        "filter3d/blendMode3d",
         "filter3d/palette3d",
         "mixer/blendMode",
         "mixer/centerMask",
@@ -7747,6 +7764,11 @@
           "effectId": "filter/texture",
           "param": "mode",
           "choiceCount": 15
+        },
+        {
+          "effectId": "filter3d/blendMode3d",
+          "param": "mode",
+          "choiceCount": 16
         },
         {
           "effectId": "filter3d/palette3d",
@@ -8894,6 +8916,7 @@
       "vj/wovenDiamond"
     ],
     "C": [
+      "filter3d/blendMode3d",
       "filter3d/flow3d",
       "filter3d/palette3d",
       "flows/apertureInk",

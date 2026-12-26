@@ -3,10 +3,32 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { collectionAdditions, pairMovedIds, prepareDeliveryCases, renamedCollectionIds } from './portable-delivery-cases.mjs'
+import { addedProcessor, collectionAdditions, pairMovedIds, prepareDeliveryCases, renamedCollectionIds } from './portable-delivery-cases.mjs'
+import { is3dProcessor, isStarterEffect, needsInputTex3d } from '../src/renderer/canvas.js'
+import blendMode3d from '../effects/filter3d/blendMode3d/definition.js'
 import * as coverage from './portable-presented-frames.mjs'
 
 const ids = ['filter/example', 'synth/example']
+
+test('a new volume processor must extend the registry by one distinct function', () => {
+    const before = ['flow3d', 'palette3d', 'render3d']
+    assert.equal(addedProcessor(before, ['flow3d', 'blendMode3d', 'palette3d', 'render3d']), 'blendMode3d')
+    for (const after of [
+        before,
+        [...before].reverse(),
+        ['flow3d', 'blendMode3d', 'render3d', 'renderLit3d'],
+        [...before, 'blendMode3d', 'renderLit3d'],
+        [...before, 'blendMode3d', 'blendMode3d'],
+    ]) assert.throws(() => addedProcessor(before, after))
+    assert.throws(() => addedProcessor([...before, 'flow3d'], [...before, 'blendMode3d']))
+})
+
+test('blendMode3d consumes and produces a volume on the candidate core', () => {
+    const effect = { instance: blendMode3d }
+    assert.equal(is3dProcessor(effect), true)
+    assert.equal(needsInputTex3d(effect), true)
+    assert.equal(isStarterEffect(effect), false)
+})
 
 test('both cores exercise the pinned 2.x programs and the current Hub programs', async () => {
     const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -18,7 +40,7 @@ test('both cores exercise the pinned 2.x programs and the current Hub programs',
         'tiles/facetedHexagons': 'tiles/hexagonalCrystals',
         'tiles/staggeredSpheres': 'tiles/sphereStrings',
     })
-    assert.deepEqual(introducedIds, Object.keys(cases).filter(id => !referenceIds.includes(id) && /^(abstract|clouds|flows|fractals|materials|nano|retro|scenery)\//.test(id)).sort())
+    assert.deepEqual(introducedIds, Object.keys(cases).filter(id => !referenceIds.includes(id) && /^(abstract|filter3d|clouds|flows|fractals|materials|nano|retro|scenery)\//.test(id)).sort())
     assert.deepEqual(caseIds.reference.map(id => targetFor('reference', id)).sort(), referenceIds)
     assert.deepEqual(caseIds.candidate, Object.keys(cases).sort())
     for (const id of introducedIds) assert.throws(() => caseFor('reference', id), /unknown/)

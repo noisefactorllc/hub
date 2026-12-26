@@ -91,6 +91,39 @@ function usesHub(root, commit) {
         { cwd: root, encoding: 'utf8' }).trim() === 'hub.json'
 }
 
+export function addedProcessor(before, after) {
+    const prior = new Set(before)
+    const current = new Set(after)
+    assert.equal(prior.size, before.length, 'duplicate prior processor')
+    assert.equal(current.size, after.length, 'duplicate processor')
+    for (const name of prior) assert.ok(current.has(name), 'the commit removed a processor')
+    const added = after.filter(name => !prior.has(name))
+    assert.equal(added.length, 1, 'the commit registers no namespace and must add exactly one processor')
+    return added[0]
+}
+
+// A processor in an existing namespace must have its own engine registration.
+function registeredProcessor(root, commit) {
+    const processors = rev => {
+        const source = execFileSync('git', ['show', rev + ':shaders/src/renderer/canvas.js'],
+            { cwd: root, encoding: 'utf8' })
+        const list = source.match(/^const KNOWN_3D_PROCESSORS = \[([^\]]+)\]/m)
+        assert.ok(list, 'missing processor registry')
+        return list[1].split(',').map(item => {
+            const name = item.trim()
+            assert.match(name, /^'\w+'$/, 'invalid processor name')
+            return name.slice(1, -1)
+        })
+    }
+    const func = addedProcessor(processors(commit + '^'), processors(commit))
+    const id = 'filter3d/' + func
+    const def = JSON.parse(fs.readFileSync(path.join(root, 'shaders/effects', id, 'definition.json'), 'utf8'))
+    assert.equal(def.namespace, 'filter3d')
+    assert.equal(def.func, func)
+    assert.ok(def.outputTex3d, id + ': missing volume output')
+    return id
+}
+
 // After the split the engine commit registers the namespace. Read its
 // membership from the prepared Hub definitions, independently of the cases.
 function registeredAdditions(root, commit) {
@@ -105,7 +138,7 @@ function registeredAdditions(root, commit) {
     const after = namespaces(commit)
     for (const id of before) assert.ok(after.has(id), 'the collection commit removed a namespace')
     const added = [...after].filter(id => !before.has(id))
-    assert.ok(added.length, 'the collection commit registers no namespace')
+    if (!added.length) return []
     const definitions = effectDirectories(path.join(root, 'shaders/effects'))
     return added.flatMap(namespace => {
         const members = definitions.filter(entry => entry.hasJson && entry.effectId.startsWith(namespace + '/'))
@@ -131,7 +164,8 @@ export function collectionAdditions(root, commit, differences) {
     assertExistingDirectory(root, 'collectionAdditions')
     execFileSync('git', ['merge-base', '--is-ancestor', commit, 'HEAD'], { cwd: root, stdio: 'pipe' })
     let added
-    if (usesHub(root, commit)) {
+    const hub = usesHub(root, commit)
+    if (hub) {
         added = registeredAdditions(root, commit)
     } else {
         const before = new Set(treeEffectIds(root, commit + '^'))
@@ -139,7 +173,11 @@ export function collectionAdditions(root, commit, differences) {
         added = after.filter(id => !before.has(id))
         assert.deepEqual(after.filter(id => before.has(id)), [...before], 'the collection commit removed effects')
     }
-    assert.ok(added.length && added.every(id => /^(abstract|clouds|flows|fractals|materials|nano|retro|scenery|tiles|vj)\//.test(id)), 'expected only collection additions')
+    if (hub && !added.length) {
+        added = [registeredProcessor(root, commit)]
+    } else {
+        assert.ok(added.length && added.every(id => /^(abstract|clouds|flows|fractals|materials|nano|retro|scenery|tiles|vj)\//.test(id)), 'expected only collection additions')
+    }
     const recorded = []
     for (let i = 0; i < differences.length; i++) {
         const item = differences[i]

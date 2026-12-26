@@ -17038,6 +17038,73 @@
         }
       }
     },
+    "filter3d/blendMode3d": {
+      "source": "parity-case",
+      "effects": [
+        "synth3d/noise3d",
+        "filter3d/palette3d",
+        "filter3d/blendMode3d",
+        "render/render3d"
+      ],
+      "dsl": "search synth3d, filter3d, render\n\nnoise3d(volumeSize: x32, seed: 7).palette3d().write3d(vol1, none)\nnoise3d(volumeSize: x16).blendMode3d(blendTex: read3d(vol1), mode: screen).render3d().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": "search synth3d, filter3d, render\n\nnoise3d(volumeSize: x32, seed: 7).palette3d().write3d(vol1, none)\nnoise3d(volumeSize: x16).render3d().write(o0)\nrender(o0)",
+      "seeds": [
+        [
+          "synth3d.noise3d",
+          7
+        ],
+        [
+          "synth3d.noise3d",
+          0
+        ]
+      ],
+      "parameters": [
+        {
+          "blendTex": {
+            "kind": "vol",
+            "name": "vol1"
+          },
+          "mode": 13
+        }
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 3.9
+        },
+        "webgpu": {
+          "budgetMs": 4.8
+        }
+      }
+    },
     "filter3d/flow3d": {
       "source": "parity-case",
       "effects": [

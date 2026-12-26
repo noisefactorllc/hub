@@ -1,0 +1,144 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "BlendMode3D",
+    "namespace": "filter3d",
+    "func": "blendMode3d",
+    "includes": [
+        "shared/blendMode.glsl",
+        "shared/blendMode.wgsl"
+    ],
+    "description": "Blend two 3D volumes using the selected blend mode",
+    "tags": [
+        "3d",
+        "color"
+    ],
+    "globals": {
+        "volumeSize": {
+            "type": "int",
+            "default": 64,
+            "uniform": "volumeSize",
+            "choices": {
+                "x16": 16,
+                "x32": 32,
+                "x64": 64,
+                "x128": 128
+            },
+            "ui": {
+                "label": "volume size",
+                "control": "dropdown"
+            }
+        },
+        "blendTex": {
+            "type": "volume",
+            "default": "none",
+            "unset": "black",
+            "ui": {
+                "label": "source b",
+                "control": "surface",
+                "category": "input"
+            }
+        },
+        "mode": {
+            "type": "int",
+            "default": 0,
+            "uniform": "mode",
+            "choices": {
+                "add": 0,
+                "burn": 1,
+                "darken": 2,
+                "diff": 3,
+                "dodge": 4,
+                "exclusion": 5,
+                "hardLight": 6,
+                "lighten": 7,
+                "mix": 8,
+                "multiply": 9,
+                "negation": 10,
+                "overlay": 11,
+                "phoenix": 12,
+                "screen": 13,
+                "softLight": 14,
+                "subtract": 15
+            },
+            "displayOrder": [
+                "add",
+                "burn",
+                "darken",
+                "diff",
+                "dodge",
+                "exclusion",
+                "hardLight",
+                "lighten",
+                "mix",
+                "multiply",
+                "negation",
+                "overlay",
+                "phoenix",
+                "screen",
+                "softLight",
+                "subtract"
+            ],
+            "ui": {
+                "label": "mode",
+                "control": "dropdown"
+            }
+        },
+        "mix": {
+            "type": "float",
+            "default": 0,
+            "uniform": "mixAmt",
+            "min": -100,
+            "max": 100,
+            "ui": {
+                "label": "mix",
+                "control": "slider"
+            }
+        }
+    },
+    "passes": {
+        "render": {
+            "program": "blendMode3d",
+            "viewport": {
+                "width": {
+                    "param": "volumeSize",
+                    "default": 64
+                },
+                "height": {
+                    "param": "volumeSize",
+                    "power": 2,
+                    "default": 4096
+                }
+            },
+            "inputs": {
+                "inputTex3d": "inputTex3d",
+                "tex": "blendTex"
+            },
+            "outputs": {
+                "fragColor": "volumeCache"
+            },
+            "uniforms": {
+                "mixAmt": "mix"
+            }
+        }
+    },
+    "textures": {
+        "volumeCache": {
+            "width": {
+                "param": "volumeSize",
+                "default": 64
+            },
+            "height": {
+                "param": "volumeSize",
+                "power": 2,
+                "default": 4096
+            },
+            "format": "rgba16f"
+        }
+    },
+    "outputTex3d": "volumeCache",
+    "outputGeo": "inputGeo",
+    "tiling": "exact",
+    "loopLevel": "exact",
+    "defaultProgram": "search synth3d, filter3d, render\n\nnoise3d(volumeSize: x32, seed: 7).palette3d().write3d(vol1, none)\nnoise3d(volumeSize: x16).blendMode3d(blendTex: read3d(vol1), mode: screen).render3d().write(o0)"
+}

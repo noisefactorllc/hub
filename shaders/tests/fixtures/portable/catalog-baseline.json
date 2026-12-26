@@ -329,6 +329,7 @@
     "filter/wobble",
     "filter/wormhole",
     "filter/zoomBlur",
+    "filter3d/blendMode3d",
     "filter3d/flow3d",
     "filter3d/palette3d",
     "flows/apertureInk",
@@ -29010,6 +29011,12 @@
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
+      "effectId": "filter3d/blendMode3d",
+      "change": "added",
+      "commit": "9038c773641583aec6f1b86ab58a19b24a7ff2cf",
+      "reason": "Added in Hub with the 3D blend processor registered by this engine commit."
     }
   ],
   "exportKinds": [
@@ -30307,6 +30314,10 @@
     ],
     [
       "filter/zoomBlur",
+      "instance"
+    ],
+    [
+      "filter3d/blendMode3d",
       "instance"
     ],
     [
@@ -112350,6 +112361,207 @@
         ],
         "tiling": "none",
         "tilingReason": "samples along radial lines toward the image center across the full frame",
+        "loopLevel": "exact"
+      }
+    },
+    "filter3d/blendMode3d": {
+      "id": "filter3d/blendMode3d",
+      "namespace": {
+        "directory": "filter3d",
+        "declared": "filter3d"
+      },
+      "func": "blendMode3d",
+      "starter": {
+        "manifest": false,
+        "loader": false
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": true,
+        "is3dGenerator": false,
+        "is3dProcessor": true,
+        "volGeoParams": {
+          "volParam": "blendTex",
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "Effect"
+      ],
+      "customMethods": [],
+      "passOrder": [
+        [
+          "render",
+          "blendMode3d",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Blend two 3D volumes using the selected blend mode",
+        "glsl": {
+          "blendMode3d": "combined"
+        },
+        "includes": [
+          "shared/blendMode.glsl",
+          "shared/blendMode.wgsl"
+        ],
+        "starter": false,
+        "tags": [
+          "3d",
+          "color"
+        ],
+        "wgsl": {
+          "blendMode3d": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/blendMode3d.glsl",
+        "help.md",
+        "wgsl/blendMode3d.wgsl"
+      ],
+      "definition": {
+        "name": "BlendMode3D",
+        "namespace": "filter3d",
+        "func": "blendMode3d",
+        "description": "Blend two 3D volumes using the selected blend mode",
+        "tags": [
+          "3d",
+          "color"
+        ],
+        "globals": {
+          "volumeSize": {
+            "type": "int",
+            "default": 64,
+            "uniform": "volumeSize",
+            "choices": {
+              "x16": 16,
+              "x32": 32,
+              "x64": 64,
+              "x128": 128
+            },
+            "ui": {
+              "label": "volume size",
+              "control": "dropdown"
+            }
+          },
+          "blendTex": {
+            "type": "volume",
+            "default": "none",
+            "unset": "black",
+            "ui": {
+              "label": "source b",
+              "control": "surface",
+              "category": "input"
+            }
+          },
+          "mode": {
+            "type": "int",
+            "default": 0,
+            "uniform": "mode",
+            "choices": {
+              "add": 0,
+              "burn": 1,
+              "darken": 2,
+              "diff": 3,
+              "dodge": 4,
+              "exclusion": 5,
+              "hardLight": 6,
+              "lighten": 7,
+              "mix": 8,
+              "multiply": 9,
+              "negation": 10,
+              "overlay": 11,
+              "phoenix": 12,
+              "screen": 13,
+              "softLight": 14,
+              "subtract": 15
+            },
+            "displayOrder": [
+              "add",
+              "burn",
+              "darken",
+              "diff",
+              "dodge",
+              "exclusion",
+              "hardLight",
+              "lighten",
+              "mix",
+              "multiply",
+              "negation",
+              "overlay",
+              "phoenix",
+              "screen",
+              "softLight",
+              "subtract"
+            ],
+            "ui": {
+              "label": "mode",
+              "control": "dropdown"
+            }
+          },
+          "mix": {
+            "type": "float",
+            "default": 0,
+            "uniform": "mixAmt",
+            "min": -100,
+            "max": 100,
+            "ui": {
+              "label": "mix",
+              "control": "slider"
+            }
+          }
+        },
+        "passes": [
+          {
+            "name": "render",
+            "program": "blendMode3d",
+            "viewport": {
+              "width": {
+                "param": "volumeSize",
+                "default": 64
+              },
+              "height": {
+                "param": "volumeSize",
+                "power": 2,
+                "default": 4096
+              }
+            },
+            "inputs": {
+              "inputTex3d": "inputTex3d",
+              "tex": "blendTex"
+            },
+            "outputs": {
+              "fragColor": "volumeCache"
+            },
+            "uniforms": {
+              "mixAmt": "mix"
+            }
+          }
+        ],
+        "textures": {
+          "volumeCache": {
+            "width": {
+              "param": "volumeSize",
+              "default": 64
+            },
+            "height": {
+              "param": "volumeSize",
+              "power": 2,
+              "default": 4096
+            },
+            "format": "rgba16f"
+          }
+        },
+        "outputTex3d": "volumeCache",
+        "outputGeo": "inputGeo",
+        "defaultProgram": "search synth3d, filter3d, render\n\nnoise3d(volumeSize: x32, seed: 7).palette3d().write3d(vol1, none)\nnoise3d(volumeSize: x16).blendMode3d(blendTex: read3d(vol1), mode: screen).render3d().write(o0)",
+        "tiling": "exact",
         "loopLevel": "exact"
       }
     },
@@ -217104,6 +217316,10 @@
           "blendMode": "combined"
         },
         "hasTex": true,
+        "includes": [
+          "shared/blendMode.glsl",
+          "shared/blendMode.wgsl"
+        ],
         "starter": false,
         "tags": [
           "color"
