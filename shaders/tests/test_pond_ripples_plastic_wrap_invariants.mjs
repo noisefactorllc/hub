@@ -343,6 +343,10 @@ async function main() {
         const pondMaxParity = difference(webgpu.pondMax, webgl.pondMax)
         const plasticParity = difference(webgpu.plasticDefault, webgl.plasticDefault)
         console.log(`backend parity: pond30 mean=${pondDefaultParity.mean.toFixed(4)} max=${pondDefaultParity.max}; pond100 mean=${pondMaxParity.mean.toFixed(4)} max=${pondMaxParity.max}; plastic mean=${plasticParity.mean.toFixed(4)} max=${plasticParity.max}`)
+        assert.ok(pondDefaultParity.max <= 2,
+            'Pond Ripples default backends must remain visually equivalent')
+        assert.ok(pondMaxParity.max <= 2,
+            'Pond Ripples amount=100 backends must remain visually equivalent')
         assert.ok(plasticParity.max <= 2,
             'Plastic Wrap backends must remain visually equivalent')
         assert.ok(difference(webgpu.plasticOpposite, webgl.plasticOpposite).max <= 2,
