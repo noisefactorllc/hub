@@ -235352,6 +235352,333 @@
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet iceLift = osc(type: oscKind.sine, min: 0.37, max: 0.68, speed: 1, offset: 0.12)\nlet snowVeil = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nwhiteTraverse(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  arc: iceLift,\n  drift: snowVeil\n)\n  .subchain(name: \"optics\", id: \"whse\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/wisteriaPergola": {
+    "func": "wisteriaPergola",
+    "name": "Wisteria Pergola",
+    "namespace": "scenery",
+    "description": "Stroll down a mossy Japanese stone garden path beneath a timber trellis tunnel overflowing with cascading lavender wisteria racemes, drifting lilac petals, and golden diagonal sunbeams.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.25,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "blossom": {
+        "type": "float",
+        "default": 0.68,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "blossom",
+        "ui": {
+          "label": "blossom",
+          "control": "slider"
+        },
+        "name": "blossom"
+      },
+      "sunbeams": {
+        "type": "float",
+        "default": 0.62,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "sunbeams",
+        "ui": {
+          "label": "sunbeams",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "sunbeams"
+      },
+      "breeze": {
+        "type": "float",
+        "default": 0.54,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "breeze",
+        "ui": {
+          "label": "breeze",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "breeze"
+      },
+      "moss": {
+        "type": "float",
+        "default": 0.6,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "moss",
+        "ui": {
+          "label": "moss",
+          "control": "slider"
+        },
+        "name": "moss"
+      },
+      "petals": {
+        "type": "float",
+        "default": 0.58,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "petals",
+        "ui": {
+          "label": "petals",
+          "control": "slider"
+        },
+        "name": "petals"
+      },
+      "drift": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "drift",
+        "ui": {
+          "label": "drift",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "drift"
+      },
+      "warmth": {
+        "type": "float",
+        "default": 0.56,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "warmth",
+        "ui": {
+          "label": "warmth",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "warmth"
+      }
+    },
+    "passes": [
+      {
+        "program": "garden",
+        "inputs": {},
+        "outputs": {
+          "color": "_garden"
+        },
+        "name": "garden"
+      },
+      {
+        "program": "soft",
+        "inputs": {
+          "gardenTex": "_garden"
+        },
+        "outputs": {
+          "color": "_soft"
+        },
+        "name": "soft"
+      },
+      {
+        "program": "bed",
+        "inputs": {},
+        "outputs": {
+          "color": "_bed"
+        },
+        "name": "bed"
+      },
+      {
+        "program": "sprigs",
+        "inputs": {
+          "bedTex": "_bed"
+        },
+        "outputs": {
+          "color": "_sprigs"
+        },
+        "name": "sprigs"
+      },
+      {
+        "program": "lattice",
+        "inputs": {},
+        "outputs": {
+          "color": "_lattice"
+        },
+        "name": "lattice"
+      },
+      {
+        "program": "occlusion",
+        "inputs": {
+          "sprigsTex": "_sprigs",
+          "latticeTex": "_lattice"
+        },
+        "outputs": {
+          "color": "_occlusion"
+        },
+        "name": "occlusion"
+      },
+      {
+        "program": "light",
+        "inputs": {
+          "sprigsTex": "_sprigs",
+          "gardenTex": "_garden"
+        },
+        "outputs": {
+          "color": "_light"
+        },
+        "name": "light"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "gardenTex": "_garden",
+          "bedTex": "_bed",
+          "sprigsTex": "_sprigs",
+          "latticeTex": "_lattice",
+          "occlusionTex": "_occlusion",
+          "lightTex": "_light",
+          "softTex": "_soft"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "glow",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "_glow"
+        },
+        "name": "glow"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world",
+          "glowTex": "_glow"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_glow": {
+        "width": {
+          "scale": 0.375
+        },
+        "height": {
+          "scale": 0.375
+        },
+        "format": "rgba16f"
+      },
+      "_garden": {
+        "width": 1024,
+        "height": 320,
+        "format": "rgba16f"
+      },
+      "_bed": {
+        "width": 1024,
+        "height": 768,
+        "format": "rgba16f"
+      },
+      "_sprigs": {
+        "width": 3,
+        "height": 2304,
+        "format": "rgba32f"
+      },
+      "_lattice": {
+        "width": 4,
+        "height": 384,
+        "format": "rgba32f"
+      },
+      "_occlusion": {
+        "width": 80,
+        "height": 1344,
+        "format": "rgba32f"
+      },
+      "_light": {
+        "width": 1024,
+        "height": 864,
+        "format": "rgba16f"
+      },
+      "_soft": {
+        "width": 512,
+        "height": 160,
+        "format": "rgba16f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "blossom": {
+        "slot": 1,
+        "components": "x"
+      },
+      "sunbeams": {
+        "slot": 1,
+        "components": "y"
+      },
+      "breeze": {
+        "slot": 1,
+        "components": "z"
+      },
+      "moss": {
+        "slot": 1,
+        "components": "w"
+      },
+      "petals": {
+        "slot": 2,
+        "components": "x"
+      },
+      "drift": {
+        "slot": 2,
+        "components": "y"
+      },
+      "warmth": {
+        "slot": 2,
+        "components": "z"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet gardenWalk = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet petalBreeze = osc(type: oscKind.sine, min: 0.42, max: 0.68, speed: 2, offset: 0.16)\nlet goldenRays = osc(type: oscKind.sine, min: 0.52, max: 0.74, speed: 1, offset: 0.41)\nlet pathSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.25)\n\nwisteriaPergola(\n  travel: gardenWalk,\n  blossom: 0.68,\n  sunbeams: goldenRays,\n  breeze: petalBreeze,\n  moss: 0.60,\n  petals: 0.58,\n  drift: pathSway,\n  warmth: 0.56\n)\n  .subchain(name: \"optics\", id: \"wstr\") {\n    .fxaa(strength: 0.56, sharpness: 1.04)\n    .bloom(threshold: 0.70, softKnee: 0.16, radius: 18, intensity: 0.16, taps: 13)\n    .grade(vibrance: 0.10, vignetteAmount: 0.20, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "synth/bitwise": {
     "func": "bitwise",
     "name": "Bitwise",

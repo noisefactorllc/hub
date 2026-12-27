@@ -976,6 +976,7 @@
     "scenery/vermilionPassage",
     "scenery/whaleFall",
     "scenery/whiteTraverse",
+    "scenery/wisteriaPergola",
     "synth/bitwise",
     "synth/cell",
     "synth/cellularAutomata",
@@ -29349,6 +29350,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/wisteriaPergola",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "filter3d/blendMode3d",
       "change": "added",
       "commit": "9038c773641583aec6f1b86ab58a19b24a7ff2cf",
@@ -33340,6 +33347,10 @@
     ],
     [
       "scenery/whiteTraverse",
+      "instance"
+    ],
+    [
+      "scenery/wisteriaPergola",
       "instance"
     ],
     [
@@ -337847,6 +337858,472 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the glacier and ice arch in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/wisteriaPergola": {
+      "id": "scenery/wisteriaPergola",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "wisteriaPergola",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "garden",
+          "garden",
+          null
+        ],
+        [
+          "soft",
+          "soft",
+          null
+        ],
+        [
+          "bed",
+          "bed",
+          null
+        ],
+        [
+          "sprigs",
+          "sprigs",
+          null
+        ],
+        [
+          "lattice",
+          "lattice",
+          null
+        ],
+        [
+          "occlusion",
+          "occlusion",
+          null
+        ],
+        [
+          "light",
+          "light",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Stroll down a mossy Japanese stone garden path beneath a timber trellis tunnel overflowing with cascading lavender wisteria racemes, drifting lilac petals, and golden diagonal sunbeams.",
+        "glsl": {
+          "bed": "combined",
+          "finish": "combined",
+          "garden": "combined",
+          "glow": "combined",
+          "lattice": "combined",
+          "light": "combined",
+          "occlusion": "combined",
+          "soft": "combined",
+          "sprigs": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bed": 1,
+          "finish": 1,
+          "garden": 1,
+          "glow": 1,
+          "lattice": 1,
+          "light": 1,
+          "occlusion": 1,
+          "soft": 1,
+          "sprigs": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bed.glsl",
+        "glsl/finish.glsl",
+        "glsl/garden.glsl",
+        "glsl/glow.glsl",
+        "glsl/lattice.glsl",
+        "glsl/light.glsl",
+        "glsl/occlusion.glsl",
+        "glsl/soft.glsl",
+        "glsl/sprigs.glsl",
+        "glsl/world.glsl",
+        "wgsl/bed.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/garden.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/lattice.wgsl",
+        "wgsl/light.wgsl",
+        "wgsl/occlusion.wgsl",
+        "wgsl/soft.wgsl",
+        "wgsl/sprigs.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Wisteria Pergola",
+        "func": "wisteriaPergola",
+        "description": "Stroll down a mossy Japanese stone garden path beneath a timber trellis tunnel overflowing with cascading lavender wisteria racemes, drifting lilac petals, and golden diagonal sunbeams.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "blossom": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "blossom",
+            "ui": {
+              "label": "blossom",
+              "control": "slider"
+            }
+          },
+          "sunbeams": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeams",
+            "ui": {
+              "label": "sunbeams",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "breeze": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "breeze",
+            "ui": {
+              "label": "breeze",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "moss": {
+            "type": "float",
+            "default": 0.6,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "moss",
+            "ui": {
+              "label": "moss",
+              "control": "slider"
+            }
+          },
+          "petals": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "petals",
+            "ui": {
+              "label": "petals",
+              "control": "slider"
+            }
+          },
+          "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "warmth": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+              "label": "warmth",
+              "control": "slider",
+              "category": "color"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet gardenWalk = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet petalBreeze = osc(type: oscKind.sine, min: 0.42, max: 0.68, speed: 2, offset: 0.16)\nlet goldenRays = osc(type: oscKind.sine, min: 0.52, max: 0.74, speed: 1, offset: 0.41)\nlet pathSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.25)\n\nwisteriaPergola(\n  travel: gardenWalk,\n  blossom: 0.68,\n  sunbeams: goldenRays,\n  breeze: petalBreeze,\n  moss: 0.60,\n  petals: 0.58,\n  drift: pathSway,\n  warmth: 0.56\n)\n  .subchain(name: \"optics\", id: \"wstr\") {\n    .fxaa(strength: 0.56, sharpness: 1.04)\n    .bloom(threshold: 0.70, softKnee: 0.16, radius: 18, intensity: 0.16, taps: 13)\n    .grade(vibrance: 0.10, vignetteAmount: 0.20, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "blossom": {
+            "slot": 1,
+            "components": "x"
+          },
+          "sunbeams": {
+            "slot": 1,
+            "components": "y"
+          },
+          "breeze": {
+            "slot": 1,
+            "components": "z"
+          },
+          "moss": {
+            "slot": 1,
+            "components": "w"
+          },
+          "petals": {
+            "slot": 2,
+            "components": "x"
+          },
+          "drift": {
+            "slot": 2,
+            "components": "y"
+          },
+          "warmth": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.375
+            },
+            "height": {
+              "scale": 0.375
+            },
+            "format": "rgba16f"
+          },
+          "_garden": {
+            "width": 1024,
+            "height": 320,
+            "format": "rgba16f"
+          },
+          "_bed": {
+            "width": 1024,
+            "height": 768,
+            "format": "rgba16f"
+          },
+          "_sprigs": {
+            "width": 3,
+            "height": 2304,
+            "format": "rgba32f"
+          },
+          "_lattice": {
+            "width": 4,
+            "height": 384,
+            "format": "rgba32f"
+          },
+          "_occlusion": {
+            "width": 80,
+            "height": 1344,
+            "format": "rgba32f"
+          },
+          "_light": {
+            "width": 1024,
+            "height": 864,
+            "format": "rgba16f"
+          },
+          "_soft": {
+            "width": 512,
+            "height": 160,
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "garden",
+            "program": "garden",
+            "inputs": {},
+            "outputs": {
+              "color": "_garden"
+            }
+          },
+          {
+            "name": "soft",
+            "program": "soft",
+            "inputs": {
+              "gardenTex": "_garden"
+            },
+            "outputs": {
+              "color": "_soft"
+            }
+          },
+          {
+            "name": "bed",
+            "program": "bed",
+            "inputs": {},
+            "outputs": {
+              "color": "_bed"
+            }
+          },
+          {
+            "name": "sprigs",
+            "program": "sprigs",
+            "inputs": {
+              "bedTex": "_bed"
+            },
+            "outputs": {
+              "color": "_sprigs"
+            }
+          },
+          {
+            "name": "lattice",
+            "program": "lattice",
+            "inputs": {},
+            "outputs": {
+              "color": "_lattice"
+            }
+          },
+          {
+            "name": "occlusion",
+            "program": "occlusion",
+            "inputs": {
+              "sprigsTex": "_sprigs",
+              "latticeTex": "_lattice"
+            },
+            "outputs": {
+              "color": "_occlusion"
+            }
+          },
+          {
+            "name": "light",
+            "program": "light",
+            "inputs": {
+              "sprigsTex": "_sprigs",
+              "gardenTex": "_garden"
+            },
+            "outputs": {
+              "color": "_light"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "gardenTex": "_garden",
+              "bedTex": "_bed",
+              "sprigsTex": "_sprigs",
+              "latticeTex": "_lattice",
+              "occlusionTex": "_occlusion",
+              "lightTex": "_light",
+              "softTex": "_soft"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the trellis and garden path in a single continuous view.",
         "namespace": "scenery"
       }
     },
