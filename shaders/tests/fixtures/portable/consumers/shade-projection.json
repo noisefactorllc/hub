@@ -211571,6 +211571,266 @@
     "defaultProgram": "search scenery, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.045, max: 0.955, speed: 1, offset: 0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.06, max: 0.94, speed: 1, offset: 0.75)\nlet towerGap = osc(type: oscKind.sine, min: 0.19, max: 0.76, speed: 1, offset: 0.12)\nlet sunElevation = osc(type: oscKind.sine, min: 0.38, max: 0.64, speed: 1, offset: 0.4)\nlet dustDensity = osc(type: oscKind.sine, min: 0.22, max: 0.68, speed: 2, offset: 0.33)\nlet windDrift = osc(type: oscKind.sine, min: 0.1, max: 0.9, speed: 1, offset: 0.22)\nlet cameraLift = osc(type: oscKind.sine, min: 0.14, max: 0.74, speed: 2, offset: 0.27)\nlet monumentPulse = osc(type: oscKind.sine, min: 0.34, max: 0.94, speed: 2, offset: 0.15)\nlet groundSwell = osc(type: oscKind.sine, min: 0.28, max: 0.84, speed: 3, offset: 0.39)\nlet ashSwarm = osc(type: oscKind.sine, min: 0.48, max: 0.91, speed: 3, offset: 0.12)\nlet focalDepth = osc(type: oscKind.sine, min: 0.22, max: 0.87, speed: 2, offset: 0.38)\n\ndystopia(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  rift: towerGap,\n  sunHeight: sunElevation,\n  dust: dustDensity,\n  wind: windDrift,\n  altitude: cameraLift,\n  unfold: monumentPulse,\n  upheaval: groundSwell,\n  particles: ashSwarm,\n  focus: focalDepth\n).write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/ferryNine": {
+    "func": "ferryNine",
+    "name": "Ferry Nine",
+    "namespace": "scenery",
+    "description": "Look across the harbor from the underside of a suspension bridge. Warning lights chase along the load cables above the evening crossing.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "veil": {
+        "type": "float",
+        "default": 0.46,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "veil",
+        "ui": {
+          "label": "veil",
+          "control": "slider"
+        },
+        "name": "veil"
+      },
+      "motes": {
+        "type": "float",
+        "default": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "motes",
+        "ui": {
+          "label": "motes",
+          "control": "slider"
+        },
+        "name": "motes"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.53,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "traffic": {
+        "type": "float",
+        "default": 0.52,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "traffic",
+        "ui": {
+          "label": "traffic",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "traffic"
+      },
+      "wave": {
+        "type": "float",
+        "default": 0.52,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "wave",
+        "ui": {
+          "label": "wave",
+          "control": "slider"
+        },
+        "name": "wave"
+      }
+    },
+    "passes": [
+      {
+        "program": "pose",
+        "inputs": {},
+        "outputs": {
+          "color": "_pose"
+        },
+        "name": "pose"
+      },
+      {
+        "program": "bounds",
+        "inputs": {
+          "poseTex": "_pose"
+        },
+        "outputs": {
+          "color": "_bounds"
+        },
+        "name": "bounds"
+      },
+      {
+        "program": "solar",
+        "inputs": {
+          "poseTex": "_pose",
+          "boundsTex": "_bounds"
+        },
+        "outputs": {
+          "color": "_solar"
+        },
+        "name": "solar"
+      },
+      {
+        "program": "land",
+        "inputs": {},
+        "outputs": {
+          "color": "_land"
+        },
+        "name": "land"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "poseTex": "_pose",
+          "boundsTex": "_bounds",
+          "solarTex": "_solar",
+          "landTex": "_land"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_pose": {
+        "width": 4,
+        "height": 420,
+        "format": "rgba32f"
+      },
+      "_bounds": {
+        "width": 2,
+        "height": 35,
+        "format": "rgba32f"
+      },
+      "_solar": {
+        "width": 512,
+        "height": 256,
+        "format": "rgba32f"
+      },
+      "_land": {
+        "width": 896,
+        "height": 768,
+        "format": "rgba16f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "veil": {
+        "slot": 1,
+        "components": "z"
+      },
+      "motes": {
+        "slot": 1,
+        "components": "w"
+      },
+      "focus": {
+        "slot": 2,
+        "components": "x"
+      },
+      "traffic": {
+        "slot": 2,
+        "components": "y"
+      },
+      "wave": {
+        "slot": 2,
+        "components": "z"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet signalChase = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet cableSway = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nferryNine(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  traffic: signalChase,\n  wave: cableSway\n)\n  .subchain(name: \"optics\", id: \"fene\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/geyserTerrace": {
     "func": "geyserTerrace",
     "name": "Geyser Terrace",

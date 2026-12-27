@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/ferryNine",
+  "sourceHash": "5269fec4a5fb9050f5cb083353074c1feef132b5637c9e4108bc01a4265d61f4",
+  "caseHash": "4d32183003f98a1df05d59df65d1d856190fcbc3b1d10eff346dad395d8bbc1d",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3713
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3712
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 6,
+    "webgpuTargetPasses": 6
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "2369f2dea25b1a681991ba9d67e548342eebdc62b8c1fef6865da940c74752eb",
+    "differences": [
+      {
+        "x": 40,
+        "y": 7,
+        "channel": 1,
+        "webgl2": 84,
+        "webgpu": 85,
+        "difference": 1
+      }
+    ]
+  }
+}
