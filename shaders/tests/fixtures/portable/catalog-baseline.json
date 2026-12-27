@@ -948,6 +948,7 @@
     "scenery/periapsis",
     "scenery/pictureHouse",
     "scenery/porcelainTide",
+    "scenery/radiolarianTide",
     "scenery/redLibrary",
     "scenery/romanCistern",
     "scenery/saguaroElectric",
@@ -29167,6 +29168,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/radiolarianTide",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/redLibrary",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -33130,6 +33137,10 @@
     ],
     [
       "scenery/porcelainTide",
+      "instance"
+    ],
+    [
+      "scenery/radiolarianTide",
       "instance"
     ],
     [
@@ -325516,6 +325527,454 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the vessels and salt dunes in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/radiolarianTide": {
+      "id": "scenery/radiolarianTide",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "radiolarianTide",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "crown",
+          "crown",
+          null
+        ],
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "solar",
+          "solar",
+          null
+        ],
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "peak",
+          "peak",
+          null
+        ],
+        [
+          "mirror",
+          "mirror",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "A raft of glass microorganisms rolls toward the strand. Fine bands of electric light cross their radial spines.",
+        "glsl": {
+          "bounds": "combined",
+          "crown": "combined",
+          "finish": "combined",
+          "land": "combined",
+          "mirror": "combined",
+          "peak": "combined",
+          "pose": "combined",
+          "solar": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bounds": 1,
+          "crown": 1,
+          "finish": 1,
+          "land": 1,
+          "mirror": 1,
+          "peak": 1,
+          "pose": 1,
+          "solar": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bounds.glsl",
+        "glsl/crown.glsl",
+        "glsl/finish.glsl",
+        "glsl/land.glsl",
+        "glsl/mirror.glsl",
+        "glsl/peak.glsl",
+        "glsl/pose.glsl",
+        "glsl/solar.glsl",
+        "glsl/world.glsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/crown.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/mirror.wgsl",
+        "wgsl/peak.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/solar.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Radiolarian Tide",
+        "func": "radiolarianTide",
+        "description": "A raft of glass microorganisms rolls toward the strand. Fine bands of electric light cross their radial spines.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+              "label": "veil",
+              "control": "slider"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "spines": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "spines",
+            "ui": {
+              "label": "spines",
+              "control": "slider"
+            }
+          },
+          "swell": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "swell",
+            "ui": {
+              "label": "swell",
+              "control": "slider",
+              "category": "motion"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet quillReach = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet surfaceLift = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nradiolarianTide(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  spines: quillReach,\n  swell: surfaceLift\n)\n  .subchain(name: \"optics\", id: \"rade\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "veil": {
+            "slot": 1,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 1,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "x"
+          },
+          "spines": {
+            "slot": 2,
+            "components": "y"
+          },
+          "swell": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_pose": {
+            "width": 4,
+            "height": 896,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 2,
+            "height": 28,
+            "format": "rgba32f"
+          },
+          "_solar": {
+            "width": 640,
+            "height": 384,
+            "format": "rgba32f"
+          },
+          "_land": {
+            "width": 640,
+            "height": 512,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_crown": {
+            "width": 768,
+            "height": 384,
+            "format": "rgba16f"
+          },
+          "_peak": {
+            "width": 80,
+            "height": 64,
+            "format": "rgba32f"
+          },
+          "_mirror": {
+            "width": {
+              "scale": 0.661
+            },
+            "height": {
+              "scale": 0.661
+            },
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "crown",
+            "program": "crown",
+            "inputs": {},
+            "outputs": {
+              "color": "_crown"
+            }
+          },
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {
+              "crownTex": "_crown"
+            },
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "solar",
+            "program": "solar",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "crownTex": "_crown"
+            },
+            "outputs": {
+              "color": "_solar"
+            }
+          },
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "peak",
+            "program": "peak",
+            "inputs": {
+              "landTex": "_land"
+            },
+            "outputs": {
+              "color": "_peak"
+            }
+          },
+          {
+            "name": "mirror",
+            "program": "mirror",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "solarTex": "_solar",
+              "landTex": "_land",
+              "crownTex": "_crown",
+              "peakTex": "_peak"
+            },
+            "outputs": {
+              "color": "_mirror"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "solarTex": "_solar",
+              "landTex": "_land",
+              "crownTex": "_crown",
+              "peakTex": "_peak",
+              "mirrorTex": "_mirror"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the glassy shells and waves in a single continuous view.",
         "namespace": "scenery"
       }
     },
