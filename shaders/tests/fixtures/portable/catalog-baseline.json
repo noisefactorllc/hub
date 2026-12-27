@@ -889,6 +889,7 @@
     "scenery/brassSouk",
     "scenery/caldera",
     "scenery/canyonMonastery",
+    "scenery/cathedralCurrent",
     "scenery/cenoteBeam",
     "scenery/chalkCliffs",
     "scenery/cinnabarGorge",
@@ -28784,6 +28785,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/cathedralCurrent",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/cenoteBeam",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32685,6 +32692,10 @@
     ],
     [
       "scenery/canyonMonastery",
+      "instance"
+    ],
+    [
+      "scenery/cathedralCurrent",
       "instance"
     ],
     [
@@ -297175,6 +297186,662 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the cliff path and river in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/cathedralCurrent": {
+      "id": "scenery/cathedralCurrent",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "cathedralCurrent",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "wave",
+          "wave",
+          null
+        ],
+        [
+          "beam",
+          "beam",
+          null
+        ],
+        [
+          "pencil",
+          "pencil",
+          null
+        ],
+        [
+          "flux",
+          "flux",
+          null
+        ],
+        [
+          "water",
+          "water",
+          null
+        ],
+        [
+          "fold",
+          "fold",
+          null
+        ],
+        [
+          "gather",
+          "gather",
+          null
+        ],
+        [
+          "strand",
+          "strand",
+          null
+        ],
+        [
+          "procession",
+          "procession",
+          null
+        ],
+        [
+          "branch",
+          "branch",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "beds",
+          "beds",
+          null
+        ],
+        [
+          "shallows",
+          "shallows",
+          null
+        ],
+        [
+          "scatter",
+          "scatter",
+          null
+        ],
+        [
+          "diffraction",
+          "diffraction",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "A drifting procession of luminous medusae above a reef of waving corals. Pulse compresses each bell, tide bends the filaments and focus selects a plane in the marine snow.",
+        "glsl": {
+          "beam": "combined",
+          "beds": "combined",
+          "bins": "combined",
+          "branch": "combined",
+          "diffraction": "combined",
+          "finish": "combined",
+          "flux": "combined",
+          "fold": "combined",
+          "gather": "combined",
+          "pencil": "combined",
+          "procession": "combined",
+          "scatter": "combined",
+          "shallows": "combined",
+          "strand": "combined",
+          "water": "combined",
+          "wave": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "beam": 1,
+          "beds": 1,
+          "bins": 1,
+          "branch": 1,
+          "diffraction": 1,
+          "finish": 1,
+          "flux": 1,
+          "fold": 1,
+          "gather": 1,
+          "pencil": 1,
+          "procession": 1,
+          "scatter": 1,
+          "shallows": 1,
+          "strand": 1,
+          "water": 1,
+          "wave": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/beam.glsl",
+        "glsl/beds.glsl",
+        "glsl/bins.glsl",
+        "glsl/branch.glsl",
+        "glsl/diffraction.glsl",
+        "glsl/finish.glsl",
+        "glsl/flux.glsl",
+        "glsl/fold.glsl",
+        "glsl/gather.glsl",
+        "glsl/pencil.glsl",
+        "glsl/procession.glsl",
+        "glsl/scatter.glsl",
+        "glsl/shallows.glsl",
+        "glsl/strand.glsl",
+        "glsl/water.glsl",
+        "glsl/wave.glsl",
+        "wgsl/beam.wgsl",
+        "wgsl/beds.wgsl",
+        "wgsl/bins.wgsl",
+        "wgsl/branch.wgsl",
+        "wgsl/diffraction.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/flux.wgsl",
+        "wgsl/fold.wgsl",
+        "wgsl/gather.wgsl",
+        "wgsl/pencil.wgsl",
+        "wgsl/procession.wgsl",
+        "wgsl/scatter.wgsl",
+        "wgsl/shallows.wgsl",
+        "wgsl/strand.wgsl",
+        "wgsl/water.wgsl",
+        "wgsl/wave.wgsl"
+      ],
+      "definition": {
+        "name": "Cathedral Current",
+        "func": "cathedralCurrent",
+        "description": "A drifting procession of luminous medusae above a reef of waving corals. Pulse compresses each bell, tide bends the filaments and focus selects a plane in the marine snow.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.49,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "pulse": {
+            "type": "float",
+            "default": 0.555,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "pulse",
+            "ui": {
+              "label": "pulse",
+              "control": "slider"
+            }
+          },
+          "tide": {
+            "type": "float",
+            "default": 0.485,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "tide",
+            "ui": {
+              "label": "tide",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "radiance": {
+            "type": "float",
+            "default": 0.655,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "radiance",
+            "ui": {
+              "label": "radiance",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "sunlight": {
+            "type": "float",
+            "default": 0.59,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+              "label": "sunlight",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "coral": {
+            "type": "float",
+            "default": 0.665,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "coral",
+            "ui": {
+              "label": "coral",
+              "control": "slider"
+            }
+          },
+          "particles": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "particles",
+            "ui": {
+              "label": "particles",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.525,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet driftAcross = osc(type: oscKind.sine, min: 0.025, max: 0.975, speed: 1, offset: 0.02)\nlet diveIn = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.27)\nlet waterLift = osc(type: oscKind.sine, min: 0.14, max: 0.84, speed: 2, offset: 0.44)\nlet bellPulse = osc(type: oscKind.sine, min: 0.15, max: 0.96, speed: 5, offset: 0.25)\nlet tendrilSweep = osc(type: oscKind.sine, min: 0.14, max: 0.83, speed: 2, offset: 0.16)\nlet nerveLight = osc(type: oscKind.sine, min: 0.35, max: 0.96, speed: 3, offset: 0.26)\nlet surfaceLight = osc(type: oscKind.sine, min: 0.29, max: 0.89, speed: 2, offset: 0.88)\nlet reeflight = osc(type: oscKind.sine, min: 0.45, max: 0.88, speed: 3, offset: 0.11)\nlet plankton = osc(type: oscKind.sine, min: 0.48, max: 0.94, speed: 2, offset: 0.65)\nlet focalDepth = osc(type: oscKind.sine, min: 0.26, max: 0.79, speed: 2, offset: 0.13)\n\ncathedralCurrent(\n  travel: driftAcross,\n  approach: diveIn,\n  altitude: waterLift,\n  pulse: bellPulse,\n  tide: tendrilSweep,\n  radiance: nerveLight,\n  sunlight: surfaceLight,\n  coral: reeflight,\n  particles: plankton,\n  focus: focalDepth\n)\n  .subchain(name: \"underwater optics\", id: \"oc3n\") {\n    .chromaticAberration(aberration: 2.45)\n    .bloom(threshold: 0.47, softKnee: 0.14, radius: 26, intensity: 0.055, taps: 15)\n    .lens(displacement: 0.16, aspectLens: false)\n    .grade(exposure: -0.06, vibrance: 0.11, curveMidtones: 0.12, vignetteAmount: 0.16, vigHiProtect: 0.76)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "passes": [
+          {
+            "name": "wave",
+            "program": "wave",
+            "inputs": {},
+            "outputs": {
+              "color": "_wave"
+            }
+          },
+          {
+            "name": "beam",
+            "program": "beam",
+            "inputs": {
+              "waveTex": "_wave"
+            },
+            "outputs": {
+              "color": "_beam"
+            }
+          },
+          {
+            "name": "pencil",
+            "program": "pencil",
+            "inputs": {
+              "beamTex": "_beam"
+            },
+            "outputs": {
+              "color": "_pencil"
+            }
+          },
+          {
+            "name": "flux",
+            "program": "flux",
+            "inputs": {
+              "beamTex": "_beam",
+              "pencilTex": "_pencil"
+            },
+            "outputs": {
+              "color": "_flux"
+            }
+          },
+          {
+            "name": "water",
+            "program": "water",
+            "inputs": {
+              "waveTex": "_wave",
+              "fluxTex": "_flux"
+            },
+            "outputs": {
+              "color": "_water"
+            }
+          },
+          {
+            "name": "fold",
+            "program": "fold",
+            "inputs": {},
+            "outputs": {
+              "color": "_fold"
+            }
+          },
+          {
+            "name": "gather",
+            "program": "gather",
+            "inputs": {
+              "foldTex": "_fold"
+            },
+            "outputs": {
+              "color": "_gather"
+            }
+          },
+          {
+            "name": "strand",
+            "program": "strand",
+            "inputs": {},
+            "outputs": {
+              "color": "_strand"
+            }
+          },
+          {
+            "name": "procession",
+            "program": "procession",
+            "inputs": {
+              "waterTex": "_water",
+              "foldTex": "_fold",
+              "gatherTex": "_gather",
+              "strandTex": "_strand"
+            },
+            "outputs": {
+              "color": "_procession"
+            }
+          },
+          {
+            "name": "branch",
+            "program": "branch",
+            "inputs": {},
+            "outputs": {
+              "color": "_branch"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "branchTex": "_branch"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "beds",
+            "program": "beds",
+            "inputs": {
+              "binTex": "_bins"
+            },
+            "outputs": {
+              "color": "_beds"
+            }
+          },
+          {
+            "name": "shallows",
+            "program": "shallows",
+            "inputs": {
+              "sceneTex": "_procession",
+              "bedTex": "_beds",
+              "branchTex": "_branch",
+              "binTex": "_bins",
+              "fluxTex": "_flux"
+            },
+            "outputs": {
+              "color": "_shallows"
+            }
+          },
+          {
+            "name": "scatter",
+            "program": "scatter",
+            "inputs": {
+              "sceneTex": "_shallows"
+            },
+            "outputs": {
+              "color": "_scatter"
+            }
+          },
+          {
+            "name": "diffraction",
+            "program": "diffraction",
+            "inputs": {
+              "glowTex": "_scatter"
+            },
+            "outputs": {
+              "color": "_diffraction"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "sceneTex": "_shallows",
+              "glowTex": "_scatter",
+              "flareTex": "_diffraction"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "pulse": {
+            "slot": 1,
+            "components": "z"
+          },
+          "tide": {
+            "slot": 1,
+            "components": "w"
+          },
+          "radiance": {
+            "slot": 2,
+            "components": "x"
+          },
+          "sunlight": {
+            "slot": 2,
+            "components": "y"
+          },
+          "coral": {
+            "slot": 2,
+            "components": "z"
+          },
+          "particles": {
+            "slot": 2,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 3,
+            "components": "x"
+          }
+        },
+        "textures": {
+          "_water": {
+            "width": {
+              "scale": 0.8125
+            },
+            "height": {
+              "scale": 0.8125
+            },
+            "format": "rgba16f"
+          },
+          "_procession": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_shallows": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_scatter": {
+            "width": {
+              "scale": 0.25
+            },
+            "height": {
+              "scale": 0.25
+            },
+            "format": "rgba16f"
+          },
+          "_diffraction": {
+            "width": {
+              "scale": 0.25
+            },
+            "height": {
+              "scale": 0.25
+            },
+            "format": "rgba16f"
+          },
+          "_wave": {
+            "width": 386,
+            "height": 578,
+            "format": "rgba16f"
+          },
+          "_beam": {
+            "width": 96,
+            "height": 144,
+            "format": "rgba32f"
+          },
+          "_flux": {
+            "width": 242,
+            "height": 362,
+            "format": "rgba16f"
+          },
+          "_fold": {
+            "width": 21,
+            "height": 52,
+            "format": "rgba32f"
+          },
+          "_branch": {
+            "width": 64,
+            "height": 40,
+            "format": "rgba32f"
+          },
+          "_bins": {
+            "width": 40,
+            "height": 512,
+            "format": "rgba32f"
+          },
+          "_beds": {
+            "width": 384,
+            "height": 128,
+            "format": "rgba32f"
+          },
+          "_gather": {
+            "width": 448,
+            "height": 52,
+            "format": "rgba32f"
+          },
+          "_pencil": {
+            "width": 48,
+            "height": 288,
+            "format": "rgba32f"
+          },
+          "_strand": {
+            "width": 96,
+            "height": 210,
+            "format": "rgba32f"
+          }
+        },
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the medusae and coral reef in a single continuous view.",
         "namespace": "scenery"
       }
     },

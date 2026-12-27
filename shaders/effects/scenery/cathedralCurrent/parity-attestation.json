@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/cathedralCurrent",
+  "sourceHash": "47f6ddb94d032ddac14a49ae836779d2125727d07db13412cb2e484b7993bd73",
+  "caseHash": "a4c371c4a41f056b742a0598ca8380423b1abc44b2276270db901cdf21aa4925",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3884
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3884
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 16,
+    "webgpuTargetPasses": 16
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
+  }
+}
