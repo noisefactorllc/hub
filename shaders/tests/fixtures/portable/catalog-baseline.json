@@ -951,6 +951,7 @@
     "scenery/radiolarianTide",
     "scenery/rainvault",
     "scenery/redLibrary",
+    "scenery/redwoodTrestle",
     "scenery/romanCistern",
     "scenery/saguaroElectric",
     "scenery/saltCathedral",
@@ -29187,6 +29188,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/redwoodTrestle",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/romanCistern",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -33156,6 +33163,10 @@
     ],
     [
       "scenery/redLibrary",
+      "instance"
+    ],
+    [
+      "scenery/redwoodTrestle",
       "instance"
     ],
     [
@@ -326829,6 +326840,618 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The moving camera sees a spiral staircase inside the archive.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/redwoodTrestle": {
+      "id": "scenery/redwoodTrestle",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "redwoodTrestle",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "peak",
+          "peak",
+          null
+        ],
+        [
+          "fronds",
+          "fronds",
+          null
+        ],
+        [
+          "bower",
+          "bower",
+          null
+        ],
+        [
+          "visibility",
+          "visibility",
+          null
+        ],
+        [
+          "range",
+          "range",
+          null
+        ],
+        [
+          "trunks",
+          "trunks",
+          null
+        ],
+        [
+          "frustum",
+          "frustum",
+          null
+        ],
+        [
+          "river",
+          "river",
+          null
+        ],
+        [
+          "grove",
+          "grove",
+          null
+        ],
+        [
+          "bounce",
+          "bounce",
+          null
+        ],
+        [
+          "air",
+          "air",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Glide along a boulder-strewn coastal redwood creek beneath a weathered timber railroad trestle pierced by diagonal morning sunbeams.",
+        "glsl": {
+          "air": "combined",
+          "bounce": "combined",
+          "bower": "combined",
+          "finish": "combined",
+          "fronds": "combined",
+          "frustum": "combined",
+          "glow": "combined",
+          "grove": "combined",
+          "land": "combined",
+          "peak": "combined",
+          "range": "combined",
+          "river": "combined",
+          "trunks": "combined",
+          "visibility": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "air": 1,
+          "bounce": 1,
+          "bower": 1,
+          "finish": 1,
+          "fronds": 1,
+          "frustum": 1,
+          "glow": 1,
+          "grove": 1,
+          "land": 1,
+          "peak": 1,
+          "range": 1,
+          "river": 1,
+          "trunks": 1,
+          "visibility": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/air.glsl",
+        "glsl/bounce.glsl",
+        "glsl/bower.glsl",
+        "glsl/finish.glsl",
+        "glsl/fronds.glsl",
+        "glsl/frustum.glsl",
+        "glsl/glow.glsl",
+        "glsl/grove.glsl",
+        "glsl/land.glsl",
+        "glsl/peak.glsl",
+        "glsl/range.glsl",
+        "glsl/river.glsl",
+        "glsl/trunks.glsl",
+        "glsl/visibility.glsl",
+        "glsl/world.glsl",
+        "wgsl/air.wgsl",
+        "wgsl/bounce.wgsl",
+        "wgsl/bower.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/fronds.wgsl",
+        "wgsl/frustum.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/grove.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/peak.wgsl",
+        "wgsl/range.wgsl",
+        "wgsl/river.wgsl",
+        "wgsl/trunks.wgsl",
+        "wgsl/visibility.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Redwood Trestle",
+        "func": "redwoodTrestle",
+        "description": "Glide along a boulder-strewn coastal redwood creek beneath a weathered timber railroad trestle pierced by diagonal morning sunbeams.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "drift": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "sunbeams": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunbeams",
+            "ui": {
+              "label": "sunbeams",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "mist": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mist",
+            "ui": {
+              "label": "mist",
+              "control": "slider"
+            }
+          },
+          "foliage": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "foliage",
+            "ui": {
+              "label": "foliage",
+              "control": "slider"
+            }
+          },
+          "water": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "water",
+            "ui": {
+              "label": "water",
+              "control": "slider"
+            }
+          },
+          "warmth": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "warmth",
+            "ui": {
+              "label": "warmth",
+              "control": "slider",
+              "category": "color"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet creekGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet creekDrift = osc(type: oscKind.sine, min: 0.30, max: 0.70, speed: 1, offset: 0.0)\nlet eyeLift = osc(type: oscKind.sine, min: 0.40, max: 0.62, speed: 2, offset: 0.25)\nlet rayPulse = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 1, offset: 0.14)\nlet groveMist = osc(type: oscKind.sine, min: 0.42, max: 0.66, speed: 1, offset: 0.36)\nlet dawnGold = osc(type: oscKind.sine, min: 0.56, max: 0.78, speed: 1, offset: 0.22)\n\nredwoodTrestle(\n  travel: creekGlide,\n  drift: creekDrift,\n  altitude: eyeLift,\n  sunbeams: rayPulse,\n  mist: groveMist,\n  foliage: 0.72,\n  water: 0.62,\n  warmth: dawnGold\n)\n  .subchain(name: \"optics\", id: \"rdwd\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.18, radius: 16, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.20, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "drift": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "sunbeams": {
+            "slot": 1,
+            "components": "z"
+          },
+          "mist": {
+            "slot": 1,
+            "components": "w"
+          },
+          "foliage": {
+            "slot": 2,
+            "components": "x"
+          },
+          "water": {
+            "slot": 2,
+            "components": "y"
+          },
+          "warmth": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.5
+            },
+            "height": {
+              "scale": 0.5
+            },
+            "format": "rgba16f"
+          },
+          "_land": {
+            "width": 512,
+            "height": 768,
+            "format": "rgba32f"
+          },
+          "_peak": {
+            "width": 64,
+            "height": 96,
+            "format": "rgba32f"
+          },
+          "_fronds": {
+            "width": 4,
+            "height": 1320,
+            "format": "rgba32f"
+          },
+          "_bower": {
+            "width": 2,
+            "height": 88,
+            "format": "rgba32f"
+          },
+          "_visibility": {
+            "width": 128,
+            "height": 1472,
+            "format": "rgba32f"
+          },
+          "_grove": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          },
+          "_air": {
+            "width": {
+              "scale": 0.24
+            },
+            "height": {
+              "scale": 0.24
+            },
+            "format": "rgba16f"
+          },
+          "_bounce": {
+            "width": {
+              "scale": 0.345
+            },
+            "height": {
+              "scale": 0.345
+            },
+            "format": "rgba16f"
+          },
+          "_range": {
+            "width": 384,
+            "height": 64,
+            "format": "rgba32f"
+          },
+          "_trunks": {
+            "width": 512,
+            "height": 7,
+            "format": "rgba32f"
+          },
+          "_frustum": {
+            "width": {
+              "scale": 0.29
+            },
+            "height": {
+              "scale": 0.29
+            },
+            "format": "rgba32f"
+          },
+          "_river": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "peak",
+            "program": "peak",
+            "inputs": {
+              "landTex": "_land"
+            },
+            "outputs": {
+              "color": "_peak"
+            }
+          },
+          {
+            "name": "fronds",
+            "program": "fronds",
+            "inputs": {
+              "landTex": "_land"
+            },
+            "outputs": {
+              "color": "_fronds"
+            }
+          },
+          {
+            "name": "bower",
+            "program": "bower",
+            "inputs": {
+              "frondsTex": "_fronds"
+            },
+            "outputs": {
+              "color": "_bower"
+            }
+          },
+          {
+            "name": "visibility",
+            "program": "visibility",
+            "inputs": {
+              "bowerTex": "_bower",
+              "frondsTex": "_fronds"
+            },
+            "outputs": {
+              "color": "_visibility"
+            }
+          },
+          {
+            "name": "range",
+            "program": "range",
+            "inputs": {
+              "peakTex": "_peak"
+            },
+            "outputs": {
+              "color": "_range"
+            }
+          },
+          {
+            "name": "trunks",
+            "program": "trunks",
+            "inputs": {},
+            "outputs": {
+              "color": "_trunks"
+            }
+          },
+          {
+            "name": "frustum",
+            "program": "frustum",
+            "inputs": {},
+            "outputs": {
+              "color": "_frustum"
+            }
+          },
+          {
+            "name": "river",
+            "program": "river",
+            "inputs": {
+              "landTex": "_land",
+              "peakTex": "_peak",
+              "rangeTex": "_range"
+            },
+            "outputs": {
+              "color": "_river"
+            }
+          },
+          {
+            "name": "grove",
+            "program": "grove",
+            "inputs": {
+              "landTex": "_land",
+              "trunksTex": "_trunks",
+              "frustumTex": "_frustum",
+              "riverTex": "_river"
+            },
+            "outputs": {
+              "color": "_grove"
+            }
+          },
+          {
+            "name": "bounce",
+            "program": "bounce",
+            "inputs": {
+              "groveTex": "_grove",
+              "landTex": "_land",
+              "peakTex": "_peak",
+              "trunksTex": "_trunks"
+            },
+            "outputs": {
+              "color": "_bounce"
+            }
+          },
+          {
+            "name": "air",
+            "program": "air",
+            "inputs": {},
+            "outputs": {
+              "color": "_air"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "groveTex": "_grove",
+              "frondsTex": "_fronds",
+              "bowerTex": "_bower",
+              "visibilityTex": "_visibility",
+              "airTex": "_air",
+              "bounceTex": "_bounce",
+              "landTex": "_land",
+              "peakTex": "_peak"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the trestle and creek in a single continuous view.",
         "namespace": "scenery"
       }
     },
