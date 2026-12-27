@@ -1,0 +1,322 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Saffron Line",
+    "func": "saffronLine",
+    "description": "An autumn rack railway through golden larches above a glacial lake, beneath the snowfields of the high Alps.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "curve": {
+            "type": "float",
+            "default": 0.65,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "curve",
+            "ui": {
+                "label": "curve",
+                "control": "slider"
+            }
+        },
+        "snowline": {
+            "type": "float",
+            "default": 0.469,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "snowline",
+            "ui": {
+                "label": "snowline",
+                "control": "slider"
+            }
+        },
+        "sunburst": {
+            "type": "float",
+            "default": 0.583,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunburst",
+            "ui": {
+                "label": "sunburst",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "gold": {
+            "type": "float",
+            "default": 0.714,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "gold",
+            "ui": {
+                "label": "gold",
+                "control": "slider"
+            }
+        },
+        "windage": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "windage",
+            "ui": {
+                "label": "windage",
+                "control": "slider"
+            }
+        },
+        "needles": {
+            "type": "float",
+            "default": 0.617,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "needles",
+            "ui": {
+                "label": "needles",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.45,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet railTravel = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet cabSway = osc(type: oscKind.sine, min: 0.31, max: 0.68, speed: 1, offset: 0.68)\nlet driverLift = osc(type: oscKind.sine, min: 0.39, max: 0.58, speed: 2, offset: 0.14)\nlet larchWind = osc(type: oscKind.sine, min: 0.39, max: 0.81, speed: 2, offset: 0.38)\nlet sunGlare = osc(type: oscKind.sine, min: 0.33, max: 0.83, speed: 1, offset: 0.17)\n\nsaffronLine(\n  travel: railTravel,\n  approach: cabSway,\n  altitude: driverLift,\n  curve: 0.65,\n  snowline: 0.469,\n  sunburst: sunGlare,\n  gold: 0.714,\n  windage: larchWind,\n  needles: 0.617,\n  focus: 0.45\n)\n  .subchain(name: \"optics\", id: \"saff\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "curve": {
+            "slot": 1,
+            "components": "z"
+        },
+        "snowline": {
+            "slot": 1,
+            "components": "w"
+        },
+        "sunburst": {
+            "slot": 2,
+            "components": "x"
+        },
+        "gold": {
+            "slot": 2,
+            "components": "y"
+        },
+        "windage": {
+            "slot": 2,
+            "components": "z"
+        },
+        "needles": {
+            "slot": 2,
+            "components": "w"
+        },
+        "focus": {
+            "slot": 3,
+            "components": "x"
+        }
+    },
+    "textures": {
+        "_cut": {
+            "width": 640,
+            "height": 768,
+            "format": "rgba32f"
+        },
+        "_roots": {
+            "width": 1,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_tiles": {
+            "width": 96,
+            "height": 80,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_ledge": {
+            "width": 160,
+            "height": 192,
+            "format": "rgba32f"
+        },
+        "_peak": {
+            "width": 40,
+            "height": 48,
+            "format": "rgba32f"
+        },
+        "_route": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "cut": {
+            "program": "cut",
+            "inputs": {},
+            "outputs": {
+                "color": "_cut"
+            }
+        },
+        "roots": {
+            "program": "roots",
+            "inputs": {
+                "cutTex": "_cut"
+            },
+            "outputs": {
+                "color": "_roots"
+            }
+        },
+        "tiles": {
+            "program": "tiles",
+            "inputs": {
+                "rootsTex": "_roots"
+            },
+            "outputs": {
+                "color": "_tiles"
+            }
+        },
+        "ledge": {
+            "program": "ledge",
+            "inputs": {
+                "cutTex": "_cut"
+            },
+            "outputs": {
+                "color": "_ledge"
+            }
+        },
+        "peak": {
+            "program": "peak",
+            "inputs": {
+                "ledgeTex": "_ledge"
+            },
+            "outputs": {
+                "color": "_peak"
+            }
+        },
+        "route": {
+            "program": "route",
+            "inputs": {
+                "cutTex": "_cut",
+                "peakTex": "_peak",
+                "ledgeTex": "_ledge"
+            },
+            "outputs": {
+                "color": "_route"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "tilesTex": "_tiles",
+                "rootsTex": "_roots",
+                "routeTex": "_route"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the railway and larches in a single continuous view.",
+    "namespace": "scenery"
+}
