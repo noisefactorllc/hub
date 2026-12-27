@@ -17,7 +17,7 @@ uniform float sunlight;
 uniform float coral;
 uniform float particles;
 uniform float focus;
-uniform highp sampler2D branchTex;
+uniform sampler2D branchTex;
 out vec4 fragColor;
 
 // Intersect separate row and column masks in the two consumers.

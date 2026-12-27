@@ -18,10 +18,10 @@ uniform float ripples;
 uniform float wind;
 uniform float snow;
 uniform float focus;
-uniform highp sampler2D weatherTex;
-uniform highp sampler2D skyTex;
-uniform highp sampler2D landTex;
-uniform highp sampler2D spursTex;
+uniform sampler2D weatherTex;
+uniform sampler2D skyTex;
+uniform sampler2D landTex;
+uniform sampler2D spursTex;
 out vec4 fragColor;
 
 float phaseAngle() {

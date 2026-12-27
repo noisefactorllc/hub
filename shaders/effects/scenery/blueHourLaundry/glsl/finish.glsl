@@ -16,8 +16,8 @@ uniform float wetness;
 uniform float twilight;
 uniform float focus;
 uniform float motes;
-uniform highp sampler2D worldTex;
-uniform highp sampler2D auraTex;
+uniform sampler2D worldTex;
+uniform sampler2D auraTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

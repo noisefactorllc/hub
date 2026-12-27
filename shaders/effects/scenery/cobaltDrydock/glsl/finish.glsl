@@ -14,7 +14,7 @@ uniform float weathering;
 uniform float rain;
 uniform float focus;
 uniform float lamps;
-uniform highp sampler2D worldTex;
+uniform sampler2D worldTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

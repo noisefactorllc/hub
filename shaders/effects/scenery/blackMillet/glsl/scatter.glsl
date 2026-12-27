@@ -15,7 +15,7 @@ uniform float motes;
 uniform float focus;
 uniform float wind;
 uniform float ember;
-uniform highp sampler2D densityTex;
+uniform sampler2D densityTex;
 out vec4 fragColor;
 
 // Offset the shadow probes in the same sheared coordinates as the eye.

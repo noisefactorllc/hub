@@ -15,7 +15,7 @@ uniform float motes;
 uniform float focus;
 uniform float spread;
 uniform float twist;
-uniform highp sampler2D boundsTex;
+uniform sampler2D boundsTex;
 out vec4 fragColor;
 
 uniform mat4 viewMatrix;

@@ -15,11 +15,11 @@ uniform float motes;
 uniform float focus;
 uniform float spread;
 uniform float twist;
-uniform highp sampler2D poseTex;
-uniform highp sampler2D boundsTex;
-uniform highp sampler2D solarTex;
-uniform highp sampler2D landTex;
-uniform highp sampler2D binsTex;
+uniform sampler2D poseTex;
+uniform sampler2D boundsTex;
+uniform sampler2D solarTex;
+uniform sampler2D landTex;
+uniform sampler2D binsTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

@@ -16,7 +16,7 @@ uniform float wetness;
 uniform float twilight;
 uniform float focus;
 uniform float motes;
-uniform highp sampler2D loomTex;
+uniform sampler2D loomTex;
 out vec4 fragColor;
 
 uniform mat4 viewMatrix;

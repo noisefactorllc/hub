@@ -15,7 +15,7 @@ uniform float motes;
 uniform float focus;
 uniform float wind;
 uniform float ember;
-uniform highp sampler2D scatterTex;
+uniform sampler2D scatterTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

@@ -16,7 +16,7 @@ uniform float wetness;
 uniform float twilight;
 uniform float focus;
 uniform float motes;
-uniform highp sampler2D worldTex;
+uniform sampler2D worldTex;
 out vec4 fragColor;
 
 // Isolate incandescent glass and its strongest reflections before exposure.

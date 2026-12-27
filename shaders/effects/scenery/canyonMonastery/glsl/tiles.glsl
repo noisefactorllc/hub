@@ -16,8 +16,8 @@ uniform float sunlight;
 uniform float haze;
 uniform float motes;
 uniform float focus;
-uniform highp sampler2D ledgeTex;
-uniform highp sampler2D sizeTex;
+uniform sampler2D ledgeTex;
+uniform sampler2D sizeTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {

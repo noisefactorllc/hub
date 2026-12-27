@@ -15,7 +15,7 @@ uniform float motes;
 uniform float focus;
 uniform float wind;
 uniform float ember;
-uniform highp sampler2D hillTex;
+uniform sampler2D hillTex;
 out vec4 fragColor;
 
 // The envelope holds actual terrain and flame height. Use it to skip

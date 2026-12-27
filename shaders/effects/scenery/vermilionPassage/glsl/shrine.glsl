@@ -19,7 +19,7 @@ uniform float petals;
 uniform float focus;
 uniform float ink;
 uniform float grain;
-uniform highp sampler2D rangeTex;
+uniform sampler2D rangeTex;
 out vec4 fragColor;
 
 uniform mat4 viewMatrix;

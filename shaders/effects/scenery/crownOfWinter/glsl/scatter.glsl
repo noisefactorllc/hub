@@ -18,7 +18,7 @@ uniform float ripples;
 uniform float wind;
 uniform float snow;
 uniform float focus;
-uniform highp sampler2D sceneTex;
+uniform sampler2D sceneTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

@@ -17,7 +17,7 @@ uniform float sunlight;
 uniform float coral;
 uniform float particles;
 uniform float focus;
-uniform highp sampler2D binTex;
+uniform sampler2D binTex;
 out vec4 fragColor;
 
 // Project the live branch bounds into a screen grid. Pack the banks in

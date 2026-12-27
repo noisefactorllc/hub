@@ -15,8 +15,8 @@ uniform float motes;
 uniform float focus;
 uniform float ascend;
 uniform float bankAngle;
-uniform highp sampler2D poseTex;
-uniform highp sampler2D boundsTex;
+uniform sampler2D poseTex;
+uniform sampler2D boundsTex;
 out vec4 fragColor;
 
 vec3 sun() { return normalize(vec3(0.347,0.437,1.0)); }

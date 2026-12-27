@@ -18,9 +18,9 @@ uniform float ripples;
 uniform float wind;
 uniform float snow;
 uniform float focus;
-uniform highp sampler2D sceneTex;
-uniform highp sampler2D glowTex;
-uniform highp sampler2D veilTex;
+uniform sampler2D sceneTex;
+uniform sampler2D glowTex;
+uniform sampler2D veilTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {

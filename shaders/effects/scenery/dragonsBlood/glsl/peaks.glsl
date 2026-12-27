@@ -17,7 +17,7 @@ uniform float resin;
 uniform float sunset;
 uniform float focus;
 uniform float motes;
-uniform highp sampler2D blockTex;
+uniform sampler2D blockTex;
 out vec4 fragColor;
 
 // Include a shared vertex on every border. A ray in one cell can

@@ -18,7 +18,7 @@ uniform float ripples;
 uniform float wind;
 uniform float snow;
 uniform float focus;
-uniform highp sampler2D glowTex;
+uniform sampler2D glowTex;
 out vec4 fragColor;
 
 vec3 fetchLight(ivec2 coord, ivec2 hi) {

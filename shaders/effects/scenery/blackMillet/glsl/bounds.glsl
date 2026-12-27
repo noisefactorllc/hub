@@ -15,8 +15,8 @@ uniform float motes;
 uniform float focus;
 uniform float wind;
 uniform float ember;
-uniform highp sampler2D poseTex;
-uniform highp sampler2D grainsTex;
+uniform sampler2D poseTex;
+uniform sampler2D grainsTex;
 out vec4 fragColor;
 
 float sq(float a) { return a*a; }

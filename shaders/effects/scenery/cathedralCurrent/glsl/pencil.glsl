@@ -17,7 +17,7 @@ uniform float sunlight;
 uniform float coral;
 uniform float particles;
 uniform float focus;
-uniform highp sampler2D beamTex;
+uniform sampler2D beamTex;
 out vec4 fragColor;
 
 // Each source pencil can touch several receiver tiles. Bound its

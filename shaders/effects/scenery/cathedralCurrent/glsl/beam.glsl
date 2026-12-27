@@ -17,7 +17,7 @@ uniform float sunlight;
 uniform float coral;
 uniform float particles;
 uniform float focus;
-uniform highp sampler2D waveTex;
+uniform sampler2D waveTex;
 out vec4 fragColor;
 
 vec4 waveLinear(vec2 uv) {

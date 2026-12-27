@@ -17,7 +17,7 @@ uniform float sunlight;
 uniform float coral;
 uniform float particles;
 uniform float focus;
-uniform highp sampler2D foldTex;
+uniform sampler2D foldTex;
 out vec4 fragColor;
 
 float square(float a) { return a*a; }

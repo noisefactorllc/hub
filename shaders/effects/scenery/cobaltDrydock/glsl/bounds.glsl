@@ -14,7 +14,7 @@ uniform float weathering;
 uniform float rain;
 uniform float focus;
 uniform float lamps;
-uniform highp sampler2D poseTex;
+uniform sampler2D poseTex;
 out vec4 fragColor;
 
 // Cull each moving cluster as a unit. Include the full tilt of every member.

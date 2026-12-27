@@ -15,8 +15,8 @@ uniform float motes;
 uniform float focus;
 uniform float wind;
 uniform float ember;
-uniform highp sampler2D fieldTex;
-uniform highp sampler2D lobesTex;
+uniform sampler2D fieldTex;
+uniform sampler2D lobesTex;
 out vec4 fragColor;
 
 float tau() { return 6.28318530718*fract(time); }

@@ -17,8 +17,8 @@ uniform float sunlight;
 uniform float coral;
 uniform float particles;
 uniform float focus;
-uniform highp sampler2D beamTex;
-uniform highp sampler2D pencilTex;
+uniform sampler2D beamTex;
+uniform sampler2D pencilTex;
 out vec4 fragColor;
 
 // The near and deep receiver planes use the same refracted conics.

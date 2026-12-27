@@ -15,7 +15,7 @@ uniform float motes;
 uniform float focus;
 uniform float wind;
 uniform float ember;
-uniform highp sampler2D boundsTex;
+uniform sampler2D boundsTex;
 out vec4 fragColor;
 
 vec4 draw(vec2 pixel) {

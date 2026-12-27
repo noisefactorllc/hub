@@ -18,7 +18,7 @@ uniform float ripples;
 uniform float wind;
 uniform float snow;
 uniform float focus;
-uniform highp sampler2D landTex;
+uniform sampler2D landTex;
 out vec4 fragColor;
 
 // Bounds enclose the endpoints of every linear segment in the column.

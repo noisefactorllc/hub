@@ -18,8 +18,8 @@ uniform float ripples;
 uniform float wind;
 uniform float snow;
 uniform float focus;
-uniform highp sampler2D weatherTex;
-uniform highp sampler2D sheetTex;
+uniform sampler2D weatherTex;
+uniform sampler2D sheetTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

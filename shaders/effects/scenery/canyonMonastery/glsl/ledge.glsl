@@ -16,7 +16,7 @@ uniform float sunlight;
 uniform float haze;
 uniform float motes;
 uniform float focus;
-uniform highp sampler2D pathTex;
+uniform sampler2D pathTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {

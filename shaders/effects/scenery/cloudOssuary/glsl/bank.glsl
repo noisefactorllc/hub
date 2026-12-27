@@ -15,8 +15,8 @@ uniform float motes;
 uniform float focus;
 uniform float breath;
 uniform float curl;
-uniform highp sampler2D strataTex;
-uniform highp sampler2D topsTex;
+uniform sampler2D strataTex;
+uniform sampler2D topsTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

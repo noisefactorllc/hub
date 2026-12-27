@@ -17,7 +17,7 @@ uniform float resin;
 uniform float sunset;
 uniform float focus;
 uniform float motes;
-uniform highp sampler2D worldTex;
+uniform sampler2D worldTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

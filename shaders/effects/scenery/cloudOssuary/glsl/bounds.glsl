@@ -15,7 +15,7 @@ uniform float motes;
 uniform float focus;
 uniform float breath;
 uniform float curl;
-uniform highp sampler2D poseTex;
+uniform sampler2D poseTex;
 out vec4 fragColor;
 
 // Cull each moving cluster as a unit. Include the full tilt of every member.

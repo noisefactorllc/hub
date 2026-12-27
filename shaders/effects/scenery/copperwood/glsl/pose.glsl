@@ -15,7 +15,7 @@ uniform float motes;
 uniform float focus;
 uniform float spread;
 uniform float twist;
-uniform highp sampler2D landTex;
+uniform sampler2D landTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {

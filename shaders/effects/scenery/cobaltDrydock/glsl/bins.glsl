@@ -14,7 +14,7 @@ uniform float weathering;
 uniform float rain;
 uniform float focus;
 uniform float lamps;
-uniform highp sampler2D rigTex;
+uniform sampler2D rigTex;
 out vec4 fragColor;
 
 float cycle() { return fract(time)*6.28318530718; }

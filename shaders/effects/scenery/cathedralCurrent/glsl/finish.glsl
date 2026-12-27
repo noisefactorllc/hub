@@ -17,9 +17,9 @@ uniform float sunlight;
 uniform float coral;
 uniform float particles;
 uniform float focus;
-uniform highp sampler2D sceneTex;
-uniform highp sampler2D glowTex;
-uniform highp sampler2D flareTex;
+uniform sampler2D sceneTex;
+uniform sampler2D glowTex;
+uniform sampler2D flareTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {

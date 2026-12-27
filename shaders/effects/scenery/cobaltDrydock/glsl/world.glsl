@@ -14,11 +14,11 @@ uniform float weathering;
 uniform float rain;
 uniform float focus;
 uniform float lamps;
-uniform highp sampler2D alloyTex;
-uniform highp sampler2D poseTex;
-uniform highp sampler2D boundsTex;
-uniform highp sampler2D rigTex;
-uniform highp sampler2D binsTex;
+uniform sampler2D alloyTex;
+uniform sampler2D poseTex;
+uniform sampler2D boundsTex;
+uniform sampler2D rigTex;
+uniform sampler2D binsTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

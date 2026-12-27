@@ -4,6 +4,7 @@
 
 precision highp float;
 precision highp int;
+precision highp sampler2D;
 uniform vec2 resolution;
 uniform float time;
 uniform float travel;
@@ -18,7 +19,7 @@ uniform float petals;
 uniform float focus;
 uniform float ink;
 uniform float grain;
-uniform highp sampler2D printTex;
+uniform sampler2D printTex;
 out vec4 fragColor;
 
 uniform mat4 viewMatrix;

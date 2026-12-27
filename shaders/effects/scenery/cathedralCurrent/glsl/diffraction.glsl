@@ -17,7 +17,7 @@ uniform float sunlight;
 uniform float coral;
 uniform float particles;
 uniform float focus;
-uniform highp sampler2D glowTex;
+uniform sampler2D glowTex;
 out vec4 fragColor;
 
 // Integrate the long wings of the lens response in the reduced HDR buffer.

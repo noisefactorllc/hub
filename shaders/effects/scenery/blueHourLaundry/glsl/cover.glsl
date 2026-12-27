@@ -16,8 +16,8 @@ uniform float wetness;
 uniform float twilight;
 uniform float focus;
 uniform float motes;
-uniform highp sampler2D sprigTex;
-uniform highp sampler2D binsTex;
+uniform sampler2D sprigTex;
+uniform sampler2D binsTex;
 out vec4 fragColor;
 
 vec4 draw(vec2 pixel) {

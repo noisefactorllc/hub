@@ -17,7 +17,7 @@ uniform float sunlight;
 uniform float coral;
 uniform float particles;
 uniform float focus;
-uniform highp sampler2D sceneTex;
+uniform sampler2D sceneTex;
 out vec4 fragColor;
 
 // Gather a compact HDR glow before the wider diffraction pass.

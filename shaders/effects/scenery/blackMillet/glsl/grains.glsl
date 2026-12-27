@@ -15,7 +15,7 @@ uniform float motes;
 uniform float focus;
 uniform float wind;
 uniform float ember;
-uniform highp sampler2D poseTex;
+uniform sampler2D poseTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {

@@ -17,8 +17,8 @@ uniform float sunlight;
 uniform float coral;
 uniform float particles;
 uniform float focus;
-uniform highp sampler2D waveTex;
-uniform highp sampler2D fluxTex;
+uniform sampler2D waveTex;
+uniform sampler2D fluxTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

@@ -16,7 +16,7 @@ uniform float sunlight;
 uniform float haze;
 uniform float motes;
 uniform float focus;
-uniform highp sampler2D mesaTex;
+uniform sampler2D mesaTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {

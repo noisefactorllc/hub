@@ -15,8 +15,8 @@ uniform float motes;
 uniform float focus;
 uniform float wind;
 uniform float ember;
-uniform highp sampler2D boundsTex;
-uniform highp sampler2D bristleTex;
+uniform sampler2D boundsTex;
+uniform sampler2D bristleTex;
 out vec4 fragColor;
 
 // Mask out whole heads before testing individual kernel hulls. Each

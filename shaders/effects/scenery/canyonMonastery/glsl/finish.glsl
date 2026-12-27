@@ -16,9 +16,9 @@ uniform float sunlight;
 uniform float haze;
 uniform float motes;
 uniform float focus;
-uniform highp sampler2D worldTex;
-uniform highp sampler2D ledgeTex;
-uniform highp sampler2D tileTex;
+uniform sampler2D worldTex;
+uniform sampler2D ledgeTex;
+uniform sampler2D tileTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

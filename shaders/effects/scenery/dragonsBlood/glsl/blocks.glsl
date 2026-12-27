@@ -17,7 +17,7 @@ uniform float resin;
 uniform float sunset;
 uniform float focus;
 uniform float motes;
-uniform highp sampler2D fieldTex;
+uniform sampler2D fieldTex;
 out vec4 fragColor;
 
 vec4 draw(vec2 px) {

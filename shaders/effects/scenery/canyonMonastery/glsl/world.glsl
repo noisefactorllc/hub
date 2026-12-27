@@ -16,10 +16,10 @@ uniform float sunlight;
 uniform float haze;
 uniform float motes;
 uniform float focus;
-uniform highp sampler2D mesaTex;
-uniform highp sampler2D pathTex;
-uniform highp sampler2D sunTex;
-uniform highp sampler2D hitTex;
+uniform sampler2D mesaTex;
+uniform sampler2D pathTex;
+uniform sampler2D sunTex;
+uniform sampler2D hitTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 

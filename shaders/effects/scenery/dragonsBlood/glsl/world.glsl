@@ -17,10 +17,10 @@ uniform float resin;
 uniform float sunset;
 uniform float focus;
 uniform float motes;
-uniform highp sampler2D landTex;
-uniform highp sampler2D forksTex;
-uniform highp sampler2D tilesTex;
-uniform highp sampler2D peaksTex;
+uniform sampler2D landTex;
+uniform sampler2D forksTex;
+uniform sampler2D tilesTex;
+uniform sampler2D peaksTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
