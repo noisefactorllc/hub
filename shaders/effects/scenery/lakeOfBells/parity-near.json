@@ -1,9 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "effect": "scenery/lakeOfBells",
   "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
-  "review": "Side by side, the engraved bronze, tree line and reflections align. No change in color or orientation was visible.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded pairs come from Apple M2 and Apple M4 captures with Chromium 161.0.8219.4.",
   "cases": [
     {
       "case": {
@@ -20,48 +19,99 @@
         ],
         "dsl": "search scenery\n\nlakeOfBells().write(o0)\nrender(o0)"
       },
-      "channels": [
+      "baselines": [
         {
-          "x": 42,
-          "y": 25,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 21,
-          "webgpu": 22
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+          "channels": [
+            {
+              "x": 42,
+              "y": 25,
+              "channel": 1,
+              "webgl2": 21,
+              "webgpu": 22,
+              "maxDiff": 1
+            },
+            {
+              "x": 38,
+              "y": 31,
+              "channel": 0,
+              "webgl2": 144,
+              "webgpu": 143,
+              "maxDiff": 1
+            },
+            {
+              "x": 18,
+              "y": 41,
+              "channel": 1,
+              "webgl2": 134,
+              "webgpu": 135,
+              "maxDiff": 1
+            },
+            {
+              "x": 29,
+              "y": 41,
+              "channel": 2,
+              "webgl2": 146,
+              "webgpu": 145,
+              "maxDiff": 1
+            },
+            {
+              "x": 58,
+              "y": 60,
+              "channel": 0,
+              "webgl2": 68,
+              "webgpu": 67,
+              "maxDiff": 1
+            }
+          ]
         },
         {
-          "x": 38,
-          "y": 31,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 144,
-          "webgpu": 143
-        },
-        {
-          "x": 18,
-          "y": 41,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 134,
-          "webgpu": 135
-        },
-        {
-          "x": 29,
-          "y": 41,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 146,
-          "webgpu": 145
-        },
-        {
-          "x": 58,
-          "y": 60,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 68,
-          "webgpu": 67
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+          "channels": [
+            {
+              "x": 47,
+              "y": 17,
+              "channel": 1,
+              "webgl2": 98,
+              "webgpu": 97,
+              "maxDiff": 1
+            },
+            {
+              "x": 35,
+              "y": 26,
+              "channel": 1,
+              "webgl2": 145,
+              "webgpu": 144,
+              "maxDiff": 1
+            },
+            {
+              "x": 35,
+              "y": 26,
+              "channel": 2,
+              "webgl2": 82,
+              "webgpu": 81,
+              "maxDiff": 1
+            },
+            {
+              "x": 38,
+              "y": 31,
+              "channel": 0,
+              "webgl2": 143,
+              "webgpu": 144,
+              "maxDiff": 1
+            },
+            {
+              "x": 45,
+              "y": 55,
+              "channel": 0,
+              "webgl2": 81,
+              "webgpu": 82,
+              "maxDiff": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "review": "Side by side, the engraved bronze, tree line and reflections align. No change in color or orientation was visible."
 }

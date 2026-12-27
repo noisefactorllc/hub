@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/amberMangrove",
-  "sourceHash": "ace879e621a0d6fc7179f768545946a5091e0cb010b0e9c50dc66f343157dede",
+  "sourceHash": "675ac8cd0f753a3b8e20af48b70bde44097bcc609fc4d78ed36324a25a54619b",
   "caseHash": "20db36a6e8d58e36569c3b4a8dd23ffabb88176cab8502a282fa8f92eb7ef762",
   "resolution": [
     64,
@@ -36,7 +36,8 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "4f7639f72f2a0d7c93d44a0f5d2c322369bf6ac92dcbd2238c0efe7ef60a7d3c",
+    "policyHash": "6864a98d76664f9a1ca54fe62d0f6cfb709ca8e744ad6bf0e98602c8e4c3f945",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
         "x": 2,

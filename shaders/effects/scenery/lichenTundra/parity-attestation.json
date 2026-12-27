@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/lichenTundra",
-  "sourceHash": "6ce86c6e350e8353ebe6461760e6d766a1315af213aa6e112309ccb3d7c2b372",
+  "sourceHash": "fd42ffd7db93764d856d520d173e1bb525314cf88b33e16dd91dcfeb07c064c0",
   "caseHash": "4b5f2c9eefec707fe2e0eaf7ef0c485759446ccddfd1a1afa5d2e6fe8b761b70",
   "resolution": [
     64,
@@ -36,7 +36,8 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "60ae737b935c178597057a1ecc34f295da0fdea1f3bf0840bf9c9e7924fd34ec",
+    "policyHash": "c5feb3e1b909ae6b60bea8b083f66f836ba8631d067cb38624aa0caae849eb44",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
         "x": 0,

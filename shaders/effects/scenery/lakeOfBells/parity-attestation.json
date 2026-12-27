@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/lakeOfBells",
-  "sourceHash": "a3adfbb204bc7e0bed745860310227345aeb92ce0f4c34089b6e678cfd9683d5",
+  "sourceHash": "61fc478521ac65b56f8e61f4265efb6720cfb2057b051b7730d300b523040668",
   "caseHash": "f23db3584a09056785e59d3942f76ff88531fbc792389dd3930572d4627a27f1",
   "resolution": [
     64,
@@ -36,7 +36,8 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "425a4af1fe888391bc0cd1f9a4b14688025c658f3327118685af7e1c55bcc2f4",
+    "policyHash": "8854093e8e503eb6f63af9faf952918e398954b846b7c860e7e5370cf1429324",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
         "x": 42,

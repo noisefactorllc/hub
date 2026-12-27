@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/basaltOrgan",
-  "sourceHash": "c9c44ac62c35751d559072bbf41916627e7712722c2a5e72a3ab900d0368ceec",
+  "sourceHash": "49e5fc4fa4fa8146f57d83d4ba326499499a9ab45280412a581a5771a42ecb24",
   "caseHash": "e41f7379112feb1ca5eeb1fa30581a772b6814b272d339660eb85a0664c997a2",
   "resolution": [
     64,
@@ -36,7 +36,8 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "c7b6661bfc6def60c058c0db02ef87b755da05da7e1aaad2b95517434a345640",
+    "policyHash": "f105e00f66cedf7a3a71a34365bc6b304624095edad27848014c337d01984000",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
         "x": 30,

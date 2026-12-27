@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/sunkenAqueduct",
-  "sourceHash": "42e677aa762f291ebe0abcabeb4bc4db44bbd43182c583aba18b960c1eb061e7",
+  "sourceHash": "beaf28113cef946b27adc9a985c80c74b242367fddb9430c080101d84761dd7c",
   "caseHash": "1946751b2ba4011568446da1ab0d6ea6a3526014a0e7b77b7410be73a889d681",
   "resolution": [
     64,
@@ -36,7 +36,8 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "47ff88bbc305cb34c101c77507e2bea7ea885a4d13c00e6eb568a3f1d71b4056",
+    "policyHash": "d04c4620b5a43403706931360fc01f2424bb145cd0724ba3d364061b87c7b519",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
         "x": 43,

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/icebergLagoon",
-  "sourceHash": "25c7f02910b8222c4cc217e9420305150657e70f6588596affe25411f7bf8f29",
+  "sourceHash": "c2085c5a7ece78788fce07f7ced9a200213bbde5715f82c5f836d93edd967f6e",
   "caseHash": "d05ca655e901d9f05ac8a342d74cc58dfcaed01cf2f2938fafb61fa9030a4d5c",
   "resolution": [
     64,
@@ -36,7 +36,8 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "c24f59a147f5951ba92febc528af5ce16ae3afd53ae8e8699dc27e0fff1b19ca",
+    "policyHash": "86dcf2b5eed6fd4f9ae7b90a935857816f8b962810bb27366193a836c988c3aa",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
         "x": 47,

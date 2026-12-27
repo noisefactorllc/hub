@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/saltCathedral",
-  "sourceHash": "2ea33cca7ca67aa491e9b3f1b008132f78b30c4148bdbbe597ad8793008d33aa",
+  "sourceHash": "2c8aa3f8354f358db5040d656ece71c70a52b1d5cff143cac0899bd7101e1f10",
   "caseHash": "4ebae1cbe0fb75f00e4a62e91682648d6b3ee0b42efbdefcec9f4ff23a39ed46",
   "resolution": [
     64,
@@ -36,7 +36,8 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "8687a8954f2aef5df06619418b16dce5cfc7ef8c9f72872d314a27df2553d6b7",
+    "policyHash": "93247c7d1983e8e90a2f98e61cf6a81ad5fc806f9dfbd9c2f6466b8992b8da91",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
         "x": 16,
