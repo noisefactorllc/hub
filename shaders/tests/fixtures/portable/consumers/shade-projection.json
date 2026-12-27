@@ -210793,6 +210793,330 @@
     "defaultProgram": "search scenery, filter, render\n\nlet walkGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet naveSway = osc(type: oscKind.sine, min: 0.42, max: 0.58, speed: 1, offset: 0.12)\nlet stepLift = osc(type: oscKind.sine, min: 0.46, max: 0.55, speed: 2, offset: 0.30)\nlet lateSun = osc(type: oscKind.sine, min: 0.72, max: 0.88, speed: 1, offset: 0.24)\n\ncypressCloister(\n  travel: walkGlide,\n  drift: naveSway,\n  altitude: stepLift,\n  sunlight: lateSun,\n  sunAngle: 0.54,\n  cypress: 0.78,\n  patina: 0.66,\n  warmth: 0.72\n)\n  .subchain(name: \"optics\", id: \"cypc\") {\n    .fxaa(strength: 0.52, sharpness: 1.0)\n    .bloom(threshold: 0.82, softKnee: 0.16, radius: 16, intensity: 0.14, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/dragonsBlood": {
+    "func": "dragonsBlood",
+    "name": "Dragon's Blood",
+    "namespace": "scenery",
+    "description": "Follow an exposed limestone trail above cloud valleys on Socotra. Sun lights the resin scars on ancient forked trees as gusts shake their crowns.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "spread": {
+        "type": "float",
+        "default": 0.61,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "spread",
+        "ui": {
+          "label": "spread",
+          "control": "slider"
+        },
+        "name": "spread"
+      },
+      "wind": {
+        "type": "float",
+        "default": 0.47,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "wind",
+        "ui": {
+          "label": "wind",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "wind"
+      },
+      "veil": {
+        "type": "float",
+        "default": 0.61,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "veil",
+        "ui": {
+          "label": "veil",
+          "control": "slider"
+        },
+        "name": "veil"
+      },
+      "resin": {
+        "type": "float",
+        "default": 0.56,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "resin",
+        "ui": {
+          "label": "resin",
+          "control": "slider"
+        },
+        "name": "resin"
+      },
+      "sunset": {
+        "type": "float",
+        "default": 0.51,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "sunset",
+        "ui": {
+          "label": "sunset",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "sunset"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.53,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "motes": {
+        "type": "float",
+        "default": 0.43,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "motes",
+        "ui": {
+          "label": "motes",
+          "control": "slider"
+        },
+        "name": "motes"
+      }
+    },
+    "passes": [
+      {
+        "program": "land",
+        "inputs": {},
+        "outputs": {
+          "color": "_field"
+        },
+        "name": "land"
+      },
+      {
+        "program": "blocks",
+        "inputs": {
+          "fieldTex": "_field"
+        },
+        "outputs": {
+          "color": "_blocks"
+        },
+        "name": "blocks"
+      },
+      {
+        "program": "peaks",
+        "inputs": {
+          "blockTex": "_blocks"
+        },
+        "outputs": {
+          "color": "_peaks"
+        },
+        "name": "peaks"
+      },
+      {
+        "program": "corners",
+        "inputs": {
+          "fieldTex": "_field"
+        },
+        "outputs": {
+          "color": "_land"
+        },
+        "name": "corners"
+      },
+      {
+        "program": "forks",
+        "inputs": {},
+        "outputs": {
+          "color": "_forks"
+        },
+        "name": "forks"
+      },
+      {
+        "program": "tiles",
+        "inputs": {
+          "forksTex": "_forks"
+        },
+        "outputs": {
+          "color": "_tiles"
+        },
+        "name": "tiles"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "landTex": "_land",
+          "forksTex": "_forks",
+          "tilesTex": "_tiles",
+          "peaksTex": "_peaks"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_land": {
+        "width": 1280,
+        "height": 1344,
+        "format": "rgba32f"
+      },
+      "_forks": {
+        "width": 5,
+        "height": 3070,
+        "format": "rgba32f"
+      },
+      "_tiles": {
+        "width": 4096,
+        "height": 80,
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_field": {
+        "width": 1280,
+        "height": 1344,
+        "format": "rgba32f"
+      },
+      "_blocks": {
+        "width": 160,
+        "height": 168,
+        "format": "rgba32f"
+      },
+      "_peaks": {
+        "width": 160,
+        "height": 168,
+        "format": "rgba32f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "spread": {
+        "slot": 1,
+        "components": "z"
+      },
+      "wind": {
+        "slot": 1,
+        "components": "w"
+      },
+      "veil": {
+        "slot": 2,
+        "components": "x"
+      },
+      "resin": {
+        "slot": 2,
+        "components": "y"
+      },
+      "sunset": {
+        "slot": 2,
+        "components": "z"
+      },
+      "focus": {
+        "slot": 2,
+        "components": "w"
+      },
+      "motes": {
+        "slot": 3,
+        "components": "x"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet canopyReach = osc(type: oscKind.sine, min: 0.43, max: 0.66, speed: 1, offset: 0.3)\nlet crownGust = osc(type: oscKind.sine, min: 0.23, max: 0.91, speed: 3, offset: 0.26)\nlet cloudTide = osc(type: oscKind.sine, min: 0.36, max: 0.91, speed: 2, offset: 0.53)\nlet emberSun = osc(type: oscKind.sine, min: 0.18, max: 0.61, speed: 1, offset: 0.14)\n\ndragonsBlood(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  spread: canopyReach,\n  wind: crownGust,\n  veil: cloudTide,\n  resin: 0.56,\n  sunset: emberSun,\n  focus: 0.53,\n  motes: 0.43\n)\n  .subchain(name: \"optics\", id: \"drgb\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/dystopia": {
     "func": "dystopia",
     "name": "Dystopia",

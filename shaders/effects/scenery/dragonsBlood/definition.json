@@ -1,0 +1,316 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Dragon's Blood",
+    "func": "dragonsBlood",
+    "description": "Follow an exposed limestone trail above cloud valleys on Socotra. Sun lights the resin scars on ancient forked trees as gusts shake their crowns.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "spread": {
+            "type": "float",
+            "default": 0.61,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "spread",
+            "ui": {
+                "label": "spread",
+                "control": "slider"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.47,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "veil": {
+            "type": "float",
+            "default": 0.61,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+                "label": "veil",
+                "control": "slider"
+            }
+        },
+        "resin": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "resin",
+            "ui": {
+                "label": "resin",
+                "control": "slider"
+            }
+        },
+        "sunset": {
+            "type": "float",
+            "default": 0.51,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunset",
+            "ui": {
+                "label": "sunset",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.43,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet canopyReach = osc(type: oscKind.sine, min: 0.43, max: 0.66, speed: 1, offset: 0.3)\nlet crownGust = osc(type: oscKind.sine, min: 0.23, max: 0.91, speed: 3, offset: 0.26)\nlet cloudTide = osc(type: oscKind.sine, min: 0.36, max: 0.91, speed: 2, offset: 0.53)\nlet emberSun = osc(type: oscKind.sine, min: 0.18, max: 0.61, speed: 1, offset: 0.14)\n\ndragonsBlood(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  spread: canopyReach,\n  wind: crownGust,\n  veil: cloudTide,\n  resin: 0.56,\n  sunset: emberSun,\n  focus: 0.53,\n  motes: 0.43\n)\n  .subchain(name: \"optics\", id: \"drgb\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "spread": {
+            "slot": 1,
+            "components": "z"
+        },
+        "wind": {
+            "slot": 1,
+            "components": "w"
+        },
+        "veil": {
+            "slot": 2,
+            "components": "x"
+        },
+        "resin": {
+            "slot": 2,
+            "components": "y"
+        },
+        "sunset": {
+            "slot": 2,
+            "components": "z"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "w"
+        },
+        "motes": {
+            "slot": 3,
+            "components": "x"
+        }
+    },
+    "textures": {
+        "_land": {
+            "width": 1280,
+            "height": 1344,
+            "format": "rgba32f"
+        },
+        "_forks": {
+            "width": 5,
+            "height": 3070,
+            "format": "rgba32f"
+        },
+        "_tiles": {
+            "width": 4096,
+            "height": 80,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_field": {
+            "width": 1280,
+            "height": 1344,
+            "format": "rgba32f"
+        },
+        "_blocks": {
+            "width": 160,
+            "height": 168,
+            "format": "rgba32f"
+        },
+        "_peaks": {
+            "width": 160,
+            "height": 168,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_field"
+            }
+        },
+        "blocks": {
+            "program": "blocks",
+            "inputs": {
+                "fieldTex": "_field"
+            },
+            "outputs": {
+                "color": "_blocks"
+            }
+        },
+        "peaks": {
+            "program": "peaks",
+            "inputs": {
+                "blockTex": "_blocks"
+            },
+            "outputs": {
+                "color": "_peaks"
+            }
+        },
+        "corners": {
+            "program": "corners",
+            "inputs": {
+                "fieldTex": "_field"
+            },
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "forks": {
+            "program": "forks",
+            "inputs": {},
+            "outputs": {
+                "color": "_forks"
+            }
+        },
+        "tiles": {
+            "program": "tiles",
+            "inputs": {
+                "forksTex": "_forks"
+            },
+            "outputs": {
+                "color": "_tiles"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "landTex": "_land",
+                "forksTex": "_forks",
+                "tilesTex": "_tiles",
+                "peaksTex": "_peaks"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the limestone trail and tree crowns in a single continuous view.",
+    "namespace": "scenery"
+}

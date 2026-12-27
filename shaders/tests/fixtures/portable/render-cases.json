@@ -47454,6 +47454,55 @@
         }
       }
     },
+    "scenery/dragonsBlood": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/dragonsBlood"
+      ],
+      "dsl": "search scenery\n\ndragonsBlood().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 18
+        },
+        "webgpu": {
+          "budgetMs": 15.9
+        }
+      }
+    },
     "scenery/dystopia": {
       "source": "parity-case",
       "effects": [
