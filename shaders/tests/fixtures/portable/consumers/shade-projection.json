@@ -234025,6 +234025,410 @@
     "defaultProgram": "search scenery, filter, render\n\nlet poolSway = osc(type: oscKind.sine, min: 0.13, max: 0.87, speed: 1, offset: 0.49)\nlet shoreDolly = osc(type: oscKind.sine, min: 0.17, max: 0.83, speed: 1, offset: 0.71)\nlet tideLift = osc(type: oscKind.sine, min: 0.21, max: 0.69, speed: 2, offset: 0.17)\nlet meridianSwing = osc(type: oscKind.sine, min: 0.41, max: 0.83, speed: 2, offset: 0.19)\nlet inshoreSurge = osc(type: oscKind.sine, min: 0.19, max: 0.77, speed: 3, offset: 0.47)\nlet amberHeart = osc(type: oscKind.sine, min: 0.59, max: 0.91, speed: 3, offset: 0.13)\nlet cloudVeil = osc(type: oscKind.sine, min: 0.37, max: 0.81, speed: 1, offset: 0.41)\n\ntidepoolObservatory(\n  travel: poolSway,\n  approach: shoreDolly,\n  altitude: tideLift,\n  revolve: meridianSwing,\n  tide: inshoreSurge,\n  basalt: 0.73,\n  rain: 0.67,\n  patina: 0.61,\n  ember: amberHeart,\n  storm: cloudVeil\n)\n  .subchain(name: \"optics\", id: \"tdat\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/underCap": {
+    "func": "underCap",
+    "name": "Under Cap",
+    "namespace": "scenery",
+    "description": "Pass through a mossy runnel below translucent chanterelles. Golden spores drift past dew gathered in the pleats.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "filaments": {
+        "type": "float",
+        "default": 0.761,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "filaments",
+        "ui": {
+          "label": "filaments",
+          "control": "slider"
+        },
+        "name": "filaments"
+      },
+      "fluting": {
+        "type": "float",
+        "default": 0.741,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "fluting",
+        "ui": {
+          "label": "fluting",
+          "control": "slider"
+        },
+        "name": "fluting"
+      },
+      "spread": {
+        "type": "float",
+        "default": 0.731,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "spread",
+        "ui": {
+          "label": "spread",
+          "control": "slider"
+        },
+        "name": "spread"
+      },
+      "undulation": {
+        "type": "float",
+        "default": 0.69,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "undulation",
+        "ui": {
+          "label": "undulation",
+          "control": "slider"
+        },
+        "name": "undulation"
+      },
+      "transmission": {
+        "type": "float",
+        "default": 0.861,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "transmission",
+        "ui": {
+          "label": "transmission",
+          "control": "slider"
+        },
+        "name": "transmission"
+      },
+      "dew": {
+        "type": "float",
+        "default": 0.831,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "dew",
+        "ui": {
+          "label": "dew",
+          "control": "slider"
+        },
+        "name": "dew"
+      },
+      "veil": {
+        "type": "float",
+        "default": 0.69,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "veil",
+        "ui": {
+          "label": "veil",
+          "control": "slider"
+        },
+        "name": "veil"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.441,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "aperture": {
+        "type": "float",
+        "default": 0.691,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "aperture",
+        "ui": {
+          "label": "aperture",
+          "control": "slider"
+        },
+        "name": "aperture"
+      },
+      "drift": {
+        "type": "float",
+        "default": 0.671,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "drift",
+        "ui": {
+          "label": "drift",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "drift"
+      }
+    },
+    "passes": [
+      {
+        "program": "tissue",
+        "inputs": {},
+        "outputs": {
+          "color": "_tissue"
+        },
+        "name": "tissue"
+      },
+      {
+        "program": "bed",
+        "inputs": {},
+        "outputs": {
+          "color": "_bed"
+        },
+        "name": "bed"
+      },
+      {
+        "program": "beads",
+        "inputs": {},
+        "outputs": {
+          "color": "_beads"
+        },
+        "name": "beads"
+      },
+      {
+        "program": "bins",
+        "inputs": {
+          "beadsTex": "_beads"
+        },
+        "outputs": {
+          "color": "_bins"
+        },
+        "name": "bins"
+      },
+      {
+        "program": "bark",
+        "inputs": {},
+        "outputs": {
+          "color": "_bark"
+        },
+        "name": "bark"
+      },
+      {
+        "program": "frame",
+        "inputs": {
+          "barkTex": "_bark"
+        },
+        "outputs": {
+          "color": "_frame"
+        },
+        "name": "frame"
+      },
+      {
+        "program": "relief",
+        "inputs": {
+          "tissueTex": "_tissue"
+        },
+        "outputs": {
+          "color": "_relief"
+        },
+        "name": "relief"
+      },
+      {
+        "program": "links",
+        "inputs": {
+          "bedTex": "_bed"
+        },
+        "outputs": {
+          "color": "_links"
+        },
+        "name": "links"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "tissueTex": "_tissue",
+          "bedTex": "_bed",
+          "barkTex": "_bark",
+          "frameTex": "_frame",
+          "reliefTex": "_relief",
+          "linksTex": "_links"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world",
+          "beadsTex": "_beads",
+          "binsTex": "_bins"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_tissue": {
+        "width": 1536,
+        "height": 256,
+        "format": "rgba32f"
+      },
+      "_bed": {
+        "width": 1152,
+        "height": 1536,
+        "format": "rgba32f"
+      },
+      "_beads": {
+        "width": 392,
+        "height": 1,
+        "format": "rgba32f"
+      },
+      "_bins": {
+        "width": 504,
+        "height": 48,
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 0.89
+        },
+        "height": {
+          "scale": 0.89
+        },
+        "format": "rgba16f"
+      },
+      "_bark": {
+        "width": 960,
+        "height": 640,
+        "format": "rgba16f"
+      },
+      "_frame": {
+        "width": 448,
+        "height": 288,
+        "format": "rgba16f"
+      },
+      "_relief": {
+        "width": 1538,
+        "height": 256,
+        "format": "rgba32f"
+      },
+      "_links": {
+        "width": 64,
+        "height": 98,
+        "format": "rgba32f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "filaments": {
+        "slot": 1,
+        "components": "z"
+      },
+      "fluting": {
+        "slot": 1,
+        "components": "w"
+      },
+      "spread": {
+        "slot": 2,
+        "components": "x"
+      },
+      "undulation": {
+        "slot": 2,
+        "components": "y"
+      },
+      "transmission": {
+        "slot": 2,
+        "components": "z"
+      },
+      "dew": {
+        "slot": 2,
+        "components": "w"
+      },
+      "veil": {
+        "slot": 3,
+        "components": "x"
+      },
+      "focus": {
+        "slot": 3,
+        "components": "y"
+      },
+      "aperture": {
+        "slot": 3,
+        "components": "z"
+      },
+      "drift": {
+        "slot": 3,
+        "components": "w"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet mossWeave = osc(type: oscKind.sine, min: 0.13, max: 0.86, speed: 1, offset: 0.23)\nlet gillDolly = osc(type: oscKind.sine, min: 0.13, max: 0.81, speed: 1, offset: 0.491)\nlet shootLift = osc(type: oscKind.sine, min: 0.34, max: 0.81, speed: 2, offset: 0.39)\nlet capSpread = osc(type: oscKind.sine, min: 0.49, max: 0.79, speed: 2, offset: 0.17)\nlet sunPulse = osc(type: oscKind.sine, min: 0.731, max: 0.94, speed: 2, offset: 0.41)\nlet sporeWind = osc(type: oscKind.sine, min: 0.59, max: 0.93, speed: 3, offset: 0.31)\n\nunderCap(\n  travel: mossWeave,\n  approach: gillDolly,\n  altitude: shootLift,\n  filaments: 0.761,\n  fluting: 0.741,\n  spread: capSpread,\n  undulation: 0.69,\n  transmission: sunPulse,\n  dew: 0.831,\n  veil: 0.69,\n  focus: 0.441,\n  aperture: 0.691,\n  drift: sporeWind\n)\n  .subchain(name: \"optics\", id: \"ucap\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/vermilionPassage": {
     "func": "vermilionPassage",
     "name": "Vermilion Passage",

@@ -972,6 +972,7 @@
     "scenery/tidalTorii",
     "scenery/tideAlmanac",
     "scenery/tidepoolObservatory",
+    "scenery/underCap",
     "scenery/vermilionPassage",
     "synth/bitwise",
     "synth/cell",
@@ -29322,6 +29323,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/underCap",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/vermilionPassage",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -33303,6 +33310,10 @@
     ],
     [
       "scenery/tidepoolObservatory",
+      "instance"
+    ],
+    [
+      "scenery/underCap",
       "instance"
     ],
     [
@@ -336032,6 +336043,544 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the armillary and tidal shelf in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/underCap": {
+      "id": "scenery/underCap",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "underCap",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "tissue",
+          "tissue",
+          null
+        ],
+        [
+          "bed",
+          "bed",
+          null
+        ],
+        [
+          "beads",
+          "beads",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "bark",
+          "bark",
+          null
+        ],
+        [
+          "frame",
+          "frame",
+          null
+        ],
+        [
+          "relief",
+          "relief",
+          null
+        ],
+        [
+          "links",
+          "links",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Pass through a mossy runnel below translucent chanterelles. Golden spores drift past dew gathered in the pleats.",
+        "glsl": {
+          "bark": "combined",
+          "beads": "combined",
+          "bed": "combined",
+          "bins": "combined",
+          "finish": "combined",
+          "frame": "combined",
+          "links": "combined",
+          "relief": "combined",
+          "tissue": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bark": 1,
+          "beads": 1,
+          "bed": 1,
+          "bins": 1,
+          "finish": 1,
+          "frame": 1,
+          "links": 1,
+          "relief": 1,
+          "tissue": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bark.glsl",
+        "glsl/beads.glsl",
+        "glsl/bed.glsl",
+        "glsl/bins.glsl",
+        "glsl/finish.glsl",
+        "glsl/frame.glsl",
+        "glsl/links.glsl",
+        "glsl/relief.glsl",
+        "glsl/tissue.glsl",
+        "glsl/world.glsl",
+        "wgsl/bark.wgsl",
+        "wgsl/beads.wgsl",
+        "wgsl/bed.wgsl",
+        "wgsl/bins.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/frame.wgsl",
+        "wgsl/links.wgsl",
+        "wgsl/relief.wgsl",
+        "wgsl/tissue.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Under Cap",
+        "func": "underCap",
+        "description": "Pass through a mossy runnel below translucent chanterelles. Golden spores drift past dew gathered in the pleats.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "filaments": {
+            "type": "float",
+            "default": 0.761,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "filaments",
+            "ui": {
+              "label": "filaments",
+              "control": "slider"
+            }
+          },
+          "fluting": {
+            "type": "float",
+            "default": 0.741,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "fluting",
+            "ui": {
+              "label": "fluting",
+              "control": "slider"
+            }
+          },
+          "spread": {
+            "type": "float",
+            "default": 0.731,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "spread",
+            "ui": {
+              "label": "spread",
+              "control": "slider"
+            }
+          },
+          "undulation": {
+            "type": "float",
+            "default": 0.69,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "undulation",
+            "ui": {
+              "label": "undulation",
+              "control": "slider"
+            }
+          },
+          "transmission": {
+            "type": "float",
+            "default": 0.861,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "transmission",
+            "ui": {
+              "label": "transmission",
+              "control": "slider"
+            }
+          },
+          "dew": {
+            "type": "float",
+            "default": 0.831,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dew",
+            "ui": {
+              "label": "dew",
+              "control": "slider"
+            }
+          },
+          "veil": {
+            "type": "float",
+            "default": 0.69,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+              "label": "veil",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.441,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "aperture": {
+            "type": "float",
+            "default": 0.691,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "aperture",
+            "ui": {
+              "label": "aperture",
+              "control": "slider"
+            }
+          },
+          "drift": {
+            "type": "float",
+            "default": 0.671,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+              "label": "drift",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet mossWeave = osc(type: oscKind.sine, min: 0.13, max: 0.86, speed: 1, offset: 0.23)\nlet gillDolly = osc(type: oscKind.sine, min: 0.13, max: 0.81, speed: 1, offset: 0.491)\nlet shootLift = osc(type: oscKind.sine, min: 0.34, max: 0.81, speed: 2, offset: 0.39)\nlet capSpread = osc(type: oscKind.sine, min: 0.49, max: 0.79, speed: 2, offset: 0.17)\nlet sunPulse = osc(type: oscKind.sine, min: 0.731, max: 0.94, speed: 2, offset: 0.41)\nlet sporeWind = osc(type: oscKind.sine, min: 0.59, max: 0.93, speed: 3, offset: 0.31)\n\nunderCap(\n  travel: mossWeave,\n  approach: gillDolly,\n  altitude: shootLift,\n  filaments: 0.761,\n  fluting: 0.741,\n  spread: capSpread,\n  undulation: 0.69,\n  transmission: sunPulse,\n  dew: 0.831,\n  veil: 0.69,\n  focus: 0.441,\n  aperture: 0.691,\n  drift: sporeWind\n)\n  .subchain(name: \"optics\", id: \"ucap\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "filaments": {
+            "slot": 1,
+            "components": "z"
+          },
+          "fluting": {
+            "slot": 1,
+            "components": "w"
+          },
+          "spread": {
+            "slot": 2,
+            "components": "x"
+          },
+          "undulation": {
+            "slot": 2,
+            "components": "y"
+          },
+          "transmission": {
+            "slot": 2,
+            "components": "z"
+          },
+          "dew": {
+            "slot": 2,
+            "components": "w"
+          },
+          "veil": {
+            "slot": 3,
+            "components": "x"
+          },
+          "focus": {
+            "slot": 3,
+            "components": "y"
+          },
+          "aperture": {
+            "slot": 3,
+            "components": "z"
+          },
+          "drift": {
+            "slot": 3,
+            "components": "w"
+          }
+        },
+        "textures": {
+          "_tissue": {
+            "width": 1536,
+            "height": 256,
+            "format": "rgba32f"
+          },
+          "_bed": {
+            "width": 1152,
+            "height": 1536,
+            "format": "rgba32f"
+          },
+          "_beads": {
+            "width": 392,
+            "height": 1,
+            "format": "rgba32f"
+          },
+          "_bins": {
+            "width": 504,
+            "height": 48,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 0.89
+            },
+            "height": {
+              "scale": 0.89
+            },
+            "format": "rgba16f"
+          },
+          "_bark": {
+            "width": 960,
+            "height": 640,
+            "format": "rgba16f"
+          },
+          "_frame": {
+            "width": 448,
+            "height": 288,
+            "format": "rgba16f"
+          },
+          "_relief": {
+            "width": 1538,
+            "height": 256,
+            "format": "rgba32f"
+          },
+          "_links": {
+            "width": 64,
+            "height": 98,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "tissue",
+            "program": "tissue",
+            "inputs": {},
+            "outputs": {
+              "color": "_tissue"
+            }
+          },
+          {
+            "name": "bed",
+            "program": "bed",
+            "inputs": {},
+            "outputs": {
+              "color": "_bed"
+            }
+          },
+          {
+            "name": "beads",
+            "program": "beads",
+            "inputs": {},
+            "outputs": {
+              "color": "_beads"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "beadsTex": "_beads"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "bark",
+            "program": "bark",
+            "inputs": {},
+            "outputs": {
+              "color": "_bark"
+            }
+          },
+          {
+            "name": "frame",
+            "program": "frame",
+            "inputs": {
+              "barkTex": "_bark"
+            },
+            "outputs": {
+              "color": "_frame"
+            }
+          },
+          {
+            "name": "relief",
+            "program": "relief",
+            "inputs": {
+              "tissueTex": "_tissue"
+            },
+            "outputs": {
+              "color": "_relief"
+            }
+          },
+          {
+            "name": "links",
+            "program": "links",
+            "inputs": {
+              "bedTex": "_bed"
+            },
+            "outputs": {
+              "color": "_links"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "tissueTex": "_tissue",
+              "bedTex": "_bed",
+              "barkTex": "_bark",
+              "frameTex": "_frame",
+              "reliefTex": "_relief",
+              "linksTex": "_links"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "beadsTex": "_beads",
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the mushrooms and spore trails in a single continuous view.",
         "namespace": "scenery"
       }
     },
