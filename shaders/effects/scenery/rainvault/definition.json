@@ -1,0 +1,385 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Rainvault",
+    "func": "rainvault",
+    "description": "Wade upstream under the roots of giant redwoods. Sunbeams trace the gaps in the canopy and water pools around the gravel bars.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+                "label": "veil",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.61,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "runnel": {
+            "type": "float",
+            "default": 0.82,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "runnel",
+            "ui": {
+                "label": "runnel",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet canopySway = osc(type: oscKind.sine, min: 0.13, max: 0.83, speed: 3, offset: 0.23)\nlet streamRise = osc(type: oscKind.sine, min: 0.56, max: 0.92, speed: 2, offset: 0.75)\n\nrainvault(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  wind: canopySway,\n  runnel: streamRise\n)\n  .subchain(name: \"optics\", id: \"rvlt\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "veil": {
+            "slot": 1,
+            "components": "z"
+        },
+        "motes": {
+            "slot": 1,
+            "components": "w"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "x"
+        },
+        "wind": {
+            "slot": 2,
+            "components": "y"
+        },
+        "runnel": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_pose": {
+            "width": 4,
+            "height": 420,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 2,
+            "height": 35,
+            "format": "rgba32f"
+        },
+        "_solar": {
+            "width": 384,
+            "height": 288,
+            "format": "rgba32f"
+        },
+        "_land": {
+            "width": 512,
+            "height": 448,
+            "format": "rgba32f"
+        },
+        "_fronds": {
+            "width": 4,
+            "height": 576,
+            "format": "rgba32f"
+        },
+        "_bower": {
+            "width": 2,
+            "height": 64,
+            "format": "rgba32f"
+        },
+        "_visibility": {
+            "width": 128,
+            "height": 704,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_fern": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_light": {
+            "width": {
+                "scale": 0.41
+            },
+            "height": {
+                "scale": 0.41
+            },
+            "format": "rgba16f"
+        },
+        "_peak": {
+            "width": 64,
+            "height": 56,
+            "format": "rgba32f"
+        },
+        "_creek": {
+            "width": {
+                "scale": 0.53
+            },
+            "height": {
+                "scale": 0.53
+            },
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "pose": {
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+                "color": "_pose"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "solar": {
+            "program": "solar",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_solar"
+            }
+        },
+        "land": {
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "peak": {
+            "program": "peak",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_peak"
+            }
+        },
+        "fronds": {
+            "program": "fronds",
+            "inputs": {
+                "landTex": "_land",
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_fronds"
+            }
+        },
+        "bower": {
+            "program": "bower",
+            "inputs": {
+                "frondsTex": "_fronds"
+            },
+            "outputs": {
+                "color": "_bower"
+            }
+        },
+        "visibility": {
+            "program": "visibility",
+            "inputs": {
+                "boundsTex": "_bounds",
+                "bowerTex": "_bower",
+                "poseTex": "_pose",
+                "frondsTex": "_fronds"
+            },
+            "outputs": {
+                "color": "_visibility"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "solarTex": "_solar",
+                "landTex": "_land",
+                "visibilityTex": "_visibility",
+                "peakTex": "_peak"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "creek": {
+            "program": "creek",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "solarTex": "_solar",
+                "landTex": "_land",
+                "visibilityTex": "_visibility",
+                "peakTex": "_peak",
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "_creek"
+            }
+        },
+        "fern": {
+            "program": "fern",
+            "inputs": {
+                "worldTex": "_world",
+                "solarTex": "_solar",
+                "frondsTex": "_fronds",
+                "bowerTex": "_bower",
+                "visibilityTex": "_visibility",
+                "creekTex": "_creek"
+            },
+            "outputs": {
+                "color": "_fern"
+            }
+        },
+        "light": {
+            "program": "light",
+            "inputs": {
+                "fernTex": "_fern",
+                "solarTex": "_solar"
+            },
+            "outputs": {
+                "color": "_light"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "fernTex": "_fern",
+                "lightTex": "_light"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the redwoods and stream in a single continuous view.",
+    "namespace": "scenery"
+}
