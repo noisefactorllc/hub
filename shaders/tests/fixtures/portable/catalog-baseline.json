@@ -974,6 +974,7 @@
     "scenery/tidepoolObservatory",
     "scenery/underCap",
     "scenery/vermilionPassage",
+    "scenery/whaleFall",
     "synth/bitwise",
     "synth/cell",
     "synth/cellularAutomata",
@@ -29335,6 +29336,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/whaleFall",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "filter3d/blendMode3d",
       "change": "added",
       "commit": "9038c773641583aec6f1b86ab58a19b24a7ff2cf",
@@ -33318,6 +33325,10 @@
     ],
     [
       "scenery/vermilionPassage",
+      "instance"
+    ],
+    [
+      "scenery/whaleFall",
       "instance"
     ],
     [
@@ -336938,6 +336949,506 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the shrine and mountain ridges in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/whaleFall": {
+      "id": "scenery/whaleFall",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "whaleFall",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "bed",
+          "bed",
+          null
+        ],
+        [
+          "fauna",
+          "fauna",
+          null
+        ],
+        [
+          "tiles",
+          "tiles",
+          null
+        ],
+        [
+          "wave",
+          "wave",
+          null
+        ],
+        [
+          "beam",
+          "beam",
+          null
+        ],
+        [
+          "flux",
+          "flux",
+          null
+        ],
+        [
+          "rays",
+          "rays",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "resolve",
+          "resolve",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Swim into the broken ribs of a whale. A silver shoal turns above crimson tube worms among the black smokers.",
+        "glsl": {
+          "beam": "combined",
+          "bed": "combined",
+          "fauna": "combined",
+          "finish": "combined",
+          "flux": "combined",
+          "rays": "combined",
+          "resolve": "combined",
+          "tiles": "combined",
+          "wave": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "beam": 1,
+          "bed": 1,
+          "fauna": 1,
+          "finish": 1,
+          "flux": 1,
+          "rays": 1,
+          "resolve": 1,
+          "tiles": 1,
+          "wave": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/beam.glsl",
+        "glsl/bed.glsl",
+        "glsl/fauna.glsl",
+        "glsl/finish.glsl",
+        "glsl/flux.glsl",
+        "glsl/rays.glsl",
+        "glsl/resolve.glsl",
+        "glsl/tiles.glsl",
+        "glsl/wave.glsl",
+        "glsl/world.glsl",
+        "wgsl/beam.wgsl",
+        "wgsl/bed.wgsl",
+        "wgsl/fauna.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/flux.wgsl",
+        "wgsl/rays.wgsl",
+        "wgsl/resolve.wgsl",
+        "wgsl/tiles.wgsl",
+        "wgsl/wave.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Whale Fall",
+        "func": "whaleFall",
+        "description": "Swim into the broken ribs of a whale. A silver shoal turns above crimson tube worms among the black smokers.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "erosion": {
+            "type": "float",
+            "default": 0.866,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "erosion",
+            "ui": {
+              "label": "erosion",
+              "control": "slider"
+            }
+          },
+          "vents": {
+            "type": "float",
+            "default": 0.714,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "vents",
+            "ui": {
+              "label": "vents",
+              "control": "slider"
+            }
+          },
+          "current": {
+            "type": "float",
+            "default": 0.591,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "current",
+            "ui": {
+              "label": "current",
+              "control": "slider"
+            }
+          },
+          "plumes": {
+            "type": "float",
+            "default": 0.741,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "plumes",
+            "ui": {
+              "label": "plumes",
+              "control": "slider"
+            }
+          },
+          "sunlight": {
+            "type": "float",
+            "default": 0.681,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+              "label": "sunlight",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.461,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "snow": {
+            "type": "float",
+            "default": 0.761,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "snow",
+            "ui": {
+              "label": "snow",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet diveArc = osc(type: oscKind.sine, min: 0.113, max: 0.882, speed: 1, offset: 0.114)\nlet surge = osc(type: oscKind.sine, min: 0.061, max: 0.886, speed: 1, offset: 0.0)\nlet buoyancy = osc(type: oscKind.sine, min: 0.14, max: 0.76, speed: 2, offset: 0.132)\nlet sway = osc(type: oscKind.sine, min: 0.391, max: 0.871, speed: 2, offset: 0.317)\nlet lightShafts = osc(type: oscKind.sine, min: 0.491, max: 0.897, speed: 2, offset: 0.194)\nlet siltFocus = osc(type: oscKind.sine, min: 0.187, max: 0.83, speed: 1, offset: 0.18)\n\nwhaleFall(\n  travel: diveArc,\n  approach: surge,\n  altitude: buoyancy,\n  erosion: 0.866,\n  vents: 0.714,\n  current: sway,\n  plumes: 0.741,\n  sunlight: lightShafts,\n  focus: siltFocus,\n  snow: 0.761\n)\n  .subchain(name: \"optics\", id: \"whal\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "erosion": {
+            "slot": 1,
+            "components": "z"
+          },
+          "vents": {
+            "slot": 1,
+            "components": "w"
+          },
+          "current": {
+            "slot": 2,
+            "components": "x"
+          },
+          "plumes": {
+            "slot": 2,
+            "components": "y"
+          },
+          "sunlight": {
+            "slot": 2,
+            "components": "z"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "w"
+          },
+          "snow": {
+            "slot": 3,
+            "components": "x"
+          }
+        },
+        "textures": {
+          "_bed": {
+            "width": 1280,
+            "height": 1536,
+            "format": "rgba16f"
+          },
+          "_fauna": {
+            "width": 2,
+            "height": 1152,
+            "format": "rgba32f"
+          },
+          "_tiles": {
+            "width": 1296,
+            "height": 80,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_wave": {
+            "width": 386,
+            "height": 578,
+            "format": "rgba16f"
+          },
+          "_beam": {
+            "width": 96,
+            "height": 144,
+            "format": "rgba32f"
+          },
+          "_flux": {
+            "width": 242,
+            "height": 362,
+            "format": "rgba16f"
+          },
+          "_rays": {
+            "width": {
+              "scale": 0.42
+            },
+            "height": {
+              "scale": 0.42
+            },
+            "format": "rgba16f"
+          },
+          "_relief": {
+            "format": "rgba16f",
+            "width": {
+              "scale": 0.874
+            },
+            "height": {
+              "scale": 0.874
+            }
+          }
+        },
+        "passes": [
+          {
+            "name": "bed",
+            "program": "bed",
+            "inputs": {},
+            "outputs": {
+              "color": "_bed"
+            }
+          },
+          {
+            "name": "fauna",
+            "program": "fauna",
+            "inputs": {
+              "bedTex": "_bed"
+            },
+            "outputs": {
+              "color": "_fauna"
+            }
+          },
+          {
+            "name": "tiles",
+            "program": "tiles",
+            "inputs": {
+              "faunaTex": "_fauna"
+            },
+            "outputs": {
+              "color": "_tiles"
+            }
+          },
+          {
+            "name": "wave",
+            "program": "wave",
+            "inputs": {},
+            "outputs": {
+              "color": "_wave"
+            }
+          },
+          {
+            "name": "beam",
+            "program": "beam",
+            "inputs": {
+              "waveTex": "_wave"
+            },
+            "outputs": {
+              "color": "_beam"
+            }
+          },
+          {
+            "name": "flux",
+            "program": "flux",
+            "inputs": {
+              "beamTex": "_beam"
+            },
+            "outputs": {
+              "color": "_flux"
+            }
+          },
+          {
+            "name": "rays",
+            "program": "rays",
+            "inputs": {
+              "fluxTex": "_flux"
+            },
+            "outputs": {
+              "color": "_rays"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "bedTex": "_bed",
+              "faunaTex": "_fauna",
+              "tilesTex": "_tiles",
+              "waveTex": "_wave",
+              "fluxTex": "_flux",
+              "raysTex": "_rays"
+            },
+            "outputs": {
+              "color": "_relief"
+            }
+          },
+          {
+            "name": "resolve",
+            "program": "resolve",
+            "inputs": {
+              "reliefTex": "_relief"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the ribs and shoal in a single continuous view.",
         "namespace": "scenery"
       }
     },
