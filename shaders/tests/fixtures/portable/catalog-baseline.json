@@ -919,6 +919,7 @@
     "scenery/karstRelay",
     "scenery/kelpCathedral",
     "scenery/kilnAlley",
+    "scenery/kilnHeart",
     "scenery/lakeOfBells",
     "scenery/lanternWalk",
     "scenery/lastRelay",
@@ -28980,6 +28981,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/kilnHeart",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/lakeOfBells",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32923,6 +32930,10 @@
     ],
     [
       "scenery/kilnAlley",
+      "instance"
+    ],
+    [
+      "scenery/kilnHeart",
       "instance"
     ],
     [
@@ -311763,6 +311774,506 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the hillside pottery in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/kilnHeart": {
+      "id": "scenery/kilnHeart",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "kilnHeart",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "solar",
+          "solar",
+          null
+        ],
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "feed",
+          "feed",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "steam",
+          "steam",
+          null
+        ],
+        [
+          "speck",
+          "speck",
+          null
+        ],
+        [
+          "bank",
+          "bank",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "A suspended foundry pours incandescent rings into a pit of vitrified slag. The nested shells counterrotate over the path.",
+        "glsl": {
+          "bank": "combined",
+          "bins": "combined",
+          "bounds": "combined",
+          "feed": "combined",
+          "finish": "combined",
+          "land": "combined",
+          "pose": "combined",
+          "solar": "combined",
+          "speck": "combined",
+          "steam": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bank": 1,
+          "bins": 1,
+          "bounds": 1,
+          "feed": 1,
+          "finish": 1,
+          "land": 1,
+          "pose": 1,
+          "solar": 1,
+          "speck": 1,
+          "steam": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bank.glsl",
+        "glsl/bins.glsl",
+        "glsl/bounds.glsl",
+        "glsl/feed.glsl",
+        "glsl/finish.glsl",
+        "glsl/land.glsl",
+        "glsl/pose.glsl",
+        "glsl/solar.glsl",
+        "glsl/speck.glsl",
+        "glsl/steam.glsl",
+        "glsl/world.glsl",
+        "wgsl/bank.wgsl",
+        "wgsl/bins.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/feed.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/solar.wgsl",
+        "wgsl/speck.wgsl",
+        "wgsl/steam.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Kiln Heart",
+        "func": "kilnHeart",
+        "description": "A suspended foundry pours incandescent rings into a pit of vitrified slag. The nested shells counterrotate over the path.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+              "label": "veil",
+              "control": "slider"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "incline": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "incline",
+            "ui": {
+              "label": "incline",
+              "control": "slider"
+            }
+          },
+          "lift": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lift",
+            "ui": {
+              "label": "lift",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet axisTilt = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet shellLift = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nkilnHeart(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  incline: axisTilt,\n  lift: shellLift\n)\n  .subchain(name: \"optics\", id: \"kirt\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "veil": {
+            "slot": 1,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 1,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "x"
+          },
+          "incline": {
+            "slot": 2,
+            "components": "y"
+          },
+          "lift": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_pose": {
+            "width": 4,
+            "height": 1120,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 2,
+            "height": 1120,
+            "format": "rgba32f"
+          },
+          "_solar": {
+            "width": 384,
+            "height": 384,
+            "format": "rgba16f"
+          },
+          "_land": {
+            "width": 768,
+            "height": 768,
+            "format": "rgba16f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_bins": {
+            "width": 896,
+            "height": 96,
+            "format": "rgba32f"
+          },
+          "_feed": {
+            "width": 2,
+            "height": 21,
+            "format": "rgba32f"
+          },
+          "_steam": {
+            "width": {
+              "scale": 0.5
+            },
+            "height": {
+              "scale": 0.5
+            },
+            "format": "rgba16f"
+          },
+          "_speck": {
+            "width": 2,
+            "height": 1920,
+            "format": "rgba32f"
+          },
+          "_bank": {
+            "width": 1296,
+            "height": 42,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "solar",
+            "program": "solar",
+            "inputs": {
+              "poseTex": "_pose",
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "_solar"
+            }
+          },
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "feed",
+            "program": "feed",
+            "inputs": {},
+            "outputs": {
+              "color": "_feed"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "poseTex": "_pose",
+              "solarTex": "_solar",
+              "landTex": "_land",
+              "binsTex": "_bins",
+              "feedTex": "_feed"
+            },
+            "outputs": {
+              "color": "_world"
+            },
+            "samplerTypes": {
+              "ironSampler": "default"
+            }
+          },
+          {
+            "name": "steam",
+            "program": "steam",
+            "inputs": {
+              "landTex": "_land",
+              "worldTex": "_world",
+              "solarTex": "_solar"
+            },
+            "outputs": {
+              "color": "_steam"
+            },
+            "samplerTypes": {
+              "ironSampler": "default"
+            }
+          },
+          {
+            "name": "speck",
+            "program": "speck",
+            "inputs": {
+              "feedTex": "_feed"
+            },
+            "outputs": {
+              "color": "_speck"
+            }
+          },
+          {
+            "name": "bank",
+            "program": "bank",
+            "inputs": {
+              "speckTex": "_speck"
+            },
+            "outputs": {
+              "color": "_bank"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "steamTex": "_steam",
+              "speckTex": "_speck",
+              "bankTex": "_bank",
+              "landTex": "_land"
+            },
+            "outputs": {
+              "color": "outputTex"
+            },
+            "samplerTypes": {
+              "ironSampler": "default"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the suspended foundry in a single continuous view.",
         "namespace": "scenery"
       }
     },
