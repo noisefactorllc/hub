@@ -917,6 +917,7 @@
     "scenery/jacarandaMile",
     "scenery/jadeWaterfall",
     "scenery/karstRelay",
+    "scenery/kelpCathedral",
     "scenery/lakeOfBells",
     "scenery/lanternWalk",
     "scenery/lastRelay",
@@ -28966,6 +28967,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/kelpCathedral",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/lakeOfBells",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32901,6 +32908,10 @@
     ],
     [
       "scenery/karstRelay",
+      "instance"
+    ],
+    [
+      "scenery/kelpCathedral",
       "instance"
     ],
     [
@@ -310435,6 +310446,756 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the tram and karst valley in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/kelpCathedral": {
+      "id": "scenery/kelpCathedral",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "kelpCathedral",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "reef",
+          "reef",
+          null
+        ],
+        [
+          "cell",
+          "cell",
+          null
+        ],
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "wave",
+          "wave",
+          null
+        ],
+        [
+          "crest",
+          "crest",
+          null
+        ],
+        [
+          "beam",
+          "beam",
+          null
+        ],
+        [
+          "flux",
+          "flux",
+          null
+        ],
+        [
+          "shaft",
+          "shaft",
+          null
+        ],
+        [
+          "cone",
+          "cone",
+          null
+        ],
+        [
+          "water",
+          "water",
+          null
+        ],
+        [
+          "roots",
+          "roots",
+          null
+        ],
+        [
+          "tile",
+          "tile",
+          null
+        ],
+        [
+          "node",
+          "node",
+          null
+        ],
+        [
+          "branch",
+          "branch",
+          null
+        ],
+        [
+          "mask",
+          "mask",
+          null
+        ],
+        [
+          "selectBins",
+          "selectBins",
+          null
+        ],
+        [
+          "shadow",
+          "shadow",
+          null
+        ],
+        [
+          "weave",
+          "weave",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Drift through a sunlit Monterey submarine kelp forest cathedral of swaying golden Macrocystis blades, rocky caustic-lit reef canyons, schooling silver fish, and shimmering ocean god-rays.",
+        "glsl": {
+          "beam": "combined",
+          "branch": "combined",
+          "cell": "combined",
+          "cone": "combined",
+          "crest": "combined",
+          "finish": "combined",
+          "flux": "combined",
+          "glow": "combined",
+          "mask": "combined",
+          "node": "combined",
+          "pose": "combined",
+          "reef": "combined",
+          "roots": "combined",
+          "selectBins": "combined",
+          "shadow": "combined",
+          "shaft": "combined",
+          "tile": "combined",
+          "water": "combined",
+          "wave": "combined",
+          "weave": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "beam": 1,
+          "branch": 1,
+          "cell": 1,
+          "cone": 1,
+          "crest": 1,
+          "finish": 1,
+          "flux": 1,
+          "glow": 1,
+          "mask": 1,
+          "node": 1,
+          "pose": 1,
+          "reef": 1,
+          "roots": 1,
+          "selectBins": 1,
+          "shadow": 1,
+          "shaft": 1,
+          "tile": 1,
+          "water": 1,
+          "wave": 1,
+          "weave": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/beam.glsl",
+        "glsl/branch.glsl",
+        "glsl/cell.glsl",
+        "glsl/cone.glsl",
+        "glsl/crest.glsl",
+        "glsl/finish.glsl",
+        "glsl/flux.glsl",
+        "glsl/glow.glsl",
+        "glsl/mask.glsl",
+        "glsl/node.glsl",
+        "glsl/pose.glsl",
+        "glsl/reef.glsl",
+        "glsl/roots.glsl",
+        "glsl/selectBins.glsl",
+        "glsl/shadow.glsl",
+        "glsl/shaft.glsl",
+        "glsl/tile.glsl",
+        "glsl/water.glsl",
+        "glsl/wave.glsl",
+        "glsl/weave.glsl",
+        "glsl/world.glsl",
+        "wgsl/beam.wgsl",
+        "wgsl/branch.wgsl",
+        "wgsl/cell.wgsl",
+        "wgsl/cone.wgsl",
+        "wgsl/crest.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/flux.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/mask.wgsl",
+        "wgsl/node.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/reef.wgsl",
+        "wgsl/roots.wgsl",
+        "wgsl/selectBins.wgsl",
+        "wgsl/shadow.wgsl",
+        "wgsl/shaft.wgsl",
+        "wgsl/tile.wgsl",
+        "wgsl/water.wgsl",
+        "wgsl/wave.wgsl",
+        "wgsl/weave.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Kelp Cathedral",
+        "func": "kelpCathedral",
+        "description": "Drift through a sunlit Monterey submarine kelp forest cathedral of swaying golden Macrocystis blades, rocky caustic-lit reef canyons, schooling silver fish, and shimmering ocean god-rays.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.35,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "surge": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "surge",
+            "ui": {
+              "label": "surge",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "sunrays": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunrays",
+            "ui": {
+              "label": "sunrays",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "kelpGlow": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "kelpGlow",
+            "ui": {
+              "label": "kelp glow",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "clarity": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "clarity",
+            "ui": {
+              "label": "clarity",
+              "control": "slider"
+            }
+          },
+          "school": {
+            "type": "float",
+            "default": 0.68,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "school",
+            "ui": {
+              "label": "school",
+              "control": "slider"
+            }
+          },
+          "plankton": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "plankton",
+            "ui": {
+              "label": "plankton",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet reefDrift = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet oceanSwell = osc(type: oscKind.sine, min: 0.24, max: 0.76, speed: 1, offset: 0.0)\nlet diverFloat = osc(type: oscKind.sine, min: 0.38, max: 0.62, speed: 1, offset: 0.25)\nlet surfaceRays = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 2, offset: 0.12)\nlet bladeAmber = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 1, offset: 0.34)\nlet marineSnow = osc(type: oscKind.sine, min: 0.42, max: 0.68, speed: 2, offset: 0.50)\n\nkelpCathedral(\n  travel: reefDrift,\n  surge: oceanSwell,\n  altitude: diverFloat,\n  sunrays: surfaceRays,\n  kelpGlow: bladeAmber,\n  clarity: 0.66,\n  school: 0.68,\n  plankton: marineSnow\n)\n  .subchain(name: \"optics\", id: \"kelp\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.18, radius: 18, intensity: 0.20, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.22, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "surge": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "sunrays": {
+            "slot": 1,
+            "components": "z"
+          },
+          "kelpGlow": {
+            "slot": 1,
+            "components": "w"
+          },
+          "clarity": {
+            "slot": 2,
+            "components": "x"
+          },
+          "school": {
+            "slot": 2,
+            "components": "y"
+          },
+          "plankton": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.333
+            },
+            "height": {
+              "scale": 0.333
+            },
+            "format": "rgba16f"
+          },
+          "_reef": {
+            "width": 336,
+            "height": 506,
+            "format": "rgba16f"
+          },
+          "_cell": {
+            "width": 336,
+            "height": 506,
+            "format": "rgba16f"
+          },
+          "_pose": {
+            "width": 96,
+            "height": 2,
+            "format": "rgba32f"
+          },
+          "_tile": {
+            "width": 96,
+            "height": 144,
+            "format": "rgba32f"
+          },
+          "_wave": {
+            "width": 386,
+            "height": 578,
+            "format": "rgba16f"
+          },
+          "_crest": {
+            "width": 386,
+            "height": 578,
+            "format": "rgba16f"
+          },
+          "_beam": {
+            "width": 124,
+            "height": 172,
+            "format": "rgba32f"
+          },
+          "_flux": {
+            "width": 146,
+            "height": 218,
+            "format": "rgba16f"
+          },
+          "_shaft": {
+            "width": 1024,
+            "height": 20,
+            "format": "rgba16f"
+          },
+          "_cone": {
+            "width": 48,
+            "height": 72,
+            "format": "rgba32f"
+          },
+          "_water": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          },
+          "_roots": {
+            "width": 96,
+            "height": 4,
+            "format": "rgba32f"
+          },
+          "_node": {
+            "width": 2304,
+            "height": 4,
+            "format": "rgba32f"
+          },
+          "_branch": {
+            "width": 2304,
+            "height": 5,
+            "format": "rgba32f"
+          },
+          "_mask": {
+            "width": 2304,
+            "height": 144,
+            "format": "rgba32f"
+          },
+          "_selectBins": {
+            "width": 96,
+            "height": 144,
+            "format": "rgba32f"
+          },
+          "_shadow": {
+            "width": 288,
+            "height": 386,
+            "format": "rgba32f"
+          },
+          "_weave": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "reef",
+            "program": "reef",
+            "inputs": {},
+            "outputs": {
+              "color": "_reef"
+            }
+          },
+          {
+            "name": "cell",
+            "program": "cell",
+            "inputs": {
+              "reefTex": "_reef"
+            },
+            "outputs": {
+              "color": "_cell"
+            }
+          },
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "wave",
+            "program": "wave",
+            "inputs": {},
+            "outputs": {
+              "color": "_wave"
+            }
+          },
+          {
+            "name": "crest",
+            "program": "crest",
+            "inputs": {
+              "waveTex": "_wave"
+            },
+            "outputs": {
+              "color": "_crest"
+            }
+          },
+          {
+            "name": "beam",
+            "program": "beam",
+            "inputs": {
+              "waveTex": "_wave"
+            },
+            "outputs": {
+              "color": "_beam"
+            }
+          },
+          {
+            "name": "flux",
+            "program": "flux",
+            "inputs": {
+              "beamTex": "_beam"
+            },
+            "outputs": {
+              "color": "_flux"
+            }
+          },
+          {
+            "name": "shaft",
+            "program": "shaft",
+            "inputs": {
+              "fluxTex": "_flux"
+            },
+            "outputs": {
+              "color": "_shaft"
+            }
+          },
+          {
+            "name": "cone",
+            "program": "cone",
+            "inputs": {
+              "cellTex": "_cell",
+              "crestTex": "_crest"
+            },
+            "outputs": {
+              "color": "_cone"
+            }
+          },
+          {
+            "name": "water",
+            "program": "water",
+            "inputs": {
+              "crestTex": "_crest",
+              "cellTex": "_cell",
+              "coneTex": "_cone"
+            },
+            "outputs": {
+              "color": "_water"
+            }
+          },
+          {
+            "name": "roots",
+            "program": "roots",
+            "inputs": {
+              "cellTex": "_cell"
+            },
+            "outputs": {
+              "color": "_roots"
+            }
+          },
+          {
+            "name": "tile",
+            "program": "tile",
+            "inputs": {
+              "poseTex": "_pose",
+              "rootsTex": "_roots"
+            },
+            "outputs": {
+              "color": "_tile"
+            }
+          },
+          {
+            "name": "node",
+            "program": "node",
+            "inputs": {
+              "rootsTex": "_roots"
+            },
+            "outputs": {
+              "color": "_node"
+            }
+          },
+          {
+            "name": "branch",
+            "program": "branch",
+            "inputs": {
+              "nodeTex": "_node"
+            },
+            "outputs": {
+              "color": "_branch"
+            }
+          },
+          {
+            "name": "mask",
+            "program": "mask",
+            "inputs": {
+              "branchTex": "_branch"
+            },
+            "outputs": {
+              "color": "_mask"
+            }
+          },
+          {
+            "name": "selectBins",
+            "program": "selectBins",
+            "inputs": {
+              "maskTex": "_mask"
+            },
+            "outputs": {
+              "color": "_selectBins"
+            }
+          },
+          {
+            "name": "shadow",
+            "program": "shadow",
+            "inputs": {
+              "selectTex": "_selectBins",
+              "maskTex": "_mask",
+              "branchTex": "_branch"
+            },
+            "outputs": {
+              "color": "_shadow"
+            }
+          },
+          {
+            "name": "weave",
+            "program": "weave",
+            "inputs": {
+              "nodeTex": "_node",
+              "maskTex": "_mask",
+              "selectTex": "_selectBins",
+              "waterTex": "_water"
+            },
+            "outputs": {
+              "color": "_weave"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "waveTex": "_wave",
+              "fluxTex": "_flux",
+              "reefTex": "_reef",
+              "shaftTex": "_shaft",
+              "cellTex": "_cell",
+              "poseTex": "_pose",
+              "tileTex": "_tile",
+              "rootsTex": "_roots",
+              "nodeTex": "_node",
+              "waterTex": "_water",
+              "weaveTex": "_weave",
+              "shadowTex": "_shadow"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the kelp and shoals in a single continuous view.",
         "namespace": "scenery"
       }
     },
