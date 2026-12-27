@@ -905,6 +905,7 @@
     "scenery/dragonsBlood",
     "scenery/dystopia",
     "scenery/ferryNine",
+    "scenery/frostGeyser",
     "scenery/geyserTerrace",
     "scenery/glacierCrevasse",
     "scenery/glasswingPrairie",
@@ -28889,6 +28890,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/frostGeyser",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/geyserTerrace",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32818,6 +32825,10 @@
     ],
     [
       "scenery/ferryNine",
+      "instance"
+    ],
+    [
+      "scenery/frostGeyser",
       "instance"
     ],
     [
@@ -304629,6 +304640,483 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the bridge and harbor in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/frostGeyser": {
+      "id": "scenery/frostGeyser",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "frostGeyser",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "basin",
+          "basin",
+          null
+        ],
+        [
+          "blocks",
+          "blocks",
+          null
+        ],
+        [
+          "peaks",
+          "peaks",
+          null
+        ],
+        [
+          "corners",
+          "corners",
+          null
+        ],
+        [
+          "density",
+          "density",
+          null
+        ],
+        [
+          "mist",
+          "mist",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Follow a geyser at dawn over frozen sinter terraces, glassy pools and the broken rim of a basalt escarpment.",
+        "glsl": {
+          "basin": "combined",
+          "blocks": "combined",
+          "corners": "combined",
+          "density": "combined",
+          "finish": "combined",
+          "mist": "combined",
+          "peaks": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "basin": 1,
+          "blocks": 1,
+          "corners": 1,
+          "density": 1,
+          "finish": 1,
+          "mist": 1,
+          "peaks": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/basin.glsl",
+        "glsl/blocks.glsl",
+        "glsl/corners.glsl",
+        "glsl/density.glsl",
+        "glsl/finish.glsl",
+        "glsl/mist.glsl",
+        "glsl/peaks.glsl",
+        "glsl/world.glsl",
+        "wgsl/basin.wgsl",
+        "wgsl/blocks.wgsl",
+        "wgsl/corners.wgsl",
+        "wgsl/density.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/mist.wgsl",
+        "wgsl/peaks.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Frost Geyser",
+        "func": "frostGeyser",
+        "description": "Follow a geyser at dawn over frozen sinter terraces, glassy pools and the broken rim of a basalt escarpment.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "sunrise": {
+            "type": "float",
+            "default": 0.431,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunrise",
+            "ui": {
+              "label": "sunrise",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "eruption": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "eruption",
+            "ui": {
+              "label": "eruption",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "wind": {
+            "type": "float",
+            "default": 0.681,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+              "label": "wind",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "steam": {
+            "type": "float",
+            "default": 0.713,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "steam",
+            "ui": {
+              "label": "steam",
+              "control": "slider"
+            }
+          },
+          "frost": {
+            "type": "float",
+            "default": 0.84,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "frost",
+            "ui": {
+              "label": "frost",
+              "control": "slider"
+            }
+          },
+          "clarity": {
+            "type": "float",
+            "default": 0.81,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "clarity",
+            "ui": {
+              "label": "clarity",
+              "control": "slider"
+            }
+          },
+          "ripples": {
+            "type": "float",
+            "default": 0.67,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+              "label": "ripples",
+              "control": "slider"
+            }
+          },
+          "flurries": {
+            "type": "float",
+            "default": 0.491,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "flurries",
+            "ui": {
+              "label": "flurries",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.37,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet poolRim = osc(type: oscKind.sine, min: 0.19, max: 0.864, speed: 1, offset: 0.91)\nlet springDrift = osc(type: oscKind.sine, min: 0.127, max: 0.886, speed: 1, offset: 0.744)\nlet eyeRise = osc(type: oscKind.sine, min: 0.243, max: 0.841, speed: 2, offset: 0.217)\nlet sunLift = osc(type: oscKind.sine, min: 0.217, max: 0.531, speed: 1, offset: 0.0)\nlet waterJet = osc(type: oscKind.sine, min: 0.319, max: 0.997, speed: 2, offset: 0.291)\nlet crosswind = osc(type: oscKind.sine, min: 0.391, max: 0.813, speed: 1, offset: 0.74)\nlet steamVeil = osc(type: oscKind.sine, min: 0.491, max: 0.839, speed: 3, offset: 0.597)\n\nfrostGeyser(\n  travel: poolRim,\n  approach: springDrift,\n  altitude: eyeRise,\n  sunrise: sunLift,\n  eruption: waterJet,\n  wind: crosswind,\n  steam: steamVeil,\n  frost: 0.84,\n  clarity: 0.81,\n  ripples: 0.67,\n  flurries: 0.491,\n  focus: 0.37\n)\n  .subchain(name: \"optics\", id: \"fros\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "sunrise": {
+            "slot": 1,
+            "components": "z"
+          },
+          "eruption": {
+            "slot": 1,
+            "components": "w"
+          },
+          "wind": {
+            "slot": 2,
+            "components": "x"
+          },
+          "steam": {
+            "slot": 2,
+            "components": "y"
+          },
+          "frost": {
+            "slot": 2,
+            "components": "z"
+          },
+          "clarity": {
+            "slot": 2,
+            "components": "w"
+          },
+          "ripples": {
+            "slot": 3,
+            "components": "x"
+          },
+          "flurries": {
+            "slot": 3,
+            "components": "y"
+          },
+          "focus": {
+            "slot": 3,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_basin": {
+            "width": 1280,
+            "height": 1536,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_blocks": {
+            "width": 160,
+            "height": 192,
+            "format": "rgba32f"
+          },
+          "_peaks": {
+            "width": 160,
+            "height": 192,
+            "format": "rgba32f"
+          },
+          "_corners": {
+            "width": 1280,
+            "height": 1536,
+            "format": "rgba32f"
+          },
+          "_density": {
+            "width": 1280,
+            "height": 384,
+            "format": "rgba16f"
+          },
+          "_mist": {
+            "width": 1280,
+            "height": 384,
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "basin",
+            "program": "basin",
+            "inputs": {},
+            "outputs": {
+              "color": "_basin"
+            }
+          },
+          {
+            "name": "blocks",
+            "program": "blocks",
+            "inputs": {
+              "basinTex": "_basin"
+            },
+            "outputs": {
+              "color": "_blocks"
+            }
+          },
+          {
+            "name": "peaks",
+            "program": "peaks",
+            "inputs": {
+              "blockTex": "_blocks"
+            },
+            "outputs": {
+              "color": "_peaks"
+            }
+          },
+          {
+            "name": "corners",
+            "program": "corners",
+            "inputs": {
+              "basinTex": "_basin"
+            },
+            "outputs": {
+              "color": "_corners"
+            }
+          },
+          {
+            "name": "density",
+            "program": "density",
+            "inputs": {},
+            "outputs": {
+              "color": "_density"
+            }
+          },
+          {
+            "name": "mist",
+            "program": "mist",
+            "inputs": {
+              "densityTex": "_density"
+            },
+            "outputs": {
+              "color": "_mist"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "basinTex": "_basin",
+              "peaksTex": "_peaks",
+              "cornersTex": "_corners",
+              "blockTex": "_blocks",
+              "mistTex": "_mist"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the terraces and geyser spray in a single continuous view.",
         "namespace": "scenery"
       }
     },
