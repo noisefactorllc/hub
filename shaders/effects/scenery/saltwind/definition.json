@@ -1,0 +1,309 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Saltwind",
+    "func": "saltwind",
+    "description": "Descend a whitewashed headland among turning windmills, bougainvillea and the breeze off the Aegean.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sunlight": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+                "label": "sunlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "flowers": {
+            "type": "float",
+            "default": 0.73,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "flowers",
+            "ui": {
+                "label": "flowers",
+                "control": "slider"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.51,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "clouds": {
+            "type": "float",
+            "default": 0.671,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "clouds",
+            "ui": {
+                "label": "clouds",
+                "control": "slider"
+            }
+        },
+        "chop": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "chop",
+            "ui": {
+                "label": "chop",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cliffTurn = osc(type: oscKind.sine, min: 0.09, max: 0.91, speed: 1, offset: 0.37)\nlet stairGlide = osc(type: oscKind.sine, min: 0.09, max: 0.91, speed: 1, offset: 0.75)\nlet eyeRise = osc(type: oscKind.sine, min: 0.21, max: 0.78, speed: 2, offset: 0.19)\nlet sailTrim = osc(type: oscKind.sine, min: 0.29, max: 0.73, speed: 3, offset: 0.23)\nlet saltSpray = osc(type: oscKind.sine, min: 0.53, max: 0.811, speed: 2, offset: 0.41)\n\nsaltwind(\n  travel: cliffTurn,\n  approach: stairGlide,\n  altitude: eyeRise,\n  sunlight: 0.71,\n  flowers: 0.73,\n  wind: sailTrim,\n  clouds: 0.671,\n  chop: saltSpray\n)\n  .subchain(name: \"optics\", id: \"salt\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "sunlight": {
+            "slot": 1,
+            "components": "z"
+        },
+        "flowers": {
+            "slot": 1,
+            "components": "w"
+        },
+        "wind": {
+            "slot": 2,
+            "components": "x"
+        },
+        "clouds": {
+            "slot": 2,
+            "components": "y"
+        },
+        "chop": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_town": {
+            "width": 640,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_bins": {
+            "width": 896,
+            "height": 72,
+            "format": "rgba32f"
+        },
+        "_shade": {
+            "width": 768,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_sprigs": {
+            "width": 3280,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_sprigBins": {
+            "width": 2624,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_contact": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba32f"
+        },
+        "_sectors": {
+            "width": 64,
+            "height": 96,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "town": {
+            "program": "town",
+            "inputs": {},
+            "outputs": {
+                "color": "_town"
+            }
+        },
+        "bins": {
+            "program": "bins",
+            "inputs": {
+                "townTex": "_town"
+            },
+            "outputs": {
+                "color": "_bins"
+            }
+        },
+        "shade": {
+            "program": "shade",
+            "inputs": {
+                "townTex": "_town"
+            },
+            "outputs": {
+                "color": "_shade"
+            }
+        },
+        "sprigs": {
+            "program": "sprigs",
+            "inputs": {
+                "townTex": "_town"
+            },
+            "outputs": {
+                "color": "_sprigs"
+            }
+        },
+        "sprigBins": {
+            "program": "sprigBins",
+            "inputs": {
+                "sprigsTex": "_sprigs"
+            },
+            "outputs": {
+                "color": "_sprigBins"
+            }
+        },
+        "contact": {
+            "program": "contact",
+            "inputs": {
+                "townTex": "_town",
+                "binsTex": "_bins"
+            },
+            "outputs": {
+                "color": "_contact"
+            }
+        },
+        "sectors": {
+            "program": "sectors",
+            "inputs": {
+                "sprigBinsTex": "_sprigBins"
+            },
+            "outputs": {
+                "color": "_sectors"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "townTex": "_town",
+                "shadeTex": "_shade",
+                "contactTex": "_contact",
+                "sprigBinsTex": "_sprigBins",
+                "sprigsTex": "_sprigs",
+                "sectorsTex": "_sectors"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "sprigsTex": "_sprigs",
+                "sprigBinsTex": "_sprigBins",
+                "sectorsTex": "_sectors"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the windmills and headland in a single continuous view.",
+    "namespace": "scenery"
+}
