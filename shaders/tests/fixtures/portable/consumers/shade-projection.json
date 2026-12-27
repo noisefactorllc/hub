@@ -232462,6 +232462,303 @@
     "defaultProgram": "search scenery, filter, render\n\nlet bargeDrift = osc(type: oscKind.sine, min: 0.20, max: 0.80, speed: 1, offset: 0.0)\nlet canalGlide = osc(type: oscKind.sine, min: 0.24, max: 0.76, speed: 1, offset: 0.75)\nlet waterHeave = osc(type: oscKind.sine, min: 0.34, max: 0.68, speed: 2, offset: 0.16)\nlet duskAngle = osc(type: oscKind.sine, min: 0.50, max: 0.90, speed: 1, offset: 0.25)\nlet canalRipple = osc(type: oscKind.sine, min: 0.36, max: 0.74, speed: 2, offset: 0.42)\nlet riverHaze = osc(type: oscKind.sine, min: 0.30, max: 0.66, speed: 2, offset: 0.58)\n\nsunkenAqueduct(\n  travel: bargeDrift,\n  approach: canalGlide,\n  altitude: waterHeave,\n  sunlight: duskAngle,\n  ripples: canalRipple,\n  mist: riverHaze,\n  motes: 0.50,\n  focus: 0.54\n)\n  .subchain(name: \"optics\", id: \"snka\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/sunkenGreenhouse": {
+    "func": "sunkenGreenhouse",
+    "name": "Sunken Greenhouse",
+    "namespace": "scenery",
+    "description": "Drift through a flooded Victorian palm house where golden light falls through broken glazing onto lily pads.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "foliage": {
+        "type": "float",
+        "default": 0.63,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "foliage",
+        "ui": {
+          "label": "foliage",
+          "control": "slider"
+        },
+        "name": "foliage"
+      },
+      "daylight": {
+        "type": "float",
+        "default": 0.49,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "daylight",
+        "ui": {
+          "label": "daylight",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "daylight"
+      },
+      "steam": {
+        "type": "float",
+        "default": 0.71,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "steam",
+        "ui": {
+          "label": "steam",
+          "control": "slider"
+        },
+        "name": "steam"
+      },
+      "ripple": {
+        "type": "float",
+        "default": 0.47,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "ripple",
+        "ui": {
+          "label": "ripple",
+          "control": "slider"
+        },
+        "name": "ripple"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.41,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "motes": {
+        "type": "float",
+        "default": 0.591,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "motes",
+        "ui": {
+          "label": "motes",
+          "control": "slider"
+        },
+        "name": "motes"
+      }
+    },
+    "passes": [
+      {
+        "program": "garden",
+        "inputs": {},
+        "outputs": {
+          "color": "_garden"
+        },
+        "name": "garden"
+      },
+      {
+        "program": "fronds",
+        "inputs": {},
+        "outputs": {
+          "color": "_fronds"
+        },
+        "name": "fronds"
+      },
+      {
+        "program": "bins",
+        "inputs": {
+          "frondsTex": "_fronds"
+        },
+        "outputs": {
+          "color": "_bins"
+        },
+        "name": "bins"
+      },
+      {
+        "program": "light",
+        "inputs": {
+          "gardenTex": "_garden"
+        },
+        "outputs": {
+          "color": "_light"
+        },
+        "name": "light"
+      },
+      {
+        "program": "arcade",
+        "inputs": {
+          "gardenTex": "_garden",
+          "lightTex": "_light"
+        },
+        "outputs": {
+          "color": "_arcade"
+        },
+        "name": "arcade"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "gardenTex": "_garden",
+          "frondsTex": "_fronds",
+          "binsTex": "_bins",
+          "arcadeTex": "_arcade",
+          "lightTex": "_light"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_garden": {
+        "width": 512,
+        "height": 512,
+        "format": "rgba16f"
+      },
+      "_fronds": {
+        "width": 80,
+        "height": 48,
+        "format": "rgba32f"
+      },
+      "_bins": {
+        "width": 1152,
+        "height": 72,
+        "format": "rgba32f"
+      },
+      "_arcade": {
+        "width": {
+          "scale": 0.86
+        },
+        "height": {
+          "scale": 0.86
+        },
+        "format": "rgba16f"
+      },
+      "_world": {
+        "width": {
+          "scale": 0.86
+        },
+        "height": {
+          "scale": 0.86
+        },
+        "format": "rgba16f"
+      },
+      "_light": {
+        "width": 384,
+        "height": 1210,
+        "format": "rgba16f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "foliage": {
+        "slot": 1,
+        "components": "z"
+      },
+      "daylight": {
+        "slot": 1,
+        "components": "w"
+      },
+      "steam": {
+        "slot": 2,
+        "components": "x"
+      },
+      "ripple": {
+        "slot": 2,
+        "components": "y"
+      },
+      "focus": {
+        "slot": 2,
+        "components": "z"
+      },
+      "motes": {
+        "slot": 2,
+        "components": "w"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet bankGlide = osc(type: oscKind.sine, min: 0.17, max: 0.91, speed: 1, offset: 0.57)\nlet basinDrift = osc(type: oscKind.sine, min: 0.18, max: 0.89, speed: 1, offset: 0.83)\nlet swell = osc(type: oscKind.sine, min: 0.25, max: 0.69, speed: 2, offset: 0.431)\nlet solarArc = osc(type: oscKind.sine, min: 0.39, max: 0.81, speed: 1, offset: 0.21)\nlet softRain = osc(type: oscKind.sine, min: 0.29, max: 0.71, speed: 2, offset: 0.17)\n\nsunkenGreenhouse(\n  travel: bankGlide,\n  approach: basinDrift,\n  altitude: swell,\n  foliage: 0.63,\n  daylight: solarArc,\n  steam: 0.71,\n  ripple: softRain,\n  focus: 0.41,\n  motes: 0.591\n)\n  .subchain(name: \"optics\", id: \"sgfh\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/terraceLotus": {
     "func": "terraceLotus",
     "name": "Terrace Lotus",

@@ -967,6 +967,7 @@
     "scenery/starlightDunes",
     "scenery/sunEngine",
     "scenery/sunkenAqueduct",
+    "scenery/sunkenGreenhouse",
     "scenery/terraceLotus",
     "scenery/tidalTorii",
     "scenery/vermilionPassage",
@@ -29289,6 +29290,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/sunkenGreenhouse",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/terraceLotus",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -33262,6 +33269,10 @@
     ],
     [
       "scenery/sunkenAqueduct",
+      "instance"
+    ],
+    [
+      "scenery/sunkenGreenhouse",
       "instance"
     ],
     [
@@ -333807,6 +333818,414 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The moving camera follows the canal between the aqueducts.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/sunkenGreenhouse": {
+      "id": "scenery/sunkenGreenhouse",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "sunkenGreenhouse",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "garden",
+          "garden",
+          null
+        ],
+        [
+          "fronds",
+          "fronds",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "light",
+          "light",
+          null
+        ],
+        [
+          "arcade",
+          "arcade",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Drift through a flooded Victorian palm house where golden light falls through broken glazing onto lily pads.",
+        "glsl": {
+          "arcade": "combined",
+          "bins": "combined",
+          "finish": "combined",
+          "fronds": "combined",
+          "garden": "combined",
+          "light": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "arcade": 1,
+          "bins": 1,
+          "finish": 1,
+          "fronds": 1,
+          "garden": 1,
+          "light": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/arcade.glsl",
+        "glsl/bins.glsl",
+        "glsl/finish.glsl",
+        "glsl/fronds.glsl",
+        "glsl/garden.glsl",
+        "glsl/light.glsl",
+        "glsl/world.glsl",
+        "wgsl/arcade.wgsl",
+        "wgsl/bins.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/fronds.wgsl",
+        "wgsl/garden.wgsl",
+        "wgsl/light.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Sunken Greenhouse",
+        "func": "sunkenGreenhouse",
+        "description": "Drift through a flooded Victorian palm house where golden light falls through broken glazing onto lily pads.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "foliage": {
+            "type": "float",
+            "default": 0.63,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "foliage",
+            "ui": {
+              "label": "foliage",
+              "control": "slider"
+            }
+          },
+          "daylight": {
+            "type": "float",
+            "default": 0.49,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "daylight",
+            "ui": {
+              "label": "daylight",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "steam": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "steam",
+            "ui": {
+              "label": "steam",
+              "control": "slider"
+            }
+          },
+          "ripple": {
+            "type": "float",
+            "default": 0.47,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripple",
+            "ui": {
+              "label": "ripple",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.41,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.591,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet bankGlide = osc(type: oscKind.sine, min: 0.17, max: 0.91, speed: 1, offset: 0.57)\nlet basinDrift = osc(type: oscKind.sine, min: 0.18, max: 0.89, speed: 1, offset: 0.83)\nlet swell = osc(type: oscKind.sine, min: 0.25, max: 0.69, speed: 2, offset: 0.431)\nlet solarArc = osc(type: oscKind.sine, min: 0.39, max: 0.81, speed: 1, offset: 0.21)\nlet softRain = osc(type: oscKind.sine, min: 0.29, max: 0.71, speed: 2, offset: 0.17)\n\nsunkenGreenhouse(\n  travel: bankGlide,\n  approach: basinDrift,\n  altitude: swell,\n  foliage: 0.63,\n  daylight: solarArc,\n  steam: 0.71,\n  ripple: softRain,\n  focus: 0.41,\n  motes: 0.591\n)\n  .subchain(name: \"optics\", id: \"sgfh\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "foliage": {
+            "slot": 1,
+            "components": "z"
+          },
+          "daylight": {
+            "slot": 1,
+            "components": "w"
+          },
+          "steam": {
+            "slot": 2,
+            "components": "x"
+          },
+          "ripple": {
+            "slot": 2,
+            "components": "y"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 2,
+            "components": "w"
+          }
+        },
+        "textures": {
+          "_garden": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+          },
+          "_fronds": {
+            "width": 80,
+            "height": 48,
+            "format": "rgba32f"
+          },
+          "_bins": {
+            "width": 1152,
+            "height": 72,
+            "format": "rgba32f"
+          },
+          "_arcade": {
+            "width": {
+              "scale": 0.86
+            },
+            "height": {
+              "scale": 0.86
+            },
+            "format": "rgba16f"
+          },
+          "_world": {
+            "width": {
+              "scale": 0.86
+            },
+            "height": {
+              "scale": 0.86
+            },
+            "format": "rgba16f"
+          },
+          "_light": {
+            "width": 384,
+            "height": 1210,
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "garden",
+            "program": "garden",
+            "inputs": {},
+            "outputs": {
+              "color": "_garden"
+            }
+          },
+          {
+            "name": "fronds",
+            "program": "fronds",
+            "inputs": {},
+            "outputs": {
+              "color": "_fronds"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "frondsTex": "_fronds"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "light",
+            "program": "light",
+            "inputs": {
+              "gardenTex": "_garden"
+            },
+            "outputs": {
+              "color": "_light"
+            }
+          },
+          {
+            "name": "arcade",
+            "program": "arcade",
+            "inputs": {
+              "gardenTex": "_garden",
+              "lightTex": "_light"
+            },
+            "outputs": {
+              "color": "_arcade"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "gardenTex": "_garden",
+              "frondsTex": "_fronds",
+              "binsTex": "_bins",
+              "arcadeTex": "_arcade",
+              "lightTex": "_light"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the flooded palm house in a single continuous view.",
         "namespace": "scenery"
       }
     },
