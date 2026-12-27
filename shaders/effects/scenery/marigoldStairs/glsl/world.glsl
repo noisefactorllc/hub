@@ -1677,28 +1677,50 @@ vec4 draw(vec2 uv) {
     vec3 eye = camera();
     vec3 ray = viewRay(uv);
     float level = min(71.0,eye.y/max(0.00001,-ray.y));
-    vec4 hit = vista(eye,ray,level);
-    hit = rigging(ray,hit,0,0.0);
-    hit = lamps(eye,ray,hit);
-    vec3 c = hit.rgb;
-    if (hit.w>=level && level<71.0) {
-        vec3 p = eye+level*ray;
-        float t = phase();
-        vec4 m = mineral(p.xz*0.711+vec2(0.171*cos(t),0.111*sin(t)));
-        vec4 s = mineral(p.xz*vec2(0.311,2.317)-vec2(0.071*cos(t),0.137*sin(t)));
-        vec3 n = normalize(vec3(0.013*(m.x-0.5),1.0,0.023*(s.x-0.5)));
-        vec3 r = reflect(ray,n);
-        r.y = max(0.001,r.y);
-        r.z = mix(max(0.0001,r.z),r.z,goldView());
-        r = normalize(r);
-        float cut = eye.y/r.y;
-        vec3 src = vec3(eye.x,-eye.y,eye.z)+r*cut+vec3(0.0,0.0001,0.0);
-        vec3 reflected = vec3(0.019,0.217,0.183);
-        if (cut<71.0 && src.z> -19.103 && src.z<25.301) {
-            vec4 other = vista(src,r,71.0-cut);
-            vec4 reflectedHit = rigging(r,other,1,cut);
-            reflected = lamps(src,r,reflectedHit).rgb;
+    vec4 hit = vec4(0.0);
+    vec3 c = vec3(0.0);
+    vec3 p = vec3(0.0);
+    float t = 0.0;
+    vec4 m = vec4(0.0);
+    vec3 n = vec3(0.0);
+    vec3 r = vec3(0.0);
+    float cut = 0.0;
+    vec3 src = vec3(0.0);
+    vec3 reflected = vec3(0.019,0.217,0.183);
+    bool hitPool = false;
+    bool runRefl = false;
+    for (int dp = 0; dp < 2; dp++) {
+        if (dp == 1 && !runRefl) { break; }
+        vec3 pe = (dp == 0) ? eye : src;
+        vec3 pr = (dp == 0) ? ray : r;
+        float plim = (dp == 0) ? level : (71.0-cut);
+        float pcut = (dp == 0) ? 0.0 : cut;
+        vec4 res = vista(pe,pr,plim);
+        res = rigging(pr,res,dp,pcut);
+        res = lamps(pe,pr,res);
+        if (dp == 0) {
+            hit = res;
+            c = hit.rgb;
+            if (hit.w>=level && level<71.0) {
+                hitPool = true;
+                p = eye+level*ray;
+                t = phase();
+                m = mineral(p.xz*0.711+vec2(0.171*cos(t),0.111*sin(t)));
+                vec4 s = mineral(p.xz*vec2(0.311,2.317)-vec2(0.071*cos(t),0.137*sin(t)));
+                n = normalize(vec3(0.013*(m.x-0.5),1.0,0.023*(s.x-0.5)));
+                r = reflect(ray,n);
+                r.y = max(0.001,r.y);
+                r.z = mix(max(0.0001,r.z),r.z,goldView());
+                r = normalize(r);
+                cut = eye.y/r.y;
+                src = vec3(eye.x,-eye.y,eye.z)+r*cut+vec3(0.0,0.0001,0.0);
+                runRefl = (cut<71.0 && src.z> -19.103 && src.z<25.301);
+            }
+        } else {
+            reflected = res.rgb;
         }
+    }
+    if (hitPool) {
         float fresnel = 0.017+0.811*pow(sat(1.0+dot(n,ray)),3.937);
         vec3 pool = trough(p,ray,n,m,t);
         c = mix(pool,reflected*vec3(0.633,0.917,1.091),fresnel);

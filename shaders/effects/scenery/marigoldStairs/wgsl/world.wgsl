@@ -1675,28 +1675,50 @@ fn draw(uv: vec2f) -> vec4f {
     var eye: vec3f = camera();
     var ray: vec3f = viewRay(uv);
     var level: f32 = min(71.0,eye.y/max(0.00001,-ray.y));
-    var hit: vec4f = vista(eye,ray,level);
-    hit = rigging(ray,hit,0,0.0);
-    hit = lamps(eye,ray,hit);
-    var c: vec3f = hit.rgb;
-    if (hit.w>=level && level<71.0) {
-        var p: vec3f = eye+level*ray;
-        var t: f32 = phase();
-        var m: vec4f = mineral(p.xz*0.711+vec2f(0.171*cos(t),0.111*sin(t)));
-        var s: vec4f = mineral(p.xz*vec2f(0.311,2.317)-vec2f(0.071*cos(t),0.137*sin(t)));
-        var n: vec3f = normalize(vec3f(0.013*(m.x-0.5),1.0,0.023*(s.x-0.5)));
-        var r: vec3f = reflect(ray,n);
-        r.y = max(0.001,r.y);
-        r.z = mix(max(0.0001,r.z),r.z,goldView());
-        r = normalize(r);
-        var cut: f32 = eye.y/r.y;
-        var src: vec3f = vec3f(eye.x,-eye.y,eye.z)+r*cut+vec3f(0.0,0.0001,0.0);
-        var reflected: vec3f = vec3f(0.019,0.217,0.183);
-        if (cut<71.0 && src.z> -19.103 && src.z<25.301) {
-            var other: vec4f = vista(src,r,71.0-cut);
-            var reflectedHit: vec4f = rigging(r,other,1,cut);
-            reflected = lamps(src,r,reflectedHit).rgb;
+    var hit: vec4f = vec4f(0.0);
+    var c: vec3f = vec3f(0.0);
+    var p: vec3f = vec3f(0.0);
+    var t: f32 = 0.0;
+    var m: vec4f = vec4f(0.0);
+    var n: vec3f = vec3f(0.0);
+    var r: vec3f = vec3f(0.0);
+    var cut: f32 = 0.0;
+    var src: vec3f = vec3f(0.0);
+    var reflected: vec3f = vec3f(0.019,0.217,0.183);
+    var hitPool: bool = false;
+    var runRefl: bool = false;
+    for (var dp: i32 = 0; dp < 2; dp++) {
+        if (dp == 1 && !runRefl) { break; }
+        var pe: vec3f = select(src, eye, dp == 0);
+        var pr: vec3f = select(r, ray, dp == 0);
+        var plim: f32 = select(71.0-cut, level, dp == 0);
+        var pcut: f32 = select(cut, 0.0, dp == 0);
+        var res: vec4f = vista(pe,pr,plim);
+        res = rigging(pr,res,dp,pcut);
+        res = lamps(pe,pr,res);
+        if (dp == 0) {
+            hit = res;
+            c = hit.rgb;
+            if (hit.w>=level && level<71.0) {
+                hitPool = true;
+                p = eye+level*ray;
+                t = phase();
+                m = mineral(p.xz*0.711+vec2f(0.171*cos(t),0.111*sin(t)));
+                var s: vec4f = mineral(p.xz*vec2f(0.311,2.317)-vec2f(0.071*cos(t),0.137*sin(t)));
+                n = normalize(vec3f(0.013*(m.x-0.5),1.0,0.023*(s.x-0.5)));
+                r = reflect(ray,n);
+                r.y = max(0.001,r.y);
+                r.z = mix(max(0.0001,r.z),r.z,goldView());
+                r = normalize(r);
+                cut = eye.y/r.y;
+                src = vec3f(eye.x,-eye.y,eye.z)+r*cut+vec3f(0.0,0.0001,0.0);
+                runRefl = (cut<71.0 && src.z> -19.103 && src.z<25.301);
+            }
+        } else {
+            reflected = res.rgb;
         }
+    }
+    if (hitPool) {
         var fresnel: f32 = 0.017+0.811*pow(sat(1.0+dot(n,ray)),3.937);
         var pool: vec3f = trough(p,ray,n,m,t);
         c = mix(pool,reflected*vec3f(0.633,0.917,1.091),fresnel);

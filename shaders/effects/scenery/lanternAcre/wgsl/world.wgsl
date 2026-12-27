@@ -729,20 +729,19 @@ fn mountainDome(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
 }
 
 fn mountain(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
-    if (!rigChanged()) {
-        return mountainAuthored(eye, ray, t);
+    var authoredW: f32 = 1.0;
+    if (rigChanged()) {
+        let zFwd = smoothstep(0.32, 0.70, ray.z);
+        let elevOk = 1.0 - smoothstep(0.46, 0.76, ray.y);
+        let eyeOk = (1.0 - smoothstep(14.0, 32.0, abs(eye.z))) * (1.0 - smoothstep(16.0, 36.0, abs(eye.x)));
+        authoredW = zFwd * elevOk * eyeOk;
     }
-    let zFwd = smoothstep(0.32, 0.70, ray.z);
-    let elevOk = 1.0 - smoothstep(0.46, 0.76, ray.y);
-    let eyeOk = (1.0 - smoothstep(14.0, 32.0, abs(eye.z))) * (1.0 - smoothstep(16.0, 36.0, abs(eye.x)));
-    let authoredW = zFwd * elevOk * eyeOk;
-    if (authoredW >= 0.9999) {
-        return mountainAuthored(eye, ray, t);
-    }
-    if (authoredW <= 0.0001) {
-        return mountainDome(eye, ray, t);
-    }
-    return mix(mountainDome(eye, ray, t), mountainAuthored(eye, ray, t), authoredW);
+    var auth: vec3f = vec3f(0.0);
+    if (authoredW > 0.0001) { auth = mountainAuthored(eye, ray, t); }
+    if (authoredW >= 0.9999) { return auth; }
+    var dome: vec3f = mountainDome(eye, ray, t);
+    if (authoredW <= 0.0001) { return dome; }
+    return mix(dome, auth, authoredW);
 }
 
 fn river(z: f32) -> f32 {
@@ -1286,6 +1285,11 @@ fn draw(uv: vec2f) -> vec4f {
     var depth: f32 = hit.x;
     var p: vec3f = eye+ray*depth;
     var color: vec3f = vec3f(0.0);
+    var needWater: bool = false;
+    var waterArg: f32 = 0.0;
+    var isRiverWater: bool = false;
+    var needVillage: bool = false;
+    var villageDirect: bool = false;
     if (hit.y>=0.0) {
         color = lanternPaper(p,ray,hit,t);
         color *= mix(1.0,4.8,smoothstep(17.0,53.0,depth));
@@ -1294,24 +1298,34 @@ fn draw(uv: vec2f) -> vec4f {
         if (stepHit.z>0.5) {
             color = terraceGrass(p,ray,stepHit,t);
         } else {
-            color = terraceWater(p,ray,eye,t,stepHit.w);
+            needWater = true;
+            waterArg = stepHit.w;
         }
     } else if (riverT<180.0) {
         var bank: f32 = embankment(p.xz);
         if (bank>0.0) {
             color = bankLight(p,t,ground(p,ray,t,transmission(p)));
         } else {
-            color = terraceWater(p,ray,eye,t,bank);
+            needWater = true;
+            waterArg = bank;
+            isRiverWater = true;
+        }
+        if (riverT>96.0) { needVillage = true; }
+    } else {
+        needVillage = true;
+        villageDirect = true;
+    }
+    if (needWater) {
+        color = terraceWater(p,ray,eye,t,waterArg);
+        if (isRiverWater) {
             var ripple: f32 = fieldAt(p.xz*vec2f(0.29,1.34)+vec2f(sin(t),cos(t))).y;
-            var lamp: f32 = exp(-0.369*abs(bank))*sq(ripple);
+            var lamp: f32 = exp(-0.369*abs(waterArg))*sq(ripple);
             color += vec3f(0.661,0.18,0.041)*lamp*uniforms.flame;
         }
-    } else {
-        color = village(eye,ray,t);
     }
-    if (hit.y<0.0 && stepHit.y<0.0 && riverT>96.0 && riverT<180.0) {
+    if (needVillage) {
         var distant: vec3f = village(eye,ray,t);
-        color = mix(color,distant,smoothstep(96.0,180.0,riverT));
+        color = select(mix(color,distant,smoothstep(96.0,180.0,riverT)), distant, villageDirect);
     }
     var harbor: vec4f = townView(eye,ray,vec4f(color,depth),t,false);
     color = harbor.rgb;

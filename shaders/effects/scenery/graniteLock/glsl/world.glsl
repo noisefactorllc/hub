@@ -504,7 +504,13 @@ vec4 moors(vec3 eye, vec3 ray, vec4 hit) {
         float gap = bankGap(p);
         if (gap<0.006+0.0015*d) {
             vec2 e = vec2(0.087,0.0);
-            vec3 n = normalize(vec3(braidHeight(p.xz-e)-braidHeight(p.xz+e),0.174,braidHeight(p.xz-e.yx)-braidHeight(p.xz+e.yx)));
+            vec2 bGrad = vec2(0.0);
+            for (int bi = 0; bi < 4; bi++) {
+                vec2 off = (bi == 0) ? -e : ((bi == 1) ? e : ((bi == 2) ? -e.yx : e.yx));
+                float bv = braidHeight(p.xz+off);
+                if (bi < 2) { bGrad.x += (bi == 0) ? bv : -bv; } else { bGrad.y += (bi == 2) ? bv : -bv; }
+            }
+            vec3 n = normalize(vec3(bGrad.x,0.174,bGrad.y));
             // Heather grows in wind-combed drifts. Fade the wet grit with distance.
             vec2 drift = p.xz*vec2(0.43,0.21)+vec2(0.27*p.y);
             float tufts = fbm(p.xz*vec2(3.97,1.43)+vec2(0.72*p.y));
@@ -893,7 +899,6 @@ vec4 solidsAt(vec3 eye, vec3 ray, float limit, vec3 record) {
         if (ray.y>0.0) {
             vec3 slot = eye+ray*((11.97-eye.z)/max(ray.z,0.0001));
             if (eye.z<11.97 && ray.z>0.0 && abs(slot.x-1.041)<0.109 && slot.y<4.29) { return vec4(vec3(1.347,0.453,0.073)*bell((slot.y-3.51)*1.39),limit); }
-            return vec4(vista(ray),limit);
         }
         return vec4(vista(ray),limit);
     }
@@ -1372,9 +1377,8 @@ vec4 draw(vec2 uv) {
     // A wide lens can reach behind the angular bins of the near plane.
     if (rigChanged() && rigFrame(ray).z<=0.0) { record = trace(eye,ray,dist); }
     vec4 edgeHit = moors(eye,ray,outerLock(eye,ray,vec4(0.0,0.0,0.0,record.x)));
-    if (edgeHit.a<record.x) { return vec4(sparkle(eye,ray,edgeHit),edgeHit.a); }
-    if (record.y >= 0.0 || dist >= 121.0) {
-        vec4 hit = solidsAt(eye,ray,dist,record);
+    if (edgeHit.a<record.x || record.y >= 0.0 || dist >= 121.0) {
+        vec4 hit = (edgeHit.a<record.x) ? edgeHit : solidsAt(eye,ray,dist,record);
         return vec4(sparkle(eye,ray,hit),hit.a);
     }
     vec3 p = eye+ray*dist;

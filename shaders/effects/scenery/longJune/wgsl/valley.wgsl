@@ -279,19 +279,18 @@ fn skyDome(rd: vec3f) -> vec3f {
 }
 
 fn skyColor(rd: vec3f) -> vec3f {
-    if (!rigChanged()) {
-        return skyColorAuthored(rd);
+    var w: f32 = 1.0;
+    if (rigChanged()) {
+        let absX = abs(rd.x) / max(0.001, rd.z);
+        let coneW = smoothstep(0.35, 0.72, rd.z) * (1.0 - smoothstep(0.85, 1.32, absX)) * (1.0 - smoothstep(0.42, 0.72, rd.y));
+        w = mix(1.0, coneW, juneView());
     }
-    let absX = abs(rd.x) / max(0.001, rd.z);
-    let coneW = smoothstep(0.35, 0.72, rd.z) * (1.0 - smoothstep(0.85, 1.32, absX)) * (1.0 - smoothstep(0.42, 0.72, rd.y));
-    let w = mix(1.0, coneW, juneView());
-    if (w >= 0.9999) {
-        return skyColorAuthored(rd);
-    }
-    if (w <= 0.0001) {
-        return skyDome(rd);
-    }
-    return mix(skyDome(rd), skyColorAuthored(rd), w);
+    var auth: vec3f = vec3f(0.0);
+    if (w > 0.0001) { auth = skyColorAuthored(rd); }
+    if (w >= 0.9999) { return auth; }
+    var dome: vec3f = skyDome(rd);
+    if (w <= 0.0001) { return dome; }
+    return mix(dome, auth, w);
 }
 
 fn slab(span: vec2f, norm: f32, d: f32) -> vec2f {
@@ -737,21 +736,20 @@ fn valleyDome(eye: vec3f, ray: vec3f) -> vec3f {
 }
 
 fn valley(eye: vec3f, ray: vec3f) -> vec3f {
-    if (!rigChanged()) {
-        return valleyAuthored(eye, ray);
+    var authoredW: f32 = 1.0;
+    if (rigChanged()) {
+        let absX = abs(ray.x) / max(0.001, ray.z);
+        let xOk = smoothstep(0.35, 0.72, ray.z) * (1.0 - smoothstep(0.85, 1.32, absX));
+        let yOk = 1.0 - smoothstep(0.42, 0.72, ray.y);
+        let eyeOk = 1.0 - smoothstep(0.9, 3.2, length(eye - vec3f(0.0, 1.0, 0.0)));
+        authoredW = mix(1.0, xOk * yOk * eyeOk, juneView());
     }
-    let absX = abs(ray.x) / max(0.001, ray.z);
-    let xOk = smoothstep(0.35, 0.72, ray.z) * (1.0 - smoothstep(0.85, 1.32, absX));
-    let yOk = 1.0 - smoothstep(0.42, 0.72, ray.y);
-    let eyeOk = 1.0 - smoothstep(0.9, 3.2, length(eye - vec3f(0.0, 1.0, 0.0)));
-    let authoredW = mix(1.0, xOk * yOk * eyeOk, juneView());
-    if (authoredW >= 0.9999) {
-        return valleyAuthored(eye, ray);
-    }
-    if (authoredW <= 0.0001) {
-        return valleyDome(eye, ray);
-    }
-    return mix(valleyDome(eye, ray), valleyAuthored(eye, ray), authoredW);
+    var auth: vec3f = vec3f(0.0);
+    if (authoredW > 0.0001) { auth = valleyAuthored(eye, ray); }
+    if (authoredW >= 0.9999) { return auth; }
+    var dome: vec3f = valleyDome(eye, ray);
+    if (authoredW <= 0.0001) { return dome; }
+    return mix(dome, auth, authoredW);
 }
 
 fn draw(uv: vec2f) -> vec4f {

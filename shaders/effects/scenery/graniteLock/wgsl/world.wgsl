@@ -502,7 +502,13 @@ fn moors(eye: vec3f, ray: vec3f, hit: vec4f) -> vec4f {
         var gap: f32 = bankGap(p);
         if (gap<0.006+0.0015*d) {
             var e: vec2f = vec2f(0.087,0.0);
-            var n: vec3f = normalize(vec3f(braidHeight(p.xz-e)-braidHeight(p.xz+e),0.174,braidHeight(p.xz-e.yx)-braidHeight(p.xz+e.yx)));
+            var bGrad: vec2f = vec2f(0.0);
+            for (var bi: i32 = 0; bi < 4; bi++) {
+                var off: vec2f = select(select(select(e.yx, -e.yx, bi == 2), e, bi == 1), -e, bi == 0);
+                var bv: f32 = braidHeight(p.xz+off);
+                if (bi < 2) { bGrad.x += select(-bv, bv, bi == 0); } else { bGrad.y += select(-bv, bv, bi == 2); }
+            }
+            var n: vec3f = normalize(vec3f(bGrad.x,0.174,bGrad.y));
             // Heather grows in wind-combed drifts. Fade the wet grit with distance.
             var drift: vec2f = p.xz*vec2f(0.43,0.21)+vec2f(0.27*p.y);
             var tufts: f32 = fbm(p.xz*vec2f(3.97,1.43)+vec2f(0.72*p.y));
@@ -891,7 +897,6 @@ fn solidsAt(eye: vec3f, ray: vec3f, limit: f32, record: vec3f) -> vec4f {
         if (ray.y>0.0) {
             var slot: vec3f = eye+ray*((11.97-eye.z)/max(ray.z,0.0001));
             if (eye.z<11.97 && ray.z>0.0 && abs(slot.x-1.041)<0.109 && slot.y<4.29) { return vec4f(vec3f(1.347,0.453,0.073)*bell((slot.y-3.51)*1.39),limit); }
-            return vec4f(vista(ray),limit);
         }
         return vec4f(vista(ray),limit);
     }
@@ -1364,9 +1369,9 @@ fn draw(uv: vec2f) -> vec4f {
     // A wide lens can reach behind the angular bins of the near plane.
     if (rigChanged() && rigFrame(ray).z<=0.0) { record = trace(eye,ray,dist); }
     var edgeHit: vec4f = moors(eye,ray,outerLock(eye,ray,vec4f(0.0,0.0,0.0,record.x)));
-    if (edgeHit.a<record.x) { return vec4f(sparkle(eye,ray,edgeHit),edgeHit.a); }
-    if (record.y >= 0.0 || dist >= 121.0) {
-        var hit: vec4f = solidsAt(eye,ray,dist,record);
+    if (edgeHit.a<record.x || record.y >= 0.0 || dist >= 121.0) {
+        var hit: vec4f = edgeHit;
+        if (edgeHit.a>=record.x) { hit = solidsAt(eye,ray,dist,record); }
         return vec4f(sparkle(eye,ray,hit),hit.a);
     }
     var p: vec3f = eye+ray*dist;

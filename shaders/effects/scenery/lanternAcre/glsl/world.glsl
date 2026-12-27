@@ -731,20 +731,19 @@ vec3 mountainDome(vec3 eye, vec3 ray, float t) {
 }
 
 vec3 mountain(vec3 eye, vec3 ray, float t) {
-    if (!rigChanged()) {
-        return mountainAuthored(eye, ray, t);
+    float authoredW = 1.0;
+    if (rigChanged()) {
+        float zFwd = smoothstep(0.32, 0.70, ray.z);
+        float elevOk = 1.0 - smoothstep(0.46, 0.76, ray.y);
+        float eyeOk = (1.0 - smoothstep(14.0, 32.0, abs(eye.z))) * (1.0 - smoothstep(16.0, 36.0, abs(eye.x)));
+        authoredW = zFwd * elevOk * eyeOk;
     }
-    float zFwd = smoothstep(0.32, 0.70, ray.z);
-    float elevOk = 1.0 - smoothstep(0.46, 0.76, ray.y);
-    float eyeOk = (1.0 - smoothstep(14.0, 32.0, abs(eye.z))) * (1.0 - smoothstep(16.0, 36.0, abs(eye.x)));
-    float authoredW = zFwd * elevOk * eyeOk;
-    if (authoredW >= 0.9999) {
-        return mountainAuthored(eye, ray, t);
-    }
-    if (authoredW <= 0.0001) {
-        return mountainDome(eye, ray, t);
-    }
-    return mix(mountainDome(eye, ray, t), mountainAuthored(eye, ray, t), authoredW);
+    vec3 auth = vec3(0.0);
+    if (authoredW > 0.0001) { auth = mountainAuthored(eye, ray, t); }
+    if (authoredW >= 0.9999) { return auth; }
+    vec3 dome = mountainDome(eye, ray, t);
+    if (authoredW <= 0.0001) { return dome; }
+    return mix(dome, auth, authoredW);
 }
 
 float river(float z) {
@@ -1288,6 +1287,11 @@ vec4 draw(vec2 uv) {
     float depth = hit.x;
     vec3 p = eye+ray*depth;
     vec3 color = vec3(0.0);
+    bool needWater = false;
+    float waterArg = 0.0;
+    bool isRiverWater = false;
+    bool needVillage = false;
+    bool villageDirect = false;
     if (hit.y>=0.0) {
         color = lanternPaper(p,ray,hit,t);
         color *= mix(1.0,4.8,smoothstep(17.0,53.0,depth));
@@ -1296,24 +1300,34 @@ vec4 draw(vec2 uv) {
         if (stepHit.z>0.5) {
             color = terraceGrass(p,ray,stepHit,t);
         } else {
-            color = terraceWater(p,ray,eye,t,stepHit.w);
+            needWater = true;
+            waterArg = stepHit.w;
         }
     } else if (riverT<180.0) {
         float bank = embankment(p.xz);
         if (bank>0.0) {
             color = bankLight(p,t,ground(p,ray,t,transmission(p)));
         } else {
-            color = terraceWater(p,ray,eye,t,bank);
+            needWater = true;
+            waterArg = bank;
+            isRiverWater = true;
+        }
+        if (riverT>96.0) { needVillage = true; }
+    } else {
+        needVillage = true;
+        villageDirect = true;
+    }
+    if (needWater) {
+        color = terraceWater(p,ray,eye,t,waterArg);
+        if (isRiverWater) {
             float ripple = fieldAt(p.xz*vec2(0.29,1.34)+vec2(sin(t),cos(t))).y;
-            float lamp = exp(-0.369*abs(bank))*sq(ripple);
+            float lamp = exp(-0.369*abs(waterArg))*sq(ripple);
             color += vec3(0.661,0.18,0.041)*lamp*flame;
         }
-    } else {
-        color = village(eye,ray,t);
     }
-    if (hit.y<0.0 && stepHit.y<0.0 && riverT>96.0 && riverT<180.0) {
+    if (needVillage) {
         vec3 distant = village(eye,ray,t);
-        color = mix(color,distant,smoothstep(96.0,180.0,riverT));
+        color = villageDirect ? distant : mix(color,distant,smoothstep(96.0,180.0,riverT));
     }
     vec4 harbor = townView(eye,ray,vec4(color,depth),t,false);
     color = harbor.rgb;
