@@ -10,8 +10,8 @@ Generates classic Perlin gradient noise with optional fractal octaves. Supports 
 
 | Parameter | Type | Default | Range | Description |
 |-----------|------|---------|-------|-------------|
-| scale | float | 25 | 0-100 | - |
-| octaves | int | 1 | 1-6 | - |
+| scale | float | 75 | 0-100 | - |
+| octaves | int | 2 | 1-6 | - |
 | colorMode | int | rgb | mono/rgb | Color mode |
 | dimensions | int | 2 | 2-3 | - |
 | ridges | boolean | false | - | - |

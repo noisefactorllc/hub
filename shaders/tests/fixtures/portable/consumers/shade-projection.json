@@ -223404,7 +223404,7 @@
     "globals": {
       "scale": {
         "type": "float",
-        "default": 25,
+        "default": 75,
         "min": 0,
         "max": 100,
         "randMin": 15,
@@ -223416,7 +223416,7 @@
       },
       "octaves": {
         "type": "int",
-        "default": 1,
+        "default": 2,
         "min": 1,
         "max": 6,
         "uniform": "octaves",

@@ -236,27 +236,28 @@ function meanReflectionDiff({ bytes, width, height }, span, vertical) {
 async function main() {
     const { backend } = parseArgs(process.argv.slice(2))
 
+    // Keep the frequencies of the reference frames fixed while toggling ridges.
     const specs = [
         { id: 'curl-160-on', width: 160, ridges: true, dsl: 'search synth\ncurl(ridges: true).write(o0)\nrender(o0)', cols: [16, 48, 80, 112, 144] },
         { id: 'curl-160-off', width: 160, ridges: false, dsl: 'search synth\ncurl(ridges: false).write(o0)\nrender(o0)', cols: [16, 48, 80, 112, 144] },
         { id: 'curl-320-on', width: 320, ridges: true, dsl: 'search synth\ncurl(ridges: true).write(o0)\nrender(o0)', cols: [32, 96, 160, 224, 288] },
         { id: 'curl-320-off', width: 320, ridges: false, dsl: 'search synth\ncurl(ridges: false).write(o0)\nrender(o0)', cols: [32, 96, 160, 224, 288] },
-        { id: 'perlin2d-160-on', width: 160, ridges: true, dsl: 'search synth\nperlin(seed: 3, dimensions: 2, ridges: true).write(o0)\nrender(o0)', cols: [40, 80, 120] },
-        { id: 'perlin2d-160-off', width: 160, ridges: false, dsl: 'search synth\nperlin(seed: 3, dimensions: 2, ridges: false).write(o0)\nrender(o0)', cols: [40, 80, 120] },
-        { id: 'perlin2d-320-on', width: 320, ridges: true, dsl: 'search synth\nperlin(seed: 3, dimensions: 2, ridges: true).write(o0)\nrender(o0)', cols: [80, 160, 240] },
-        { id: 'perlin2d-320-off', width: 320, ridges: false, dsl: 'search synth\nperlin(seed: 3, dimensions: 2, ridges: false).write(o0)\nrender(o0)', cols: [80, 160, 240] },
-        { id: 'perlin3d-160-on', width: 160, ridges: true, dsl: 'search synth\nperlin(seed: 3, dimensions: 3, ridges: true).write(o0)\nrender(o0)', cols: [40, 80, 120] },
-        { id: 'perlin3d-160-off', width: 160, ridges: false, dsl: 'search synth\nperlin(seed: 3, dimensions: 3, ridges: false).write(o0)\nrender(o0)', cols: [40, 80, 120] },
-        { id: 'perlin3d-320-on', width: 320, ridges: true, dsl: 'search synth\nperlin(seed: 3, dimensions: 3, ridges: true).write(o0)\nrender(o0)', cols: [80, 160, 240] },
-        { id: 'perlin3d-320-off', width: 320, ridges: false, dsl: 'search synth\nperlin(seed: 3, dimensions: 3, ridges: false).write(o0)\nrender(o0)', cols: [80, 160, 240] },
+        { id: 'perlin2d-160-on', width: 160, ridges: true, dsl: 'search synth\nperlin(seed: 3, dimensions: 2, scale: 25, octaves: 1, ridges: true).write(o0)\nrender(o0)', cols: [40, 80, 120] },
+        { id: 'perlin2d-160-off', width: 160, ridges: false, dsl: 'search synth\nperlin(seed: 3, dimensions: 2, scale: 25, octaves: 1, ridges: false).write(o0)\nrender(o0)', cols: [40, 80, 120] },
+        { id: 'perlin2d-320-on', width: 320, ridges: true, dsl: 'search synth\nperlin(seed: 3, dimensions: 2, scale: 25, octaves: 1, ridges: true).write(o0)\nrender(o0)', cols: [80, 160, 240] },
+        { id: 'perlin2d-320-off', width: 320, ridges: false, dsl: 'search synth\nperlin(seed: 3, dimensions: 2, scale: 25, octaves: 1, ridges: false).write(o0)\nrender(o0)', cols: [80, 160, 240] },
+        { id: 'perlin3d-160-on', width: 160, ridges: true, dsl: 'search synth\nperlin(seed: 3, dimensions: 3, scale: 25, octaves: 1, ridges: true).write(o0)\nrender(o0)', cols: [40, 80, 120] },
+        { id: 'perlin3d-160-off', width: 160, ridges: false, dsl: 'search synth\nperlin(seed: 3, dimensions: 3, scale: 25, octaves: 1, ridges: false).write(o0)\nrender(o0)', cols: [40, 80, 120] },
+        { id: 'perlin3d-320-on', width: 320, ridges: true, dsl: 'search synth\nperlin(seed: 3, dimensions: 3, scale: 25, octaves: 1, ridges: true).write(o0)\nrender(o0)', cols: [80, 160, 240] },
+        { id: 'perlin3d-320-off', width: 320, ridges: false, dsl: 'search synth\nperlin(seed: 3, dimensions: 3, scale: 25, octaves: 1, ridges: false).write(o0)\nrender(o0)', cols: [80, 160, 240] },
     ]
 
     // Frame a single noise cell with pixel-aligned thirds. Repeat wrapping
     // keeps Reverb's intentional mirror mode out of the measurement.
     const probes = [
         { id: 'curl', source: 'curl(seed: 3, scale: 20' },
-        { id: 'perlin2d', source: 'perlin(seed: 3, dimensions: 2, scale: 100' },
-        { id: 'perlin3d', source: 'perlin(seed: 3, dimensions: 3, scale: 100' },
+        { id: 'perlin2d', source: 'perlin(seed: 3, dimensions: 2, scale: 100, octaves: 1' },
+        { id: 'perlin3d', source: 'perlin(seed: 3, dimensions: 3, scale: 100, octaves: 1' },
         { id: 'reverb', source: 'perlin(seed: 3, dimensions: 2).reverb(wrap: repeat, alpha: 1' },
     ]
     const reflectionSpecs = probes.flatMap(({ id, source }) => [false, true].map(ridges => ({
@@ -270,8 +271,8 @@ async function main() {
     const frames = new Map()
     const defaultSpecs = [
         { id: 'curl-160-on', width: 160, dsl: 'search synth\ncurl().write(o0)\nrender(o0)' },
-        { id: 'perlin2d-160-off', width: 160, dsl: 'search synth\nperlin(seed: 3, dimensions: 2).write(o0)\nrender(o0)' },
-        { id: 'perlin3d-160-off', width: 160, dsl: 'search synth\nperlin(seed: 3, dimensions: 3).write(o0)\nrender(o0)' },
+        { id: 'perlin2d-160-off', width: 160, dsl: 'search synth\nperlin(seed: 3, dimensions: 2, scale: 25, octaves: 1).write(o0)\nrender(o0)' },
+        { id: 'perlin3d-160-off', width: 160, dsl: 'search synth\nperlin(seed: 3, dimensions: 3, scale: 25, octaves: 1).write(o0)\nrender(o0)' },
     ]
     const defaultFrames = new Map()
     const baseUrl = await acquireServer(0, REPO_ROOT, EFFECTS_DIR)
