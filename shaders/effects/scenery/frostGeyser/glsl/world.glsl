@@ -1104,7 +1104,10 @@ vec4 crystals(vec3 eye, vec3 ray, vec4 hit) {
 // The lens can look beyond the fine relief. Continue the valley on
 // a snowfield whose wind scours stay fixed to the ground as we fly.
 vec3 outlyingSnow(vec3 eye, vec3 ray, float t, float moved) {
-    if (moved<=0.0 || ray.y>=-0.003) { return sky(ray,t); }
+    float ground = (moved<=0.0 || ray.y>=-0.003) ? 0.0 : moved*smoothstep(0.003,0.074,-ray.y);
+    vec3 skyCol = vec3(0.0);
+    if (ground < 1.0) { skyCol = sky(ray,t); }
+    if (moved<=0.0 || ray.y>=-0.003) { return skyCol; }
     float d = min(490.0,(eye.y-0.08)/max(0.001,-ray.y));
     vec2 q = eye.xz+ray.xz*d;
     float glow = bell(2.6*(ray.x+0.51))*max(0.0,ray.z);
@@ -1120,9 +1123,8 @@ vec3 outlyingSnow(vec3 eye, vec3 ray, float t, float moved) {
     plain += vec3(0.86,0.29,0.14)*glow*(0.17+0.38*windward+0.11*gravel);
     vec3 fog = vec3(0.221,0.162,0.259)+vec3(0.62,0.197,0.093)*glow;
     plain = mix(plain,fog,smoothstep(63.0,271.0,d));
-    float ground = moved*smoothstep(0.003,0.074,-ray.y);
     if (ground>=1.0) { return plain; }
-    return mix(sky(ray,t),plain,ground);
+    return mix(skyCol,plain,ground);
 }
 
 vec4 draw(vec2 uv) {
@@ -1133,20 +1135,25 @@ vec4 draw(vec2 uv) {
     float reachD = mix(93.0,145.0,moved);
     float d = trace(eye,ray,mix(0.41,0.023,moved),reachD,true);
     vec3 c = vec3(0.0);
-    if (d < reachD+4.0) {
+    bool hitGround = (d < reachD+4.0);
+    float air = 0.0;
+    if (hitGround) {
         vec3 p = eye+d*ray;
         vec4 a = field(p.xz);
-        if (a.y > a.x) { c = thermal(p,ray,a,t,d); }
-        else {
+        float wet = 0.0;
+        if (a.y <= a.x) {
             c = stones(p,ray,a,t,d);
             if (moved>0.0) {
                 // The traced envelope interpolates the higher of rock and
                 // water at each corner. Keep that water over the bed.
                 float film = smoothstep(0.001,0.021,surfaceHeight(p.xz)-a.x);
                 float wash = 1.0-smoothstep(0.0,0.042,a.x-a.y);
-                float wet = moved*max(film,wash);
-                if (wet>0.0) { c = mix(c,thermal(p,ray,a,t,d),wet); }
+                wet = moved*max(film,wash);
             }
+        }
+        if (a.y > a.x || wet > 0.0) {
+            vec3 therm = thermal(p,ray,a,t,d);
+            c = (a.y > a.x) ? therm : mix(c,therm,wet);
         }
         vec3 fog = vec3(0.271,0.167,0.236)+vec3(0.721,0.139,0.063)*bell((ray.x+0.51)*2.71);
         float west = bell(2.21*(ray.x+0.51))*max(0.0,ray.z);
@@ -1158,13 +1165,18 @@ vec4 draw(vec2 uv) {
             float gap = 49.625*(1.0-length(valley));
             float fringe = 1.0-smoothstep(0.21,17.71+4.0*noise2(p.xz*0.109),gap);
             float fade = smoothstep(reachD-27.0,reachD-2.0,d);
-            float air = max(fringe,fade);
-            if (air>0.0) {
-                c = mix(c,outlyingSnow(eye,ray,t,moved),moved*air);
-                d = mix(d,160.0,moved*air);
-            }
+            air = max(fringe,fade);
         }
-    } else { c = outlyingSnow(eye,ray,t,moved); }
+    }
+    if (!hitGround || (moved>0.0 && air>0.0)) {
+        vec3 farCol = outlyingSnow(eye,ray,t,moved);
+        if (!hitGround) {
+            c = farCol;
+        } else {
+            c = mix(c,farCol,moved*air);
+            d = mix(d,160.0,moved*air);
+        }
+    }
     vec4 rime = crystals(eye,ray,vec4(c,d));
     d = rime.a;
     c = rime.rgb;

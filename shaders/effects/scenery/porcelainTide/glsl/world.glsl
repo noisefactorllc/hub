@@ -343,9 +343,12 @@ vec3 firmament360(vec3 ray) {
 // run along the high cloud filaments and across the clearcoat.
 vec3 firmament(vec3 ray) {
     float viewW = sat(chinaView());
-    if (viewW <= 0.0) { return origFirmament(ray); }
-    if (viewW >= 1.0) { return firmament360(ray); }
-    return mix(origFirmament(ray), firmament360(ray), viewW);
+    vec3 orig = vec3(0.0);
+    if (viewW < 1.0) { orig = origFirmament(ray); }
+    if (viewW <= 0.0) { return orig; }
+    vec3 full = firmament360(ray);
+    if (viewW >= 1.0) { return full; }
+    return mix(orig, full, viewW);
 }
 
 vec3 origStar(vec3 ray) {
@@ -507,11 +510,20 @@ float floorHit(vec3 eye,vec3 ray) {
     return 132.0;
 }
 vec3 crystal(vec3 p, vec3 ray, float d) {
-    vec4 g = flatland(p.xz);
     float e = 0.024 + d * 0.0020;
     vec2 a = vec2(e, 0.0);
-    float dx = flatland(p.xz + a).x - flatland(p.xz - a).x;
-    float dz = flatland(p.xz + a.yx).x - flatland(p.xz - a.yx).x;
+    vec4 g = vec4(0.0);
+    float dx = 0.0;
+    float dz = 0.0;
+    for (int fi = 0; fi < 5; fi++) {
+        vec2 off = (fi == 0) ? vec2(0.0) : ((fi == 1) ? a : ((fi == 2) ? -a : ((fi == 3) ? a.yx : -a.yx)));
+        vec4 fv = flatland(p.xz + off);
+        if (fi == 0) { g = fv; }
+        else if (fi == 1) { dx += fv.x; }
+        else if (fi == 2) { dx -= fv.x; }
+        else if (fi == 3) { dz += fv.x; }
+        else { dz -= fv.x; }
+    }
     float z = p.z + runZ();
     float motion = chinaView();
     if (motion>0.0) { z = wrap(z); }
@@ -669,10 +681,14 @@ vec2 craquelure(vec2 uv) {
 vec3 ceramic(vec2 uv, vec3 n, vec3 rd, float seed, float lip, float depth, bool rim, bool broken) {
     float glaze = fbm(uv * 11.5);
     float grain = noise2(uv * 145.0);
-    float age = craquelure(uv * 4.27 + vec2(seed)).x;
+    float age = 0.0;
     // A third neighbouring cell indicates a branching crack where
     // lacquer pools into a wider bead. Keep the outer lip in the glaze.
-    vec2 joint = craquelure(uv * 0.942);
+    vec2 joint = vec2(0.0);
+    for (int ci = 0; ci < 2; ci++) {
+        vec2 cv = craquelure((ci == 0) ? (uv * 4.27 + vec2(seed)) : (uv * 0.942));
+        if (ci == 0) { age = cv.x; } else { joint = cv; }
+    }
     float seam = joint.x;
     float pool = 1.0-smoothstep(0.033,0.157,joint.y);
     float spread = smoothstep(0.19,0.83,glaze+0.18*(grain-0.5));
@@ -727,7 +743,11 @@ vec3 ceramic(vec2 uv, vec3 n, vec3 rd, float seed, float lip, float depth, bool 
     if (metal<=0.0) { return shade; }
     // The raised bead of gold rolls away from the middle of the joint.
     vec2 shift = vec2(0.0047,0.0);
-    vec2 rise = vec2(craquelure((uv+shift)*0.942).x,craquelure((uv+shift.yx)*0.942).x)-vec2(seam);
+    vec2 rise = vec2(0.0);
+    for (int ri = 0; ri < 2; ri++) {
+        float rv = craquelure((uv + ((ri == 0) ? shift : shift.yx)) * 0.942).x - seam;
+        if (ri == 0) { rise.x = rv; } else { rise.y = rv; }
+    }
     vec3 referenceAxis = vec3(0.0,1.0,0.0);
     if (abs(n.y)>0.71) { referenceAxis = vec3(1.0,0.0,0.0); }
     vec3 tangent = normalize(cross(n,referenceAxis));
@@ -895,12 +915,37 @@ vec3 archColor(vec3 p, vec3 ray, vec3 hit) {
         lip = zEnd;
         uv = vec2(uv.x,q.z);
     }
+    float unit = 0.006;
+    vec3 e = vec3(unit,0.0,0.0);
+    bool needBevel = (motion > 0.0 && !torn && cut < 0.29);
+    float f0 = 0.0;
+    vec3 grad = vec3(0.0);
+    vec3 opposite = vec3(0.0);
+    if (torn || needBevel) {
+        int taps = torn ? ((motion > 0.0) ? 7 : 4) : 1;
+        for (int ti = 0; ti < 7; ti++) {
+            if (ti >= taps) { break; }
+            vec3 off = vec3(0.0);
+            if (ti == 1) { off = e; }
+            else if (ti == 2) { off = e.yxz; }
+            else if (ti == 3) { off = e.yzx; }
+            else if (ti == 4) { off = -e; }
+            else if (ti == 5) { off = -e.yxz; }
+            else if (ti == 6) { off = -e.yzx; }
+            float fv = fractureEdge(q+off,i);
+            if (ti == 0) { f0 = fv; }
+            else if (ti == 1) { grad.x = fv; }
+            else if (ti == 2) { grad.y = fv; }
+            else if (ti == 3) { grad.z = fv; }
+            else if (ti == 4) { opposite.x = fv; }
+            else if (ti == 5) { opposite.y = fv; }
+            else { opposite.z = fv; }
+        }
+    }
     if (torn) {
-        float unit = 0.006;
-        vec3 e = vec3(unit,0.0,0.0);
-        vec3 grad = vec3(fractureEdge(q+e,i),fractureEdge(q+e.yxz,i),fractureEdge(q+e.yzx,i))-vec3(fractureEdge(q,i));
+        grad -= vec3(f0);
         if (motion > 0.0) {
-            vec3 opposite = vec3(fractureEdge(q-e,i),fractureEdge(q-e.yxz,i),fractureEdge(q-e.yzx,i))-vec3(fractureEdge(q,i));
+            opposite -= vec3(f0);
             grad = mix(grad,0.5*(grad-opposite),motion);
         }
         n = normalize(grad-unit*endFace);
@@ -911,8 +956,8 @@ vec3 archColor(vec3 p, vec3 ray, vec3 hit) {
     if (motion > 0.0) {
         // Continue the gold fillet along the actual chipped boundary
         // on both glazed faces, leaving the rough fracture exposed.
-        if (!torn && cut < 0.29) {
-            float bevelLip = max(cut-fractureEdge(q,i),0.0);
+        if (needBevel) {
+            float bevelLip = max(cut-f0,0.0);
             lip = mix(lip,min(lip,bevelLip),motion);
         }
         if (dot(normal,ray) > 0.0) { normal = -normal; }
@@ -1041,6 +1086,7 @@ vec4 draw(vec2 uv) {
     vec3 shard = trace(eye,ray,arch.x,false);
     vec3 p = eye+ray*shard.x;
     vec3 col = vec3(0.0);
+    bool hitSurface = (shard.y >= 0.0 || arch.y >= 0.0 || ground < 130.0);
     if (shard.y >= 0.0) {
         col = chipColor(p,ray,shard);
     } else if (arch.y >= 0.0) {
@@ -1056,21 +1102,22 @@ vec4 draw(vec2 uv) {
                 col *= mix(vec3(1.0),vec3(0.203,0.265,0.517),mask);
             }
         }
-    } else {
-        col = firmament(ray)+star(ray);
     }
     // A distant vessel dissolves into the same piece of sky as the
     // salt below it. The whole body vanishes before the pose wraps.
+    float haze = 0.0;
     if (shard.x < 131.0) {
-        float haze = max(smoothstep(37.0,53.0,p.z),smoothstep(16.42,22.26,abs(p.x)));
+        haze = max(smoothstep(37.0,53.0,p.z),smoothstep(16.42,22.26,abs(p.x)));
         float limitMist = smoothstep(64.0,124.0,shard.x);
         if (arch.y>=0.0 || shard.y>=0.0) {
             limitMist = max(limitMist,smoothstep(37.0,53.0,abs(p.z-eye.z)));
         }
         haze = mix(haze,limitMist,chinaView());
-        if (haze > 0.0) {
-            col = mix(col,firmament(ray)+star(ray),haze);
-        }
+    }
+    if (!hitSurface || haze > 0.0) {
+        vec3 skyCol = firmament(ray)+star(ray);
+        if (!hitSurface) { col = skyCol; }
+        if (haze > 0.0) { col = mix(col,skyCol,haze); }
     }
     return vec4(col,shard.x);
 }

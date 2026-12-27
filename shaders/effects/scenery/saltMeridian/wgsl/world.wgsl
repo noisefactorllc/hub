@@ -591,9 +591,12 @@ fn horizonVista(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
 
 fn horizon(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
     var motion: f32 = seleniteView();
-    if (motion <= 0.0) { return horizonAuthored(eye, ray, t); }
-    if (motion >= 1.0) { return horizonVista(eye, ray, t); }
-    return mix(horizonAuthored(eye, ray, t), horizonVista(eye, ray, t), motion);
+    var authored: vec3f = vec3f(0.0);
+    if (motion < 1.0) { authored = horizonAuthored(eye, ray, t); }
+    if (motion <= 0.0) { return authored; }
+    var vista: vec3f = horizonVista(eye, ray, t);
+    if (motion >= 1.0) { return vista; }
+    return mix(authored, vista, motion);
 }
 
 fn facet(q: vec3f, size: vec3f) -> vec3f {
@@ -758,26 +761,23 @@ fn poolRay(p: vec3f, ray: vec3f, t: f32, dist: f32) -> vec3f {
 fn saltMirror(p: vec3f, reflected: vec3f, t: f32, motion: f32) -> vec3f {
     var farHit: vec3f = trace(p,reflected,64,0.0,210.0,vec2i(0));
     var shelf: f32 = hill(p,reflected,farHit.x);
-    var solid: bool = shelf<farHit.x;
     var mirror: vec3f = vec3f(0.0);
     var added: bool = farHit.y>=384.0;
-    if (solid) {
-        var stone: vec3f = p+reflected*shelf;
-        added = saltPanel(stone.xz)!=0;
-        mirror = crust(stone,reflected,shelf);
-    } else {
-        mirror = distant(p,reflected,farHit,t);
-    }
-    if (added && motion>0.0 && motion<1.0) {
-        if (farHit.y>=384.0) { farHit = traceRange(p,reflected,64,0.0,210.0,vec2i(0),4); }
-        shelf = terrace(p,reflected,farHit.x,true);
-        var under: vec3f = vec3f(0.0);
-        if (shelf<farHit.x) {
-            under = crust(p+reflected*shelf,reflected,shelf);
-        } else {
-            under = distant(p,reflected,farHit,t);
+    for (var sp: i32 = 0; sp < 2; sp++) {
+        if (sp == 1) {
+            if (!(added && motion>0.0 && motion<1.0)) { break; }
+            if (farHit.y>=384.0) { farHit = traceRange(p,reflected,64,0.0,210.0,vec2i(0),4); }
+            shelf = terrace(p,reflected,farHit.x,true);
         }
-        mirror = mix(under,mirror,motion);
+        var sampleCol: vec3f = vec3f(0.0);
+        if (shelf<farHit.x) {
+            var stone: vec3f = p+reflected*shelf;
+            if (sp == 0) { added = saltPanel(stone.xz)!=0; }
+            sampleCol = crust(stone,reflected,shelf);
+        } else {
+            sampleCol = distant(p,reflected,farHit,t);
+        }
+        if (sp == 0) { mirror = sampleCol; } else { mirror = mix(sampleCol,mirror,motion); }
     }
     return mirror;
 }
@@ -824,27 +824,26 @@ fn draw(uv: vec2f) -> vec4f {
     var beach: f32 = hill(eye,ray,hit.x);
     var layer: vec4f = vec4f(0.0);
     var added: bool = hit.y>=384.0;
-    if (beach<hit.x) {
-        var p: vec3f = eye+ray*beach;
-        layer = vec4f(crust(p,ray,beach),beach);
-        added = saltPanel(p.xz)!=0;
-    } else if (hit.y>=0.0 || floorT>=210.0) {
-        layer = vec4f(distant(eye,ray,hit,t),hit.x);
-    } else {
-        return saltWater(eye,ray,t,floorT,motion);
+    for (var dp: i32 = 0; dp < 2; dp++) {
+        if (dp == 1) {
+            if (!added || motion<=0.0 || motion>=1.0) { return layer; }
+            if (hit.y>=384.0) { hit = traceRange(eye,ray,0,0.0,floorT,vec2i(0),4); }
+            beach = terrace(eye,ray,hit.x,true);
+        }
+        var sampleVal: vec4f = vec4f(0.0);
+        if (beach<hit.x) {
+            var p: vec3f = eye+ray*beach;
+            sampleVal = vec4f(crust(p,ray,beach),beach);
+            if (dp == 0) { added = saltPanel(p.xz)!=0; }
+        } else if (hit.y>=0.0 || floorT>=210.0) {
+            sampleVal = vec4f(distant(eye,ray,hit,t),hit.x);
+        } else {
+            sampleVal = saltWater(eye,ray,t,floorT,motion);
+            if (dp == 0) { return sampleVal; }
+        }
+        if (dp == 0) { layer = sampleVal; } else { return mix(sampleVal,layer,motion); }
     }
-    if (!added || motion<=0.0 || motion>=1.0) { return layer; }
-    if (hit.y>=384.0) { hit = traceRange(eye,ray,0,0.0,floorT,vec2i(0),4); }
-    beach = terrace(eye,ray,hit.x,true);
-    var under: vec4f = vec4f(0.0);
-    if (beach<hit.x) {
-        under = vec4f(crust(eye+ray*beach,ray,beach),beach);
-    } else if (hit.y>=0.0 || floorT>=210.0) {
-        under = vec4f(distant(eye,ray,hit,t),hit.x);
-    } else {
-        under = saltWater(eye,ray,t,floorT,motion);
-    }
-    return mix(under,layer,motion);
+    return layer;
 }
 
 @fragment

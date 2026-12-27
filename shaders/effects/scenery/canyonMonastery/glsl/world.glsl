@@ -772,10 +772,11 @@ vec3 sky(vec3 d, float t) {
 
 vec3 normalAt(vec3 p, float e) {
     vec3 a = vec3(e,-e,-e);
-    vec3 b = a.yxy;
-    vec3 c = a.yyx;
-    vec3 v = vec3(e);
-    vec3 n = a*sdf(p+a).x+b*sdf(p+b).x+c*sdf(p+c).x+v*sdf(p+v).x;
+    vec3 n = vec3(0.0);
+    for (int ni = 0; ni < 4; ni++) {
+        vec3 o = (ni == 0) ? a : ((ni == 1) ? a.yxy : ((ni == 2) ? a.yyx : vec3(e)));
+        n += o*sdf(p+o).x;
+    }
     return n/max(0.00001,length(n));
 }
 float shadow(vec3 p, vec3 n, float dist) {
@@ -871,10 +872,20 @@ vec3 stone(vec3 p, vec3 ray, vec4 hit, float t) {
         float ePath = 0.031;
         vec2 rx = vec2(ePath,0.0);
         vec2 rz = vec2(0.307*ePath,ePath);
-        float dx = trailAt(v-rx).x-trailAt(v+rx).x;
-        float dz = trailAt(v-rz).x-trailAt(v+rz).x;
+        float dx = 0.0;
+        float dz = 0.0;
+        float ahead = 0.0;
+        for (int ti = 0; ti < 5; ti++) {
+            vec2 off = (ti == 0) ? -rx : ((ti == 1) ? rx : ((ti == 2) ? -rz : ((ti == 3) ? rz : vec2(0.13,0.161))));
+            float tv = trailAt(v+off).x;
+            if (ti == 0) { dx += tv; }
+            else if (ti == 1) { dx -= tv; }
+            else if (ti == 2) { dz += tv; }
+            else if (ti == 3) { dz -= tv; }
+            else { ahead = tv; }
+        }
         norm = normalize(vec3(dx,2.0*ePath,dz));
-        ao = sat(1.0+1.31*(p.y-trailAt(v+vec2(0.13,0.161)).x));
+        ao = sat(1.0+1.31*(p.y-ahead));
         occlusion = 1.0-0.591*hit.z;
     } else if (hit.y==1.125) {
         float slope = 0.307+0.499*cos(p.z*0.841+0.33)+0.261*cos(p.z*1.78);
@@ -882,20 +893,33 @@ vec3 stone(vec3 p, vec3 ray, vec4 hit, float t) {
         ao = 0.71;
         occlusion = 0.781;
     } else if (p.x-faceX(p.z)< -17.71 || p.z>56.71 || p.y>11.41) {
-        vec2 pos = strata(p.zy).xy;
-        vec2 dir = vec2(1.0,0.0);
-        if (p.x>0.5*(pos.x+pos.y)) { dir = vec2(0.0,-1.0); }
         float eps = 0.047+hit.x*0.0019;
         vec2 rx = vec2(eps,0.0);
-        vec2 dz = strata(p.zy-rx).xy-strata(p.zy+rx).xy;
-        vec2 dy = strata(p.zy-rx.yx).xy-strata(p.zy+rx.yx).xy;
+        vec2 pos = vec2(0.0);
+        vec2 dz = vec2(0.0);
+        vec2 dy = vec2(0.0);
+        vec2 covePos = vec2(0.0);
+        for (int si = 0; si < 6; si++) {
+            vec2 off = (si == 0) ? vec2(0.0) : ((si == 1) ? -rx : ((si == 2) ? rx : ((si == 3) ? -rx.yx : ((si == 4) ? rx.yx : vec2(0.416,1.13)))));
+            vec2 sv = strata(p.zy+off).xy;
+            if (si == 0) { pos = sv; }
+            else if (si == 1) { dz += sv; }
+            else if (si == 2) { dz -= sv; }
+            else if (si == 3) { dy += sv; }
+            else if (si == 4) { dy -= sv; }
+            else { covePos = sv; }
+        }
+        vec2 dir = vec2(1.0,0.0);
+        if (p.x>0.5*(pos.x+pos.y)) { dir = vec2(0.0,-1.0); }
         norm = normalize(vec3(2.0*eps*(dir.x+dir.y),dot(dir,dy),dot(dir,dz)));
-        float cove = dot(dir,strata(p.zy+vec2(0.416,1.13)).xy-pos);
+        float cove = dot(dir,covePos-pos);
         ao = 0.281+0.719*smoothstep(-2.41,0.69,-cove);
     } else {
         norm = normalAt(p,e);
-        ao = sat(sdf(p+norm*0.239).x*4.173);
-        occlusion = sat(sdf(p+norm*0.871).x*1.117);
+        for (int ai = 0; ai < 2; ai++) {
+            float sVal = sdf(p+norm*((ai == 0) ? 0.239 : 0.871)).x;
+            if (ai == 0) { ao = sat(sVal*4.173); } else { occlusion = sat(sVal*1.117); }
+        }
     }
     float x = p.x-faceX(p.z);
     vec4 b = bay(x,p.y,p.z);
@@ -1078,8 +1102,12 @@ vec3 rearLampLocal(int k) {
 vec3 rearStone(vec3 p, vec3 ray, vec4 hit, float t) {
     float e = 0.0087+hit.x*0.000811;
     vec3 norm = normalAt(p,e);
-    float ao = sat(sdf(p+norm*0.239).x*4.173);
-    float occlusion = sat(sdf(p+norm*0.871).x*1.117);
+    float ao = 0.0;
+    float occlusion = 0.0;
+    for (int ai = 0; ai < 2; ai++) {
+        float sVal = sdf(p+norm*((ai == 0) ? 0.239 : 0.871)).x;
+        if (ai == 0) { ao = sat(sVal*4.173); } else { occlusion = sat(sVal*1.117); }
+    }
     float x = p.x-faceX(p.z);
 
     // Loop-exact sanctuary fire flicker tied to world z so adjacent fixtures vary organically.

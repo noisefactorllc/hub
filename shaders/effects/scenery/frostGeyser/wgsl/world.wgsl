@@ -1101,7 +1101,10 @@ fn crystals(eye: vec3f, ray: vec3f, hit: vec4f) -> vec4f {
 // The lens can look beyond the fine relief. Continue the valley on
 // a snowfield whose uniforms.wind scours stay fixed to the ground as we fly.
 fn outlyingSnow(eye: vec3f, ray: vec3f, t: f32, moved: f32) -> vec3f {
-    if (moved<=0.0 || ray.y>=-0.003) { return sky(ray,t); }
+    var ground: f32 = select(moved*smoothstep(0.003,0.074,-ray.y), 0.0, moved<=0.0 || ray.y>=-0.003);
+    var skyCol: vec3f = vec3f(0.0);
+    if (ground < 1.0) { skyCol = sky(ray,t); }
+    if (moved<=0.0 || ray.y>=-0.003) { return skyCol; }
     var d: f32 = min(490.0,(eye.y-0.08)/max(0.001,-ray.y));
     var q: vec2f = eye.xz+ray.xz*d;
     var glow: f32 = bell(2.6*(ray.x+0.51))*max(0.0,ray.z);
@@ -1117,9 +1120,8 @@ fn outlyingSnow(eye: vec3f, ray: vec3f, t: f32, moved: f32) -> vec3f {
     plain += vec3f(0.86,0.29,0.14)*glow*(0.17+0.38*windward+0.11*gravel);
     var fog: vec3f = vec3f(0.221,0.162,0.259)+vec3f(0.62,0.197,0.093)*glow;
     plain = mix(plain,fog,smoothstep(63.0,271.0,d));
-    var ground: f32 = moved*smoothstep(0.003,0.074,-ray.y);
     if (ground>=1.0) { return plain; }
-    return mix(sky(ray,t),plain,ground);
+    return mix(skyCol,plain,ground);
 }
 
 fn draw(uv: vec2f) -> vec4f {
@@ -1130,20 +1132,25 @@ fn draw(uv: vec2f) -> vec4f {
     var reachD: f32 = mix(93.0,145.0,moved);
     var d: f32 = trace(eye,ray,mix(0.41,0.023,moved),reachD,true);
     var c: vec3f = vec3f(0.0);
-    if (d < reachD+4.0) {
+    var hitGround: bool = (d < reachD+4.0);
+    var air: f32 = 0.0;
+    if (hitGround) {
         var p: vec3f = eye+d*ray;
         var a: vec4f = field(p.xz);
-        if (a.y > a.x) { c = thermal(p,ray,a,t,d); }
-        else {
+        var wet: f32 = 0.0;
+        if (a.y <= a.x) {
             c = stones(p,ray,a,t,d);
             if (moved>0.0) {
                 // The traced envelope interpolates the higher of rock and
                 // water at each corner. Keep that water over the bed.
                 var film: f32 = smoothstep(0.001,0.021,surfaceHeight(p.xz)-a.x);
                 var wash: f32 = 1.0-smoothstep(0.0,0.042,a.x-a.y);
-                var wet: f32 = moved*max(film,wash);
-                if (wet>0.0) { c = mix(c,thermal(p,ray,a,t,d),wet); }
+                wet = moved*max(film,wash);
             }
+        }
+        if (a.y > a.x || wet > 0.0) {
+            var therm: vec3f = thermal(p,ray,a,t,d);
+            c = select(mix(c,therm,wet), therm, a.y > a.x);
         }
         var fog: vec3f = vec3f(0.271,0.167,0.236)+vec3f(0.721,0.139,0.063)*bell((ray.x+0.51)*2.71);
         var west: f32 = bell(2.21*(ray.x+0.51))*max(0.0,ray.z);
@@ -1155,13 +1162,18 @@ fn draw(uv: vec2f) -> vec4f {
             var gap: f32 = 49.625*(1.0-length(valley));
             var fringe: f32 = 1.0-smoothstep(0.21,17.71+4.0*noise2(p.xz*0.109),gap);
             var fade: f32 = smoothstep(reachD-27.0,reachD-2.0,d);
-            var air: f32 = max(fringe,fade);
-            if (air>0.0) {
-                c = mix(c,outlyingSnow(eye,ray,t,moved),moved*air);
-                d = mix(d,160.0,moved*air);
-            }
+            air = max(fringe,fade);
         }
-    } else { c = outlyingSnow(eye,ray,t,moved); }
+    }
+    if (!hitGround || (moved>0.0 && air>0.0)) {
+        var farCol: vec3f = outlyingSnow(eye,ray,t,moved);
+        if (!hitGround) {
+            c = farCol;
+        } else {
+            c = mix(c,farCol,moved*air);
+            d = mix(d,160.0,moved*air);
+        }
+    }
     var rime: vec4f = crystals(eye,ray,vec4f(c,d));
     d = rime.a;
     c = rime.rgb;

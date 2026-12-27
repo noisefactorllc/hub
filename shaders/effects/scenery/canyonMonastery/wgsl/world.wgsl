@@ -769,10 +769,11 @@ fn sky(d: vec3f, t: f32) -> vec3f {
 
 fn normalAt(p: vec3f, e: f32) -> vec3f {
     var a: vec3f = vec3f(e,-e,-e);
-    var b: vec3f = a.yxy;
-    var c: vec3f = a.yyx;
-    var v: vec3f = vec3f(e);
-    var n: vec3f = a*sdf(p+a).x+b*sdf(p+b).x+c*sdf(p+c).x+v*sdf(p+v).x;
+    var n: vec3f = vec3f(0.0);
+    for (var ni: i32 = 0; ni < 4; ni++) {
+        var o: vec3f = select(select(select(vec3f(e), a.yyx, ni == 2), a.yxy, ni == 1), a, ni == 0);
+        n += o*sdf(p+o).x;
+    }
     return n/max(0.00001,length(n));
 }
 fn shadow(p: vec3f, n: vec3f, dist: f32) -> f32 {
@@ -868,10 +869,24 @@ fn stone(p: vec3f, ray: vec3f, hit: vec4f, t: f32) -> vec3f {
         var ePath: f32 = 0.031;
         var rx: vec2f = vec2f(ePath,0.0);
         var rz: vec2f = vec2f(0.307*ePath,ePath);
-        var dx: f32 = trailAt(v-rx).x-trailAt(v+rx).x;
-        var dz: f32 = trailAt(v-rz).x-trailAt(v+rz).x;
+        var dx: f32 = 0.0;
+        var dz: f32 = 0.0;
+        var ahead: f32 = 0.0;
+        for (var ti: i32 = 0; ti < 5; ti++) {
+            var off: vec2f = vec2f(0.13,0.161);
+            if (ti == 0) { off = -rx; }
+            else if (ti == 1) { off = rx; }
+            else if (ti == 2) { off = -rz; }
+            else if (ti == 3) { off = rz; }
+            var tv: f32 = trailAt(v+off).x;
+            if (ti == 0) { dx += tv; }
+            else if (ti == 1) { dx -= tv; }
+            else if (ti == 2) { dz += tv; }
+            else if (ti == 3) { dz -= tv; }
+            else { ahead = tv; }
+        }
         norm = normalize(vec3f(dx,2.0*ePath,dz));
-        ao = sat(1.0+1.31*(p.y-trailAt(v+vec2f(0.13,0.161)).x));
+        ao = sat(1.0+1.31*(p.y-ahead));
         occlusion = 1.0-0.591*hit.z;
     } else if (hit.y==1.125) {
         var slope: f32 = 0.307+0.499*cos(p.z*0.841+0.33)+0.261*cos(p.z*1.78);
@@ -879,20 +894,38 @@ fn stone(p: vec3f, ray: vec3f, hit: vec4f, t: f32) -> vec3f {
         ao = 0.71;
         occlusion = 0.781;
     } else if (p.x-faceX(p.z)< -17.71 || p.z>56.71 || p.y>11.41) {
-        var pos: vec2f = strata(p.zy).xy;
-        var dir: vec2f = vec2f(1.0,0.0);
-        if (p.x>0.5*(pos.x+pos.y)) { dir = vec2f(0.0,-1.0); }
         var eps: f32 = 0.047+hit.x*0.0019;
         var rx: vec2f = vec2f(eps,0.0);
-        var dz: vec2f = strata(p.zy-rx).xy-strata(p.zy+rx).xy;
-        var dy: vec2f = strata(p.zy-rx.yx).xy-strata(p.zy+rx.yx).xy;
+        var pos: vec2f = vec2f(0.0);
+        var dz: vec2f = vec2f(0.0);
+        var dy: vec2f = vec2f(0.0);
+        var covePos: vec2f = vec2f(0.0);
+        for (var si: i32 = 0; si < 6; si++) {
+            var off: vec2f = vec2f(0.416,1.13);
+            if (si == 0) { off = vec2f(0.0); }
+            else if (si == 1) { off = -rx; }
+            else if (si == 2) { off = rx; }
+            else if (si == 3) { off = -rx.yx; }
+            else if (si == 4) { off = rx.yx; }
+            var sv: vec2f = strata(p.zy+off).xy;
+            if (si == 0) { pos = sv; }
+            else if (si == 1) { dz += sv; }
+            else if (si == 2) { dz -= sv; }
+            else if (si == 3) { dy += sv; }
+            else if (si == 4) { dy -= sv; }
+            else { covePos = sv; }
+        }
+        var dir: vec2f = vec2f(1.0,0.0);
+        if (p.x>0.5*(pos.x+pos.y)) { dir = vec2f(0.0,-1.0); }
         norm = normalize(vec3f(2.0*eps*(dir.x+dir.y),dot(dir,dy),dot(dir,dz)));
-        var cove: f32 = dot(dir,strata(p.zy+vec2f(0.416,1.13)).xy-pos);
+        var cove: f32 = dot(dir,covePos-pos);
         ao = 0.281+0.719*smoothstep(-2.41,0.69,-cove);
     } else {
         norm = normalAt(p,e);
-        ao = sat(sdf(p+norm*0.239).x*4.173);
-        occlusion = sat(sdf(p+norm*0.871).x*1.117);
+        for (var ai: i32 = 0; ai < 2; ai++) {
+            var sVal: f32 = sdf(p+norm*select(0.871, 0.239, ai == 0)).x;
+            if (ai == 0) { ao = sat(sVal*4.173); } else { occlusion = sat(sVal*1.117); }
+        }
     }
     var x: f32 = p.x-faceX(p.z);
     var b: vec4f = bay(x,p.y,p.z);
@@ -1075,8 +1108,12 @@ fn rearLampLocal(k: i32) -> vec3f {
 fn rearStone(p: vec3f, ray: vec3f, hit: vec4f, t: f32) -> vec3f {
     let e: f32 = 0.0087+hit.x*0.000811;
     let norm: vec3f = normalAt(p,e);
-    let ao: f32 = sat(sdf(p+norm*0.239).x*4.173);
-    let occlusion: f32 = sat(sdf(p+norm*0.871).x*1.117);
+    var ao: f32 = 0.0;
+    var occlusion: f32 = 0.0;
+    for (var ai: i32 = 0; ai < 2; ai++) {
+        var sVal: f32 = sdf(p+norm*select(0.871, 0.239, ai == 0)).x;
+        if (ai == 0) { ao = sat(sVal*4.173); } else { occlusion = sat(sVal*1.117); }
+    }
     let x: f32 = p.x-faceX(p.z);
 
     // Loop-exact sanctuary fire flicker tied to world z so adjacent fixtures vary organically.
