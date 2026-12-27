@@ -1,0 +1,474 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Magnetar Cairn",
+    "func": "magnetarCairn",
+    "description": "Follow levitating mirrors of mercury past an iron cairn coming apart in the shadow of a red eclipse.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "umbra": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "umbra",
+            "ui": {
+                "label": "umbra",
+                "control": "slider"
+            }
+        },
+        "storm": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "storm",
+            "ui": {
+                "label": "storm",
+                "control": "slider"
+            }
+        },
+        "corona": {
+            "type": "float",
+            "default": 0.57,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "corona",
+            "ui": {
+                "label": "corona",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "current": {
+            "type": "float",
+            "default": 0.63,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "current",
+            "ui": {
+                "label": "current",
+                "control": "slider"
+            }
+        },
+        "flux": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "flux",
+            "ui": {
+                "label": "flux",
+                "control": "slider"
+            }
+        },
+        "lift": {
+            "type": "float",
+            "default": 0.61,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lift",
+            "ui": {
+                "label": "lift",
+                "control": "slider"
+            }
+        },
+        "mercury": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mercury",
+            "ui": {
+                "label": "mercury",
+                "control": "slider"
+            }
+        },
+        "roughness": {
+            "type": "float",
+            "default": 0.38,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "roughness",
+            "ui": {
+                "label": "roughness",
+                "control": "slider"
+            }
+        },
+        "dustfall": {
+            "type": "float",
+            "default": 0.38,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dustfall",
+            "ui": {
+                "label": "dustfall",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.17, max: 0.88, speed: 1, offset: 0.498)\nlet cameraLift = osc(type: oscKind.sine, min: 0.35, max: 0.82, speed: 2, offset: 0.52)\nlet skyFire = osc(type: oscKind.sine, min: 0.48, max: 0.74, speed: 2, offset: 0.25)\nlet flarePulse = osc(type: oscKind.sine, min: 0.36, max: 0.78, speed: 3, offset: 0.94)\nlet magneticLift = osc(type: oscKind.sine, min: 0.21, max: 0.89, speed: 1, offset: 0.16)\nlet beadRise = osc(type: oscKind.sine, min: 0.34, max: 0.85, speed: 2, offset: 0.03)\nlet riverSwell = osc(type: oscKind.sine, min: 0.15, max: 0.93, speed: 3, offset: 0.63)\n\nmagnetarCairn(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  umbra: 0.58,\n  storm: skyFire,\n  corona: flarePulse,\n  current: beadRise,\n  flux: riverSwell,\n  lift: magneticLift,\n  mercury: 0.74,\n  roughness: 0.38,\n  dustfall: 0.38,\n  focus: 0.48\n)\n  .subchain(name: \"optics\", id: \"mcai\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "umbra": {
+            "slot": 1,
+            "components": "z"
+        },
+        "storm": {
+            "slot": 1,
+            "components": "w"
+        },
+        "corona": {
+            "slot": 2,
+            "components": "x"
+        },
+        "current": {
+            "slot": 2,
+            "components": "y"
+        },
+        "flux": {
+            "slot": 2,
+            "components": "z"
+        },
+        "lift": {
+            "slot": 2,
+            "components": "w"
+        },
+        "mercury": {
+            "slot": 3,
+            "components": "x"
+        },
+        "roughness": {
+            "slot": 3,
+            "components": "y"
+        },
+        "dustfall": {
+            "slot": 3,
+            "components": "z"
+        },
+        "focus": {
+            "slot": 3,
+            "components": "w"
+        }
+    },
+    "textures": {
+        "_bed": {
+            "width": 1536,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_debris": {
+            "width": 1,
+            "height": 576,
+            "format": "rgba32f"
+        },
+        "_field": {
+            "width": 576,
+            "height": 80,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_mist": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        },
+        "_nebula": {
+            "width": 1024,
+            "height": 384,
+            "format": "rgba16f"
+        },
+        "_range": {
+            "width": 1536,
+            "height": 192,
+            "format": "rgba16f"
+        },
+        "_snow": {
+            "width": 1536,
+            "height": 12,
+            "format": "rgba16f"
+        },
+        "_crest": {
+            "width": 1536,
+            "height": 32,
+            "format": "rgba32f"
+        },
+        "_span": {
+            "width": 1536,
+            "height": 1,
+            "format": "rgba32f"
+        },
+        "_depth": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba32f"
+        },
+        "_solids": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "debris": {
+            "program": "debris",
+            "inputs": {},
+            "outputs": {
+                "color": "_debris"
+            }
+        },
+        "field": {
+            "program": "field",
+            "inputs": {
+                "debrisTex": "_debris"
+            },
+            "outputs": {
+                "color": "_field"
+            }
+        },
+        "mist": {
+            "program": "mist",
+            "inputs": {},
+            "outputs": {
+                "color": "_mist"
+            }
+        },
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "nebula": {
+            "program": "nebula",
+            "inputs": {
+                "mistTex": "_mist",
+                "vaporTex": "_vapor"
+            },
+            "outputs": {
+                "color": "_nebula"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "range": {
+            "program": "range",
+            "inputs": {
+                "mistTex": "_mist"
+            },
+            "outputs": {
+                "color": "_range"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "snow": {
+            "program": "snow",
+            "inputs": {
+                "rangeTex": "_range"
+            },
+            "outputs": {
+                "color": "_snow"
+            }
+        },
+        "bed": {
+            "program": "bed",
+            "inputs": {
+                "mistTex": "_mist"
+            },
+            "outputs": {
+                "color": "_bed"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "crest": {
+            "program": "crest",
+            "inputs": {
+                "bedTex": "_bed"
+            },
+            "outputs": {
+                "color": "_crest"
+            }
+        },
+        "span": {
+            "program": "span",
+            "inputs": {
+                "crestTex": "_crest"
+            },
+            "outputs": {
+                "color": "_span"
+            }
+        },
+        "depth": {
+            "program": "depth",
+            "inputs": {
+                "bedTex": "_bed",
+                "crestTex": "_crest",
+                "spanTex": "_span"
+            },
+            "outputs": {
+                "color": "_depth"
+            }
+        },
+        "solids": {
+            "program": "solids",
+            "inputs": {
+                "depthTex": "_depth",
+                "debrisTex": "_debris",
+                "fieldTex": "_field"
+            },
+            "outputs": {
+                "color": "_solids"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "bedTex": "_bed",
+                "debrisTex": "_debris",
+                "solidsTex": "_solids",
+                "nebulaTex": "_nebula",
+                "mistTex": "_mist",
+                "rangeTex": "_range",
+                "snowTex": "_snow",
+                "depthTex": "_depth"
+            },
+            "outputs": {
+                "color": "_world"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the iron cairn and mercury mirrors in a single continuous view.",
+    "namespace": "scenery"
+}

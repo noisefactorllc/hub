@@ -219967,6 +219967,497 @@
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet windGust = osc(type: oscKind.sine, min: 0.26, max: 0.84, speed: 2, offset: 0.13)\nlet petalFold = osc(type: oscKind.sine, min: 0.16, max: 0.81, speed: 3, offset: 0.61)\nlet goldenHour = osc(type: oscKind.sine, min: 0.21, max: 0.83, speed: 1, offset: 0.38)\nlet focalPull = osc(type: oscKind.sine, min: 0.21, max: 0.61, speed: 2, offset: 0.08)\n\nlongJune(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  wind: windGust,\n  bloom: petalFold,\n  sunset: goldenHour,\n  motes: 0.47,\n  focus: focalPull\n)\n  .subchain(name: \"optics\", id: \"ljun\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/magnetarCairn": {
+    "func": "magnetarCairn",
+    "name": "Magnetar Cairn",
+    "namespace": "scenery",
+    "description": "Follow levitating mirrors of mercury past an iron cairn coming apart in the shadow of a red eclipse.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "umbra": {
+        "type": "float",
+        "default": 0.58,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "umbra",
+        "ui": {
+          "label": "umbra",
+          "control": "slider"
+        },
+        "name": "umbra"
+      },
+      "storm": {
+        "type": "float",
+        "default": 0.62,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "storm",
+        "ui": {
+          "label": "storm",
+          "control": "slider"
+        },
+        "name": "storm"
+      },
+      "corona": {
+        "type": "float",
+        "default": 0.57,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "corona",
+        "ui": {
+          "label": "corona",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "corona"
+      },
+      "current": {
+        "type": "float",
+        "default": 0.63,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "current",
+        "ui": {
+          "label": "current",
+          "control": "slider"
+        },
+        "name": "current"
+      },
+      "flux": {
+        "type": "float",
+        "default": 0.72,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "flux",
+        "ui": {
+          "label": "flux",
+          "control": "slider"
+        },
+        "name": "flux"
+      },
+      "lift": {
+        "type": "float",
+        "default": 0.61,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "lift",
+        "ui": {
+          "label": "lift",
+          "control": "slider"
+        },
+        "name": "lift"
+      },
+      "mercury": {
+        "type": "float",
+        "default": 0.74,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "mercury",
+        "ui": {
+          "label": "mercury",
+          "control": "slider"
+        },
+        "name": "mercury"
+      },
+      "roughness": {
+        "type": "float",
+        "default": 0.38,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "roughness",
+        "ui": {
+          "label": "roughness",
+          "control": "slider"
+        },
+        "name": "roughness"
+      },
+      "dustfall": {
+        "type": "float",
+        "default": 0.38,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "dustfall",
+        "ui": {
+          "label": "dustfall",
+          "control": "slider"
+        },
+        "name": "dustfall"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.48,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      }
+    },
+    "passes": [
+      {
+        "program": "debris",
+        "inputs": {},
+        "outputs": {
+          "color": "_debris"
+        },
+        "name": "debris"
+      },
+      {
+        "program": "field",
+        "inputs": {
+          "debrisTex": "_debris"
+        },
+        "outputs": {
+          "color": "_field"
+        },
+        "name": "field"
+      },
+      {
+        "program": "mist",
+        "inputs": {},
+        "outputs": {
+          "color": "_mist"
+        },
+        "name": "mist"
+      },
+      {
+        "program": "vapor",
+        "inputs": {},
+        "outputs": {
+          "color": "_vapor"
+        },
+        "name": "vapor"
+      },
+      {
+        "program": "nebula",
+        "inputs": {
+          "mistTex": "_mist",
+          "vaporTex": "_vapor"
+        },
+        "outputs": {
+          "color": "_nebula"
+        },
+        "samplerTypes": {
+          "fieldSampler": "default"
+        },
+        "name": "nebula"
+      },
+      {
+        "program": "range",
+        "inputs": {
+          "mistTex": "_mist"
+        },
+        "outputs": {
+          "color": "_range"
+        },
+        "samplerTypes": {
+          "fieldSampler": "default"
+        },
+        "name": "range"
+      },
+      {
+        "program": "snow",
+        "inputs": {
+          "rangeTex": "_range"
+        },
+        "outputs": {
+          "color": "_snow"
+        },
+        "name": "snow"
+      },
+      {
+        "program": "bed",
+        "inputs": {
+          "mistTex": "_mist"
+        },
+        "outputs": {
+          "color": "_bed"
+        },
+        "samplerTypes": {
+          "fieldSampler": "default"
+        },
+        "name": "bed"
+      },
+      {
+        "program": "crest",
+        "inputs": {
+          "bedTex": "_bed"
+        },
+        "outputs": {
+          "color": "_crest"
+        },
+        "name": "crest"
+      },
+      {
+        "program": "span",
+        "inputs": {
+          "crestTex": "_crest"
+        },
+        "outputs": {
+          "color": "_span"
+        },
+        "name": "span"
+      },
+      {
+        "program": "depth",
+        "inputs": {
+          "bedTex": "_bed",
+          "crestTex": "_crest",
+          "spanTex": "_span"
+        },
+        "outputs": {
+          "color": "_depth"
+        },
+        "name": "depth"
+      },
+      {
+        "program": "solids",
+        "inputs": {
+          "depthTex": "_depth",
+          "debrisTex": "_debris",
+          "fieldTex": "_field"
+        },
+        "outputs": {
+          "color": "_solids"
+        },
+        "name": "solids"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "bedTex": "_bed",
+          "debrisTex": "_debris",
+          "solidsTex": "_solids",
+          "nebulaTex": "_nebula",
+          "mistTex": "_mist",
+          "rangeTex": "_range",
+          "snowTex": "_snow",
+          "depthTex": "_depth"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "samplerTypes": {
+          "fieldSampler": "default"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_bed": {
+        "width": 1536,
+        "height": 512,
+        "format": "rgba32f"
+      },
+      "_debris": {
+        "width": 1,
+        "height": 576,
+        "format": "rgba32f"
+      },
+      "_field": {
+        "width": 576,
+        "height": 80,
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_mist": {
+        "width": 512,
+        "height": 512,
+        "format": "rgba16f"
+      },
+      "_vapor": {
+        "width": 520,
+        "height": 520,
+        "format": "rgba16f"
+      },
+      "_nebula": {
+        "width": 1024,
+        "height": 384,
+        "format": "rgba16f"
+      },
+      "_range": {
+        "width": 1536,
+        "height": 192,
+        "format": "rgba16f"
+      },
+      "_snow": {
+        "width": 1536,
+        "height": 12,
+        "format": "rgba16f"
+      },
+      "_crest": {
+        "width": 1536,
+        "height": 32,
+        "format": "rgba32f"
+      },
+      "_span": {
+        "width": 1536,
+        "height": 1,
+        "format": "rgba32f"
+      },
+      "_depth": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba32f"
+      },
+      "_solids": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba32f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "umbra": {
+        "slot": 1,
+        "components": "z"
+      },
+      "storm": {
+        "slot": 1,
+        "components": "w"
+      },
+      "corona": {
+        "slot": 2,
+        "components": "x"
+      },
+      "current": {
+        "slot": 2,
+        "components": "y"
+      },
+      "flux": {
+        "slot": 2,
+        "components": "z"
+      },
+      "lift": {
+        "slot": 2,
+        "components": "w"
+      },
+      "mercury": {
+        "slot": 3,
+        "components": "x"
+      },
+      "roughness": {
+        "slot": 3,
+        "components": "y"
+      },
+      "dustfall": {
+        "slot": 3,
+        "components": "z"
+      },
+      "focus": {
+        "slot": 3,
+        "components": "w"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.17, max: 0.88, speed: 1, offset: 0.498)\nlet cameraLift = osc(type: oscKind.sine, min: 0.35, max: 0.82, speed: 2, offset: 0.52)\nlet skyFire = osc(type: oscKind.sine, min: 0.48, max: 0.74, speed: 2, offset: 0.25)\nlet flarePulse = osc(type: oscKind.sine, min: 0.36, max: 0.78, speed: 3, offset: 0.94)\nlet magneticLift = osc(type: oscKind.sine, min: 0.21, max: 0.89, speed: 1, offset: 0.16)\nlet beadRise = osc(type: oscKind.sine, min: 0.34, max: 0.85, speed: 2, offset: 0.03)\nlet riverSwell = osc(type: oscKind.sine, min: 0.15, max: 0.93, speed: 3, offset: 0.63)\n\nmagnetarCairn(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  umbra: 0.58,\n  storm: skyFire,\n  corona: flarePulse,\n  current: beadRise,\n  flux: riverSwell,\n  lift: magneticLift,\n  mercury: 0.74,\n  roughness: 0.38,\n  dustfall: 0.38,\n  focus: 0.48\n)\n  .subchain(name: \"optics\", id: \"mcai\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/mirageRegatta": {
     "func": "mirageRegatta",
     "name": "Mirage Regatta",
