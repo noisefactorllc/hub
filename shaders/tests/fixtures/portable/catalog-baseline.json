@@ -954,6 +954,7 @@
     "scenery/redwoodTrestle",
     "scenery/romanCistern",
     "scenery/roseEngine",
+    "scenery/rustedChoir",
     "scenery/saguaroElectric",
     "scenery/saltCathedral",
     "scenery/seaStackSquall",
@@ -29207,6 +29208,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/rustedChoir",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/saguaroElectric",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -33182,6 +33189,10 @@
     ],
     [
       "scenery/roseEngine",
+      "instance"
+    ],
+    [
+      "scenery/rustedChoir",
       "instance"
     ],
     [
@@ -328101,6 +328112,334 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the orrery and rose window in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/rustedChoir": {
+      "id": "scenery/rustedChoir",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "rustedChoir",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "embers",
+          "embers",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Ride a maintenance trolley beneath giant shipbreaking cranes. Sparks from the cutting torches fall across flooded steel and slowly rising steam.",
+        "glsl": {
+          "bins": "combined",
+          "embers": "combined",
+          "finish": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bins": 1,
+          "embers": 1,
+          "finish": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bins.glsl",
+        "glsl/embers.glsl",
+        "glsl/finish.glsl",
+        "glsl/world.glsl",
+        "wgsl/bins.wgsl",
+        "wgsl/embers.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Rusted Choir",
+        "func": "rustedChoir",
+        "description": "Ride a maintenance trolley beneath giant shipbreaking cranes. Sparks from the cutting torches fall across flooded steel and slowly rising steam.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "corrosion": {
+            "type": "float",
+            "default": 0.74,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "corrosion",
+            "ui": {
+              "label": "corrosion",
+              "control": "slider"
+            }
+          },
+          "mistDepth": {
+            "type": "float",
+            "default": 0.571,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "mistDepth",
+            "ui": {
+              "label": "mist depth",
+              "control": "slider"
+            }
+          },
+          "wetness": {
+            "type": "float",
+            "default": 0.79,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wetness",
+            "ui": {
+              "label": "wetness",
+              "control": "slider"
+            }
+          },
+          "cutting": {
+            "type": "float",
+            "default": 0.871,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "cutting",
+            "ui": {
+              "label": "cutting",
+              "control": "slider"
+            }
+          },
+          "sprayMist": {
+            "type": "float",
+            "default": 0.731,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sprayMist",
+            "ui": {
+              "label": "spray mist",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.73,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet railTravel = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet bogieSway = osc(type: oscKind.sine, min: 0.31, max: 0.66, speed: 1, offset: 0.38)\nlet railLift = osc(type: oscKind.sine, min: 0.31, max: 0.59, speed: 2, offset: 0.39)\nlet seaMist = osc(type: oscKind.sine, min: 0.37, max: 0.78, speed: 1, offset: 0.71)\nlet arcCurrent = osc(type: oscKind.sine, min: 0.67, max: 0.99, speed: 4, offset: 0.18)\nlet steamPressure = osc(type: oscKind.sine, min: 0.39, max: 0.82, speed: 3, offset: 0.83)\n\nrustedChoir(\n  travel: railTravel,\n  approach: bogieSway,\n  altitude: railLift,\n  corrosion: 0.74,\n  mistDepth: seaMist,\n  wetness: 0.79,\n  cutting: arcCurrent,\n  sprayMist: steamPressure,\n  focus: 0.73\n)\n  .subchain(name: \"optics\", id: \"rcho\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "corrosion": {
+            "slot": 1,
+            "components": "z"
+          },
+          "mistDepth": {
+            "slot": 1,
+            "components": "w"
+          },
+          "wetness": {
+            "slot": 2,
+            "components": "x"
+          },
+          "cutting": {
+            "slot": 2,
+            "components": "y"
+          },
+          "sprayMist": {
+            "slot": 2,
+            "components": "z"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "w"
+          }
+        },
+        "textures": {
+          "_embers": {
+            "width": 320,
+            "height": 2,
+            "format": "rgba32f"
+          },
+          "_bins": {
+            "width": 96,
+            "height": 144,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "embers",
+            "program": "embers",
+            "inputs": {},
+            "outputs": {
+              "color": "_embers"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "embersTex": "_embers"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {},
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "embersTex": "_embers",
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the trolley and shipyard in a single continuous view.",
         "namespace": "scenery"
       }
     },
