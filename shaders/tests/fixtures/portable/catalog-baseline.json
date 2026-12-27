@@ -910,6 +910,7 @@
     "scenery/glacierCrevasse",
     "scenery/glasshouseRain",
     "scenery/glasswingPrairie",
+    "scenery/graniteLock",
     "scenery/icebergLagoon",
     "scenery/ivoryTransit",
     "scenery/jadeWaterfall",
@@ -28921,6 +28922,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/graniteLock",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/icebergLagoon",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32852,6 +32859,10 @@
     ],
     [
       "scenery/glasswingPrairie",
+      "instance"
+    ],
+    [
+      "scenery/graniteLock",
       "instance"
     ],
     [
@@ -307066,6 +307077,613 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The glasswing meadow and the sunlit ridges behind it share a moving perspective.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/graniteLock": {
+      "id": "scenery/graniteLock",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "graniteLock",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "stone",
+          "stone",
+          null
+        ],
+        [
+          "sky",
+          "sky",
+          null
+        ],
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "screen",
+          "screen",
+          null
+        ],
+        [
+          "ashlar",
+          "ashlar",
+          null
+        ],
+        [
+          "fold",
+          "fold",
+          null
+        ],
+        [
+          "basin",
+          "basin",
+          null
+        ],
+        [
+          "crest",
+          "crest",
+          null
+        ],
+        [
+          "corners",
+          "corners",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "wood",
+          "wood",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "crown",
+          "crown",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Lanterns and the last of the light catch a rising surge beneath the leaking oak gates of a Highland canal.",
+        "glsl": {
+          "ashlar": "combined",
+          "basin": "combined",
+          "bins": "combined",
+          "bounds": "combined",
+          "corners": "combined",
+          "crest": "combined",
+          "crown": "combined",
+          "finish": "combined",
+          "fold": "combined",
+          "pose": "combined",
+          "screen": "combined",
+          "sky": "combined",
+          "stone": "combined",
+          "wood": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "ashlar": 1,
+          "basin": 1,
+          "bins": 1,
+          "bounds": 1,
+          "corners": 1,
+          "crest": 1,
+          "crown": 1,
+          "finish": 1,
+          "fold": 1,
+          "pose": 1,
+          "screen": 1,
+          "sky": 1,
+          "stone": 1,
+          "wood": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/ashlar.glsl",
+        "glsl/basin.glsl",
+        "glsl/bins.glsl",
+        "glsl/bounds.glsl",
+        "glsl/corners.glsl",
+        "glsl/crest.glsl",
+        "glsl/crown.glsl",
+        "glsl/finish.glsl",
+        "glsl/fold.glsl",
+        "glsl/pose.glsl",
+        "glsl/screen.glsl",
+        "glsl/sky.glsl",
+        "glsl/stone.glsl",
+        "glsl/wood.glsl",
+        "glsl/world.glsl",
+        "wgsl/ashlar.wgsl",
+        "wgsl/basin.wgsl",
+        "wgsl/bins.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/corners.wgsl",
+        "wgsl/crest.wgsl",
+        "wgsl/crown.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/fold.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/screen.wgsl",
+        "wgsl/sky.wgsl",
+        "wgsl/stone.wgsl",
+        "wgsl/wood.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Granite Lock",
+        "func": "graniteLock",
+        "description": "Lanterns and the last of the light catch a rising surge beneath the leaking oak gates of a Highland canal.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "fill": {
+            "type": "float",
+            "default": 0.43,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "fill",
+            "ui": {
+              "label": "fill",
+              "control": "slider"
+            }
+          },
+          "pressure": {
+            "type": "float",
+            "default": 0.67,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "pressure",
+            "ui": {
+              "label": "pressure",
+              "control": "slider"
+            }
+          },
+          "lamps": {
+            "type": "float",
+            "default": 0.81,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lamps",
+            "ui": {
+              "label": "lamps",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "weather": {
+            "type": "float",
+            "default": 0.61,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "weather",
+            "ui": {
+              "label": "weather",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.519,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.37,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet quaySway = osc(type: oscKind.sine, min: 0.21, max: 0.79, speed: 1, offset: 0.519)\nlet towpath = osc(type: oscKind.sine, min: 0.16, max: 0.91, speed: 1, offset: 0.767)\nlet footfall = osc(type: oscKind.sine, min: 0.33, max: 0.67, speed: 3, offset: 0.271)\nlet basinRise = osc(type: oscKind.sine, min: 0.15, max: 0.91, speed: 1, offset: 0.591)\nlet surge = osc(type: oscKind.sine, min: 0.31, max: 0.89, speed: 2, offset: 0.17)\nlet wick = osc(type: oscKind.sine, min: 0.61, max: 0.931, speed: 2, offset: 0.19)\n\ngraniteLock(\n  travel: quaySway,\n  approach: towpath,\n  altitude: footfall,\n  fill: basinRise,\n  pressure: surge,\n  lamps: wick,\n  weather: 0.61,\n  focus: 0.519,\n  motes: 0.37\n)\n  .subchain(name: \"optics\", id: \"grlk\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "fill": {
+            "slot": 1,
+            "components": "z"
+          },
+          "pressure": {
+            "slot": 1,
+            "components": "w"
+          },
+          "lamps": {
+            "slot": 2,
+            "components": "x"
+          },
+          "weather": {
+            "slot": 2,
+            "components": "y"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 2,
+            "components": "w"
+          }
+        },
+        "textures": {
+          "_stone": {
+            "width": 768,
+            "height": 768,
+            "format": "rgba16f"
+          },
+          "_sky": {
+            "width": 1792,
+            "height": 193,
+            "format": "rgba32f"
+          },
+          "_pose": {
+            "width": 4,
+            "height": 126,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 2,
+            "height": 14,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          },
+          "_wood": {
+            "width": 80,
+            "height": 80,
+            "format": "rgba32f"
+          },
+          "_bins": {
+            "width": 2240,
+            "height": 46,
+            "format": "rgba32f"
+          },
+          "_screen": {
+            "width": 768,
+            "height": 4,
+            "format": "rgba32f"
+          },
+          "_ashlar": {
+            "width": 960,
+            "height": 432,
+            "format": "rgba16f"
+          },
+          "_fold": {
+            "width": 1792,
+            "height": 6,
+            "format": "rgba32f"
+          },
+          "_basin": {
+            "width": 384,
+            "height": 1536,
+            "format": "rgba32f"
+          },
+          "_crest": {
+            "width": 48,
+            "height": 192,
+            "format": "rgba32f"
+          },
+          "_corners": {
+            "width": 384,
+            "height": 1536,
+            "format": "rgba32f"
+          },
+          "_crown": {
+            "width": 56,
+            "height": 46,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "stone",
+            "program": "stone",
+            "inputs": {},
+            "outputs": {
+              "color": "_stone"
+            }
+          },
+          {
+            "name": "sky",
+            "program": "sky",
+            "inputs": {},
+            "outputs": {
+              "color": "_sky"
+            }
+          },
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "screen",
+            "program": "screen",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_screen"
+            }
+          },
+          {
+            "name": "ashlar",
+            "program": "ashlar",
+            "inputs": {
+              "stoneTex": "_stone"
+            },
+            "outputs": {
+              "color": "_ashlar"
+            },
+            "samplerTypes": {
+              "stoneSampler": "default"
+            }
+          },
+          {
+            "name": "fold",
+            "program": "fold",
+            "inputs": {
+              "skyTex": "_sky"
+            },
+            "outputs": {
+              "color": "_fold"
+            }
+          },
+          {
+            "name": "basin",
+            "program": "basin",
+            "inputs": {},
+            "outputs": {
+              "color": "_basin"
+            }
+          },
+          {
+            "name": "crest",
+            "program": "crest",
+            "inputs": {
+              "basinTex": "_basin"
+            },
+            "outputs": {
+              "color": "_crest"
+            }
+          },
+          {
+            "name": "corners",
+            "program": "corners",
+            "inputs": {
+              "basinTex": "_basin"
+            },
+            "outputs": {
+              "color": "_corners"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "skyTex": "_sky",
+              "stoneTex": "_stone",
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "screenTex": "_screen",
+              "ashlarTex": "_ashlar",
+              "foldTex": "_fold",
+              "basinTex": "_basin",
+              "crestTex": "_crest",
+              "cornersTex": "_corners"
+            },
+            "outputs": {
+              "color": "_world"
+            },
+            "samplerTypes": {
+              "stoneSampler": "default"
+            }
+          },
+          {
+            "name": "wood",
+            "program": "wood",
+            "inputs": {},
+            "outputs": {
+              "color": "_wood"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "woodTex": "_wood"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "crown",
+            "program": "crown",
+            "inputs": {
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "_crown"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "stoneTex": "_stone",
+              "woodTex": "_wood",
+              "binsTex": "_bins",
+              "crownTex": "_crown"
+            },
+            "outputs": {
+              "color": "outputTex"
+            },
+            "samplerTypes": {
+              "stoneSampler": "default"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the lock gates and water in a single continuous view.",
         "namespace": "scenery"
       }
     },
