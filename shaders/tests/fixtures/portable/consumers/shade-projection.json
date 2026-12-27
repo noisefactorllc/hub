@@ -220767,6 +220767,392 @@
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet moonLift = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet pitTwist = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nmoonQuarry(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  orbHeight: moonLift,\n  orbit: pitTwist\n)\n  .subchain(name: \"optics\", id: \"mory\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/mothAtlas": {
+    "func": "mothAtlas",
+    "name": "Moth Atlas",
+    "namespace": "scenery",
+    "description": "A luna moth beats its wings over a moonlit stream lined with luminous fungi and curled ferns.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "flight": {
+        "type": "float",
+        "default": 0.32,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "flight",
+        "ui": {
+          "label": "flight",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "flight"
+      },
+      "wingbeat": {
+        "type": "float",
+        "default": 0.56,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "wingbeat",
+        "ui": {
+          "label": "wingbeat",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "wingbeat"
+      },
+      "silkTint": {
+        "type": "float",
+        "default": 0.57,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "silkTint",
+        "ui": {
+          "label": "silk tint",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "silkTint"
+      },
+      "lanterns": {
+        "type": "float",
+        "default": 0.61,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "lanterns",
+        "ui": {
+          "label": "lanterns",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "lanterns"
+      },
+      "mist": {
+        "type": "float",
+        "default": 0.54,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "mist",
+        "ui": {
+          "label": "mist",
+          "control": "slider"
+        },
+        "name": "mist"
+      },
+      "ripples": {
+        "type": "float",
+        "default": 0.49,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "ripples",
+        "ui": {
+          "label": "ripples",
+          "control": "slider"
+        },
+        "name": "ripples"
+      },
+      "motes": {
+        "type": "float",
+        "default": 0.43,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "motes",
+        "ui": {
+          "label": "motes",
+          "control": "slider"
+        },
+        "name": "motes"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.38,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      }
+    },
+    "passes": [
+      {
+        "program": "vapor",
+        "inputs": {},
+        "outputs": {
+          "color": "_vapor"
+        },
+        "name": "vapor"
+      },
+      {
+        "program": "soil",
+        "inputs": {},
+        "outputs": {
+          "color": "_soil"
+        },
+        "name": "soil"
+      },
+      {
+        "program": "peak",
+        "inputs": {
+          "soilTex": "_soil"
+        },
+        "outputs": {
+          "color": "_peak"
+        },
+        "name": "peak"
+      },
+      {
+        "program": "grove",
+        "inputs": {
+          "vaporTex": "_vapor"
+        },
+        "outputs": {
+          "color": "_grove"
+        },
+        "samplerTypes": {
+          "fieldSampler": "default"
+        },
+        "name": "grove"
+      },
+      {
+        "program": "bed",
+        "inputs": {
+          "soilTex": "_soil"
+        },
+        "outputs": {
+          "color": "_bed"
+        },
+        "name": "bed"
+      },
+      {
+        "program": "field",
+        "inputs": {
+          "bedTex": "_bed"
+        },
+        "outputs": {
+          "color": "_field"
+        },
+        "name": "field"
+      },
+      {
+        "program": "shine",
+        "inputs": {
+          "bedTex": "_bed"
+        },
+        "outputs": {
+          "color": "_shine"
+        },
+        "name": "shine"
+      },
+      {
+        "program": "valley",
+        "inputs": {
+          "bedTex": "_bed",
+          "fieldTex": "_field",
+          "soilTex": "_soil",
+          "groveTex": "_grove",
+          "shineTex": "_shine",
+          "peakTex": "_peak"
+        },
+        "outputs": {
+          "color": "_valley"
+        },
+        "name": "valley"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "valleyTex": "_valley"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_bed": {
+        "width": 2,
+        "height": 768,
+        "format": "rgba32f"
+      },
+      "_field": {
+        "width": 768,
+        "height": 160,
+        "format": "rgba32f"
+      },
+      "_valley": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_vapor": {
+        "width": 520,
+        "height": 520,
+        "format": "rgba16f"
+      },
+      "_soil": {
+        "width": 768,
+        "height": 768,
+        "format": "rgba32f"
+      },
+      "_grove": {
+        "width": {
+          "scale": 0.53
+        },
+        "height": {
+          "scale": 0.53
+        },
+        "format": "rgba16f"
+      },
+      "_shine": {
+        "width": 512,
+        "height": 96,
+        "format": "rgba16f"
+      },
+      "_peak": {
+        "width": 96,
+        "height": 96,
+        "format": "rgba32f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "flight": {
+        "slot": 1,
+        "components": "z"
+      },
+      "wingbeat": {
+        "slot": 1,
+        "components": "w"
+      },
+      "silkTint": {
+        "slot": 2,
+        "components": "x"
+      },
+      "lanterns": {
+        "slot": 2,
+        "components": "y"
+      },
+      "mist": {
+        "slot": 2,
+        "components": "z"
+      },
+      "ripples": {
+        "slot": 2,
+        "components": "w"
+      },
+      "motes": {
+        "slot": 3,
+        "components": "x"
+      },
+      "focus": {
+        "slot": 3,
+        "components": "y"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mothGlide = osc(type: oscKind.sine, min: 0.12, max: 0.91, speed: 1, offset: 0.73)\nlet wingLift = osc(type: oscKind.sine, min: 0.47, max: 0.87, speed: 2, offset: 0.24)\nlet honeyLight = osc(type: oscKind.sine, min: 0.34, max: 0.91, speed: 2, offset: 0.09)\nlet mistDrift = osc(type: oscKind.sine, min: 0.39, max: 0.62, speed: 1, offset: 0.29)\n\nmothAtlas(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  flight: mothGlide,\n  wingbeat: wingLift,\n  silkTint: 0.57,\n  lanterns: honeyLight,\n  mist: mistDrift,\n  ripples: 0.49,\n  motes: 0.43,\n  focus: 0.38\n)\n  .subchain(name: \"optics\", id: \"moth\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/neonNarrows": {
     "func": "neonNarrows",
     "name": "Neon Narrows",

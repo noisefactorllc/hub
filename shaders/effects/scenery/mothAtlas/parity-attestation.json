@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/mothAtlas",
+  "sourceHash": "e1f2f720d0fae3ceb5b49a22fd8baea1e75b68f2ffd8f4b3132e0d998a0a2046",
+  "caseHash": "dc64b97360457ee0076ab4c4048594ca5be93434792efdbc658cd2758d666702",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3681
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3681
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 10,
+    "webgpuTargetPasses": 10
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 1,
+    "meanDiff": 0.00018310546875,
+    "mismatchCount": 3,
+    "mismatchPercent": 0.018310546875
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "8fd52888d1b10b36ec9258bf447362a12b5d0e844871ab48643363f3baa295b4",
+    "differences": [
+      {
+        "x": 54,
+        "y": 21,
+        "channel": 0,
+        "webgl2": 39,
+        "webgpu": 38,
+        "difference": 1
+      },
+      {
+        "x": 1,
+        "y": 30,
+        "channel": 2,
+        "webgl2": 16,
+        "webgpu": 15,
+        "difference": 1
+      },
+      {
+        "x": 48,
+        "y": 45,
+        "channel": 0,
+        "webgl2": 49,
+        "webgpu": 48,
+        "difference": 1
+      }
+    ]
+  }
+}
