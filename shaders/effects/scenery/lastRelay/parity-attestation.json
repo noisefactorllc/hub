@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/lastRelay",
+  "sourceHash": "a55d9c65d523c8654af0c37154136a888d1d2f0947f10bf6af8d7b0a2785e125",
+  "caseHash": "c5acf5b44c30726d5abb8e53cd382fea74e49f9067fbdcfccdb005797fe5075c",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 2570
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 2570
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 14,
+    "webgpuTargetPasses": 14
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 1,
+    "meanDiff": 0.0001220703125,
+    "mismatchCount": 2,
+    "mismatchPercent": 0.01220703125
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "ead9e985233c6405b75808422f063aff34cca5fa4ba06419fed750b355ca07fa",
+    "differences": [
+      {
+        "x": 18,
+        "y": 20,
+        "channel": 1,
+        "webgl2": 40,
+        "webgpu": 41,
+        "difference": 1
+      },
+      {
+        "x": 31,
+        "y": 24,
+        "channel": 1,
+        "webgl2": 69,
+        "webgpu": 70,
+        "difference": 1
+      }
+    ]
+  }
+}
