@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/tideAlmanac",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
+  "review": "The ring, crescent, breakers and steps coincide. Two color samples differ by one level.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/tideAlmanac"
+        ],
+        "dsl": "search scenery\n\ntideAlmanac().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 1,
+          "y": 12,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 77,
+          "webgpu": 76
+        },
+        {
+          "x": 11,
+          "y": 14,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 124,
+          "webgpu": 123
+        }
+      ]
+    }
+  ]
+}

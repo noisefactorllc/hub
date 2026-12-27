@@ -1,0 +1,340 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Tide Almanac",
+    "func": "tideAlmanac",
+    "description": "Basalt steps descend into a tidal inlet. A pale companion world and its narrow rings hang over the breaking columns.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+                "label": "veil",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "heave": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "heave",
+            "ui": {
+                "label": "heave",
+                "control": "slider"
+            }
+        },
+        "wash": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wash",
+            "ui": {
+                "label": "wash",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet stoneTide = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet capLight = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\ntideAlmanac(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  heave: stoneTide,\n  wash: capLight\n)\n  .subchain(name: \"optics\", id: \"tiac\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "veil": {
+            "slot": 1,
+            "components": "z"
+        },
+        "motes": {
+            "slot": 1,
+            "components": "w"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "x"
+        },
+        "heave": {
+            "slot": 2,
+            "components": "y"
+        },
+        "wash": {
+            "slot": 2,
+            "components": "z"
+        }
+    },
+    "textures": {
+        "_pose": {
+            "width": 72,
+            "height": 80,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 1,
+            "height": 80,
+            "format": "rgba32f"
+        },
+        "_solar": {
+            "width": 768,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_land": {
+            "width": 1024,
+            "height": 1024,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_roof": {
+            "width": 128,
+            "height": 128,
+            "format": "rgba32f"
+        },
+        "_ridge": {
+            "width": 256,
+            "height": 3,
+            "format": "rgba32f"
+        },
+        "_arc": {
+            "width": 32,
+            "height": 80,
+            "format": "rgba32f"
+        },
+        "_span": {
+            "width": 80,
+            "height": 6,
+            "format": "rgba32f"
+        },
+        "_mask": {
+            "width": 192,
+            "height": 144,
+            "format": "rgba32f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        }
+    },
+    "passes": {
+        "pose": {
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+                "color": "_pose"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "solar": {
+            "program": "solar",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_solar"
+            }
+        },
+        "land": {
+            "program": "land",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_land"
+            }
+        },
+        "roof": {
+            "program": "roof",
+            "inputs": {
+                "landTex": "_land"
+            },
+            "outputs": {
+                "color": "_roof"
+            }
+        },
+        "ridge": {
+            "program": "ridge",
+            "inputs": {},
+            "outputs": {
+                "color": "_ridge"
+            }
+        },
+        "arc": {
+            "program": "arc",
+            "inputs": {},
+            "outputs": {
+                "color": "_arc"
+            }
+        },
+        "span": {
+            "program": "span",
+            "inputs": {
+                "arcTex": "_arc"
+            },
+            "outputs": {
+                "color": "_span"
+            }
+        },
+        "mask": {
+            "program": "mask",
+            "inputs": {
+                "spanTex": "_span"
+            },
+            "outputs": {
+                "color": "_mask"
+            }
+        },
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds",
+                "solarTex": "_solar",
+                "landTex": "_land",
+                "roofTex": "_roof",
+                "ridgeTex": "_ridge",
+                "vaporTex": "_vapor"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "maskTex": "_mask",
+                "arcTex": "_arc"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the inlet and companion planet in a single continuous view.",
+    "namespace": "scenery"
+}

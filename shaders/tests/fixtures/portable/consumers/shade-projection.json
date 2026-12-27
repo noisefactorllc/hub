@@ -233338,6 +233338,356 @@
     "defaultProgram": "search scenery, filter, render\n\nlet shrineGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet tidalBreath = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.15)\nlet duskShift = osc(type: oscKind.sine, min: 0.44, max: 0.68, speed: 1, offset: 0.08)\nlet candleBreath = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 2, offset: 0.22)\nlet seaMist = osc(type: oscKind.sine, min: 0.34, max: 0.56, speed: 1, offset: 0.40)\nlet bayRipple = osc(type: oscKind.sine, min: 0.38, max: 0.60, speed: 2, offset: 0.10)\nlet boatDrift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 1, offset: 0.25)\n\ntidalTorii(\n  travel: shrineGlide,\n  tide: tidalBreath,\n  dusk: duskShift,\n  lanterns: candleBreath,\n  mist: seaMist,\n  ripple: bayRipple,\n  weathering: 0.56,\n  drift: boatDrift\n)\n  .subchain(name: \"optics\", id: \"tdtr\") {\n    .fxaa(strength: 0.52, sharpness: 1.02)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 16, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/tideAlmanac": {
+    "func": "tideAlmanac",
+    "name": "Tide Almanac",
+    "namespace": "scenery",
+    "description": "Basalt steps descend into a tidal inlet. A pale companion world and its narrow rings hang over the breaking columns.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "veil": {
+        "type": "float",
+        "default": 0.46,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "veil",
+        "ui": {
+          "label": "veil",
+          "control": "slider"
+        },
+        "name": "veil"
+      },
+      "motes": {
+        "type": "float",
+        "default": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "motes",
+        "ui": {
+          "label": "motes",
+          "control": "slider"
+        },
+        "name": "motes"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.53,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "heave": {
+        "type": "float",
+        "default": 0.52,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "heave",
+        "ui": {
+          "label": "heave",
+          "control": "slider"
+        },
+        "name": "heave"
+      },
+      "wash": {
+        "type": "float",
+        "default": 0.52,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "wash",
+        "ui": {
+          "label": "wash",
+          "control": "slider"
+        },
+        "name": "wash"
+      }
+    },
+    "passes": [
+      {
+        "program": "pose",
+        "inputs": {},
+        "outputs": {
+          "color": "_pose"
+        },
+        "name": "pose"
+      },
+      {
+        "program": "bounds",
+        "inputs": {
+          "poseTex": "_pose"
+        },
+        "outputs": {
+          "color": "_bounds"
+        },
+        "name": "bounds"
+      },
+      {
+        "program": "solar",
+        "inputs": {
+          "poseTex": "_pose",
+          "boundsTex": "_bounds"
+        },
+        "outputs": {
+          "color": "_solar"
+        },
+        "name": "solar"
+      },
+      {
+        "program": "land",
+        "inputs": {
+          "poseTex": "_pose"
+        },
+        "outputs": {
+          "color": "_land"
+        },
+        "name": "land"
+      },
+      {
+        "program": "roof",
+        "inputs": {
+          "landTex": "_land"
+        },
+        "outputs": {
+          "color": "_roof"
+        },
+        "name": "roof"
+      },
+      {
+        "program": "ridge",
+        "inputs": {},
+        "outputs": {
+          "color": "_ridge"
+        },
+        "name": "ridge"
+      },
+      {
+        "program": "arc",
+        "inputs": {},
+        "outputs": {
+          "color": "_arc"
+        },
+        "name": "arc"
+      },
+      {
+        "program": "span",
+        "inputs": {
+          "arcTex": "_arc"
+        },
+        "outputs": {
+          "color": "_span"
+        },
+        "name": "span"
+      },
+      {
+        "program": "mask",
+        "inputs": {
+          "spanTex": "_span"
+        },
+        "outputs": {
+          "color": "_mask"
+        },
+        "name": "mask"
+      },
+      {
+        "program": "vapor",
+        "inputs": {},
+        "outputs": {
+          "color": "_vapor"
+        },
+        "name": "vapor"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "poseTex": "_pose",
+          "boundsTex": "_bounds",
+          "solarTex": "_solar",
+          "landTex": "_land",
+          "roofTex": "_roof",
+          "ridgeTex": "_ridge",
+          "vaporTex": "_vapor"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world",
+          "maskTex": "_mask",
+          "arcTex": "_arc"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_pose": {
+        "width": 72,
+        "height": 80,
+        "format": "rgba32f"
+      },
+      "_bounds": {
+        "width": 1,
+        "height": 80,
+        "format": "rgba32f"
+      },
+      "_solar": {
+        "width": 768,
+        "height": 512,
+        "format": "rgba32f"
+      },
+      "_land": {
+        "width": 1024,
+        "height": 1024,
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_roof": {
+        "width": 128,
+        "height": 128,
+        "format": "rgba32f"
+      },
+      "_ridge": {
+        "width": 256,
+        "height": 3,
+        "format": "rgba32f"
+      },
+      "_arc": {
+        "width": 32,
+        "height": 80,
+        "format": "rgba32f"
+      },
+      "_span": {
+        "width": 80,
+        "height": 6,
+        "format": "rgba32f"
+      },
+      "_mask": {
+        "width": 192,
+        "height": 144,
+        "format": "rgba32f"
+      },
+      "_vapor": {
+        "width": 520,
+        "height": 520,
+        "format": "rgba16f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "veil": {
+        "slot": 1,
+        "components": "z"
+      },
+      "motes": {
+        "slot": 1,
+        "components": "w"
+      },
+      "focus": {
+        "slot": 2,
+        "components": "x"
+      },
+      "heave": {
+        "slot": 2,
+        "components": "y"
+      },
+      "wash": {
+        "slot": 2,
+        "components": "z"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet stoneTide = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet capLight = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\ntideAlmanac(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  heave: stoneTide,\n  wash: capLight\n)\n  .subchain(name: \"optics\", id: \"tiac\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/vermilionPassage": {
     "func": "vermilionPassage",
     "name": "Vermilion Passage",
