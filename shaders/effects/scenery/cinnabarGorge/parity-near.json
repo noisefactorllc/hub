@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "effect": "scenery/cinnabarGorge",
   "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded pairs come from Apple M2 and Apple M4 captures with Chromium 161.0.8219.4.",
   "review": "Side by side, the canyon walls, shaft of light and lit ground align. No change in color or orientation was visible.",
   "cases": [
     {
@@ -21,6 +21,14 @@
         "dsl": "search scenery\n\ncinnabarGorge().write(o0)\nrender(o0)"
       },
       "channels": [
+        {
+          "x": 24,
+          "y": 19,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 194,
+          "webgpu": 193
+        },
         {
           "x": 35,
           "y": 31,
@@ -44,6 +52,14 @@
           "maxDiff": 1,
           "webgl2": 37,
           "webgpu": 36
+        },
+        {
+          "x": 44,
+          "y": 45,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 121,
+          "webgpu": 120
         },
         {
           "x": 29,

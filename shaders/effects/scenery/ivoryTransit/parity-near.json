@@ -22,6 +22,14 @@
       },
       "channels": [
         {
+          "x": 42,
+          "y": 22,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 202,
+          "webgpu": 201
+        },
+        {
           "x": 29,
           "y": 24,
           "channel": 0,
@@ -46,12 +54,60 @@
           "webgpu": 65
         },
         {
+          "x": 42,
+          "y": 24,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 100,
+          "webgpu": 99
+        },
+        {
           "x": 20,
           "y": 27,
           "channel": 0,
           "maxDiff": 1,
           "webgl2": 132,
           "webgpu": 133
+        },
+        {
+          "x": 28,
+          "y": 28,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 61,
+          "webgpu": 62
+        },
+        {
+          "x": 28,
+          "y": 28,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 72,
+          "webgpu": 73
+        },
+        {
+          "x": 29,
+          "y": 28,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 136,
+          "webgpu": 137
+        },
+        {
+          "x": 29,
+          "y": 28,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 64,
+          "webgpu": 65
+        },
+        {
+          "x": 31,
+          "y": 28,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 54,
+          "webgpu": 53
         },
         {
           "x": 47,
@@ -70,6 +126,14 @@
           "webgpu": 95
         },
         {
+          "x": 36,
+          "y": 33,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 27,
+          "webgpu": 26
+        },
+        {
           "x": 40,
           "y": 35,
           "channel": 0,
@@ -84,6 +148,14 @@
           "maxDiff": 1,
           "webgl2": 7,
           "webgpu": 8
+        },
+        {
+          "x": 62,
+          "y": 37,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 5,
+          "webgpu": 6
         }
       ]
     }
