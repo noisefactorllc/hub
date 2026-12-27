@@ -22,7 +22,7 @@ const base='${{ needs.test.outputs.base }}'
 
 test('the source guard binds publication while the effect checks report independently',()=>{
   assert.doesNotMatch(workflow,/continue-on-error:/)
-  const publish=job('trigger-scaffold-release')
+  const publish=job('trigger-release')
   const gates=['contracts','checks','render','effects','gpu-linux','gpu-pragma-p3','gpu-prerelease-w25','gpu-bundles']
   assert.match(publish,/^    needs: test$/m)
   const source=job('test')
@@ -175,7 +175,7 @@ test('the bundle artifact reaches both backends and the release evidence gates',
 })
 
 test('a release builds the gallery independently and sends its immutable artifact after verification',()=>{
-  const early=job('trigger-scaffold-release')
+  const early=job('trigger-release')
   const gallery=job('hub-gallery')
   const submit=job('publish-gallery')
   for(const body of [early,gallery]){
@@ -190,7 +190,7 @@ test('a release builds the gallery independently and sends its immutable artifac
   assert.match(gallery,/node tools\/prepare\.mjs engine\n +node tools\/release\.mjs\n +node tools\/capture\.mjs\n +node tools\/verify-packages\.mjs \.build\/engine\n/)
   assert.match(gallery,/name: hub-gallery\n +path: cdn\n +overwrite: true\n +if-no-files-found: error/)
   assert.ok(gallery.includes('artifact: ${{ steps.gallery.outputs.artifact-id }}'))
-  assert.match(submit,/needs: \[trigger-scaffold-release, hub-gallery\]/)
+  assert.match(submit,/needs: \[trigger-release, hub-gallery\]/)
   assert.doesNotMatch(submit,/always\(|!cancelled|actions\/checkout/)
   assert.ok(submit.includes('GALLERY_ID: ${{ needs.hub-gallery.outputs.artifact }}'))
   assert.ok(submit.includes('-f hub_gallery="$GALLERY_ID"'))
