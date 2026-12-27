@@ -1,0 +1,426 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Crown of Winter",
+    "func": "crownOfWinter",
+    "description": "A drifting view across an Arctic fjord. A crown of green light folds above a moonlit citadel. Snow sweeps over a broken reflection.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.51,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.545,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "curtain": {
+            "type": "float",
+            "default": 0.59,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "curtain",
+            "ui": {
+                "label": "curtain",
+                "control": "slider"
+            }
+        },
+        "braid": {
+            "type": "float",
+            "default": 0.515,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "braid",
+            "ui": {
+                "label": "braid",
+                "control": "slider"
+            }
+        },
+        "power": {
+            "type": "float",
+            "default": 0.765,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "power",
+            "ui": {
+                "label": "power",
+                "control": "slider"
+            }
+        },
+        "beacon": {
+            "type": "float",
+            "default": 0.75,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "beacon",
+            "ui": {
+                "label": "beacon",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider"
+            }
+        },
+        "wind": {
+            "type": "float",
+            "default": 0.525,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+                "label": "wind",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "snow": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "snow",
+            "ui": {
+                "label": "snow",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.595,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraGlide = osc(type: oscKind.sine, min: 0.04, max: 0.96, speed: 1, offset: 0.05)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.94, speed: 1, offset: 0.28)\nlet cameraLift = osc(type: oscKind.sine, min: 0.14, max: 0.95, speed: 2, offset: 0.36)\nlet auroraRise = osc(type: oscKind.sine, min: 0.24, max: 0.94, speed: 2, offset: 0.15)\nlet ribbonTwist = osc(type: oscKind.sine, min: 0.1, max: 0.93, speed: 1, offset: 0.42)\nlet polarLight = osc(type: oscKind.sine, min: 0.55, max: 0.98, speed: 3, offset: 0.17)\nlet windowLight = osc(type: oscKind.sine, min: 0.5, max: 1, speed: 2, offset: 0.61)\nlet lakeChop = osc(type: oscKind.sine, min: 0.22, max: 0.84, speed: 2, offset: 0.24)\nlet windDrift = osc(type: oscKind.sine, min: 0.18, max: 0.87, speed: 2, offset: 0.19)\nlet flurry = osc(type: oscKind.sine, min: 0.38, max: 0.9, speed: 3, offset: 0.55)\nlet focalDepth = osc(type: oscKind.sine, min: 0.26, max: 0.93, speed: 2, offset: 0.82)\n\ncrownOfWinter(\n  travel: cameraGlide,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  curtain: auroraRise,\n  braid: ribbonTwist,\n  power: polarLight,\n  beacon: windowLight,\n  ripples: lakeChop,\n  wind: windDrift,\n  snow: flurry,\n  focus: focalDepth\n)\n  .subchain(name: \"polar optics\", id: \"pl4r\") {\n    .fxaa(strength: 0.36, sharpness: 1.1)\n    .bloom(threshold: 0.55, softKnee: 0.12, radius: 18, intensity: 0.045, taps: 15)\n    .grade(exposure: -0.12, vibrance: 0.08, curveMidtones: 0.08, vignetteAmount: 0.10, vigHiProtect: 0.8)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "passes": {
+        "weather": {
+            "program": "weather",
+            "inputs": {},
+            "outputs": {
+                "color": "_weather"
+            }
+        },
+        "sheet": {
+            "program": "sheet",
+            "inputs": {
+                "weatherTex": "_weather"
+            },
+            "outputs": {
+                "color": "_sheet"
+            }
+        },
+        "sky": {
+            "program": "sky",
+            "inputs": {
+                "weatherTex": "_weather",
+                "sheetTex": "_sheet"
+            },
+            "outputs": {
+                "color": "_sky"
+            }
+        },
+        "massif": {
+            "program": "massif",
+            "inputs": {
+                "weatherTex": "_weather"
+            },
+            "outputs": {
+                "color": "_massif"
+            }
+        },
+        "spurs": {
+            "program": "spurs",
+            "inputs": {
+                "landTex": "_massif"
+            },
+            "outputs": {
+                "color": "_spurs"
+            }
+        },
+        "summits": {
+            "program": "summits",
+            "inputs": {
+                "weatherTex": "_weather",
+                "skyTex": "_sky",
+                "landTex": "_massif",
+                "spursTex": "_spurs"
+            },
+            "outputs": {
+                "color": "_summits"
+            }
+        },
+        "citadel": {
+            "program": "citadel",
+            "inputs": {
+                "mountainTex": "_summits",
+                "weatherTex": "_weather"
+            },
+            "outputs": {
+                "color": "_citadel"
+            }
+        },
+        "fjord": {
+            "program": "fjord",
+            "inputs": {
+                "weatherTex": "_weather",
+                "cityTex": "_citadel"
+            },
+            "outputs": {
+                "color": "_fjord"
+            }
+        },
+        "drift": {
+            "program": "drift",
+            "inputs": {
+                "weatherTex": "_weather",
+                "lakeTex": "_fjord"
+            },
+            "outputs": {
+                "color": "_drift"
+            }
+        },
+        "scatter": {
+            "program": "scatter",
+            "inputs": {
+                "sceneTex": "_drift"
+            },
+            "outputs": {
+                "color": "_scatter"
+            }
+        },
+        "diffraction": {
+            "program": "diffraction",
+            "inputs": {
+                "glowTex": "_scatter"
+            },
+            "outputs": {
+                "color": "_diffraction"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "sceneTex": "_drift",
+                "glowTex": "_scatter",
+                "veilTex": "_diffraction"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "curtain": {
+            "slot": 1,
+            "components": "z"
+        },
+        "braid": {
+            "slot": 1,
+            "components": "w"
+        },
+        "power": {
+            "slot": 2,
+            "components": "x"
+        },
+        "beacon": {
+            "slot": 2,
+            "components": "y"
+        },
+        "ripples": {
+            "slot": 2,
+            "components": "z"
+        },
+        "wind": {
+            "slot": 2,
+            "components": "w"
+        },
+        "snow": {
+            "slot": 3,
+            "components": "x"
+        },
+        "focus": {
+            "slot": 3,
+            "components": "y"
+        }
+    },
+    "textures": {
+        "_weather": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+        },
+        "_sheet": {
+            "width": {
+                "scale": 0.75
+            },
+            "height": 360,
+            "format": "rgba16f"
+        },
+        "_sky": {
+            "width": {
+                "scale": 0.75
+            },
+            "height": {
+                "scale": 0.75
+            },
+            "format": "rgba16f"
+        },
+        "_summits": {
+            "width": {
+                "scale": 1
+            },
+            "height": {
+                "scale": 1
+            },
+            "format": "rgba16f"
+        },
+        "_citadel": {
+            "width": {
+                "scale": 1
+            },
+            "height": {
+                "scale": 1
+            },
+            "format": "rgba16f"
+        },
+        "_fjord": {
+            "width": {
+                "scale": 1
+            },
+            "height": {
+                "scale": 1
+            },
+            "format": "rgba16f"
+        },
+        "_drift": {
+            "width": {
+                "scale": 1
+            },
+            "height": {
+                "scale": 1
+            },
+            "format": "rgba16f"
+        },
+        "_scatter": {
+            "width": {
+                "scale": 0.25
+            },
+            "height": {
+                "scale": 0.25
+            },
+            "format": "rgba16f"
+        },
+        "_diffraction": {
+            "width": {
+                "scale": 0.25
+            },
+            "height": {
+                "scale": 0.25
+            },
+            "format": "rgba16f"
+        },
+        "_massif": {
+            "width": {
+                "scale": 1
+            },
+            "height": 192,
+            "format": "rgba16f"
+        },
+        "_spurs": {
+            "width": {
+                "scale": 1
+            },
+            "height": 12,
+            "format": "rgba16f"
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the aurora and fjord in a single continuous view.",
+    "namespace": "scenery"
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/crownOfWinter",
+  "sourceHash": "52f3de33914669941717ebe1e390c09b6afc74e5669e0faad49c6f5e02c0a5ca",
+  "caseHash": "7539c972edf41d5200d8d4729950afb07422c8c1012d0ef3ad03484e90cea8d9",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3508
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3509
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 12,
+    "webgpuTargetPasses": 12
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 1,
+    "meanDiff": 0.0001220703125,
+    "mismatchCount": 2,
+    "mismatchPercent": 0.01220703125
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "4e4d5c12759f78019825d3243e2c1098297e3f8db85f7bf020ccb465b0d92c4e",
+    "differences": [
+      {
+        "x": 28,
+        "y": 55,
+        "channel": 0,
+        "webgl2": 38,
+        "webgpu": 37,
+        "difference": 1
+      },
+      {
+        "x": 45,
+        "y": 63,
+        "channel": 0,
+        "webgl2": 55,
+        "webgpu": 54,
+        "difference": 1
+      }
+    ]
+  }
+}
