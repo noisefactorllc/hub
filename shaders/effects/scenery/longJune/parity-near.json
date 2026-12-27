@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/longJune",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by at most 75 code values at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
+  "review": "The path and villa align. A sample on the flower field at (24, 26) differs between golden grass and a red petal. A nearby blossom changes brightness slightly.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/longJune"
+        ],
+        "dsl": "search scenery\n\nlongJune().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 52,
+          "y": 22,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 53,
+          "webgpu": 52
+        },
+        {
+          "x": 11,
+          "y": 25,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 77,
+          "webgpu": 78
+        },
+        {
+          "x": 42,
+          "y": 25,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 176,
+          "webgpu": 175
+        },
+        {
+          "x": 24,
+          "y": 26,
+          "channel": 0,
+          "maxDiff": 47,
+          "webgl2": 180,
+          "webgpu": 227
+        },
+        {
+          "x": 24,
+          "y": 26,
+          "channel": 1,
+          "maxDiff": 75,
+          "webgl2": 128,
+          "webgpu": 53
+        },
+        {
+          "x": 24,
+          "y": 26,
+          "channel": 2,
+          "maxDiff": 48,
+          "webgl2": 66,
+          "webgpu": 18
+        },
+        {
+          "x": 14,
+          "y": 30,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 83,
+          "webgpu": 82
+        },
+        {
+          "x": 36,
+          "y": 30,
+          "channel": 0,
+          "maxDiff": 12,
+          "webgl2": 218,
+          "webgpu": 206
+        },
+        {
+          "x": 36,
+          "y": 30,
+          "channel": 1,
+          "maxDiff": 4,
+          "webgl2": 100,
+          "webgpu": 96
+        },
+        {
+          "x": 36,
+          "y": 30,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 28,
+          "webgpu": 27
+        },
+        {
+          "x": 46,
+          "y": 31,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 24,
+          "webgpu": 23
+        },
+        {
+          "x": 15,
+          "y": 33,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 13,
+          "webgpu": 12
+        }
+      ]
+    }
+  ]
+}

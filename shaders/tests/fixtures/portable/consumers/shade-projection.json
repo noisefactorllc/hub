@@ -219640,6 +219640,333 @@
     "outputGeo": "geoBuffer",
     "format": "json"
   },
+  "scenery/longJune": {
+    "func": "longJune",
+    "name": "Long June",
+    "namespace": "scenery",
+    "description": "Follow a narrow path through wild poppies in the low summer sun. A gust bends the stalks, lifts pollen and turns each cupped flower toward the light.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "wind": {
+        "type": "float",
+        "default": 0.62,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "wind",
+        "ui": {
+          "label": "wind",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "wind"
+      },
+      "bloom": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "bloom",
+        "ui": {
+          "label": "bloom",
+          "control": "slider"
+        },
+        "name": "bloom"
+      },
+      "sunset": {
+        "type": "float",
+        "default": 0.49,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "sunset",
+        "ui": {
+          "label": "sunset",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "sunset"
+      },
+      "motes": {
+        "type": "float",
+        "default": 0.47,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "motes",
+        "ui": {
+          "label": "motes",
+          "control": "slider"
+        },
+        "name": "motes"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.56,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      }
+    },
+    "passes": [
+      {
+        "program": "plants",
+        "inputs": {},
+        "outputs": {
+          "color": "_plants"
+        },
+        "name": "plants"
+      },
+      {
+        "program": "mist",
+        "inputs": {},
+        "outputs": {
+          "color": "_mist"
+        },
+        "name": "mist"
+      },
+      {
+        "program": "vapor",
+        "inputs": {},
+        "outputs": {
+          "color": "_vapor"
+        },
+        "name": "vapor"
+      },
+      {
+        "program": "bins",
+        "inputs": {
+          "plantsTex": "_plants"
+        },
+        "outputs": {
+          "color": "_bins"
+        },
+        "name": "bins"
+      },
+      {
+        "program": "windrow",
+        "inputs": {},
+        "outputs": {
+          "color": "_windrow"
+        },
+        "name": "windrow"
+      },
+      {
+        "program": "stand",
+        "inputs": {},
+        "outputs": {
+          "color": "_stand"
+        },
+        "name": "stand"
+      },
+      {
+        "program": "valley",
+        "inputs": {
+          "mistTex": "_mist",
+          "vaporTex": "_vapor"
+        },
+        "outputs": {
+          "color": "_valley"
+        },
+        "samplerTypes": {
+          "fieldSampler": "default"
+        },
+        "name": "valley"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "plantsTex": "_plants",
+          "binsTex": "_bins",
+          "valleyTex": "_valley"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "grass",
+        "inputs": {
+          "worldTex": "_world",
+          "standTex": "_stand",
+          "windrowTex": "_windrow"
+        },
+        "outputs": {
+          "color": "_grass"
+        },
+        "name": "grass"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "grassTex": "_grass"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_plants": {
+        "width": 4,
+        "height": 160,
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_mist": {
+        "width": 640,
+        "height": 640,
+        "format": "rgba16f"
+      },
+      "_vapor": {
+        "width": 520,
+        "height": 520,
+        "format": "rgba16f"
+      },
+      "_bins": {
+        "width": 128,
+        "height": 192,
+        "format": "rgba32f"
+      },
+      "_windrow": {
+        "width": 56,
+        "height": 1,
+        "format": "rgba32f"
+      },
+      "_stand": {
+        "width": 1024,
+        "height": 60,
+        "format": "rgba16f"
+      },
+      "_valley": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_grass": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "wind": {
+        "slot": 1,
+        "components": "z"
+      },
+      "bloom": {
+        "slot": 1,
+        "components": "w"
+      },
+      "sunset": {
+        "slot": 2,
+        "components": "x"
+      },
+      "motes": {
+        "slot": 2,
+        "components": "y"
+      },
+      "focus": {
+        "slot": 2,
+        "components": "z"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet windGust = osc(type: oscKind.sine, min: 0.26, max: 0.84, speed: 2, offset: 0.13)\nlet petalFold = osc(type: oscKind.sine, min: 0.16, max: 0.81, speed: 3, offset: 0.61)\nlet goldenHour = osc(type: oscKind.sine, min: 0.21, max: 0.83, speed: 1, offset: 0.38)\nlet focalPull = osc(type: oscKind.sine, min: 0.21, max: 0.61, speed: 2, offset: 0.08)\n\nlongJune(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  wind: windGust,\n  bloom: petalFold,\n  sunset: goldenHour,\n  motes: 0.47,\n  focus: focalPull\n)\n  .subchain(name: \"optics\", id: \"ljun\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/mirageRegatta": {
     "func": "mirageRegatta",
     "name": "Mirage Regatta",
