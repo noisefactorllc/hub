@@ -208490,6 +208490,265 @@
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet ribExpansion = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet spineCurve = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\ncloudOssuary(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  breath: ribExpansion,\n  curl: spineCurve\n)\n  .subchain(name: \"optics\", id: \"clry\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/cobaltDrydock": {
+    "func": "cobaltDrydock",
+    "name": "Cobalt Drydock",
+    "namespace": "scenery",
+    "description": "Walk the slip beneath a riveted hull as shipyard cranes and amber work lights shine in the rain.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "weathering": {
+        "type": "float",
+        "default": 0.71,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "weathering",
+        "ui": {
+          "label": "weathering",
+          "control": "slider"
+        },
+        "name": "weathering"
+      },
+      "rain": {
+        "type": "float",
+        "default": 0.71,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "rain",
+        "ui": {
+          "label": "rain",
+          "control": "slider"
+        },
+        "name": "rain"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.41,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "lamps": {
+        "type": "float",
+        "default": 0.73,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "lamps",
+        "ui": {
+          "label": "lamps",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "lamps"
+      }
+    },
+    "passes": [
+      {
+        "program": "alloy",
+        "inputs": {},
+        "outputs": {
+          "color": "_alloy"
+        },
+        "name": "alloy"
+      },
+      {
+        "program": "pose",
+        "inputs": {},
+        "outputs": {
+          "color": "_pose"
+        },
+        "name": "pose"
+      },
+      {
+        "program": "bounds",
+        "inputs": {
+          "poseTex": "_pose"
+        },
+        "outputs": {
+          "color": "_bounds"
+        },
+        "name": "bounds"
+      },
+      {
+        "program": "rig",
+        "inputs": {},
+        "outputs": {
+          "color": "_rig"
+        },
+        "name": "rig"
+      },
+      {
+        "program": "bins",
+        "inputs": {
+          "rigTex": "_rig"
+        },
+        "outputs": {
+          "color": "_bins"
+        },
+        "name": "bins"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "alloyTex": "_alloy",
+          "poseTex": "_pose",
+          "boundsTex": "_bounds",
+          "rigTex": "_rig",
+          "binsTex": "_bins"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "samplerTypes": {
+          "alloySampler": "default"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_alloy": {
+        "width": 896,
+        "height": 896,
+        "format": "rgba16f"
+      },
+      "_pose": {
+        "width": 4,
+        "height": 268,
+        "format": "rgba32f"
+      },
+      "_bounds": {
+        "width": 2,
+        "height": 27,
+        "format": "rgba32f"
+      },
+      "_rig": {
+        "width": 80,
+        "height": 32,
+        "format": "rgba32f"
+      },
+      "_bins": {
+        "width": 896,
+        "height": 92,
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "weathering": {
+        "slot": 1,
+        "components": "z"
+      },
+      "rain": {
+        "slot": 1,
+        "components": "w"
+      },
+      "focus": {
+        "slot": 2,
+        "components": "x"
+      },
+      "lamps": {
+        "slot": 2,
+        "components": "y"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet dockSway = osc(type: oscKind.sine, min: 0.19, max: 0.81, speed: 1, offset: 0.21)\nlet walk = osc(type: oscKind.sine, min: 0.13, max: 0.89, speed: 1, offset: 0.531)\nlet rise = osc(type: oscKind.sine, min: 0.31, max: 0.65, speed: 2, offset: 0.173)\nlet cloudburst = osc(type: oscKind.sine, min: 0.51, max: 0.91, speed: 2, offset: 0.223)\n\ncobaltDrydock(\n  travel: dockSway,\n  approach: walk,\n  altitude: rise,\n  weathering: 0.71,\n  rain: cloudburst,\n  focus: 0.41,\n  lamps: 0.73\n)\n  .subchain(name: \"optics\", id: \"cbdd\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/cobaltMedina": {
     "func": "cobaltMedina",
     "name": "Cobalt Medina",
