@@ -933,6 +933,7 @@
     "scenery/moonQuarry",
     "scenery/mothAtlas",
     "scenery/neonNarrows",
+    "scenery/nightExchange",
     "scenery/obsidianCove",
     "scenery/obsidianObservatory",
     "scenery/ochreMonsoon",
@@ -29069,6 +29070,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/nightExchange",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/obsidianCove",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -33014,6 +33021,10 @@
     ],
     [
       "scenery/neonNarrows",
+      "instance"
+    ],
+    [
+      "scenery/nightExchange",
       "instance"
     ],
     [
@@ -318404,6 +318415,482 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera moves along a roof above a neon street as cable cars pass through the rain.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/nightExchange": {
+      "id": "scenery/nightExchange",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "nightExchange",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "solar",
+          "solar",
+          null
+        ],
+        [
+          "vapor",
+          "vapor",
+          null
+        ],
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "cloud",
+          "cloud",
+          null
+        ],
+        [
+          "mirrors",
+          "mirrors",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Walk the wet floor of an elevated freight terminal. A ribbon of lit carriage windows slides between the supports above the platforms.",
+        "glsl": {
+          "bins": "combined",
+          "bounds": "combined",
+          "cloud": "combined",
+          "finish": "combined",
+          "land": "combined",
+          "mirrors": "combined",
+          "pose": "combined",
+          "solar": "combined",
+          "vapor": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bins": 1,
+          "bounds": 1,
+          "cloud": 1,
+          "finish": 1,
+          "land": 1,
+          "mirrors": 1,
+          "pose": 1,
+          "solar": 1,
+          "vapor": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bins.glsl",
+        "glsl/bounds.glsl",
+        "glsl/cloud.glsl",
+        "glsl/finish.glsl",
+        "glsl/land.glsl",
+        "glsl/mirrors.glsl",
+        "glsl/pose.glsl",
+        "glsl/solar.glsl",
+        "glsl/vapor.glsl",
+        "glsl/world.glsl",
+        "wgsl/bins.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/cloud.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/mirrors.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/solar.wgsl",
+        "wgsl/vapor.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Night Exchange",
+        "func": "nightExchange",
+        "description": "Walk the wet floor of an elevated freight terminal. A ribbon of lit carriage windows slides between the supports above the platforms.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+              "label": "veil",
+              "control": "slider"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "energy": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "energy",
+            "ui": {
+              "label": "energy",
+              "control": "slider"
+            }
+          },
+          "transit": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "transit",
+            "ui": {
+              "label": "transit",
+              "control": "slider",
+              "category": "motion"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet lineVoltage = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet trainGlide = osc(type: oscKind.sine, min: 0.02, max: 0.98, speed: 1, offset: 0.37)\n\nnightExchange(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  energy: lineVoltage,\n  transit: trainGlide\n)\n  .subchain(name: \"optics\", id: \"nige\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "veil": {
+            "slot": 1,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 1,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "x"
+          },
+          "energy": {
+            "slot": 2,
+            "components": "y"
+          },
+          "transit": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_pose": {
+            "width": 4,
+            "height": 1248,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 2,
+            "height": 1248,
+            "format": "rgba32f"
+          },
+          "_solar": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba32f"
+          },
+          "_land": {
+            "width": 640,
+            "height": 512,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_bins": {
+            "width": 1248,
+            "height": 160,
+            "format": "rgba32f"
+          },
+          "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+          },
+          "_cloud": {
+            "width": {
+              "scale": 0.45
+            },
+            "height": {
+              "scale": 0.45
+            },
+            "format": "rgba16f"
+          },
+          "_mirrors": {
+            "width": {
+              "scale": 0.837
+            },
+            "height": {
+              "scale": 0.837
+            },
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "solar",
+            "program": "solar",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "_solar"
+            }
+          },
+          {
+            "name": "vapor",
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+              "color": "_vapor"
+            }
+          },
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "cloud",
+            "program": "cloud",
+            "inputs": {
+              "vaporTex": "_vapor",
+              "solarTex": "_solar"
+            },
+            "outputs": {
+              "color": "_cloud"
+            },
+            "samplerTypes": {
+              "fieldSampler": "default"
+            }
+          },
+          {
+            "name": "mirrors",
+            "program": "mirrors",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "solarTex": "_solar",
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "_mirrors"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "solarTex": "_solar",
+              "landTex": "_land",
+              "binsTex": "_bins",
+              "cloudTex": "_cloud",
+              "mirrorTex": "_mirrors"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the freight terminal in a single continuous view.",
         "namespace": "scenery"
       }
     },
