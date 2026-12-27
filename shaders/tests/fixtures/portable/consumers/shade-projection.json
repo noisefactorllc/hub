@@ -213646,6 +213646,385 @@
     "defaultProgram": "search scenery, filter, render\n\nlet gorgeGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet streamSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.19)\nlet cascadeFlow = osc(type: oscKind.sine, min: 0.60, max: 0.84, speed: 2, offset: 0.31)\nlet canopyShaft = osc(type: oscKind.sine, min: 0.54, max: 0.78, speed: 1, offset: 0.54)\n\njadeWaterfall(\n  travel: gorgeGlide,\n  drift: streamSway,\n  cascades: cascadeFlow,\n  emerald: 0.68,\n  sunbeams: canopyShaft,\n  moss: 0.7,\n  mist: 0.55,\n  warmth: 0.55\n)\n  .subchain(name: \"optics\", id: \"jdwf\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.16, radius: 16, intensity: 0.14, taps: 13)\n    .grade(vibrance: 0.08, vignetteAmount: 0.18, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/karstRelay": {
+    "func": "karstRelay",
+    "name": "Karst Relay",
+    "namespace": "scenery",
+    "description": "Cross a cloud-filled limestone valley in an aerial tram. Vermilion cars pass the relay station in the morning sun.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "sag": {
+        "type": "float",
+        "default": 0.73,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "sag",
+        "ui": {
+          "label": "sag",
+          "control": "slider"
+        },
+        "name": "sag"
+      },
+      "sunrise": {
+        "type": "float",
+        "default": 0.571,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "sunrise",
+        "ui": {
+          "label": "sunrise",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "sunrise"
+      },
+      "overgrowth": {
+        "type": "float",
+        "default": 0.71,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "overgrowth",
+        "ui": {
+          "label": "overgrowth",
+          "control": "slider"
+        },
+        "name": "overgrowth"
+      },
+      "haze": {
+        "type": "float",
+        "default": 0.721,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "haze",
+        "ui": {
+          "label": "haze",
+          "control": "slider"
+        },
+        "name": "haze"
+      },
+      "enamel": {
+        "type": "float",
+        "default": 0.831,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "enamel",
+        "ui": {
+          "label": "enamel",
+          "control": "slider"
+        },
+        "name": "enamel"
+      },
+      "swing": {
+        "type": "float",
+        "default": 0.57,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "swing",
+        "ui": {
+          "label": "swing",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "swing"
+      }
+    },
+    "passes": [
+      {
+        "program": "karst",
+        "inputs": {},
+        "outputs": {
+          "color": "_karst"
+        },
+        "name": "karst"
+      },
+      {
+        "program": "sides",
+        "inputs": {
+          "karstTex": "_karst"
+        },
+        "outputs": {
+          "color": "_sides"
+        },
+        "name": "sides"
+      },
+      {
+        "program": "cap",
+        "inputs": {
+          "sideTex": "_sides"
+        },
+        "outputs": {
+          "color": "_cap"
+        },
+        "name": "cap"
+      },
+      {
+        "program": "peak",
+        "inputs": {
+          "capTex": "_cap"
+        },
+        "outputs": {
+          "color": "_peak"
+        },
+        "name": "peak"
+      },
+      {
+        "program": "portal",
+        "inputs": {
+          "peakTex": "_peak"
+        },
+        "outputs": {
+          "color": "_portal"
+        },
+        "name": "portal"
+      },
+      {
+        "program": "contact",
+        "inputs": {
+          "karstTex": "_karst",
+          "sideTex": "_sides",
+          "capTex": "_cap",
+          "peakTex": "_peak",
+          "portalTex": "_portal"
+        },
+        "outputs": {
+          "color": "_contact"
+        },
+        "name": "contact"
+      },
+      {
+        "program": "cloud",
+        "inputs": {
+          "karstTex": "_karst"
+        },
+        "outputs": {
+          "color": "_cloud"
+        },
+        "name": "cloud"
+      },
+      {
+        "program": "grove",
+        "inputs": {
+          "karstTex": "_karst"
+        },
+        "outputs": {
+          "color": "_grove"
+        },
+        "name": "grove"
+      },
+      {
+        "program": "mask",
+        "inputs": {
+          "groveTex": "_grove"
+        },
+        "outputs": {
+          "color": "_mask"
+        },
+        "name": "mask"
+      },
+      {
+        "program": "ridge",
+        "inputs": {},
+        "outputs": {
+          "color": "_ridge"
+        },
+        "name": "ridge"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "karstTex": "_karst",
+          "groveTex": "_grove",
+          "maskTex": "_mask",
+          "ridgeTex": "_ridge",
+          "contactTex": "_contact",
+          "cloudTex": "_cloud"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "samplerTypes": {
+          "cloudSampler": "default"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_karst": {
+        "width": 1024,
+        "height": 512,
+        "format": "rgba32f"
+      },
+      "_grove": {
+        "width": 192,
+        "height": 2,
+        "format": "rgba32f"
+      },
+      "_mask": {
+        "width": 256,
+        "height": 48,
+        "format": "rgba32f"
+      },
+      "_ridge": {
+        "width": 2048,
+        "height": 6,
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_sides": {
+        "width": 1024,
+        "height": 512,
+        "format": "rgba32f"
+      },
+      "_cap": {
+        "width": 128,
+        "height": 64,
+        "format": "rgba32f"
+      },
+      "_peak": {
+        "width": 32,
+        "height": 16,
+        "format": "rgba32f"
+      },
+      "_portal": {
+        "width": 224,
+        "height": 160,
+        "format": "rgba32f"
+      },
+      "_contact": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba32f"
+      },
+      "_cloud": {
+        "width": 769,
+        "height": 385,
+        "format": "rgba16f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "sag": {
+        "slot": 1,
+        "components": "z"
+      },
+      "sunrise": {
+        "slot": 1,
+        "components": "w"
+      },
+      "overgrowth": {
+        "slot": 2,
+        "components": "x"
+      },
+      "haze": {
+        "slot": 2,
+        "components": "y"
+      },
+      "enamel": {
+        "slot": 2,
+        "components": "z"
+      },
+      "swing": {
+        "slot": 2,
+        "components": "w"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet lineTravel = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet valleyPan = osc(type: oscKind.sine, min: 0.31, max: 0.67, speed: 1, offset: 0.491)\nlet cabinLift = osc(type: oscKind.sine, min: 0.27, max: 0.64, speed: 2, offset: 0.29)\nlet dawnGlow = osc(type: oscKind.sine, min: 0.31, max: 0.81, speed: 1, offset: 0.39)\nlet cloudSea = osc(type: oscKind.sine, min: 0.54, max: 0.84, speed: 2, offset: 0.31)\n\nkarstRelay(\n  travel: lineTravel,\n  approach: valleyPan,\n  altitude: cabinLift,\n  sag: 0.73,\n  sunrise: dawnGlow,\n  overgrowth: 0.71,\n  haze: cloudSea,\n  enamel: 0.831,\n  swing: 0.57\n)\n  .subchain(name: \"optics\", id: \"krst\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/lakeOfBells": {
     "func": "lakeOfBells",
     "name": "Lake of Bells",
