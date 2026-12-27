@@ -229552,6 +229552,333 @@
     "defaultProgram": "search scenery, filter, render\n\nlet naveDrift = osc(type: oscKind.sine, min: 0.24, max: 0.76, speed: 1, offset: 0.0)\nlet naveGlide = osc(type: oscKind.sine, min: 0.20, max: 0.80, speed: 1, offset: 0.75)\nlet altarRise = osc(type: oscKind.sine, min: 0.34, max: 0.68, speed: 2, offset: 0.16)\nlet sconcePulse = osc(type: oscKind.sine, min: 0.48, max: 0.86, speed: 2, offset: 0.30)\nlet brineShimmer = osc(type: oscKind.sine, min: 0.38, max: 0.78, speed: 1, offset: 0.44)\nlet vaultHaze = osc(type: oscKind.sine, min: 0.30, max: 0.68, speed: 2, offset: 0.62)\n\nsaltCathedral(\n  travel: naveDrift,\n  approach: naveGlide,\n  altitude: altarRise,\n  uplight: sconcePulse,\n  brine: brineShimmer,\n  mist: vaultHaze,\n  motes: 0.52,\n  focus: 0.54\n)\n  .subchain(name: \"optics\", id: \"sltc\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 18, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.22, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/saltMeridian": {
+    "func": "saltMeridian",
+    "name": "Salt Meridian",
+    "namespace": "scenery",
+    "description": "Wade between selenite fans at daybreak. Wind breaks the mirrored facets into ribbons over a bed of crystallizing brine.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "fan": {
+        "type": "float",
+        "default": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "fan",
+        "ui": {
+          "label": "fan",
+          "control": "slider"
+        },
+        "name": "fan"
+      },
+      "sunrise": {
+        "type": "float",
+        "default": 0.48,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "sunrise",
+        "ui": {
+          "label": "sunrise",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "sunrise"
+      },
+      "luster": {
+        "type": "float",
+        "default": 0.63,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "luster",
+        "ui": {
+          "label": "luster",
+          "control": "slider"
+        },
+        "name": "luster"
+      },
+      "chop": {
+        "type": "float",
+        "default": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "chop",
+        "ui": {
+          "label": "chop",
+          "control": "slider"
+        },
+        "name": "chop"
+      },
+      "salinity": {
+        "type": "float",
+        "default": 0.8,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "salinity",
+        "ui": {
+          "label": "salinity",
+          "control": "slider"
+        },
+        "name": "salinity"
+      },
+      "motes": {
+        "type": "float",
+        "default": 0.43,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "motes",
+        "ui": {
+          "label": "motes",
+          "control": "slider"
+        },
+        "name": "motes"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.56,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      }
+    },
+    "passes": [
+      {
+        "program": "pose",
+        "inputs": {},
+        "outputs": {
+          "color": "_pose"
+        },
+        "name": "pose"
+      },
+      {
+        "program": "bounds",
+        "inputs": {
+          "poseTex": "_pose"
+        },
+        "outputs": {
+          "color": "_bounds"
+        },
+        "name": "bounds"
+      },
+      {
+        "program": "bins",
+        "inputs": {
+          "boundsTex": "_bounds"
+        },
+        "outputs": {
+          "color": "_bins"
+        },
+        "name": "bins"
+      },
+      {
+        "program": "solar",
+        "inputs": {
+          "poseTex": "_pose",
+          "boundsTex": "_bounds",
+          "binsTex": "_bins"
+        },
+        "outputs": {
+          "color": "_solar"
+        },
+        "name": "solar"
+      },
+      {
+        "program": "soil",
+        "inputs": {},
+        "outputs": {
+          "color": "_soil"
+        },
+        "name": "soil"
+      },
+      {
+        "program": "peak",
+        "inputs": {
+          "soilTex": "_soil"
+        },
+        "outputs": {
+          "color": "_peak"
+        },
+        "name": "peak"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "poseTex": "_pose",
+          "boundsTex": "_bounds",
+          "solarTex": "_solar",
+          "binsTex": "_bins",
+          "soilTex": "_soil",
+          "peakTex": "_peak"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_pose": {
+        "width": 4,
+        "height": 768,
+        "format": "rgba32f"
+      },
+      "_bounds": {
+        "width": 2,
+        "height": 768,
+        "format": "rgba32f"
+      },
+      "_solar": {
+        "width": 512,
+        "height": 256,
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_bins": {
+        "width": 768,
+        "height": 160,
+        "format": "rgba32f"
+      },
+      "_soil": {
+        "width": 640,
+        "height": 704,
+        "format": "rgba32f"
+      },
+      "_peak": {
+        "width": 80,
+        "height": 88,
+        "format": "rgba32f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "fan": {
+        "slot": 1,
+        "components": "z"
+      },
+      "sunrise": {
+        "slot": 1,
+        "components": "w"
+      },
+      "luster": {
+        "slot": 2,
+        "components": "x"
+      },
+      "chop": {
+        "slot": 2,
+        "components": "y"
+      },
+      "salinity": {
+        "slot": 2,
+        "components": "z"
+      },
+      "motes": {
+        "slot": 2,
+        "components": "w"
+      },
+      "focus": {
+        "slot": 3,
+        "components": "x"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet crystalFan = osc(type: oscKind.sine, min: 0.28, max: 0.72, speed: 2, offset: 0.21)\nlet sunLift = osc(type: oscKind.sine, min: 0.08, max: 0.69, speed: 1, offset: 0.38)\nlet windRipples = osc(type: oscKind.sine, min: 0.34, max: 0.83, speed: 3, offset: 0.2)\nlet innerGlow = osc(type: oscKind.sine, min: 0.28, max: 0.85, speed: 3, offset: 0.45)\n\nsaltMeridian(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  fan: crystalFan,\n  sunrise: sunLift,\n  luster: innerGlow,\n  chop: windRipples,\n  salinity: 0.8,\n  motes: 0.43,\n  focus: 0.56\n)\n  .subchain(name: \"optics\", id: \"smer\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/seaStackSquall": {
     "func": "seaStackSquall",
     "name": "Sea Stack Squall",

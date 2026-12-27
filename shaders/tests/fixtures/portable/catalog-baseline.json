@@ -958,6 +958,7 @@
     "scenery/saffronLine",
     "scenery/saguaroElectric",
     "scenery/saltCathedral",
+    "scenery/saltMeridian",
     "scenery/seaStackSquall",
     "scenery/shinyBlackForest",
     "scenery/singingLoess",
@@ -29233,6 +29234,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/saltMeridian",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/seaStackSquall",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -33212,6 +33219,10 @@
     ],
     [
       "scenery/saltCathedral",
+      "instance"
+    ],
+    [
+      "scenery/saltMeridian",
       "instance"
     ],
     [
@@ -329789,6 +329800,452 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The moving camera sees the vault and brine.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/saltMeridian": {
+      "id": "scenery/saltMeridian",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "saltMeridian",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "solar",
+          "solar",
+          null
+        ],
+        [
+          "soil",
+          "soil",
+          null
+        ],
+        [
+          "peak",
+          "peak",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Wade between selenite fans at daybreak. Wind breaks the mirrored facets into ribbons over a bed of crystallizing brine.",
+        "glsl": {
+          "bins": "combined",
+          "bounds": "combined",
+          "finish": "combined",
+          "peak": "combined",
+          "pose": "combined",
+          "soil": "combined",
+          "solar": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bins": 1,
+          "bounds": 1,
+          "finish": 1,
+          "peak": 1,
+          "pose": 1,
+          "soil": 1,
+          "solar": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bins.glsl",
+        "glsl/bounds.glsl",
+        "glsl/finish.glsl",
+        "glsl/peak.glsl",
+        "glsl/pose.glsl",
+        "glsl/soil.glsl",
+        "glsl/solar.glsl",
+        "glsl/world.glsl",
+        "wgsl/bins.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/peak.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/soil.wgsl",
+        "wgsl/solar.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Salt Meridian",
+        "func": "saltMeridian",
+        "description": "Wade between selenite fans at daybreak. Wind breaks the mirrored facets into ribbons over a bed of crystallizing brine.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "fan": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "fan",
+            "ui": {
+              "label": "fan",
+              "control": "slider"
+            }
+          },
+          "sunrise": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunrise",
+            "ui": {
+              "label": "sunrise",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "luster": {
+            "type": "float",
+            "default": 0.63,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "luster",
+            "ui": {
+              "label": "luster",
+              "control": "slider"
+            }
+          },
+          "chop": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "chop",
+            "ui": {
+              "label": "chop",
+              "control": "slider"
+            }
+          },
+          "salinity": {
+            "type": "float",
+            "default": 0.8,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "salinity",
+            "ui": {
+              "label": "salinity",
+              "control": "slider"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.43,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.56,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet crystalFan = osc(type: oscKind.sine, min: 0.28, max: 0.72, speed: 2, offset: 0.21)\nlet sunLift = osc(type: oscKind.sine, min: 0.08, max: 0.69, speed: 1, offset: 0.38)\nlet windRipples = osc(type: oscKind.sine, min: 0.34, max: 0.83, speed: 3, offset: 0.2)\nlet innerGlow = osc(type: oscKind.sine, min: 0.28, max: 0.85, speed: 3, offset: 0.45)\n\nsaltMeridian(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  fan: crystalFan,\n  sunrise: sunLift,\n  luster: innerGlow,\n  chop: windRipples,\n  salinity: 0.8,\n  motes: 0.43,\n  focus: 0.56\n)\n  .subchain(name: \"optics\", id: \"smer\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "fan": {
+            "slot": 1,
+            "components": "z"
+          },
+          "sunrise": {
+            "slot": 1,
+            "components": "w"
+          },
+          "luster": {
+            "slot": 2,
+            "components": "x"
+          },
+          "chop": {
+            "slot": 2,
+            "components": "y"
+          },
+          "salinity": {
+            "slot": 2,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 2,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 3,
+            "components": "x"
+          }
+        },
+        "textures": {
+          "_pose": {
+            "width": 4,
+            "height": 768,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 2,
+            "height": 768,
+            "format": "rgba32f"
+          },
+          "_solar": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_bins": {
+            "width": 768,
+            "height": 160,
+            "format": "rgba32f"
+          },
+          "_soil": {
+            "width": 640,
+            "height": 704,
+            "format": "rgba32f"
+          },
+          "_peak": {
+            "width": 80,
+            "height": 88,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "solar",
+            "program": "solar",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "_solar"
+            }
+          },
+          {
+            "name": "soil",
+            "program": "soil",
+            "inputs": {},
+            "outputs": {
+              "color": "_soil"
+            }
+          },
+          {
+            "name": "peak",
+            "program": "peak",
+            "inputs": {
+              "soilTex": "_soil"
+            },
+            "outputs": {
+              "color": "_peak"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "solarTex": "_solar",
+              "binsTex": "_bins",
+              "soilTex": "_soil",
+              "peakTex": "_peak"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the crystal fans and their reflections in a single continuous view.",
         "namespace": "scenery"
       }
     },
