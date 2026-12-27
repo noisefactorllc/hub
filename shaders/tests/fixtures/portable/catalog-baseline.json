@@ -928,6 +928,7 @@
     "scenery/lavenderHills",
     "scenery/lichenTundra",
     "scenery/livingStone",
+    "scenery/mirageRegatta",
     "scenery/monolithSteppe",
     "scenery/neonNarrows",
     "scenery/obsidianCove",
@@ -29036,6 +29037,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/mirageRegatta",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/monolithSteppe",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32973,6 +32980,10 @@
     ],
     [
       "scenery/livingStone",
+      "instance"
+    ],
+    [
+      "scenery/mirageRegatta",
       "instance"
     ],
     [
@@ -315836,6 +315847,555 @@
         "defaultProgram": "search scenery, filter\n// A courtyard in the sun. The stone stands in its own shade, so what one sees of it is the light of the walls: gold from the left, blue from the right.\nlivingStone().write3d(vol0, geo0)\n\nscene(\n  ambient: 0, exposure: 1.6, ssao: 0, reflections: 0, background: [0.05, 0.24, 0.75],\n  gi(mode: \"world\", intensity: 2.5),\n  camera(fov: 44, pos: [0.5 * sin(2 * Math.PI * time), 1.55, 5.2], target: [0, 1.4, 0]),\n  // The sun stays behind the stone and wanders from one side to the other and back.\n  light(type: \"directional\", dir: [-0.7 * cos(2 * Math.PI * time), -0.45, 0.45], intensity: 9, color: [1, 0.93, 0.8], shadow: true),\n\n  // Two walls that the sun reaches in turn, and a red one with an opening. The wall behind the camera is dark and lends no color.\n  mesh(\"box\", id: \"gold\", size: [0.3, 3.4, 11.6], pos: [-4.15, 1.7, 1]).material(solid(color: [0.86, 0.48, 0.05])),\n  mesh(\"box\", id: \"blue\", size: [0.3, 3.4, 11.6], pos: [4.15, 1.7, 1]).material(solid(color: [0.07, 0.22, 0.75])),\n  group(\n    mesh(\"box\", size: [5.4, 3.4, 0.3], pos: [-1.3, 1.7, -4.65]),\n    mesh(\"box\", size: [1.2, 3.4, 0.3], pos: [3.4, 1.7, -4.65])\n  ).material(solid(color: [0.75, 0.07, 0.04])),\n  mesh(\"box\", id: \"dark\", size: [8, 3.4, 0.3], pos: [0, 1.7, 6.65]).material(solid(color: [0.12, 0.11, 0.1])),\n\n  // The floor and the block\n  group(\n    mesh(\"box\", size: [8.6, 0.2, 11.6], pos: [0, -0.1, 1]),\n    mesh(\"box\", size: [1.9, 0.3, 1.9], pos: [0, 0.15, 0], rot: [0, 30, 0])\n  ).material(solid(color: [0.6, 0.55, 0.48])),\n\n  volume(vol0, id: \"stone\", pos: [0, 1.38, 0], rot: [0, 30, 0], scale: [1, 1.3, 1]).material(solid(color: [0.88, 0.86, 0.82]))\n).fxaa().write(o0)\nrender(o0)\n",
         "tiling": "exact",
         "loopLevel": "exact"
+      }
+    },
+    "scenery/mirageRegatta": {
+      "id": "scenery/mirageRegatta",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "mirageRegatta",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "sea",
+          "sea",
+          null
+        ],
+        [
+          "coral",
+          "coral",
+          null
+        ],
+        [
+          "peaks",
+          "peaks",
+          null
+        ],
+        [
+          "field",
+          "field",
+          null
+        ],
+        [
+          "cloud",
+          "cloud",
+          null
+        ],
+        [
+          "caustic",
+          "caustic",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "depth",
+          "depth",
+          null
+        ],
+        [
+          "boats",
+          "boats",
+          null
+        ],
+        [
+          "shelf",
+          "shelf",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Race beside a woven crab claw sail across a sunlit lagoon of coral heads and palm islets.",
+        "glsl": {
+          "boats": "combined",
+          "bounds": "combined",
+          "caustic": "combined",
+          "cloud": "combined",
+          "coral": "combined",
+          "depth": "combined",
+          "field": "combined",
+          "finish": "combined",
+          "peaks": "combined",
+          "sea": "combined",
+          "shelf": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "boats": 1,
+          "bounds": 1,
+          "caustic": 1,
+          "cloud": 1,
+          "coral": 1,
+          "depth": 1,
+          "field": 1,
+          "finish": 1,
+          "peaks": 1,
+          "sea": 1,
+          "shelf": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/boats.glsl",
+        "glsl/bounds.glsl",
+        "glsl/caustic.glsl",
+        "glsl/cloud.glsl",
+        "glsl/coral.glsl",
+        "glsl/depth.glsl",
+        "glsl/field.glsl",
+        "glsl/finish.glsl",
+        "glsl/peaks.glsl",
+        "glsl/sea.glsl",
+        "glsl/shelf.glsl",
+        "glsl/world.glsl",
+        "wgsl/boats.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/caustic.wgsl",
+        "wgsl/cloud.wgsl",
+        "wgsl/coral.wgsl",
+        "wgsl/depth.wgsl",
+        "wgsl/field.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/peaks.wgsl",
+        "wgsl/sea.wgsl",
+        "wgsl/shelf.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Mirage Regatta",
+        "func": "mirageRegatta",
+        "description": "Race beside a woven crab claw sail across a sunlit lagoon of coral heads and palm islets.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "wind": {
+            "type": "float",
+            "default": 0.716,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wind",
+            "ui": {
+              "label": "wind",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "spray": {
+            "type": "float",
+            "default": 0.931,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "spray",
+            "ui": {
+              "label": "spray",
+              "control": "slider"
+            }
+          },
+          "daylight": {
+            "type": "float",
+            "default": 0.6,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "daylight",
+            "ui": {
+              "label": "daylight",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "caustics": {
+            "type": "float",
+            "default": 0.92,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "caustics",
+            "ui": {
+              "label": "caustics",
+              "control": "slider"
+            }
+          },
+          "breakers": {
+            "type": "float",
+            "default": 0.861,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "breakers",
+            "ui": {
+              "label": "breakers",
+              "control": "slider"
+            }
+          },
+          "cloudsHigh": {
+            "type": "float",
+            "default": 0.667,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "cloudsHigh",
+            "ui": {
+              "label": "clouds high",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.571,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet alongside = osc(type: oscKind.sine, min: 0.127, max: 0.886, speed: 1, offset: 0.0)\nlet chase = osc(type: oscKind.sine, min: 0.09, max: 0.831, speed: 1, offset: 0.75)\nlet swell = osc(type: oscKind.sine, min: 0.194, max: 0.771, speed: 3, offset: 0.07)\nlet gust = osc(type: oscKind.sine, min: 0.471, max: 0.861, speed: 2, offset: 0.171)\nlet reefBreak = osc(type: oscKind.sine, min: 0.49, max: 0.96, speed: 2, offset: 0.143)\nlet seaSpray = osc(type: oscKind.sine, min: 0.57, max: 0.984, speed: 3, offset: 0.207)\n\nmirageRegatta(\n  travel: alongside,\n  approach: chase,\n  altitude: swell,\n  wind: gust,\n  spray: seaSpray,\n  daylight: 0.6,\n  caustics: 0.92,\n  breakers: reefBreak,\n  cloudsHigh: 0.667,\n  focus: 0.571\n)\n  .subchain(name: \"optics\", id: \"mira\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "wind": {
+            "slot": 1,
+            "components": "z"
+          },
+          "spray": {
+            "slot": 1,
+            "components": "w"
+          },
+          "daylight": {
+            "slot": 2,
+            "components": "x"
+          },
+          "caustics": {
+            "slot": 2,
+            "components": "y"
+          },
+          "breakers": {
+            "slot": 2,
+            "components": "z"
+          },
+          "cloudsHigh": {
+            "slot": 2,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 3,
+            "components": "x"
+          }
+        },
+        "textures": {
+          "_sea": {
+            "width": 768,
+            "height": 512,
+            "format": "rgba32f"
+          },
+          "_coral": {
+            "width": 864,
+            "height": 576,
+            "format": "rgba32f"
+          },
+          "_peaks": {
+            "width": 768,
+            "height": 384,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_cloud": {
+            "width": 864,
+            "height": 224,
+            "format": "rgba16f"
+          },
+          "_field": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+          },
+          "_caustic": {
+            "width": 768,
+            "height": 512,
+            "format": "rgba16f"
+          },
+          "_caps": {
+            "width": 96,
+            "height": 64,
+            "format": "rgba32f"
+          },
+          "_depth": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          },
+          "_boats": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_shelf": {
+            "width": 864,
+            "height": 576,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "sea",
+            "program": "sea",
+            "inputs": {},
+            "outputs": {
+              "color": "_sea"
+            }
+          },
+          {
+            "name": "coral",
+            "program": "coral",
+            "inputs": {},
+            "outputs": {
+              "color": "_coral"
+            }
+          },
+          {
+            "name": "peaks",
+            "program": "peaks",
+            "inputs": {},
+            "outputs": {
+              "color": "_peaks"
+            }
+          },
+          {
+            "name": "field",
+            "program": "field",
+            "inputs": {},
+            "outputs": {
+              "color": "_field"
+            }
+          },
+          {
+            "name": "cloud",
+            "program": "cloud",
+            "inputs": {
+              "fieldTex": "_field"
+            },
+            "outputs": {
+              "color": "_cloud"
+            }
+          },
+          {
+            "name": "caustic",
+            "program": "caustic",
+            "inputs": {
+              "seaTex": "_sea"
+            },
+            "outputs": {
+              "color": "_caustic"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "seaTex": "_sea"
+            },
+            "outputs": {
+              "color": "_caps"
+            }
+          },
+          {
+            "name": "depth",
+            "program": "depth",
+            "inputs": {
+              "seaTex": "_sea",
+              "boundTex": "_caps"
+            },
+            "outputs": {
+              "color": "_depth"
+            }
+          },
+          {
+            "name": "boats",
+            "program": "boats",
+            "inputs": {
+              "depthTex": "_depth"
+            },
+            "outputs": {
+              "color": "_boats"
+            }
+          },
+          {
+            "name": "shelf",
+            "program": "shelf",
+            "inputs": {
+              "coralTex": "_coral"
+            },
+            "outputs": {
+              "color": "_shelf"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "seaTex": "_sea",
+              "coralTex": "_coral",
+              "peaksTex": "_peaks",
+              "depthTex": "_depth",
+              "boatTex": "_boats",
+              "fieldTex": "_field",
+              "lightTex": "_caustic",
+              "skyTex": "_cloud",
+              "shelfTex": "_shelf"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the sails and lagoon in a single continuous view.",
+        "namespace": "scenery"
       }
     },
     "scenery/monolithSteppe": {

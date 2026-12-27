@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/mirageRegatta",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
+  "review": "The woven sail, hull, palm silhouettes and reflections align. Six color samples differ by one level.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/mirageRegatta"
+        ],
+        "dsl": "search scenery\n\nmirageRegatta().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 45,
+          "y": 22,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 95,
+          "webgpu": 96
+        },
+        {
+          "x": 33,
+          "y": 30,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 56,
+          "webgpu": 57
+        },
+        {
+          "x": 3,
+          "y": 41,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 129,
+          "webgpu": 130
+        },
+        {
+          "x": 45,
+          "y": 44,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 29,
+          "webgpu": 30
+        },
+        {
+          "x": 28,
+          "y": 49,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 97,
+          "webgpu": 96
+        },
+        {
+          "x": 17,
+          "y": 53,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 41,
+          "webgpu": 40
+        }
+      ]
+    }
+  ]
+}
