@@ -220412,6 +220412,361 @@
     "defaultProgram": "search scenery, filter, render\n\nlet steppeGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet ridgeWeave = osc(type: oscKind.sine, min: 0.30, max: 0.70, speed: 1, offset: 0.0)\nlet grassHover = osc(type: oscKind.sine, min: 0.42, max: 0.62, speed: 2, offset: 0.25)\nlet amberBreak = osc(type: oscKind.sine, min: 0.68, max: 0.88, speed: 1, offset: 0.14)\nlet stormRoll = osc(type: oscKind.sine, min: 0.64, max: 0.84, speed: 1, offset: 0.36)\nlet steppeGust = osc(type: oscKind.sine, min: 0.50, max: 0.80, speed: 2, offset: 0.18)\n\nmonolithSteppe(\n  travel: steppeGlide,\n  drift: ridgeWeave,\n  altitude: grassHover,\n  sunlight: amberBreak,\n  clouds: stormRoll,\n  wind: steppeGust,\n  lichen: 0.66,\n  haze: 0.48\n)\n  .subchain(name: \"optics\", id: \"mnst\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 18, intensity: 0.20, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/moonQuarry": {
+    "func": "moonQuarry",
+    "name": "Moon Quarry",
+    "namespace": "scenery",
+    "description": "Rows of excavated terraces wrap an open pit. A white corona hangs in the center, throwing light into the cut faces.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "veil": {
+        "type": "float",
+        "default": 0.46,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "veil",
+        "ui": {
+          "label": "veil",
+          "control": "slider"
+        },
+        "name": "veil"
+      },
+      "motes": {
+        "type": "float",
+        "default": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "motes",
+        "ui": {
+          "label": "motes",
+          "control": "slider"
+        },
+        "name": "motes"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.53,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "orbHeight": {
+        "type": "float",
+        "default": 0.52,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "orbHeight",
+        "ui": {
+          "label": "orb height",
+          "control": "slider"
+        },
+        "name": "orbHeight"
+      },
+      "orbit": {
+        "type": "float",
+        "default": 0.52,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "orbit",
+        "ui": {
+          "label": "orbit",
+          "control": "slider"
+        },
+        "name": "orbit"
+      }
+    },
+    "passes": [
+      {
+        "program": "vapor",
+        "inputs": {},
+        "outputs": {
+          "color": "_vapor"
+        },
+        "name": "vapor"
+      },
+      {
+        "program": "curtain",
+        "inputs": {
+          "vaporTex": "_vapor"
+        },
+        "outputs": {
+          "color": "_curtain"
+        },
+        "samplerTypes": {
+          "fieldSampler": "default"
+        },
+        "name": "curtain"
+      },
+      {
+        "program": "land",
+        "inputs": {},
+        "outputs": {
+          "color": "_land"
+        },
+        "name": "land"
+      },
+      {
+        "program": "peak",
+        "inputs": {
+          "landTex": "_land"
+        },
+        "outputs": {
+          "color": "_peak"
+        },
+        "name": "peak"
+      },
+      {
+        "program": "pose",
+        "inputs": {
+          "landTex": "_land"
+        },
+        "outputs": {
+          "color": "_pose"
+        },
+        "name": "pose"
+      },
+      {
+        "program": "bounds",
+        "inputs": {
+          "poseTex": "_pose"
+        },
+        "outputs": {
+          "color": "_bounds"
+        },
+        "name": "bounds"
+      },
+      {
+        "program": "bins",
+        "inputs": {
+          "boundsTex": "_bounds"
+        },
+        "outputs": {
+          "color": "_bins"
+        },
+        "name": "bins"
+      },
+      {
+        "program": "solar",
+        "inputs": {
+          "poseTex": "_pose",
+          "boundsTex": "_bounds",
+          "binsTex": "_bins"
+        },
+        "outputs": {
+          "color": "_solar"
+        },
+        "name": "solar"
+      },
+      {
+        "program": "depth",
+        "inputs": {
+          "poseTex": "_pose",
+          "boundsTex": "_bounds",
+          "binsTex": "_bins",
+          "landTex": "_land",
+          "peakTex": "_peak"
+        },
+        "outputs": {
+          "color": "_depth"
+        },
+        "name": "depth"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "depthTex": "_depth",
+          "poseTex": "_pose",
+          "landTex": "_land",
+          "solarTex": "_solar",
+          "vaporTex": "_vapor",
+          "curtainTex": "_curtain"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "samplerTypes": {
+          "fieldSampler": "default"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_vapor": {
+        "width": 520,
+        "height": 520,
+        "format": "rgba16f"
+      },
+      "_curtain": {
+        "width": {
+          "scale": 0.5
+        },
+        "height": {
+          "scale": 0.5
+        },
+        "format": "rgba16f"
+      },
+      "_land": {
+        "width": 640,
+        "height": 512,
+        "format": "rgba32f"
+      },
+      "_peak": {
+        "width": 80,
+        "height": 64,
+        "format": "rgba32f"
+      },
+      "_pose": {
+        "width": 4,
+        "height": 864,
+        "format": "rgba32f"
+      },
+      "_bounds": {
+        "width": 2,
+        "height": 864,
+        "format": "rgba32f"
+      },
+      "_bins": {
+        "width": 864,
+        "height": 128,
+        "format": "rgba32f"
+      },
+      "_solar": {
+        "width": 384,
+        "height": 384,
+        "format": "rgba32f"
+      },
+      "_depth": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "veil": {
+        "slot": 1,
+        "components": "z"
+      },
+      "motes": {
+        "slot": 1,
+        "components": "w"
+      },
+      "focus": {
+        "slot": 2,
+        "components": "x"
+      },
+      "orbHeight": {
+        "slot": 2,
+        "components": "y"
+      },
+      "orbit": {
+        "slot": 2,
+        "components": "z"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet moonLift = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet pitTwist = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\nmoonQuarry(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  orbHeight: moonLift,\n  orbit: pitTwist\n)\n  .subchain(name: \"optics\", id: \"mory\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/neonNarrows": {
     "func": "neonNarrows",
     "name": "Neon Narrows",

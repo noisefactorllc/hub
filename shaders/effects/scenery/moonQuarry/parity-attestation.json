@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/moonQuarry",
+  "sourceHash": "831544e98e61c305c71edc1c610e2d1aeab1e6acd924c871465afd5ff82ad9f0",
+  "caseHash": "64fba37fa6fe4f0049d73d6471abe1560e3867a42b7d802d398ae2b6c97effe8",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 2906
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 2906
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 11,
+    "webgpuTargetPasses": 11
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "71584beb06380d8ef64e67e157efde98b8761865b1aea4cbedd03553eacdf98b",
+    "differences": [
+      {
+        "x": 32,
+        "y": 22,
+        "channel": 1,
+        "webgl2": 119,
+        "webgpu": 120,
+        "difference": 1
+      }
+    ]
+  }
+}

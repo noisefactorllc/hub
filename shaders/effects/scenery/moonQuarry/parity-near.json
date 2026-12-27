@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/moonQuarry",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
+  "review": "The corona, terrace rims and foreground reflection align. One color sample differs by one level.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/moonQuarry"
+        ],
+        "dsl": "search scenery\n\nmoonQuarry().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 32,
+          "y": 22,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 119,
+          "webgpu": 120
+        }
+      ]
+    }
+  ]
+}
