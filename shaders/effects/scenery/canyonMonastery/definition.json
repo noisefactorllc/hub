@@ -1,0 +1,308 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Canyon Monastery",
+    "func": "canyonMonastery",
+    "description": "Follow a cliff path to the lamp-lit cloisters above a winding river. Swifts circle shafts of light in the gorge.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "erosion": {
+            "type": "float",
+            "default": 0.741,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "erosion",
+            "ui": {
+                "label": "erosion",
+                "control": "slider"
+            }
+        },
+        "lamps": {
+            "type": "float",
+            "default": 0.971,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lamps",
+            "ui": {
+                "label": "lamps",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "sunlight": {
+            "type": "float",
+            "default": 0.829,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+                "label": "sunlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "haze": {
+            "type": "float",
+            "default": 0.613,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "haze",
+            "ui": {
+                "label": "haze",
+                "control": "slider"
+            }
+        },
+        "motes": {
+            "type": "float",
+            "default": 0.394,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+                "label": "motes",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.61,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cliffView = osc(type: oscKind.sine, min: 0.194, max: 0.84, speed: 1, offset: 0.09)\nlet ascent = osc(type: oscKind.sine, min: 0.11, max: 0.891, speed: 1, offset: 0.73)\nlet eyeLift = osc(type: oscKind.sine, min: 0.317, max: 0.83, speed: 2, offset: 0.41)\nlet canyonMist = osc(type: oscKind.sine, min: 0.311, max: 0.714, speed: 2, offset: 0.717)\nlet sunbreak = osc(type: oscKind.sine, min: 0.617, max: 0.971, speed: 1, offset: 0.423)\n\ncanyonMonastery(\n  travel: cliffView,\n  approach: ascent,\n  altitude: eyeLift,\n  erosion: 0.741,\n  lamps: 0.971,\n  sunlight: sunbreak,\n  haze: canyonMist,\n  motes: 0.394,\n  focus: 0.61\n)\n  .subchain(name: \"optics\", id: \"cnmn\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "erosion": {
+            "slot": 1,
+            "components": "z"
+        },
+        "lamps": {
+            "slot": 1,
+            "components": "w"
+        },
+        "sunlight": {
+            "slot": 2,
+            "components": "x"
+        },
+        "haze": {
+            "slot": 2,
+            "components": "y"
+        },
+        "motes": {
+            "slot": 2,
+            "components": "z"
+        },
+        "focus": {
+            "slot": 2,
+            "components": "w"
+        }
+    },
+    "textures": {
+        "_mesa": {
+            "width": 848,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 0.6875
+            },
+            "height": {
+                "scale": 0.6875
+            },
+            "format": "rgba16f"
+        },
+        "_path": {
+            "width": 512,
+            "height": 832,
+            "format": "rgba16f"
+        },
+        "_ledge": {
+            "width": 23,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_sun": {
+            "width": 384,
+            "height": 228,
+            "format": "rgba16f"
+        },
+        "_survey": {
+            "width": {
+                "scale": 0.6875
+            },
+            "height": {
+                "scale": 0.6875
+            },
+            "format": "rgba32f"
+        },
+        "_tiles": {
+            "width": 128,
+            "height": 72,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "mesa": {
+            "program": "mesa",
+            "inputs": {},
+            "outputs": {
+                "color": "_mesa"
+            }
+        },
+        "path": {
+            "program": "path",
+            "inputs": {},
+            "outputs": {
+                "color": "_path"
+            }
+        },
+        "sun": {
+            "program": "sun",
+            "inputs": {
+                "mesaTex": "_mesa"
+            },
+            "outputs": {
+                "color": "_sun"
+            }
+        },
+        "survey": {
+            "program": "survey",
+            "inputs": {
+                "mesaTex": "_mesa",
+                "pathTex": "_path"
+            },
+            "outputs": {
+                "color": "_survey"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "mesaTex": "_mesa",
+                "pathTex": "_path",
+                "sunTex": "_sun",
+                "hitTex": "_survey"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "ledge": {
+            "program": "ledge",
+            "inputs": {
+                "pathTex": "_path"
+            },
+            "outputs": {
+                "color": "_ledge"
+            }
+        },
+        "tiles": {
+            "program": "tiles",
+            "inputs": {
+                "ledgeTex": "_ledge",
+                "sizeTex": "_world"
+            },
+            "outputs": {
+                "color": "_tiles"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "ledgeTex": "_ledge",
+                "tileTex": "_tiles"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the cliff path and river in a single continuous view.",
+    "namespace": "scenery"
+}
