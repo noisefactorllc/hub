@@ -214928,6 +214928,304 @@
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet sunTrack = osc(type: oscKind.sine, min: 0.33, max: 0.69, speed: 1, offset: 0.12)\nlet lagoonTint = osc(type: oscKind.sine, min: 0.44, max: 0.93, speed: 2, offset: 0.71)\n\nivoryTransit(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  sundial: sunTrack,\n  moon: 0.56,\n  brine: lagoonTint,\n  polish: 0.81,\n  encounter: 0.5,\n  exposureLevel: 0.55\n)\n  .subchain(name: \"optics\", id: \"ivry\") {\n    .fxaa(strength: 0.71, sharpness: 1.025)\n    .bloom(threshold: 0.92, softKnee: 0.081, radius: 11, intensity: 0.091, taps: 15)\n    .grade(vibrance: 0.089, vignetteAmount: 0.151, vigHiProtect: 0.88)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/jacarandaMile": {
+    "func": "jacarandaMile",
+    "name": "Jacaranda Mile",
+    "namespace": "scenery",
+    "description": "Follow the tramlines through a rain-washed avenue of jacarandas, past ironwork balconies and gaslight.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "flowers": {
+        "type": "float",
+        "default": 0.731,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "flowers",
+        "ui": {
+          "label": "flowers",
+          "control": "slider"
+        },
+        "name": "flowers"
+      },
+      "breeze": {
+        "type": "float",
+        "default": 0.711,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "breeze",
+        "ui": {
+          "label": "breeze",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "breeze"
+      },
+      "sunlight": {
+        "type": "float",
+        "default": 0.71,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "sunlight",
+        "ui": {
+          "label": "sunlight",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "sunlight"
+      },
+      "petals": {
+        "type": "float",
+        "default": 0.731,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "petals",
+        "ui": {
+          "label": "petals",
+          "control": "slider"
+        },
+        "name": "petals"
+      },
+      "wetness": {
+        "type": "float",
+        "default": 0.79,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "wetness",
+        "ui": {
+          "label": "wetness",
+          "control": "slider"
+        },
+        "name": "wetness"
+      },
+      "lamps": {
+        "type": "float",
+        "default": 0.71,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "lamps",
+        "ui": {
+          "label": "lamps",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "lamps"
+      }
+    },
+    "passes": [
+      {
+        "program": "wood",
+        "inputs": {},
+        "outputs": {
+          "color": "_wood"
+        },
+        "name": "wood"
+      },
+      {
+        "program": "bins",
+        "inputs": {
+          "woodTex": "_wood"
+        },
+        "outputs": {
+          "color": "_bins"
+        },
+        "name": "bins"
+      },
+      {
+        "program": "mirror",
+        "inputs": {
+          "woodTex": "_wood",
+          "binsTex": "_bins"
+        },
+        "outputs": {
+          "color": "_mirror"
+        },
+        "name": "mirror"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "woodTex": "_wood",
+          "binsTex": "_bins",
+          "mirrorTex": "_mirror"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "drift",
+        "inputs": {},
+        "outputs": {
+          "color": "_drift"
+        },
+        "name": "drift"
+      },
+      {
+        "program": "pollen",
+        "inputs": {
+          "driftTex": "_drift"
+        },
+        "outputs": {
+          "color": "_pollen"
+        },
+        "name": "pollen"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world",
+          "driftTex": "_drift",
+          "pollenTex": "_pollen"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_wood": {
+        "width": 96,
+        "height": 49,
+        "format": "rgba32f"
+      },
+      "_bins": {
+        "width": 896,
+        "height": 92,
+        "format": "rgba32f"
+      },
+      "_mirror": {
+        "width": {
+          "scale": 0.39
+        },
+        "height": {
+          "scale": 0.39
+        },
+        "format": "rgba16f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_drift": {
+        "width": 640,
+        "height": 1,
+        "format": "rgba32f"
+      },
+      "_pollen": {
+        "width": 256,
+        "height": 32,
+        "format": "rgba32f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "flowers": {
+        "slot": 1,
+        "components": "z"
+      },
+      "breeze": {
+        "slot": 1,
+        "components": "w"
+      },
+      "sunlight": {
+        "slot": 2,
+        "components": "x"
+      },
+      "petals": {
+        "slot": 2,
+        "components": "y"
+      },
+      "wetness": {
+        "slot": 2,
+        "components": "z"
+      },
+      "lamps": {
+        "slot": 2,
+        "components": "w"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet railGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet bendLean = osc(type: oscKind.sine, min: 0.19, max: 0.81, speed: 1, offset: 0.1)\nlet eyeLift = osc(type: oscKind.sine, min: 0.22, max: 0.73, speed: 2, offset: 0.21)\nlet branchSway = osc(type: oscKind.sine, min: 0.27, max: 0.89, speed: 3, offset: 0.08)\nlet sunBreak = osc(type: oscKind.sine, min: 0.59, max: 0.92, speed: 2, offset: 0.17)\nlet petalFall = osc(type: oscKind.sine, min: 0.41, max: 0.89, speed: 3, offset: 0.27)\n\njacarandaMile(\n  travel: railGlide,\n  approach: bendLean,\n  altitude: eyeLift,\n  flowers: 0.731,\n  breeze: branchSway,\n  sunlight: sunBreak,\n  petals: petalFall,\n  wetness: 0.79,\n  lamps: 0.71\n)\n  .subchain(name: \"optics\", id: \"jcml\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/jadeWaterfall": {
     "func": "jadeWaterfall",
     "name": "Jade Waterfall",

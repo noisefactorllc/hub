@@ -1,0 +1,292 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Jacaranda Mile",
+    "func": "jacarandaMile",
+    "description": "Follow the tramlines through a rain-washed avenue of jacarandas, past ironwork balconies and gaslight.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "flowers": {
+            "type": "float",
+            "default": 0.731,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "flowers",
+            "ui": {
+                "label": "flowers",
+                "control": "slider"
+            }
+        },
+        "breeze": {
+            "type": "float",
+            "default": 0.711,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "breeze",
+            "ui": {
+                "label": "breeze",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "sunlight": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+                "label": "sunlight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "petals": {
+            "type": "float",
+            "default": 0.731,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "petals",
+            "ui": {
+                "label": "petals",
+                "control": "slider"
+            }
+        },
+        "wetness": {
+            "type": "float",
+            "default": 0.79,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "wetness",
+            "ui": {
+                "label": "wetness",
+                "control": "slider"
+            }
+        },
+        "lamps": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lamps",
+            "ui": {
+                "label": "lamps",
+                "control": "slider",
+                "category": "lighting"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet railGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet bendLean = osc(type: oscKind.sine, min: 0.19, max: 0.81, speed: 1, offset: 0.1)\nlet eyeLift = osc(type: oscKind.sine, min: 0.22, max: 0.73, speed: 2, offset: 0.21)\nlet branchSway = osc(type: oscKind.sine, min: 0.27, max: 0.89, speed: 3, offset: 0.08)\nlet sunBreak = osc(type: oscKind.sine, min: 0.59, max: 0.92, speed: 2, offset: 0.17)\nlet petalFall = osc(type: oscKind.sine, min: 0.41, max: 0.89, speed: 3, offset: 0.27)\n\njacarandaMile(\n  travel: railGlide,\n  approach: bendLean,\n  altitude: eyeLift,\n  flowers: 0.731,\n  breeze: branchSway,\n  sunlight: sunBreak,\n  petals: petalFall,\n  wetness: 0.79,\n  lamps: 0.71\n)\n  .subchain(name: \"optics\", id: \"jcml\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "flowers": {
+            "slot": 1,
+            "components": "z"
+        },
+        "breeze": {
+            "slot": 1,
+            "components": "w"
+        },
+        "sunlight": {
+            "slot": 2,
+            "components": "x"
+        },
+        "petals": {
+            "slot": 2,
+            "components": "y"
+        },
+        "wetness": {
+            "slot": 2,
+            "components": "z"
+        },
+        "lamps": {
+            "slot": 2,
+            "components": "w"
+        }
+    },
+    "textures": {
+        "_wood": {
+            "width": 96,
+            "height": 49,
+            "format": "rgba32f"
+        },
+        "_bins": {
+            "width": 896,
+            "height": 92,
+            "format": "rgba32f"
+        },
+        "_mirror": {
+            "width": {
+                "scale": 0.39
+            },
+            "height": {
+                "scale": 0.39
+            },
+            "format": "rgba16f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_drift": {
+            "width": 640,
+            "height": 1,
+            "format": "rgba32f"
+        },
+        "_pollen": {
+            "width": 256,
+            "height": 32,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "wood": {
+            "program": "wood",
+            "inputs": {},
+            "outputs": {
+                "color": "_wood"
+            }
+        },
+        "bins": {
+            "program": "bins",
+            "inputs": {
+                "woodTex": "_wood"
+            },
+            "outputs": {
+                "color": "_bins"
+            }
+        },
+        "mirror": {
+            "program": "mirror",
+            "inputs": {
+                "woodTex": "_wood",
+                "binsTex": "_bins"
+            },
+            "outputs": {
+                "color": "_mirror"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "woodTex": "_wood",
+                "binsTex": "_bins",
+                "mirrorTex": "_mirror"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "drift": {
+            "program": "drift",
+            "inputs": {},
+            "outputs": {
+                "color": "_drift"
+            }
+        },
+        "pollen": {
+            "program": "pollen",
+            "inputs": {
+                "driftTex": "_drift"
+            },
+            "outputs": {
+                "color": "_pollen"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "driftTex": "_drift",
+                "pollenTex": "_pollen"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the tramlines and blossoms in a single continuous view.",
+    "namespace": "scenery"
+}
