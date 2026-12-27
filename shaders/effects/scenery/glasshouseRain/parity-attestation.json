@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/glasshouseRain",
+  "sourceHash": "f688cfde8ea11a1ae27a1f54b6eec31af9ba973584888903e87781a772adcbcb",
+  "caseHash": "9bb7023e82d427307cab1ff420a704a89e84df2c5c1b201be9d88c6487b76006",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3308
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3307
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 9,
+    "webgpuTargetPasses": 9
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "9618caf7884820851a0d72c50e6d7e044522538a7ddd5887c048bacd962b58c9",
+    "differences": [
+      {
+        "x": 40,
+        "y": 12,
+        "channel": 2,
+        "webgl2": 148,
+        "webgpu": 147,
+        "difference": 1
+      }
+    ]
+  }
+}

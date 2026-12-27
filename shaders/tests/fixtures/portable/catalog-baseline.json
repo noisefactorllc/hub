@@ -908,6 +908,7 @@
     "scenery/frostGeyser",
     "scenery/geyserTerrace",
     "scenery/glacierCrevasse",
+    "scenery/glasshouseRain",
     "scenery/glasswingPrairie",
     "scenery/icebergLagoon",
     "scenery/ivoryTransit",
@@ -28908,6 +28909,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/glasshouseRain",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/glasswingPrairie",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32837,6 +32844,10 @@
     ],
     [
       "scenery/glacierCrevasse",
+      "instance"
+    ],
+    [
+      "scenery/glasshouseRain",
       "instance"
     ],
     [
@@ -306041,6 +306052,458 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The moving camera looks through ice vaults and across their reflection in the meltwater.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/glasshouseRain": {
+      "id": "scenery/glasshouseRain",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "glasshouseRain",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "garden",
+          "garden",
+          null
+        ],
+        [
+          "extent",
+          "extent",
+          null
+        ],
+        [
+          "coverage",
+          "coverage",
+          null
+        ],
+        [
+          "canopy",
+          "canopy",
+          null
+        ],
+        [
+          "house",
+          "house",
+          null
+        ],
+        [
+          "leaves",
+          "leaves",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "glow",
+          "glow",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Walk down the rain-slicked slate and herringbone aisle of a blue-hour Victorian iron-and-glass conservatory. Warm amber lanterns reflect across wet stone beneath rain-beaded vaulted glass and fan palms.",
+        "glsl": {
+          "canopy": "combined",
+          "coverage": "combined",
+          "extent": "combined",
+          "finish": "combined",
+          "garden": "combined",
+          "glow": "combined",
+          "house": "combined",
+          "leaves": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "canopy": 1,
+          "coverage": 1,
+          "extent": 1,
+          "finish": 1,
+          "garden": 1,
+          "glow": 1,
+          "house": 1,
+          "leaves": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/canopy.glsl",
+        "glsl/coverage.glsl",
+        "glsl/extent.glsl",
+        "glsl/finish.glsl",
+        "glsl/garden.glsl",
+        "glsl/glow.glsl",
+        "glsl/house.glsl",
+        "glsl/leaves.glsl",
+        "glsl/world.glsl",
+        "wgsl/canopy.wgsl",
+        "wgsl/coverage.wgsl",
+        "wgsl/extent.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/garden.wgsl",
+        "wgsl/glow.wgsl",
+        "wgsl/house.wgsl",
+        "wgsl/leaves.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Glasshouse Rain",
+        "func": "glasshouseRain",
+        "description": "Walk down the rain-slicked slate and herringbone aisle of a blue-hour Victorian iron-and-glass conservatory. Warm amber lanterns reflect across wet stone beneath rain-beaded vaulted glass and fan palms.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "rain": {
+            "type": "float",
+            "default": 0.62,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "rain",
+            "ui": {
+              "label": "rain",
+              "control": "slider"
+            }
+          },
+          "lanterns": {
+            "type": "float",
+            "default": 0.72,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lanterns",
+            "ui": {
+              "label": "lanterns",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "humidity": {
+            "type": "float",
+            "default": 0.48,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "humidity",
+            "ui": {
+              "label": "humidity",
+              "control": "slider"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.54,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet aisleSway = osc(type: oscKind.sine, min: 0.22, max: 0.78, speed: 1, offset: 0.0)\nlet paceDrift = osc(type: oscKind.sine, min: 0.28, max: 0.72, speed: 1, offset: 0.75)\nlet stepLift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 2, offset: 0.14)\nlet rainSquall = osc(type: oscKind.sine, min: 0.42, max: 0.88, speed: 2, offset: 0.31)\nlet lanternGlow = osc(type: oscKind.sine, min: 0.56, max: 0.92, speed: 2, offset: 0.18)\nlet glassMist = osc(type: oscKind.sine, min: 0.32, max: 0.68, speed: 1, offset: 0.52)\n\nglasshouseRain(\n  travel: aisleSway,\n  approach: paceDrift,\n  altitude: stepLift,\n  rain: rainSquall,\n  lanterns: lanternGlow,\n  humidity: glassMist,\n  motes: 0.50,\n  focus: 0.54\n)\n  .subchain(name: \"optics\", id: \"glhr\") {\n    .fxaa(strength: 0.56, sharpness: 1.04)\n    .bloom(threshold: 0.70, softKnee: 0.16, radius: 18, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.22, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "rain": {
+            "slot": 1,
+            "components": "z"
+          },
+          "lanterns": {
+            "slot": 1,
+            "components": "w"
+          },
+          "humidity": {
+            "slot": 2,
+            "components": "x"
+          },
+          "motes": {
+            "slot": 2,
+            "components": "y"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_glow": {
+            "width": {
+              "scale": 0.25
+            },
+            "height": {
+              "scale": 0.25
+            },
+            "format": "rgba16f"
+          },
+          "_garden": {
+            "width": 96,
+            "height": 192,
+            "format": "rgba32f"
+          },
+          "_extent": {
+            "width": 96,
+            "height": 144,
+            "format": "rgba32f"
+          },
+          "_coverage": {
+            "width": 384,
+            "height": 240,
+            "format": "rgba32f"
+          },
+          "_canopy": {
+            "width": 256,
+            "height": 324,
+            "format": "rgba32f"
+          },
+          "_house": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          },
+          "_leaves": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "garden",
+            "program": "garden",
+            "inputs": {},
+            "outputs": {
+              "color": "_garden"
+            }
+          },
+          {
+            "name": "extent",
+            "program": "extent",
+            "inputs": {
+              "gardenTex": "_garden"
+            },
+            "outputs": {
+              "color": "_extent"
+            }
+          },
+          {
+            "name": "coverage",
+            "program": "coverage",
+            "inputs": {
+              "extentTex": "_extent"
+            },
+            "outputs": {
+              "color": "_coverage"
+            }
+          },
+          {
+            "name": "canopy",
+            "program": "canopy",
+            "inputs": {
+              "gardenTex": "_garden",
+              "coverageTex": "_coverage"
+            },
+            "outputs": {
+              "color": "_canopy"
+            }
+          },
+          {
+            "name": "house",
+            "program": "house",
+            "inputs": {
+              "canopyTex": "_canopy"
+            },
+            "outputs": {
+              "color": "_house"
+            }
+          },
+          {
+            "name": "leaves",
+            "program": "leaves",
+            "inputs": {
+              "houseTex": "_house",
+              "gardenTex": "_garden",
+              "coverageTex": "_coverage"
+            },
+            "outputs": {
+              "color": "_leaves"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "houseTex": "_house",
+              "leavesTex": "_leaves",
+              "gardenTex": "_garden",
+              "canopyTex": "_canopy"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "glow",
+            "program": "glow",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "_glow"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world",
+              "glowTex": "_glow"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the glasshouse and rain in a single continuous view.",
         "namespace": "scenery"
       }
     },
