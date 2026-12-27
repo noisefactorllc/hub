@@ -891,6 +891,7 @@
     "scenery/cenoteBeam",
     "scenery/chalkCliffs",
     "scenery/cinnabarGorge",
+    "scenery/cloudOssuary",
     "scenery/cobaltMedina",
     "scenery/colorChapel",
     "scenery/coralAtoll",
@@ -28794,6 +28795,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/cloudOssuary",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/cobaltMedina",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32679,6 +32686,10 @@
     ],
     [
       "scenery/cinnabarGorge",
+      "instance"
+    ],
+    [
+      "scenery/cloudOssuary",
       "instance"
     ],
     [
@@ -298306,6 +298317,443 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The canyon rays and their glow use the full camera frame.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/cloudOssuary": {
+      "id": "scenery/cloudOssuary",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "cloudOssuary",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "solar",
+          "solar",
+          null
+        ],
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "strata",
+          "strata",
+          null
+        ],
+        [
+          "tops",
+          "tops",
+          null
+        ],
+        [
+          "bank",
+          "bank",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Bleached ribs shelter a high pass above the cloud line. Cold light runs along the enamel as the spine flexes.",
+        "glsl": {
+          "bank": "combined",
+          "bounds": "combined",
+          "finish": "combined",
+          "land": "combined",
+          "pose": "combined",
+          "solar": "combined",
+          "strata": "combined",
+          "tops": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bank": 1,
+          "bounds": 1,
+          "finish": 1,
+          "land": 1,
+          "pose": 1,
+          "solar": 1,
+          "strata": 1,
+          "tops": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bank.glsl",
+        "glsl/bounds.glsl",
+        "glsl/finish.glsl",
+        "glsl/land.glsl",
+        "glsl/pose.glsl",
+        "glsl/solar.glsl",
+        "glsl/strata.glsl",
+        "glsl/tops.glsl",
+        "glsl/world.glsl",
+        "wgsl/bank.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/solar.wgsl",
+        "wgsl/strata.wgsl",
+        "wgsl/tops.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Cloud Ossuary",
+        "func": "cloudOssuary",
+        "description": "Bleached ribs shelter a high pass above the cloud line. Cold light runs along the enamel as the spine flexes.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+              "label": "veil",
+              "control": "slider"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "breath": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "breath",
+            "ui": {
+              "label": "breath",
+              "control": "slider"
+            }
+          },
+          "curl": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "curl",
+            "ui": {
+              "label": "curl",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet ribExpansion = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet spineCurve = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\ncloudOssuary(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  breath: ribExpansion,\n  curl: spineCurve\n)\n  .subchain(name: \"optics\", id: \"clry\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "veil": {
+            "slot": 1,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 1,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "x"
+          },
+          "breath": {
+            "slot": 2,
+            "components": "y"
+          },
+          "curl": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_pose": {
+            "width": 4,
+            "height": 364,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 2,
+            "height": 28,
+            "format": "rgba32f"
+          },
+          "_solar": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba32f"
+          },
+          "_land": {
+            "width": 320,
+            "height": 1152,
+            "format": "rgba16f"
+          },
+          "_world": {
+            "width": {
+              "scale": 0.866
+            },
+            "height": {
+              "scale": 0.866
+            },
+            "format": "rgba16f"
+          },
+          "_strata": {
+            "width": 640,
+            "height": 640,
+            "format": "rgba16f"
+          },
+          "_tops": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba16f"
+          },
+          "_bank": {
+            "width": {
+              "scale": 0.5625
+            },
+            "height": {
+              "scale": 0.5625
+            },
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "solar",
+            "program": "solar",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_solar"
+            }
+          },
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "strata",
+            "program": "strata",
+            "inputs": {},
+            "outputs": {
+              "color": "_strata"
+            }
+          },
+          {
+            "name": "tops",
+            "program": "tops",
+            "inputs": {},
+            "outputs": {
+              "color": "_tops"
+            }
+          },
+          {
+            "name": "bank",
+            "program": "bank",
+            "inputs": {
+              "strataTex": "_strata",
+              "topsTex": "_tops"
+            },
+            "outputs": {
+              "color": "_bank"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "solarTex": "_solar",
+              "landTex": "_land",
+              "strataTex": "_strata",
+              "bankTex": "_bank"
+            },
+            "outputs": {
+              "color": "_world"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the ribs and cloud bank in a single continuous view.",
         "namespace": "scenery"
       }
     },
