@@ -49954,6 +49954,55 @@
         }
       }
     },
+    "scenery/roseEngine": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/roseEngine"
+      ],
+      "dsl": "search scenery\n\nroseEngine().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 3.6
+        },
+        "webgpu": {
+          "budgetMs": 3.9
+        }
+      }
+    },
     "scenery/saguaroElectric": {
       "source": "parity-case",
       "effects": [
