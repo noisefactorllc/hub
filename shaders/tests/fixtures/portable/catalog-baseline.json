@@ -930,6 +930,7 @@
     "scenery/livingStone",
     "scenery/longJune",
     "scenery/magnetarCairn",
+    "scenery/marigoldStairs",
     "scenery/mirageRegatta",
     "scenery/monolithSteppe",
     "scenery/moonQuarry",
@@ -29055,6 +29056,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/marigoldStairs",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/mirageRegatta",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -33030,6 +33037,10 @@
     ],
     [
       "scenery/magnetarCairn",
+      "instance"
+    ],
+    [
+      "scenery/marigoldStairs",
       "instance"
     ],
     [
@@ -317039,6 +317050,427 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the iron cairn and mercury mirrors in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/marigoldStairs": {
+      "id": "scenery/marigoldStairs",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "marigoldStairs",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "stone",
+          "stone",
+          null
+        ],
+        [
+          "petals",
+          "petals",
+          null
+        ],
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "tiles",
+          "tiles",
+          null
+        ],
+        [
+          "rig",
+          "rig",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "groups",
+          "groups",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Walk down honey sandstone steps into a sunlit court strewn with marigolds above a jade pool.",
+        "glsl": {
+          "bins": "combined",
+          "finish": "combined",
+          "groups": "combined",
+          "petals": "combined",
+          "pose": "combined",
+          "rig": "combined",
+          "stone": "combined",
+          "tiles": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "bins": 1,
+          "finish": 1,
+          "groups": 1,
+          "petals": 1,
+          "pose": 1,
+          "rig": 1,
+          "stone": 1,
+          "tiles": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/bins.glsl",
+        "glsl/finish.glsl",
+        "glsl/groups.glsl",
+        "glsl/petals.glsl",
+        "glsl/pose.glsl",
+        "glsl/rig.glsl",
+        "glsl/stone.glsl",
+        "glsl/tiles.glsl",
+        "glsl/world.glsl",
+        "wgsl/bins.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/groups.wgsl",
+        "wgsl/petals.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/rig.wgsl",
+        "wgsl/stone.wgsl",
+        "wgsl/tiles.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Marigold Stairs",
+        "func": "marigoldStairs",
+        "description": "Walk down honey sandstone steps into a sunlit court strewn with marigolds above a jade pool.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "turquoise": {
+            "type": "float",
+            "default": 0.81,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "turquoise",
+            "ui": {
+              "label": "turquoise",
+              "control": "slider",
+              "category": "color"
+            }
+          },
+          "sunlight": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+              "label": "sunlight",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.37,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.59,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet arcadeTurn = osc(type: oscKind.sine, min: 0.11, max: 0.91, speed: 1, offset: 0.73)\nlet pilgrimStep = osc(type: oscKind.sine, min: 0.11, max: 0.91, speed: 1, offset: 0.37)\nlet rise = osc(type: oscKind.sine, min: 0.21, max: 0.71, speed: 2, offset: 0.13)\nlet highSun = osc(type: oscKind.sine, min: 0.49, max: 0.87, speed: 1, offset: 0.13)\n\nmarigoldStairs(\n  travel: arcadeTurn,\n  approach: pilgrimStep,\n  altitude: rise,\n  turquoise: 0.81,\n  sunlight: highSun,\n  focus: 0.37,\n  motes: 0.59\n)\n  .subchain(name: \"optics\", id: \"mrgs\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "turquoise": {
+            "slot": 1,
+            "components": "z"
+          },
+          "sunlight": {
+            "slot": 1,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "x"
+          },
+          "motes": {
+            "slot": 2,
+            "components": "y"
+          }
+        },
+        "textures": {
+          "_stone": {
+            "width": 896,
+            "height": 896,
+            "format": "rgba16f"
+          },
+          "_pose": {
+            "width": 4,
+            "height": 240,
+            "format": "rgba32f"
+          },
+          "_tiles": {
+            "width": 240,
+            "height": 128,
+            "format": "rgba32f"
+          },
+          "_rig": {
+            "width": 80,
+            "height": 42,
+            "format": "rgba32f"
+          },
+          "_bins": {
+            "width": 1176,
+            "height": 92,
+            "format": "rgba32f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_petals": {
+            "width": 432,
+            "height": 432,
+            "format": "rgba16f"
+          },
+          "_groups": {
+            "width": 56,
+            "height": 92,
+            "format": "rgba32f"
+          }
+        },
+        "passes": [
+          {
+            "name": "stone",
+            "program": "stone",
+            "inputs": {},
+            "outputs": {
+              "color": "_stone"
+            }
+          },
+          {
+            "name": "petals",
+            "program": "petals",
+            "inputs": {},
+            "outputs": {
+              "color": "_petals"
+            }
+          },
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+              "color": "_pose"
+            }
+          },
+          {
+            "name": "tiles",
+            "program": "tiles",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_tiles"
+            }
+          },
+          {
+            "name": "rig",
+            "program": "rig",
+            "inputs": {},
+            "outputs": {
+              "color": "_rig"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "rigTex": "_rig"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "groups",
+            "program": "groups",
+            "inputs": {
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "_groups"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "stoneTex": "_stone",
+              "poseTex": "_pose",
+              "tilesTex": "_tiles",
+              "rigTex": "_rig",
+              "binsTex": "_bins",
+              "petalsTex": "_petals",
+              "groupsTex": "_groups"
+            },
+            "outputs": {
+              "color": "_world"
+            },
+            "samplerTypes": {
+              "fieldSampler": "default"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_world"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the steps and sandstone court in a single continuous view.",
         "namespace": "scenery"
       }
     },

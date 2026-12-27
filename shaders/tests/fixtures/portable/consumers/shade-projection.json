@@ -220458,6 +220458,296 @@
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.17, max: 0.88, speed: 1, offset: 0.498)\nlet cameraLift = osc(type: oscKind.sine, min: 0.35, max: 0.82, speed: 2, offset: 0.52)\nlet skyFire = osc(type: oscKind.sine, min: 0.48, max: 0.74, speed: 2, offset: 0.25)\nlet flarePulse = osc(type: oscKind.sine, min: 0.36, max: 0.78, speed: 3, offset: 0.94)\nlet magneticLift = osc(type: oscKind.sine, min: 0.21, max: 0.89, speed: 1, offset: 0.16)\nlet beadRise = osc(type: oscKind.sine, min: 0.34, max: 0.85, speed: 2, offset: 0.03)\nlet riverSwell = osc(type: oscKind.sine, min: 0.15, max: 0.93, speed: 3, offset: 0.63)\n\nmagnetarCairn(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  umbra: 0.58,\n  storm: skyFire,\n  corona: flarePulse,\n  current: beadRise,\n  flux: riverSwell,\n  lift: magneticLift,\n  mercury: 0.74,\n  roughness: 0.38,\n  dustfall: 0.38,\n  focus: 0.48\n)\n  .subchain(name: \"optics\", id: \"mcai\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/marigoldStairs": {
+    "func": "marigoldStairs",
+    "name": "Marigold Stairs",
+    "namespace": "scenery",
+    "description": "Walk down honey sandstone steps into a sunlit court strewn with marigolds above a jade pool.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "turquoise": {
+        "type": "float",
+        "default": 0.81,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "turquoise",
+        "ui": {
+          "label": "turquoise",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "turquoise"
+      },
+      "sunlight": {
+        "type": "float",
+        "default": 0.71,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "sunlight",
+        "ui": {
+          "label": "sunlight",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "sunlight"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.37,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "motes": {
+        "type": "float",
+        "default": 0.59,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "motes",
+        "ui": {
+          "label": "motes",
+          "control": "slider"
+        },
+        "name": "motes"
+      }
+    },
+    "passes": [
+      {
+        "program": "stone",
+        "inputs": {},
+        "outputs": {
+          "color": "_stone"
+        },
+        "name": "stone"
+      },
+      {
+        "program": "petals",
+        "inputs": {},
+        "outputs": {
+          "color": "_petals"
+        },
+        "name": "petals"
+      },
+      {
+        "program": "pose",
+        "inputs": {},
+        "outputs": {
+          "color": "_pose"
+        },
+        "name": "pose"
+      },
+      {
+        "program": "tiles",
+        "inputs": {
+          "poseTex": "_pose"
+        },
+        "outputs": {
+          "color": "_tiles"
+        },
+        "name": "tiles"
+      },
+      {
+        "program": "rig",
+        "inputs": {},
+        "outputs": {
+          "color": "_rig"
+        },
+        "name": "rig"
+      },
+      {
+        "program": "bins",
+        "inputs": {
+          "rigTex": "_rig"
+        },
+        "outputs": {
+          "color": "_bins"
+        },
+        "name": "bins"
+      },
+      {
+        "program": "groups",
+        "inputs": {
+          "binsTex": "_bins"
+        },
+        "outputs": {
+          "color": "_groups"
+        },
+        "name": "groups"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "stoneTex": "_stone",
+          "poseTex": "_pose",
+          "tilesTex": "_tiles",
+          "rigTex": "_rig",
+          "binsTex": "_bins",
+          "petalsTex": "_petals",
+          "groupsTex": "_groups"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "samplerTypes": {
+          "fieldSampler": "default"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_stone": {
+        "width": 896,
+        "height": 896,
+        "format": "rgba16f"
+      },
+      "_pose": {
+        "width": 4,
+        "height": 240,
+        "format": "rgba32f"
+      },
+      "_tiles": {
+        "width": 240,
+        "height": 128,
+        "format": "rgba32f"
+      },
+      "_rig": {
+        "width": 80,
+        "height": 42,
+        "format": "rgba32f"
+      },
+      "_bins": {
+        "width": 1176,
+        "height": 92,
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_petals": {
+        "width": 432,
+        "height": 432,
+        "format": "rgba16f"
+      },
+      "_groups": {
+        "width": 56,
+        "height": 92,
+        "format": "rgba32f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "turquoise": {
+        "slot": 1,
+        "components": "z"
+      },
+      "sunlight": {
+        "slot": 1,
+        "components": "w"
+      },
+      "focus": {
+        "slot": 2,
+        "components": "x"
+      },
+      "motes": {
+        "slot": 2,
+        "components": "y"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet arcadeTurn = osc(type: oscKind.sine, min: 0.11, max: 0.91, speed: 1, offset: 0.73)\nlet pilgrimStep = osc(type: oscKind.sine, min: 0.11, max: 0.91, speed: 1, offset: 0.37)\nlet rise = osc(type: oscKind.sine, min: 0.21, max: 0.71, speed: 2, offset: 0.13)\nlet highSun = osc(type: oscKind.sine, min: 0.49, max: 0.87, speed: 1, offset: 0.13)\n\nmarigoldStairs(\n  travel: arcadeTurn,\n  approach: pilgrimStep,\n  altitude: rise,\n  turquoise: 0.81,\n  sunlight: highSun,\n  focus: 0.37,\n  motes: 0.59\n)\n  .subchain(name: \"optics\", id: \"mrgs\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/mirageRegatta": {
     "func": "mirageRegatta",
     "name": "Mirage Regatta",
