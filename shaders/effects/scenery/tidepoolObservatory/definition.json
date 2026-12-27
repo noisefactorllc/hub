@@ -1,0 +1,328 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Tidepool Observatory",
+    "func": "tidepoolObservatory",
+    "description": "An antique brass armillary rises from a tidal shelf as the rain breaks and the sun slips behind a sea arch.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "revolve": {
+            "type": "float",
+            "default": 0.59,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "revolve",
+            "ui": {
+                "label": "revolve",
+                "control": "slider"
+            }
+        },
+        "tide": {
+            "type": "float",
+            "default": 0.43,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "tide",
+            "ui": {
+                "label": "tide",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "basalt": {
+            "type": "float",
+            "default": 0.73,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "basalt",
+            "ui": {
+                "label": "basalt",
+                "control": "slider"
+            }
+        },
+        "rain": {
+            "type": "float",
+            "default": 0.67,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "rain",
+            "ui": {
+                "label": "rain",
+                "control": "slider"
+            }
+        },
+        "patina": {
+            "type": "float",
+            "default": 0.61,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "patina",
+            "ui": {
+                "label": "patina",
+                "control": "slider"
+            }
+        },
+        "ember": {
+            "type": "float",
+            "default": 0.731,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ember",
+            "ui": {
+                "label": "ember",
+                "control": "slider"
+            }
+        },
+        "storm": {
+            "type": "float",
+            "default": 0.51,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "storm",
+            "ui": {
+                "label": "storm",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet poolSway = osc(type: oscKind.sine, min: 0.13, max: 0.87, speed: 1, offset: 0.49)\nlet shoreDolly = osc(type: oscKind.sine, min: 0.17, max: 0.83, speed: 1, offset: 0.71)\nlet tideLift = osc(type: oscKind.sine, min: 0.21, max: 0.69, speed: 2, offset: 0.17)\nlet meridianSwing = osc(type: oscKind.sine, min: 0.41, max: 0.83, speed: 2, offset: 0.19)\nlet inshoreSurge = osc(type: oscKind.sine, min: 0.19, max: 0.77, speed: 3, offset: 0.47)\nlet amberHeart = osc(type: oscKind.sine, min: 0.59, max: 0.91, speed: 3, offset: 0.13)\nlet cloudVeil = osc(type: oscKind.sine, min: 0.37, max: 0.81, speed: 1, offset: 0.41)\n\ntidepoolObservatory(\n  travel: poolSway,\n  approach: shoreDolly,\n  altitude: tideLift,\n  revolve: meridianSwing,\n  tide: inshoreSurge,\n  basalt: 0.73,\n  rain: 0.67,\n  patina: 0.61,\n  ember: amberHeart,\n  storm: cloudVeil\n)\n  .subchain(name: \"optics\", id: \"tdat\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "revolve": {
+            "slot": 1,
+            "components": "z"
+        },
+        "tide": {
+            "slot": 1,
+            "components": "w"
+        },
+        "basalt": {
+            "slot": 2,
+            "components": "x"
+        },
+        "rain": {
+            "slot": 2,
+            "components": "y"
+        },
+        "patina": {
+            "slot": 2,
+            "components": "z"
+        },
+        "ember": {
+            "slot": 2,
+            "components": "w"
+        },
+        "storm": {
+            "slot": 3,
+            "components": "x"
+        }
+    },
+    "textures": {
+        "_dusk": {
+            "width": 1088,
+            "height": 448,
+            "format": "rgba32f"
+        },
+        "_bed": {
+            "width": 1024,
+            "height": 1408,
+            "format": "rgba32f"
+        },
+        "_frame": {
+            "width": 3,
+            "height": 6,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_reef": {
+            "width": 2880,
+            "height": 4,
+            "format": "rgba32f"
+        },
+        "_mask": {
+            "width": 1872,
+            "height": 42,
+            "format": "rgba32f"
+        },
+        "_roof": {
+            "width": 128,
+            "height": 176,
+            "format": "rgba32f"
+        },
+        "_coast": {
+            "width": 1088,
+            "height": 4,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "coast": {
+            "program": "coast",
+            "inputs": {},
+            "outputs": {
+                "color": "_coast"
+            }
+        },
+        "dusk": {
+            "program": "dusk",
+            "inputs": {
+                "coastTex": "_coast"
+            },
+            "outputs": {
+                "color": "_dusk"
+            }
+        },
+        "bed": {
+            "program": "bed",
+            "inputs": {},
+            "outputs": {
+                "color": "_bed"
+            }
+        },
+        "roof": {
+            "program": "roof",
+            "inputs": {
+                "bedTex": "_bed"
+            },
+            "outputs": {
+                "color": "_roof"
+            }
+        },
+        "frame": {
+            "program": "frame",
+            "inputs": {},
+            "outputs": {
+                "color": "_frame"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "duskTex": "_dusk",
+                "bedTex": "_bed",
+                "frameTex": "_frame",
+                "roofTex": "_roof"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "reef": {
+            "program": "reef",
+            "inputs": {
+                "bedTex": "_bed"
+            },
+            "outputs": {
+                "color": "_reef"
+            }
+        },
+        "mask": {
+            "program": "mask",
+            "inputs": {
+                "reefTex": "_reef"
+            },
+            "outputs": {
+                "color": "_mask"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "reefTex": "_reef",
+                "maskTex": "_mask"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the armillary and tidal shelf in a single continuous view.",
+    "namespace": "scenery"
+}
