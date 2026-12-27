@@ -1,0 +1,379 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Parallax Orchard",
+    "func": "parallaxOrchard",
+    "description": "Glide through a storm of floating chrome seedpods trailing electrical filaments over iron sand.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "sunset": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunset",
+            "ui": {
+                "label": "sunset",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "storm": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "storm",
+            "ui": {
+                "label": "storm",
+                "control": "slider"
+            }
+        },
+        "curl": {
+            "type": "float",
+            "default": 0.731,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "curl",
+            "ui": {
+                "label": "curl",
+                "control": "slider"
+            }
+        },
+        "ferrous": {
+            "type": "float",
+            "default": 0.81,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ferrous",
+            "ui": {
+                "label": "ferrous",
+                "control": "slider"
+            }
+        },
+        "sway": {
+            "type": "float",
+            "default": 0.79,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sway",
+            "ui": {
+                "label": "sway",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "charge": {
+            "type": "float",
+            "default": 0.731,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "charge",
+            "ui": {
+                "label": "charge",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "buoyancy": {
+            "type": "float",
+            "default": 0.717,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "buoyancy",
+            "ui": {
+                "label": "buoyancy",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet fieldGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet crossWind = osc(type: oscKind.sine, min: 0.19, max: 0.81, speed: 2, offset: 0.51)\nlet ridgeLift = osc(type: oscKind.sine, min: 0.17, max: 0.71, speed: 3, offset: 0.37)\nlet cloudWall = osc(type: oscKind.sine, min: 0.49, max: 0.83, speed: 2, offset: 0.08)\nlet sparkPulse = osc(type: oscKind.sine, min: 0.53, max: 0.91, speed: 4, offset: 0.17)\nlet podDrift = osc(type: oscKind.sine, min: 0.41, max: 0.89, speed: 3, offset: 0.27)\n\nparallaxOrchard(\n  travel: fieldGlide,\n  approach: crossWind,\n  altitude: ridgeLift,\n  sunset: 0.71,\n  storm: cloudWall,\n  curl: 0.731,\n  ferrous: 0.81,\n  sway: 0.79,\n  charge: sparkPulse,\n  buoyancy: podDrift\n)\n  .subchain(name: \"optics\", id: \"paor\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "sunset": {
+            "slot": 1,
+            "components": "z"
+        },
+        "storm": {
+            "slot": 1,
+            "components": "w"
+        },
+        "curl": {
+            "slot": 2,
+            "components": "x"
+        },
+        "ferrous": {
+            "slot": 2,
+            "components": "y"
+        },
+        "sway": {
+            "slot": 2,
+            "components": "z"
+        },
+        "charge": {
+            "slot": 2,
+            "components": "w"
+        },
+        "buoyancy": {
+            "slot": 3,
+            "components": "x"
+        }
+    },
+    "textures": {
+        "_sky": {
+            "width": 1728,
+            "height": 512,
+            "format": "rgba32f"
+        },
+        "_sand": {
+            "width": 768,
+            "height": 768,
+            "format": "rgba32f"
+        },
+        "_seed": {
+            "width": 160,
+            "height": 2,
+            "format": "rgba32f"
+        },
+        "_mask": {
+            "width": 192,
+            "height": 64,
+            "format": "rgba32f"
+        },
+        "_root": {
+            "width": 80,
+            "height": 64,
+            "format": "rgba32f"
+        },
+        "_bins": {
+            "width": 1792,
+            "height": 92,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        },
+        "_peak": {
+            "width": 96,
+            "height": 96,
+            "format": "rgba32f"
+        },
+        "_ranges": {
+            "width": 1728,
+            "height": 1,
+            "format": "rgba32f"
+        },
+        "_tufts": {
+            "width": 2208,
+            "height": 192,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "ranges": {
+            "program": "ranges",
+            "inputs": {},
+            "outputs": {
+                "color": "_ranges"
+            }
+        },
+        "sky": {
+            "program": "sky",
+            "inputs": {
+                "vaporTex": "_vapor",
+                "rangeTex": "_ranges"
+            },
+            "outputs": {
+                "color": "_sky"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "sand": {
+            "program": "sand",
+            "inputs": {},
+            "outputs": {
+                "color": "_sand"
+            }
+        },
+        "peak": {
+            "program": "peak",
+            "inputs": {
+                "sandTex": "_sand"
+            },
+            "outputs": {
+                "color": "_peak"
+            }
+        },
+        "tufts": {
+            "program": "tufts",
+            "inputs": {
+                "sandTex": "_sand",
+                "peakTex": "_peak"
+            },
+            "outputs": {
+                "color": "_tufts"
+            }
+        },
+        "seed": {
+            "program": "seed",
+            "inputs": {},
+            "outputs": {
+                "color": "_seed"
+            }
+        },
+        "mask": {
+            "program": "mask",
+            "inputs": {
+                "seedTex": "_seed"
+            },
+            "outputs": {
+                "color": "_mask"
+            }
+        },
+        "root": {
+            "program": "root",
+            "inputs": {
+                "sandTex": "_sand",
+                "seedTex": "_seed"
+            },
+            "outputs": {
+                "color": "_root"
+            }
+        },
+        "bins": {
+            "program": "bins",
+            "inputs": {
+                "rootTex": "_root"
+            },
+            "outputs": {
+                "color": "_bins"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "skyTex": "_sky",
+                "sandTex": "_sand",
+                "seedTex": "_seed",
+                "maskTex": "_mask",
+                "peakTex": "_peak",
+                "tuftTex": "_tufts"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world",
+                "rootTex": "_root",
+                "binsTex": "_bins",
+                "seedTex": "_seed"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the floating seedpods in a single continuous view.",
+    "namespace": "scenery"
+}

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/parallaxOrchard",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
+  "review": "The chrome contours, dark sand ridges and fine red filament highlights agree in both renders. Sparse one-level RGB differences leave the silhouette and highlights intact.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/parallaxOrchard"
+        ],
+        "dsl": "search scenery\n\nparallaxOrchard().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 22,
+          "y": 22,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 187,
+          "webgpu": 186
+        },
+        {
+          "x": 51,
+          "y": 26,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 107,
+          "webgpu": 108
+        },
+        {
+          "x": 17,
+          "y": 27,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 173,
+          "webgpu": 174
+        },
+        {
+          "x": 49,
+          "y": 27,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 125,
+          "webgpu": 126
+        },
+        {
+          "x": 45,
+          "y": 28,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 188,
+          "webgpu": 189
+        },
+        {
+          "x": 28,
+          "y": 39,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 95,
+          "webgpu": 96
+        }
+      ]
+    }
+  ]
+}
