@@ -1,0 +1,319 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Porcelain Tide",
+    "func": "porcelainTide",
+    "description": "Glide over white salt dunes through fractured vessels painted with cobalt peonies and mended in gold.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "azure": {
+            "type": "float",
+            "default": 0.77,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "azure",
+            "ui": {
+                "label": "azure",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "dunes": {
+            "type": "float",
+            "default": 0.57,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "dunes",
+            "ui": {
+                "label": "dunes",
+                "control": "slider"
+            }
+        },
+        "breach": {
+            "type": "float",
+            "default": 0.59,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "breach",
+            "ui": {
+                "label": "breach",
+                "control": "slider"
+            }
+        },
+        "lift": {
+            "type": "float",
+            "default": 0.521,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "lift",
+            "ui": {
+                "label": "lift",
+                "control": "slider"
+            }
+        },
+        "gilt": {
+            "type": "float",
+            "default": 0.66,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "gilt",
+            "ui": {
+                "label": "gilt",
+                "control": "slider"
+            }
+        },
+        "sunburst": {
+            "type": "float",
+            "default": 0.581,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunburst",
+            "ui": {
+                "label": "sunburst",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "spindrift": {
+            "type": "float",
+            "default": 0.293,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "spindrift",
+            "ui": {
+                "label": "spindrift",
+                "control": "slider"
+            }
+        },
+        "focus": {
+            "type": "float",
+            "default": 0.467,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+                "label": "focus",
+                "control": "slider",
+                "category": "view"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet duneRun = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet weave = osc(type: oscKind.sine, min: 0.29, max: 0.71, speed: 2, offset: 0.07)\nlet soar = osc(type: oscKind.sine, min: 0.28, max: 0.78, speed: 3, offset: 0.51)\nlet rimSplit = osc(type: oscKind.sine, min: 0.32, max: 0.81, speed: 2, offset: 0.243)\nlet driftLift = osc(type: oscKind.sine, min: 0.21, max: 0.84, speed: 2, offset: 0.182)\nlet goldFlash = osc(type: oscKind.sine, min: 0.54, max: 0.79, speed: 3, offset: 0.17)\n\nporcelainTide(\n  travel: duneRun,\n  approach: weave,\n  altitude: soar,\n  azure: 0.77,\n  dunes: 0.57,\n  breach: rimSplit,\n  lift: driftLift,\n  gilt: goldFlash,\n  sunburst: 0.581,\n  spindrift: 0.293,\n  focus: 0.467\n)\n  .subchain(name: \"optics\", id: \"tide\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "azure": {
+            "slot": 1,
+            "components": "z"
+        },
+        "dunes": {
+            "slot": 1,
+            "components": "w"
+        },
+        "breach": {
+            "slot": 2,
+            "components": "x"
+        },
+        "lift": {
+            "slot": 2,
+            "components": "y"
+        },
+        "gilt": {
+            "slot": 2,
+            "components": "z"
+        },
+        "sunburst": {
+            "slot": 2,
+            "components": "w"
+        },
+        "spindrift": {
+            "slot": 3,
+            "components": "x"
+        },
+        "focus": {
+            "slot": 3,
+            "components": "y"
+        }
+    },
+    "textures": {
+        "_salt": {
+            "width": 768,
+            "height": 896,
+            "format": "rgba32f"
+        },
+        "_pose": {
+            "width": 4,
+            "height": 372,
+            "format": "rgba32f"
+        },
+        "_bounds": {
+            "width": 2,
+            "height": 31,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1.0
+            },
+            "height": {
+                "scale": 1.0
+            },
+            "format": "rgba16f"
+        },
+        "_peak": {
+            "width": 96,
+            "height": 112,
+            "format": "rgba32f"
+        },
+        "_sieve": {
+            "width": 640,
+            "height": 128,
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "salt": {
+            "program": "salt",
+            "inputs": {},
+            "outputs": {
+                "color": "_salt"
+            }
+        },
+        "peak": {
+            "program": "peak",
+            "inputs": {
+                "saltTex": "_salt"
+            },
+            "outputs": {
+                "color": "_peak"
+            }
+        },
+        "pose": {
+            "program": "pose",
+            "inputs": {},
+            "outputs": {
+                "color": "_pose"
+            }
+        },
+        "bounds": {
+            "program": "bounds",
+            "inputs": {
+                "poseTex": "_pose"
+            },
+            "outputs": {
+                "color": "_bounds"
+            }
+        },
+        "sieve": {
+            "program": "sieve",
+            "inputs": {
+                "poseTex": "_pose",
+                "boundsTex": "_bounds"
+            },
+            "outputs": {
+                "color": "_sieve"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "saltTex": "_salt",
+                "poseTex": "_pose",
+                "peakTex": "_peak",
+                "sieveTex": "_sieve"
+            },
+            "outputs": {
+                "color": "_world"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the vessels and salt dunes in a single continuous view.",
+    "namespace": "scenery"
+}

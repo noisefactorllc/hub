@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/porcelainTide",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
+  "review": "The cobalt peonies, gold seams and rim silhouettes agree on both backends. Three color samples differ by a single level without changing the painted edges.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/porcelainTide"
+        ],
+        "dsl": "search scenery\n\nporcelainTide().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 19,
+          "y": 23,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 97,
+          "webgpu": 96
+        },
+        {
+          "x": 19,
+          "y": 23,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 141,
+          "webgpu": 140
+        },
+        {
+          "x": 29,
+          "y": 31,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 193,
+          "webgpu": 192
+        }
+      ]
+    }
+  ]
+}
