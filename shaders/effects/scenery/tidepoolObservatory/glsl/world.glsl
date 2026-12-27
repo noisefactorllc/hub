@@ -399,9 +399,12 @@ vec3 brassSkyVista(vec3 d) {
 
 vec3 sky(vec3 d) {
     float motion = brassView();
-    if (motion <= 0.0) { return brassSkyAuthored(d); }
-    if (motion >= 1.0) { return brassSkyVista(d); }
-    return mix(brassSkyAuthored(d), brassSkyVista(d), motion);
+    vec3 authored = vec3(0.0);
+    if (motion < 1.0) { authored = brassSkyAuthored(d); }
+    if (motion <= 0.0) { return authored; }
+    vec3 vista = brassSkyVista(d);
+    if (motion >= 1.0) { return vista; }
+    return mix(authored, vista, motion);
 }
 
 float sphereAt(vec3 p, vec3 ray, float r) {
@@ -779,9 +782,16 @@ vec3 lava(vec3 p, vec3 n, vec3 ray, float depth) {
     vec3 normal = normalize(n+vec3(rock-0.49,grit-0.49,grit-0.49)*0.139);
     float fresnel = pow(sat(1.0+dot(ray,normal)),3.0);
     vec3 r = reflect(ray,normal);
+    vec3 skyR = vec3(0.0);
+    vec3 reflection = vec3(0.0);
+    for (int si = 0; si < 2; si++) {
+        vec3 sd = (si == 0) ? r : normalize(r+vec3(0.0,0.031,0.0));
+        vec3 sc = sky(sd);
+        if (si == 0) { skyR = sc; } else { reflection = sc; }
+    }
     float wet = 1.0-smoothstep(0.071,0.711,p.y);
     vec3 c = vec3(0.011,0.017,0.023)*sq(rock+0.319);
-    c += sky(r)*(0.031+0.113*fresnel)*(0.39+0.61*wet);
+    c += skyR*(0.031+0.113*fresnel)*(0.39+0.61*wet);
     float glint = pow(sat(dot(r,lamp)),41.0);
     float edge = pow(sat(dot(r,solar())),21.0);
     c += vec3(1.931,0.71,0.117)*(edge*0.039+glint*ember/(0.79+0.091*d*d));
@@ -798,7 +808,6 @@ vec3 lava(vec3 p, vec3 n, vec3 ray, float depth) {
     c += vec3(0.511,0.219,0.041)*amber*wet*skin*ember;
     float gloss = smoothstep(0.27,0.71,noise2(q*2.419)+0.139*(rock-0.43));
     float exposed = smoothstep(0.811,0.991,n.y);
-    vec3 reflection = sky(normalize(r+vec3(0.0,0.031,0.0)));
     c += reflection*sq(fresnel+0.57)*exposed*gloss*wet;
     float rim = bell((atlas(p.xz).w-0.371)*3.71);
     float gilding = rim*smoothstep(0.41,0.71,rock+0.31*(grit-0.5));
@@ -1156,12 +1165,13 @@ vec4 upper(vec3 eye, vec3 ray) {
     }
     vec4 c = vec4(sky(ray),151.0);
     if (h.a<c.a) { c=vec4(brick(eye+h.a*ray,h.xyz,ray,h.a,1.0),h.a); }
-    c=moor(eye,ray,c,0.0);
-    c=pier(eye,ray,c,0);
-    if (rear) {
-        c=moor(eye,ray,c,-12.171);
-        c=pier(eye,ray,c,1);
-        c=pier(eye,ray,c,2);
+    for (int mi = 0; mi < 2; mi++) {
+        if (mi == 1 && !rear) { break; }
+        c=moor(eye,ray,c,(mi == 0) ? 0.0 : -12.171);
+    }
+    for (int pi = 0; pi < 3; pi++) {
+        if (pi > 0 && !rear) { break; }
+        c=pier(eye,ray,c,pi);
     }
     c=baseAt(eye,ray,c);
     return instrument(eye,ray,c);
@@ -1208,27 +1218,45 @@ vec4 draw(vec2 uv) {
     vec3 ray = viewRay(uv);
     float t = (eye.y-seaLevel())/max(0.00001,-ray.y);
     // Only the authored view keeps the near inlet clear of masonry.
-    if (t>=1.97 || brassView()>0.0) {
-        vec4 scene = upper(eye,ray);
-        if (t>=scene.a) { return headland(eye,ray,scene); }
-    }
-    vec4 surface = headland(eye,ray,vec4(0.0,0.0,0.0,t));
-    if (surface.a<t) { return surface; }
-    vec3 p = eye+t*ray;
-    vec2 e = vec2(0.0037+0.00131*t,0.0);
-    float h = tideWave(p.xz);
-    float dx = (h-tideWave(p.xz+e))/e.x;
-    float dz = (h-tideWave(p.xz+e.yx))/e.x;
-    vec3 pulse = ringsAt(p.xz,t);
-    vec3 n = normalize(vec3(dx+pulse.x,1.0,dz+pulse.y));
-    vec3 r = reflect(ray,n);
-    r.y = max(0.001,r.y);
-    r = normalize(r);
-    vec4 bounce = upper(p,r);
-    if (brassView()>0.0 && t<21.0) {
-        vec4 ledge = headland(p,r,bounce);
-        float amount = (1.0-smoothstep(15.0,21.0,t))*brassView();
-        bounce = mix(bounce,ledge,amount);
+    vec3 p = vec3(0.0);
+    vec3 n = vec3(0.0);
+    vec3 r = vec3(0.0);
+    vec3 pulse = vec3(0.0);
+    vec4 bounce = vec4(0.0);
+    for (int dp = 0; dp < 2; dp++) {
+        vec3 pe = (dp == 0) ? eye : p;
+        vec3 pr = (dp == 0) ? ray : r;
+        bool runUpper = (dp == 0) ? (t>=1.97 || brassView()>0.0) : true;
+        vec4 scene = vec4(0.0,0.0,0.0,t);
+        bool hitScene = false;
+        if (runUpper) {
+            scene = upper(pe,pr);
+            if (dp == 0) { hitScene = (t>=scene.a); }
+        }
+        bool runHead = (dp == 0) ? true : (brassView()>0.0 && t<21.0);
+        vec4 headBase = (dp == 0) ? (hitScene ? scene : vec4(0.0,0.0,0.0,t)) : scene;
+        vec4 headRes = scene;
+        if (runHead) { headRes = headland(pe,pr,headBase); }
+        if (dp == 0) {
+            if (hitScene) { return headRes; }
+            if (headRes.a<t) { return headRes; }
+            p = eye+t*ray;
+            vec2 e = vec2(0.0037+0.00131*t,0.0);
+            float h = tideWave(p.xz);
+            float dx = (h-tideWave(p.xz+e))/e.x;
+            float dz = (h-tideWave(p.xz+e.yx))/e.x;
+            pulse = ringsAt(p.xz,t);
+            n = normalize(vec3(dx+pulse.x,1.0,dz+pulse.y));
+            r = reflect(ray,n);
+            r.y = max(0.001,r.y);
+            r = normalize(r);
+        } else {
+            bounce = scene;
+            if (runHead) {
+                float amount = (1.0-smoothstep(15.0,21.0,t))*brassView();
+                bounce = mix(bounce,headRes,amount);
+            }
+        }
     }
     vec3 color = bounce.xyz;
     vec3 toLight = center()-p;

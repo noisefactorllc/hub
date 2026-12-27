@@ -608,7 +608,13 @@ vec3 redwood(vec3 p, vec3 ray, vec3 hit) {
 
 vec3 mossyBank(vec3 p, vec3 ray) {
     vec2 stepX = vec2(0.024,0.0);
-    vec3 n = normalize(vec3(floorAt(p.xz-stepX)-floorAt(p.xz+stepX),0.048,floorAt(p.xz-stepX.yx)-floorAt(p.xz+stepX.yx)));
+    vec2 fGrad = vec2(0.0);
+    for (int fi = 0; fi < 4; fi++) {
+        vec2 off = (fi == 0) ? -stepX : ((fi == 1) ? stepX : ((fi == 2) ? -stepX.yx : stepX.yx));
+        float fv = floorAt(p.xz+off);
+        if (fi < 2) { fGrad.x += (fi == 0) ? fv : -fv; } else { fGrad.y += (fi == 2) ? fv : -fv; }
+    }
+    vec3 n = normalize(vec3(fGrad.x,0.048,fGrad.y));
     float clump = fbm(p.xz*6.2);
     vec2 root = p.xz+p.y*vec2(-0.91,-0.51);
     float tuft = noise2(root*141.0);
@@ -670,9 +676,12 @@ vec3 backscatter360(vec3 p, vec3 ray, vec3 hit) {
 
 vec3 backscatter(vec3 p, vec3 ray, vec3 hit) {
     float viewW = sat(rainView());
-    if (viewW <= 0.0) { return origBackscatter(p, ray, hit); }
-    if (viewW >= 1.0) { return backscatter360(p, ray, hit); }
-    return mix(origBackscatter(p, ray, hit), backscatter360(p, ray, hit), viewW);
+    vec3 orig = vec3(0.0);
+    if (viewW < 1.0) { orig = origBackscatter(p, ray, hit); }
+    if (viewW <= 0.0) { return orig; }
+    vec3 full = backscatter360(p, ray, hit);
+    if (viewW >= 1.0) { return full; }
+    return mix(orig, full, viewW);
 }
 
 // 360-degree forest canopy and skylight reflection backdrop for open sky rays in creek().
@@ -723,8 +732,14 @@ vec3 creek(vec3 p, vec3 ray, float t) {
     float crossFlow = sin(32.4 * v.x + 9.24 * v.y + 11.0 * bend + phase);
     float rough = 0.26 + 0.73 * riffle;
     vec2 dx = vec2(0.021,0.0);
-    vec3 up = normalize(vec3(channelAt(v-dx).y-channelAt(v+dx).y+0.00068*crossFlow*rough,0.042,
-                              channelAt(v-dx.yx).y-channelAt(v+dx.yx).y+0.00088*fine*rough));
+    vec2 cGrad = vec2(0.0);
+    for (int ci = 0; ci < 4; ci++) {
+        vec2 off = (ci == 0) ? -dx : ((ci == 1) ? dx : ((ci == 2) ? -dx.yx : dx.yx));
+        float cv = channelAt(v+off).y;
+        if (ci < 2) { cGrad.x += (ci == 0) ? cv : -cv; } else { cGrad.y += (ci == 2) ? cv : -cv; }
+    }
+    vec3 up = normalize(vec3(cGrad.x+0.00068*crossFlow*rough,0.042,
+                              cGrad.y+0.00088*fine*rough));
 
     vec3 bounce = reflect(ray, up);
     bounce.y = max(0.003, bounce.y);
@@ -736,11 +751,12 @@ vec3 creek(vec3 p, vec3 ray, float t) {
     float glitter = exp(-7.5 * toward) * sq(0.54 + 0.36 * wave + 0.39*(gravel-0.43));
     if (hit.y > -0.5) {
         vec3 rp = p + bounce * hit.x;
+        vec3 bs = backscatter(rp,bounce,hit);
         if (hit.x<8.0) {
             vec3 nearCol = redwood(rp,bounce,hit);
-            refl = mix(nearCol,backscatter(rp,bounce,hit),smoothstep(4.1,8.0,hit.x));
+            refl = mix(nearCol,bs,smoothstep(4.1,8.0,hit.x));
         } else {
-            refl = backscatter(rp,bounce,hit);
+            refl = bs;
         }
         refl = mix(refl,vec3(0.09,0.17,0.191),1.0-exp(-0.048*hit.x));
     } else if (wall<18.0) {
@@ -761,8 +777,14 @@ vec3 creek(vec3 p, vec3 ray, float t) {
     vec3 q = p+refracted*st.x;
     vec2 uv = q.xz;
     vec2 sl = vec2(0.027,0.0);
-    float slopeX = floorAt(uv-sl)-floorAt(uv+sl);
-    float slopeZ = floorAt(uv-sl.yx)-floorAt(uv+sl.yx);
+    vec2 slGrad = vec2(0.0);
+    for (int si = 0; si < 4; si++) {
+        vec2 off = (si == 0) ? -sl : ((si == 1) ? sl : ((si == 2) ? -sl.yx : sl.yx));
+        float sv = floorAt(uv+off);
+        if (si < 2) { slGrad.x += (si == 0) ? sv : -sv; } else { slGrad.y += (si == 2) ? sv : -sv; }
+    }
+    float slopeX = slGrad.x;
+    float slopeZ = slGrad.y;
     vec3 stoneN = normalize(vec3(slopeX,0.054,slopeZ));
     float pebbles = 0.18+0.37*noise2(uv*15.0+vec2(0.58*gravel))+0.47*sat(dot(stoneN,sun()));
     float stoneVar = noise2(uv * 32.0);
@@ -775,11 +797,21 @@ vec3 creek(vec3 p, vec3 ray, float t) {
     // curvature. Crests focus light, while troughs spread it out.
     vec2 ds = vec2(0.051,0.0);
     vec2 at = uv+st.x*sun().xz;
-    float h0 = channelAt(at).y;
-    float xx = channelAt(at+ds).y+channelAt(at-ds).y-2.0*h0;
-    float zz = channelAt(at+ds.yx).y+channelAt(at-ds.yx).y-2.0*h0;
-    float xz = channelAt(at+ds+ds.yx).y-channelAt(at+ds-ds.yx).y
-             -channelAt(at-ds+ds.yx).y+channelAt(at-ds-ds.yx).y;
+    float h0 = 0.0;
+    float xx = 0.0;
+    float zz = 0.0;
+    float xz = 0.0;
+    for (int ki = 0; ki < 9; ki++) {
+        int gx = (ki % 3) - 1;
+        int gy = (ki / 3) - 1;
+        float hv = channelAt(at + vec2(float(gx)*ds.x, float(gy)*ds.x)).y;
+        if (gx == 0 && gy == 0) { h0 = hv; }
+        else if (gy == 0) { xx += hv; }
+        else if (gx == 0) { zz += hv; }
+        else { xz += float(gx * gy) * hv; }
+    }
+    xx -= 2.0*h0;
+    zz -= 2.0*h0;
     float path = 371.0*st.x;
     float area = (1.0+xx*path)*(1.0+zz*path)-sq(0.25*xz*path);
     float caustic = min(1.7,0.37/(0.19+abs(area)))*(0.31+shaft(q));

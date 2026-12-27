@@ -396,9 +396,12 @@ fn brassSkyVista(d: vec3f) -> vec3f {
 
 fn sky(d: vec3f) -> vec3f {
     var motion: f32 = brassView();
-    if (motion <= 0.0) { return brassSkyAuthored(d); }
-    if (motion >= 1.0) { return brassSkyVista(d); }
-    return mix(brassSkyAuthored(d), brassSkyVista(d), motion);
+    var authored: vec3f = vec3f(0.0);
+    if (motion < 1.0) { authored = brassSkyAuthored(d); }
+    if (motion <= 0.0) { return authored; }
+    var vista: vec3f = brassSkyVista(d);
+    if (motion >= 1.0) { return vista; }
+    return mix(authored, vista, motion);
 }
 
 fn sphereAt(p: vec3f, ray: vec3f, r: f32) -> f32 {
@@ -776,9 +779,16 @@ fn lava(p: vec3f, n: vec3f, ray: vec3f, depth: f32) -> vec3f {
     var normal: vec3f = normalize(n+vec3f(rock-0.49,grit-0.49,grit-0.49)*0.139);
     var fresnel: f32 = pow(sat(1.0+dot(ray,normal)),3.0);
     var r: vec3f = reflect(ray,normal);
+    var skyR: vec3f = vec3f(0.0);
+    var reflection: vec3f = vec3f(0.0);
+    for (var si: i32 = 0; si < 2; si++) {
+        var sd: vec3f = select(normalize(r+vec3f(0.0,0.031,0.0)), r, si == 0);
+        var sc: vec3f = sky(sd);
+        if (si == 0) { skyR = sc; } else { reflection = sc; }
+    }
     var wet: f32 = 1.0-smoothstep(0.071,0.711,p.y);
     var c: vec3f = vec3f(0.011,0.017,0.023)*sq(rock+0.319);
-    c += sky(r)*(0.031+0.113*fresnel)*(0.39+0.61*wet);
+    c += skyR*(0.031+0.113*fresnel)*(0.39+0.61*wet);
     var glint: f32 = pow(sat(dot(r,lamp)),41.0);
     var edge: f32 = pow(sat(dot(r,solar())),21.0);
     c += vec3f(1.931,0.71,0.117)*(edge*0.039+glint*uniforms.ember/(0.79+0.091*d*d));
@@ -795,7 +805,6 @@ fn lava(p: vec3f, n: vec3f, ray: vec3f, depth: f32) -> vec3f {
     c += vec3f(0.511,0.219,0.041)*amber*wet*skin*uniforms.ember;
     var gloss: f32 = smoothstep(0.27,0.71,noise2(q*2.419)+0.139*(rock-0.43));
     var exposed: f32 = smoothstep(0.811,0.991,n.y);
-    var reflection: vec3f = sky(normalize(r+vec3f(0.0,0.031,0.0)));
     c += reflection*sq(fresnel+0.57)*exposed*gloss*wet;
     var rim: f32 = bell((atlas(p.xz).w-0.371)*3.71);
     var gilding: f32 = rim*smoothstep(0.41,0.71,rock+0.31*(grit-0.5));
@@ -1153,12 +1162,13 @@ fn upper(eye: vec3f, ray: vec3f) -> vec4f {
     }
     var c: vec4f = vec4f(sky(ray),151.0);
     if (h.a<c.a) { c=vec4f(brick(eye+h.a*ray,h.xyz,ray,h.a,1.0),h.a); }
-    c=moor(eye,ray,c,0.0);
-    c=pier(eye,ray,c,0);
-    if (rear) {
-        c=moor(eye,ray,c,-12.171);
-        c=pier(eye,ray,c,1);
-        c=pier(eye,ray,c,2);
+    for (var mi: i32 = 0; mi < 2; mi++) {
+        if (mi == 1 && !rear) { break; }
+        c=moor(eye,ray,c,select(-12.171, 0.0, mi == 0));
+    }
+    for (var pi: i32 = 0; pi < 3; pi++) {
+        if (pi > 0 && !rear) { break; }
+        c=pier(eye,ray,c,pi);
     }
     c=baseAt(eye,ray,c);
     return instrument(eye,ray,c);
@@ -1205,27 +1215,45 @@ fn draw(uv: vec2f) -> vec4f {
     var ray: vec3f = viewRay(uv);
     var t: f32 = (eye.y-seaLevel())/max(0.00001,-ray.y);
     // Only the authored view keeps the near inlet clear of masonry.
-    if (t>=1.97 || brassView()>0.0) {
-        var scene: vec4f = upper(eye,ray);
-        if (t>=scene.a) { return headland(eye,ray,scene); }
-    }
-    var surface: vec4f = headland(eye,ray,vec4f(0.0,0.0,0.0,t));
-    if (surface.a<t) { return surface; }
-    var p: vec3f = eye+t*ray;
-    var e: vec2f = vec2f(0.0037+0.00131*t,0.0);
-    var h: f32 = tideWave(p.xz);
-    var dx: f32 = (h-tideWave(p.xz+e))/e.x;
-    var dz: f32 = (h-tideWave(p.xz+e.yx))/e.x;
-    var pulse: vec3f = ringsAt(p.xz,t);
-    var n: vec3f = normalize(vec3f(dx+pulse.x,1.0,dz+pulse.y));
-    var r: vec3f = reflect(ray,n);
-    r.y = max(0.001,r.y);
-    r = normalize(r);
-    var bounce: vec4f = upper(p,r);
-    if (brassView()>0.0 && t<21.0) {
-        var ledge: vec4f = headland(p,r,bounce);
-        var amount: f32 = (1.0-smoothstep(15.0,21.0,t))*brassView();
-        bounce = mix(bounce,ledge,amount);
+    var p: vec3f = vec3f(0.0);
+    var n: vec3f = vec3f(0.0);
+    var r: vec3f = vec3f(0.0);
+    var pulse: vec3f = vec3f(0.0);
+    var bounce: vec4f = vec4f(0.0);
+    for (var dp: i32 = 0; dp < 2; dp++) {
+        var pe: vec3f = select(p, eye, dp == 0);
+        var pr: vec3f = select(r, ray, dp == 0);
+        var runUpper: bool = select(true, t>=1.97 || brassView()>0.0, dp == 0);
+        var scene: vec4f = vec4f(0.0,0.0,0.0,t);
+        var hitScene: bool = false;
+        if (runUpper) {
+            scene = upper(pe,pr);
+            if (dp == 0) { hitScene = (t>=scene.a); }
+        }
+        var runHead: bool = select(brassView()>0.0 && t<21.0, true, dp == 0);
+        var headBase: vec4f = select(scene, select(vec4f(0.0,0.0,0.0,t), scene, hitScene), dp == 0);
+        var headRes: vec4f = scene;
+        if (runHead) { headRes = headland(pe,pr,headBase); }
+        if (dp == 0) {
+            if (hitScene) { return headRes; }
+            if (headRes.a<t) { return headRes; }
+            p = eye+t*ray;
+            var e: vec2f = vec2f(0.0037+0.00131*t,0.0);
+            var h: f32 = tideWave(p.xz);
+            var dx: f32 = (h-tideWave(p.xz+e))/e.x;
+            var dz: f32 = (h-tideWave(p.xz+e.yx))/e.x;
+            pulse = ringsAt(p.xz,t);
+            n = normalize(vec3f(dx+pulse.x,1.0,dz+pulse.y));
+            r = reflect(ray,n);
+            r.y = max(0.001,r.y);
+            r = normalize(r);
+        } else {
+            bounce = scene;
+            if (runHead) {
+                var amount: f32 = (1.0-smoothstep(15.0,21.0,t))*brassView();
+                bounce = mix(bounce,headRes,amount);
+            }
+        }
     }
     var color: vec3f = bounce.xyz;
     var toLight: vec3f = center()-p;

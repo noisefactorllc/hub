@@ -615,7 +615,13 @@ vec3 redwood(vec3 p, vec3 ray, vec3 hit) {
 
 vec3 mossyBank(vec3 p, vec3 ray) {
     vec2 stepX = vec2(0.024,0.0);
-    vec3 n = normalize(vec3(floorAt(p.xz-stepX)-floorAt(p.xz+stepX),0.048,floorAt(p.xz-stepX.yx)-floorAt(p.xz+stepX.yx)));
+    vec2 fGrad = vec2(0.0);
+    for (int fi = 0; fi < 4; fi++) {
+        vec2 off = (fi == 0) ? -stepX : ((fi == 1) ? stepX : ((fi == 2) ? -stepX.yx : stepX.yx));
+        float fv = floorAt(p.xz+off);
+        if (fi < 2) { fGrad.x += (fi == 0) ? fv : -fv; } else { fGrad.y += (fi == 2) ? fv : -fv; }
+    }
+    vec3 n = normalize(vec3(fGrad.x,0.048,fGrad.y));
     float clump = fbm(p.xz*6.2);
     vec2 root = p.xz+p.y*vec2(-0.91,-0.51);
     float tuft = noise2(root*141.0);
@@ -785,9 +791,12 @@ vec3 valley360(vec3 eye, vec3 ray, float t) {
 
 vec3 valley(vec3 eye, vec3 ray, float t) {
     float viewW = sat(rainView());
-    if (viewW <= 0.0) { return origValley(eye, ray, t); }
-    if (viewW >= 1.0) { return valley360(eye, ray, t); }
-    return mix(origValley(eye, ray, t), valley360(eye, ray, t), viewW);
+    vec3 orig = vec3(0.0);
+    if (viewW < 1.0) { orig = origValley(eye, ray, t); }
+    if (viewW <= 0.0) { return orig; }
+    vec3 full = valley360(eye, ray, t);
+    if (viewW >= 1.0) { return full; }
+    return mix(orig, full, viewW);
 }
 
 // Advect periodic wave trains downstream and refract them around the shoals.
@@ -804,8 +813,14 @@ vec3 surfaceLight(vec3 p, vec3 ray, float t, float level) {
     float crossFlow = sin(32.4 * v.x + 9.24 * v.y + 11.0 * bend + phase);
     float rough = 0.26 + 0.73 * riffle;
     vec2 dx = vec2(0.021,0.0);
-    vec3 up = normalize(vec3(channelAt(v-dx).y-channelAt(v+dx).y+0.00068*crossFlow*rough,0.042,
-                              channelAt(v-dx.yx).y-channelAt(v+dx.yx).y+0.00088*fine*rough));
+    vec2 cGrad = vec2(0.0);
+    for (int ci = 0; ci < 4; ci++) {
+        vec2 off = (ci == 0) ? -dx : ((ci == 1) ? dx : ((ci == 2) ? -dx.yx : dx.yx));
+        float cv = channelAt(v+off).y;
+        if (ci < 2) { cGrad.x += (ci == 0) ? cv : -cv; } else { cGrad.y += (ci == 2) ? cv : -cv; }
+    }
+    vec3 up = normalize(vec3(cGrad.x+0.00068*crossFlow*rough,0.042,
+                              cGrad.y+0.00088*fine*rough));
 
     vec3 bounce = reflect(ray, up);
     bounce.y = max(0.003, bounce.y);
@@ -899,22 +914,30 @@ vec4 draw(vec2 uv) {
     vec3 eye = camera();
     vec3 ray = viewRay(uv);
     vec3 hit = trace(eye,ray,mix(54.0,64.0,rainView()),candidates(ray));
-    float landT = terrain(eye,ray,hit.x,0);
-    float waterT = terrain(eye,ray,min(hit.x,landT),1);
+    float landT = hit.x;
+    float waterT = hit.x;
+    for (int ti = 0; ti < 2; ti++) {
+        float limit = (ti == 0) ? hit.x : min(hit.x,landT);
+        float tv = terrain(eye,ray,limit,ti);
+        if (ti == 0) { landT = tv; } else { waterT = tv; }
+    }
     float depth = min(waterT,min(hit.x,landT));
     vec3 p = eye+ray*depth;
-    vec3 color = vec3(0.0);
     if (waterT < min(landT,hit.x)) {
         return vec4(surfaceLight(p,ray,t,p.y),-depth);
-    } else if (landT < hit.x) {
+    }
+    bool hitSolid = (landT < hit.x || hit.y >= 0.0);
+    bool needValley = (!hitSolid) || (rainView()>0.0 && depth>23.0);
+    vec3 valCol = vec3(0.0);
+    if (needValley) { valCol = valley(eye,ray,t); }
+    vec3 color = valCol;
+    if (landT < hit.x) {
         color = mossyBank(p,ray);
     } else if (hit.y >= 0.0) {
         color = redwood(p,ray,hit);
-    } else {
-        color = valley(eye,ray,t);
     }
-    if (rainView()>0.0 && depth>23.0 && (landT<hit.x || hit.y>=0.0)) {
-        color = mix(color,valley(eye,ray,t),rainView()*smoothstep(23.0,63.0,depth));
+    if (rainView()>0.0 && depth>23.0 && hitSolid) {
+        color = mix(color,valCol,rainView()*smoothstep(23.0,63.0,depth));
     }
     if (ray.y>0.0 && rainView()>0.0) {
         color = mix(color,upperBoughs(eye,ray,color,depth,t),rainView());

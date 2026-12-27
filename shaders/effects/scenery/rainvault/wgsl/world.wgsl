@@ -612,7 +612,13 @@ fn redwood(p: vec3f, ray: vec3f, hit: vec3f) -> vec3f {
 
 fn mossyBank(p: vec3f, ray: vec3f) -> vec3f {
     var stepX: vec2f = vec2f(0.024,0.0);
-    var n: vec3f = normalize(vec3f(floorAt(p.xz-stepX)-floorAt(p.xz+stepX),0.048,floorAt(p.xz-stepX.yx)-floorAt(p.xz+stepX.yx)));
+    var fGrad: vec2f = vec2f(0.0);
+    for (var fi: i32 = 0; fi < 4; fi++) {
+        var off: vec2f = select(select(select(stepX.yx, -stepX.yx, fi == 2), stepX, fi == 1), -stepX, fi == 0);
+        var fv: f32 = floorAt(p.xz+off);
+        if (fi < 2) { fGrad.x += select(-fv, fv, fi == 0); } else { fGrad.y += select(-fv, fv, fi == 2); }
+    }
+    var n: vec3f = normalize(vec3f(fGrad.x,0.048,fGrad.y));
     var clump: f32 = fbm(p.xz*6.2);
     var root: vec2f = p.xz+p.y*vec2f(-0.91,-0.51);
     var tuft: f32 = noise2(root*141.0);
@@ -782,9 +788,12 @@ fn valley360(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
 
 fn valley(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
     let viewW: f32 = sat(rainView());
-    if (viewW <= 0.0) { return origValley(eye, ray, t); }
-    if (viewW >= 1.0) { return valley360(eye, ray, t); }
-    return mix(origValley(eye, ray, t), valley360(eye, ray, t), viewW);
+    var orig: vec3f = vec3f(0.0);
+    if (viewW < 1.0) { orig = origValley(eye, ray, t); }
+    if (viewW <= 0.0) { return orig; }
+    var full: vec3f = valley360(eye, ray, t);
+    if (viewW >= 1.0) { return full; }
+    return mix(orig, full, viewW);
 }
 
 // Advect periodic wave trains downstream and refract them around the shoals.
@@ -801,8 +810,14 @@ fn surfaceLight(p: vec3f, ray: vec3f, t: f32, level: f32) -> vec3f {
     var crossFlow: f32 = sin(32.4 * v.x + 9.24 * v.y + 11.0 * bend + phase);
     var rough: f32 = 0.26 + 0.73 * riffle;
     var dx: vec2f = vec2f(0.021,0.0);
-    var up: vec3f = normalize(vec3f(channelAt(v-dx).y-channelAt(v+dx).y+0.00068*crossFlow*rough,0.042,
-                              channelAt(v-dx.yx).y-channelAt(v+dx.yx).y+0.00088*fine*rough));
+    var cGrad: vec2f = vec2f(0.0);
+    for (var ci: i32 = 0; ci < 4; ci++) {
+        var off: vec2f = select(select(select(dx.yx, -dx.yx, ci == 2), dx, ci == 1), -dx, ci == 0);
+        var cv: f32 = channelAt(v+off).y;
+        if (ci < 2) { cGrad.x += select(-cv, cv, ci == 0); } else { cGrad.y += select(-cv, cv, ci == 2); }
+    }
+    var up: vec3f = normalize(vec3f(cGrad.x+0.00068*crossFlow*rough,0.042,
+                              cGrad.y+0.00088*fine*rough));
 
     var bounce: vec3f = reflect(ray, up);
     bounce.y = max(0.003, bounce.y);
@@ -896,22 +911,30 @@ fn draw(uv: vec2f) -> vec4f {
     var eye: vec3f = camera();
     var ray: vec3f = viewRay(uv);
     var hit: vec3f = trace(eye,ray,mix(54.0,64.0,rainView()),candidates(ray));
-    var landT: f32 = terrain(eye,ray,hit.x,0);
-    var waterT: f32 = terrain(eye,ray,min(hit.x,landT),1);
+    var landT: f32 = hit.x;
+    var waterT: f32 = hit.x;
+    for (var ti: i32 = 0; ti < 2; ti++) {
+        var limit: f32 = select(min(hit.x,landT), hit.x, ti == 0);
+        var tv: f32 = terrain(eye,ray,limit,ti);
+        if (ti == 0) { landT = tv; } else { waterT = tv; }
+    }
     var depth: f32 = min(waterT,min(hit.x,landT));
     var p: vec3f = eye+ray*depth;
-    var color: vec3f = vec3f(0.0);
     if (waterT < min(landT,hit.x)) {
         return vec4f(surfaceLight(p,ray,t,p.y),-depth);
-    } else if (landT < hit.x) {
+    }
+    var hitSolid: bool = (landT < hit.x || hit.y >= 0.0);
+    var needValley: bool = (!hitSolid) || (rainView()>0.0 && depth>23.0);
+    var valCol: vec3f = vec3f(0.0);
+    if (needValley) { valCol = valley(eye,ray,t); }
+    var color: vec3f = valCol;
+    if (landT < hit.x) {
         color = mossyBank(p,ray);
     } else if (hit.y >= 0.0) {
         color = redwood(p,ray,hit);
-    } else {
-        color = valley(eye,ray,t);
     }
-    if (rainView()>0.0 && depth>23.0 && (landT<hit.x || hit.y>=0.0)) {
-        color = mix(color,valley(eye,ray,t),rainView()*smoothstep(23.0,63.0,depth));
+    if (rainView()>0.0 && depth>23.0 && hitSolid) {
+        color = mix(color,valCol,rainView()*smoothstep(23.0,63.0,depth));
     }
     if (ray.y>0.0 && rainView()>0.0) {
         color = mix(color,upperBoughs(eye,ray,color,depth,t),rainView());

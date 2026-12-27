@@ -605,7 +605,13 @@ fn redwood(p: vec3f, ray: vec3f, hit: vec3f) -> vec3f {
 
 fn mossyBank(p: vec3f, ray: vec3f) -> vec3f {
     var stepX: vec2f = vec2f(0.024,0.0);
-    var n: vec3f = normalize(vec3f(floorAt(p.xz-stepX)-floorAt(p.xz+stepX),0.048,floorAt(p.xz-stepX.yx)-floorAt(p.xz+stepX.yx)));
+    var fGrad: vec2f = vec2f(0.0);
+    for (var fi: i32 = 0; fi < 4; fi++) {
+        var off: vec2f = select(select(select(stepX.yx, -stepX.yx, fi == 2), stepX, fi == 1), -stepX, fi == 0);
+        var fv: f32 = floorAt(p.xz+off);
+        if (fi < 2) { fGrad.x += select(-fv, fv, fi == 0); } else { fGrad.y += select(-fv, fv, fi == 2); }
+    }
+    var n: vec3f = normalize(vec3f(fGrad.x,0.048,fGrad.y));
     var clump: f32 = fbm(p.xz*6.2);
     var root: vec2f = p.xz+p.y*vec2f(-0.91,-0.51);
     var tuft: f32 = noise2(root*141.0);
@@ -667,9 +673,12 @@ fn backscatter360(p: vec3f, ray: vec3f, hit: vec3f) -> vec3f {
 
 fn backscatter(p: vec3f, ray: vec3f, hit: vec3f) -> vec3f {
     let viewW: f32 = sat(rainView());
-    if (viewW <= 0.0) { return origBackscatter(p, ray, hit); }
-    if (viewW >= 1.0) { return backscatter360(p, ray, hit); }
-    return mix(origBackscatter(p, ray, hit), backscatter360(p, ray, hit), viewW);
+    var orig: vec3f = vec3f(0.0);
+    if (viewW < 1.0) { orig = origBackscatter(p, ray, hit); }
+    if (viewW <= 0.0) { return orig; }
+    var full: vec3f = backscatter360(p, ray, hit);
+    if (viewW >= 1.0) { return full; }
+    return mix(orig, full, viewW);
 }
 
 // 360-degree forest canopy and skylight reflection backdrop for open sky rays in creek().
@@ -720,8 +729,14 @@ fn creek(p: vec3f, ray: vec3f, t: f32) -> vec3f {
     var crossFlow: f32 = sin(32.4 * v.x + 9.24 * v.y + 11.0 * bend + phase);
     var rough: f32 = 0.26 + 0.73 * riffle;
     var dx: vec2f = vec2f(0.021,0.0);
-    var up: vec3f = normalize(vec3f(channelAt(v-dx).y-channelAt(v+dx).y+0.00068*crossFlow*rough,0.042,
-                              channelAt(v-dx.yx).y-channelAt(v+dx.yx).y+0.00088*fine*rough));
+    var cGrad: vec2f = vec2f(0.0);
+    for (var ci: i32 = 0; ci < 4; ci++) {
+        var off: vec2f = select(select(select(dx.yx, -dx.yx, ci == 2), dx, ci == 1), -dx, ci == 0);
+        var cv: f32 = channelAt(v+off).y;
+        if (ci < 2) { cGrad.x += select(-cv, cv, ci == 0); } else { cGrad.y += select(-cv, cv, ci == 2); }
+    }
+    var up: vec3f = normalize(vec3f(cGrad.x+0.00068*crossFlow*rough,0.042,
+                              cGrad.y+0.00088*fine*rough));
 
     var bounce: vec3f = reflect(ray, up);
     bounce.y = max(0.003, bounce.y);
@@ -733,11 +748,12 @@ fn creek(p: vec3f, ray: vec3f, t: f32) -> vec3f {
     var glitter: f32 = exp(-7.5 * toward) * sq(0.54 + 0.36 * wave + 0.39*(gravel-0.43));
     if (hit.y > -0.5) {
         var rp: vec3f = p + bounce * hit.x;
+        var bs: vec3f = backscatter(rp,bounce,hit);
         if (hit.x<8.0) {
             var nearCol: vec3f = redwood(rp,bounce,hit);
-            refl = mix(nearCol,backscatter(rp,bounce,hit),smoothstep(4.1,8.0,hit.x));
+            refl = mix(nearCol,bs,smoothstep(4.1,8.0,hit.x));
         } else {
-            refl = backscatter(rp,bounce,hit);
+            refl = bs;
         }
         refl = mix(refl,vec3f(0.09,0.17,0.191),1.0-exp(-0.048*hit.x));
     } else if (wall<18.0) {
@@ -758,8 +774,14 @@ fn creek(p: vec3f, ray: vec3f, t: f32) -> vec3f {
     var q: vec3f = p+refracted*st.x;
     var uv: vec2f = q.xz;
     var sl: vec2f = vec2f(0.027,0.0);
-    var slopeX: f32 = floorAt(uv-sl)-floorAt(uv+sl);
-    var slopeZ: f32 = floorAt(uv-sl.yx)-floorAt(uv+sl.yx);
+    var slGrad: vec2f = vec2f(0.0);
+    for (var si: i32 = 0; si < 4; si++) {
+        var off: vec2f = select(select(select(sl.yx, -sl.yx, si == 2), sl, si == 1), -sl, si == 0);
+        var sv: f32 = floorAt(uv+off);
+        if (si < 2) { slGrad.x += select(-sv, sv, si == 0); } else { slGrad.y += select(-sv, sv, si == 2); }
+    }
+    var slopeX: f32 = slGrad.x;
+    var slopeZ: f32 = slGrad.y;
     var stoneN: vec3f = normalize(vec3f(slopeX,0.054,slopeZ));
     var pebbles: f32 = 0.18+0.37*noise2(uv*15.0+vec2f(0.58*gravel))+0.47*sat(dot(stoneN,sun()));
     var stoneVar: f32 = noise2(uv * 32.0);
@@ -772,11 +794,21 @@ fn creek(p: vec3f, ray: vec3f, t: f32) -> vec3f {
     // curvature. Crests focus light, while troughs spread it out.
     var ds: vec2f = vec2f(0.051,0.0);
     var at: vec2f = uv+st.x*sun().xz;
-    var h0: f32 = channelAt(at).y;
-    var xx: f32 = channelAt(at+ds).y+channelAt(at-ds).y-2.0*h0;
-    var zz: f32 = channelAt(at+ds.yx).y+channelAt(at-ds.yx).y-2.0*h0;
-    var xz: f32 = channelAt(at+ds+ds.yx).y-channelAt(at+ds-ds.yx).y
-             -channelAt(at-ds+ds.yx).y+channelAt(at-ds-ds.yx).y;
+    var h0: f32 = 0.0;
+    var xx: f32 = 0.0;
+    var zz: f32 = 0.0;
+    var xz: f32 = 0.0;
+    for (var ki: i32 = 0; ki < 9; ki++) {
+        var gx: i32 = (ki % 3) - 1;
+        var gy: i32 = (ki / 3) - 1;
+        var hv: f32 = channelAt(at + vec2f(f32(gx)*ds.x, f32(gy)*ds.x)).y;
+        if (gx == 0 && gy == 0) { h0 = hv; }
+        else if (gy == 0) { xx += hv; }
+        else if (gx == 0) { zz += hv; }
+        else { xz += f32(gx * gy) * hv; }
+    }
+    xx -= 2.0*h0;
+    zz -= 2.0*h0;
     var path: f32 = 371.0*st.x;
     var area: f32 = (1.0+xx*path)*(1.0+zz*path)-sq(0.25*xz*path);
     var caustic: f32 = min(1.7,0.37/(0.19+abs(area)))*(0.31+shaft(q));

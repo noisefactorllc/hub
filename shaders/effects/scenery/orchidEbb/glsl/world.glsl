@@ -671,9 +671,12 @@ vec3 horizon360(vec3 eye, vec3 ray) {
 
 vec3 horizon(vec3 eye, vec3 ray) {
     float viewW = sat(orchidView());
-    if (viewW <= 0.0) { return origHorizon(eye, ray); }
-    if (viewW >= 1.0) { return horizon360(eye, ray); }
-    return mix(origHorizon(eye, ray), horizon360(eye, ray), viewW);
+    vec3 orig = vec3(0.0);
+    if (viewW < 1.0) { orig = origHorizon(eye, ray); }
+    if (viewW <= 0.0) { return orig; }
+    vec3 full = horizon360(eye, ray);
+    if (viewW >= 1.0) { return full; }
+    return mix(orig, full, viewW);
 }
 
 vec2 volumeAt(vec3 p) {
@@ -973,11 +976,17 @@ vec3 lagoon(vec3 eye, vec3 ray, float t, vec2 wave) {
     if (start<23.0) {
         vec4 other = trace(mirror,bounce,64,start,46.0,ivec2(0));
         if (other.y>=0.0) {
-            vec4 specimen = nacre(mirror,bounce,other.xy);
+            vec4 specimen = vec4(0.0);
             float reach = 1.0-smoothstep(14.0,23.0,start);
-            if (motion>0.0 && specimen.w<0.999 && other.w>=0.0) {
-                vec4 behind = nacre(mirror,bounce,other.zw);
-                image = mix(image,behind.rgb,motion*behind.w*reach);
+            for (int ni = 0; ni < 2; ni++) {
+                if (ni == 1 && !(motion>0.0 && specimen.w<0.999 && other.w>=0.0)) { break; }
+                vec2 hitPair = (ni == 0) ? other.xy : other.zw;
+                vec4 nc = nacre(mirror,bounce,hitPair);
+                if (ni == 0) {
+                    specimen = nc;
+                } else {
+                    image = mix(image,nc.rgb,motion*nc.w*reach);
+                }
             }
             image = mix(image,specimen.rgb,specimen.w*reach);
         }
@@ -1023,44 +1032,82 @@ vec4 draw(vec2 uv) {
     if (ray.y<mix(-0.004,-0.000001,orchidView())) { wave = shoreHit(eye,ray,min(hit.x,tideLimit),0.0); }
     vec3 c = vec3(0.0);
     float depth = hit.x;
-    if (wave.x<hit.x) {
-        c = lagoon(eye,ray,t,wave);
-        depth = wave.x;
-    } else if (hit.y>=0.0) {
-        vec4 specimen = nacre(eye,ray,hit.xy);
-        c = specimen.rgb;
-        if (specimen.w<0.999) {
-            vec3 through = vec3(0.0);
-            if (hit.w>=0.0) { through = nacre(eye,ray,hit.zw).rgb; }
-            else { through = openSky(ray.xy/max(ray.z,0.031)); }
-            if (rigChanged()) {
-                vec2 nextFace = orchidFar(eye,ray,hit);
-                vec2 backTide = vec2(200.0,0.0);
-                float endDepth = 141.0;
-                if (nextFace.y>=0.0) { endDepth = nextFace.x; }
-                if (ray.y<mix(-0.004,-0.000001,orchidView())) { backTide = shoreHit(eye,ray,min(endDepth,tideLimit),0.0); }
-                vec3 backLight = vec3(0.0);
-                if (backTide.x>hit.x && backTide.x<endDepth) {
-                    backLight = lagoon(eye,ray,t,backTide);
-                } else if (nextFace.y>=0.0) {
-                    backLight = nacre(eye,ray,nextFace).rgb;
-                } else {
-                    backLight = horizon(eye,ray);
+    bool hitLagoon = (wave.x<hit.x);
+    bool hitSpecimen = (!hitLagoon && hit.y>=0.0);
+    bool needLagoon = hitLagoon;
+    vec2 lagoonWave = wave;
+    bool needHorizon = (!hitLagoon && !hitSpecimen);
+    bool backIsLagoon = false;
+    bool backIsHorizon = false;
+    bool hasBackRig = false;
+    vec4 specimen = vec4(0.0);
+    vec3 through = vec3(0.0);
+    vec3 backLight = vec3(0.0);
+    if (hitSpecimen) {
+        vec2 nextFace = vec2(0.0,-1.0);
+        bool needNextNacre = false;
+        for (int ni = 0; ni < 3; ni++) {
+            if (ni == 1 && !(specimen.w<0.999 && hit.w>=0.0)) { continue; }
+            if (ni == 2 && !needNextNacre) { break; }
+            vec2 hitPair = (ni == 0) ? hit.xy : ((ni == 1) ? hit.zw : nextFace);
+            vec4 nc = nacre(eye,ray,hitPair);
+            if (ni == 0) {
+                specimen = nc;
+                c = specimen.rgb;
+                if (specimen.w<0.999) {
+                    if (hit.w<0.0) { through = openSky(ray.xy/max(ray.z,0.031)); }
+                    if (rigChanged()) {
+                        hasBackRig = true;
+                        nextFace = orchidFar(eye,ray,hit);
+                        vec2 backTide = vec2(200.0,0.0);
+                        float endDepth = (nextFace.y>=0.0) ? nextFace.x : 141.0;
+                        if (ray.y<mix(-0.004,-0.000001,orchidView())) { backTide = shoreHit(eye,ray,min(endDepth,tideLimit),0.0); }
+                        if (backTide.x>hit.x && backTide.x<endDepth) {
+                            needLagoon = true;
+                            lagoonWave = backTide;
+                            backIsLagoon = true;
+                        } else if (nextFace.y>=0.0) {
+                            needNextNacre = true;
+                        } else {
+                            needHorizon = true;
+                            backIsHorizon = true;
+                        }
+                    }
                 }
+            } else if (ni == 1) {
+                through = nc.rgb;
+            } else {
+                backLight = nc.rgb;
+            }
+        }
+    }
+    vec3 lagoonCol = vec3(0.0);
+    if (needLagoon) { lagoonCol = lagoon(eye,ray,t,lagoonWave); }
+    if (hitLagoon && wave.x>0.68*tideLimit && rigChanged()) { needHorizon = true; }
+    vec3 horizonCol = vec3(0.0);
+    if (needHorizon) { horizonCol = horizon(eye,ray); }
+    if (hitLagoon) {
+        c = lagoonCol;
+        depth = wave.x;
+    } else if (hitSpecimen) {
+        if (specimen.w<0.999) {
+            if (hasBackRig) {
+                if (backIsLagoon) { backLight = lagoonCol; }
+                else if (backIsHorizon) { backLight = horizonCol; }
                 through = mix(through,backLight,orchidView());
             }
             c = mix(through*vec3(1.113,0.763,1.034),c,specimen.w);
         }
     } else {
-        c = horizon(eye,ray);
+        c = horizonCol;
         if (ray.y<0.0) { c *= 1.0-0.339*smoothstep(0.0,0.021,-ray.y); }
         return vec4(c,depth);
     }
     float air = (1.0-exp(-sq(depth*0.041)))*(0.59+0.421*veil);
     vec3 lit = mix(c,vec3(0.511,0.321,0.471),air);
-    if (wave.x<hit.x && wave.x>0.68*tideLimit && rigChanged()) {
+    if (hitLagoon && wave.x>0.68*tideLimit && rigChanged()) {
         float fade = smoothstep(0.68*tideLimit,tideLimit,wave.x)*orchidView();
-        vec3 haze = horizon(eye,ray)*(1.0-0.339*smoothstep(0.0,0.021,-ray.y));
+        vec3 haze = horizonCol*(1.0-0.339*smoothstep(0.0,0.021,-ray.y));
         lit = mix(lit,haze,fade);
     }
     return vec4(lit,depth);

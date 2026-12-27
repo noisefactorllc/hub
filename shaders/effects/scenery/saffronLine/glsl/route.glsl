@@ -512,9 +512,12 @@ vec3 alpineAuthored(vec3 ray, float t) {
 
 vec3 alpine(vec3 ray, float t) {
     float motion = saffronView();
-    if (motion <= 0.0) { return alpineAuthored(ray,t); }
-    if (motion >= 1.0) { return alpine360(ray,t); }
-    return mix(alpineAuthored(ray,t),alpine360(ray,t),motion);
+    vec3 authored = vec3(0.0);
+    if (motion < 1.0) { authored = alpineAuthored(ray,t); }
+    if (motion <= 0.0) { return authored; }
+    vec3 full = alpine360(ray,t);
+    if (motion >= 1.0) { return full; }
+    return mix(authored,full,motion);
 }
 
 vec4 slopeData(float x, float z) {
@@ -953,10 +956,12 @@ vec4 solidTrack(vec3 eye,vec3 ray,vec4 below) {
 
 vec4 track(vec3 eye, vec3 ray, vec4 below) {
     float motion = saffronView();
-    if (motion<=0.0) { return trackSurface(eye,ray,below); }
+    vec4 surface = vec4(0.0);
+    if (motion<1.0) { surface = trackSurface(eye,ray,below); }
+    if (motion<=0.0) { return surface; }
     vec4 spatial = solidTrack(eye,ray,below);
     if (motion>=1.0) { return spatial; }
-    return mix(trackSurface(eye,ray,below),spatial,motion);
+    return mix(surface,spatial,motion);
 }
 
 float outline(vec2 q, vec2 b) {
@@ -1196,10 +1201,12 @@ vec4 linePass(vec3 eye, vec3 ray, vec4 bg, float motion) {
 vec4 powerline(vec3 eye, vec3 ray, vec4 bg) {
     float amount = saffronView();
     vec4 line = bg;
-    if (amount<1.0) { line = linePass(eye,ray,bg,0.0); }
-    if (amount>0.0) {
-        vec4 spatial = linePass(eye,ray,bg,1.0);
-        line = mix(line,spatial,amount);
+    for (int lp = 0; lp < 2; lp++) {
+        bool run = (lp == 0) ? (amount < 1.0) : (amount > 0.0);
+        if (run) {
+            vec4 passCol = linePass(eye,ray,bg,float(lp));
+            line = (lp == 0) ? passCol : mix(line,passCol,amount);
+        }
     }
     return line;
 }
@@ -1286,26 +1293,37 @@ vec4 draw(vec2 uv) {
     vec3 ray = viewRay(uv);
     float d = hillside(eye,ray);
     vec4 hit = vec4(0.0);
+    float motion = saffronView();
+    vec3 p = vec3(0.0);
+    vec3 base = vec3(0.0);
+    float x = 0.0;
+    float shoulder = 0.0;
+    bool needAlpine = (d >= 120.0);
     if (d < 120.0) {
-        vec3 p = eye+ray*d;
-        vec3 base = gravel(p,ray,d);
-        if (d > 46.0) { base = mix(base,alpine(ray,t),smoothstep(46.0,69.0,d)); }
-        if (saffronView()>0.0) {
-            float x = p.x-curveX(p.z);
+        p = eye+ray*d;
+        base = gravel(p,ray,d);
+        if (d > 46.0) { needAlpine = true; }
+        if (motion>0.0) {
+            x = p.x-curveX(p.z);
             float laurel = 1.0-smoothstep(-12.58,-7.81,x);
             float crest = smoothstep(10.01,17.16,x);
-            float shoulder = saffronView()*max(laurel,crest);
-            if (shoulder>0.0) {
-                float fractured = periodic(vec2(0.73*p.y,p.z+lineZ()),39.0);
-                float glint = ridge(x+10.91+fractured,0.91);
-                vec3 haze = alpine(ray,t);
-                base = mix(base,haze,smoothstep(0.0,1.0,shoulder));
-                base += vec3(0.101,0.193,0.181)*glint*saffronView();
-            }
+            shoulder = motion*max(laurel,crest);
+            if (shoulder>0.0) { needAlpine = true; }
+        }
+    }
+    vec3 skyCol = vec3(0.0);
+    if (needAlpine) { skyCol = alpine(ray,t); }
+    if (d < 120.0) {
+        if (d > 46.0) { base = mix(base,skyCol,smoothstep(46.0,69.0,d)); }
+        if (shoulder>0.0) {
+            float fractured = periodic(vec2(0.73*p.y,p.z+lineZ()),39.0);
+            float glint = ridge(x+10.91+fractured,0.91);
+            base = mix(base,skyCol,smoothstep(0.0,1.0,shoulder));
+            base += vec3(0.101,0.193,0.181)*glint*motion;
         }
         hit = vec4(base,d);
     } else {
-        hit = vec4(alpine(ray,t),d);
+        hit = vec4(skyCol,d);
     }
     hit = track(eye,ray,hit);
     hit = verge(eye,ray,hit,t);

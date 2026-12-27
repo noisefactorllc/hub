@@ -509,9 +509,12 @@ fn alpineAuthored(ray: vec3f, t: f32) -> vec3f {
 
 fn alpine(ray: vec3f, t: f32) -> vec3f {
     var motion: f32 = saffronView();
-    if (motion <= 0.0) { return alpineAuthored(ray,t); }
-    if (motion >= 1.0) { return alpine360(ray,t); }
-    return mix(alpineAuthored(ray,t),alpine360(ray,t),motion);
+    var authored: vec3f = vec3f(0.0);
+    if (motion < 1.0) { authored = alpineAuthored(ray,t); }
+    if (motion <= 0.0) { return authored; }
+    var full: vec3f = alpine360(ray,t);
+    if (motion >= 1.0) { return full; }
+    return mix(authored,full,motion);
 }
 
 fn slopeData(x: f32, z: f32) -> vec4f {
@@ -950,10 +953,12 @@ fn solidTrack(eye: vec3f, ray: vec3f, below: vec4f) -> vec4f {
 
 fn track(eye: vec3f, ray: vec3f, below: vec4f) -> vec4f {
     var motion: f32 = saffronView();
-    if (motion<=0.0) { return trackSurface(eye,ray,below); }
+    var surface: vec4f = vec4f(0.0);
+    if (motion<1.0) { surface = trackSurface(eye,ray,below); }
+    if (motion<=0.0) { return surface; }
     var spatial: vec4f = solidTrack(eye,ray,below);
     if (motion>=1.0) { return spatial; }
-    return mix(trackSurface(eye,ray,below),spatial,motion);
+    return mix(surface,spatial,motion);
 }
 
 fn outline(q: vec2f, b: vec2f) -> f32 {
@@ -1193,10 +1198,12 @@ fn linePass(eye: vec3f, ray: vec3f, bg: vec4f, motion: f32) -> vec4f {
 fn powerline(eye: vec3f, ray: vec3f, bg: vec4f) -> vec4f {
     var amount: f32 = saffronView();
     var line: vec4f = bg;
-    if (amount<1.0) { line = linePass(eye,ray,bg,0.0); }
-    if (amount>0.0) {
-        var spatial: vec4f = linePass(eye,ray,bg,1.0);
-        line = mix(line,spatial,amount);
+    for (var lp: i32 = 0; lp < 2; lp++) {
+        var run: bool = select(amount > 0.0, amount < 1.0, lp == 0);
+        if (run) {
+            var passCol: vec4f = linePass(eye,ray,bg,f32(lp));
+            line = select(mix(line,passCol,amount), passCol, lp == 0);
+        }
     }
     return line;
 }
@@ -1283,26 +1290,37 @@ fn draw(uv: vec2f) -> vec4f {
     var ray: vec3f = viewRay(uv);
     var d: f32 = hillside(eye,ray);
     var hit: vec4f = vec4f(0.0);
+    var motion: f32 = saffronView();
+    var p: vec3f = vec3f(0.0);
+    var base: vec3f = vec3f(0.0);
+    var x: f32 = 0.0;
+    var shoulder: f32 = 0.0;
+    var needAlpine: bool = (d >= 120.0);
     if (d < 120.0) {
-        var p: vec3f = eye+ray*d;
-        var base: vec3f = gravel(p,ray,d);
-        if (d > 46.0) { base = mix(base,alpine(ray,t),smoothstep(46.0,69.0,d)); }
-        if (saffronView()>0.0) {
-            var x: f32 = p.x-curveX(p.z);
+        p = eye+ray*d;
+        base = gravel(p,ray,d);
+        if (d > 46.0) { needAlpine = true; }
+        if (motion>0.0) {
+            x = p.x-curveX(p.z);
             var laurel: f32 = 1.0-smoothstep(-12.58,-7.81,x);
             var crest: f32 = smoothstep(10.01,17.16,x);
-            var shoulder: f32 = saffronView()*max(laurel,crest);
-            if (shoulder>0.0) {
-                var fractured: f32 = periodic(vec2f(0.73*p.y,p.z+lineZ()),39.0);
-                var glint: f32 = ridge(x+10.91+fractured,0.91);
-                var haze: vec3f = alpine(ray,t);
-                base = mix(base,haze,smoothstep(0.0,1.0,shoulder));
-                base += vec3f(0.101,0.193,0.181)*glint*saffronView();
-            }
+            shoulder = motion*max(laurel,crest);
+            if (shoulder>0.0) { needAlpine = true; }
+        }
+    }
+    var skyCol: vec3f = vec3f(0.0);
+    if (needAlpine) { skyCol = alpine(ray,t); }
+    if (d < 120.0) {
+        if (d > 46.0) { base = mix(base,skyCol,smoothstep(46.0,69.0,d)); }
+        if (shoulder>0.0) {
+            var fractured: f32 = periodic(vec2f(0.73*p.y,p.z+lineZ()),39.0);
+            var glint: f32 = ridge(x+10.91+fractured,0.91);
+            base = mix(base,skyCol,smoothstep(0.0,1.0,shoulder));
+            base += vec3f(0.101,0.193,0.181)*glint*motion;
         }
         hit = vec4f(base,d);
     } else {
-        hit = vec4f(alpine(ray,t),d);
+        hit = vec4f(skyCol,d);
     }
     hit = track(eye,ray,hit);
     hit = verge(eye,ray,hit,t);
