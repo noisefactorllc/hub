@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/lanternAcre",
+  "sourceHash": "58cfe92e058e6d425564b8243f3e3fc1dfcf887259581252cd353309925e1321",
+  "caseHash": "23af7866369518e68ed405e10b8be77fa4272819c0e5dd46a7d345a0d6d9dd01",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3128
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3128
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 11,
+    "webgpuTargetPasses": 11
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "f7eb8c7f0b8f2335aadf9285c261fd8bf23d5bc9c56ea0ffe5000a6f0503a5e7",
+    "differences": [
+      {
+        "x": 6,
+        "y": 3,
+        "channel": 1,
+        "webgl2": 70,
+        "webgpu": 71,
+        "difference": 1
+      }
+    ]
+  }
+}

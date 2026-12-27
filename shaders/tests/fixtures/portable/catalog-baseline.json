@@ -921,6 +921,7 @@
     "scenery/kilnAlley",
     "scenery/kilnHeart",
     "scenery/lakeOfBells",
+    "scenery/lanternAcre",
     "scenery/lanternWalk",
     "scenery/lastRelay",
     "scenery/lavaDelta",
@@ -28993,6 +28994,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/lanternAcre",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/lanternWalk",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32938,6 +32945,10 @@
     ],
     [
       "scenery/lakeOfBells",
+      "instance"
+    ],
+    [
+      "scenery/lanternAcre",
       "instance"
     ],
     [
@@ -312682,6 +312693,501 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera rides a cedar boat past bronze bells and water lilies in a flooded valley.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/lanternAcre": {
+      "id": "scenery/lanternAcre",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "lanternAcre",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "atlas",
+          "atlas",
+          null
+        ],
+        [
+          "land",
+          "land",
+          null
+        ],
+        [
+          "pose",
+          "pose",
+          null
+        ],
+        [
+          "bounds",
+          "bounds",
+          null
+        ],
+        [
+          "solar",
+          "solar",
+          null
+        ],
+        [
+          "windows",
+          "windows",
+          null
+        ],
+        [
+          "world",
+          "world",
+          null
+        ],
+        [
+          "rice",
+          "rice",
+          null
+        ],
+        [
+          "bins",
+          "bins",
+          null
+        ],
+        [
+          "harvest",
+          "harvest",
+          null
+        ],
+        [
+          "finish",
+          "finish",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "A flooded rice terrace at twilight. Paper lanterns rise off the water in slow waves, their bamboo hoops outlined by the burner inside.",
+        "glsl": {
+          "atlas": "combined",
+          "bins": "combined",
+          "bounds": "combined",
+          "finish": "combined",
+          "harvest": "combined",
+          "land": "combined",
+          "pose": "combined",
+          "rice": "combined",
+          "solar": "combined",
+          "windows": "combined",
+          "world": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "atlas": 1,
+          "bins": 1,
+          "bounds": 1,
+          "finish": 1,
+          "harvest": 1,
+          "land": 1,
+          "pose": 1,
+          "rice": 1,
+          "solar": 1,
+          "windows": 1,
+          "world": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/atlas.glsl",
+        "glsl/bins.glsl",
+        "glsl/bounds.glsl",
+        "glsl/finish.glsl",
+        "glsl/harvest.glsl",
+        "glsl/land.glsl",
+        "glsl/pose.glsl",
+        "glsl/rice.glsl",
+        "glsl/solar.glsl",
+        "glsl/windows.glsl",
+        "glsl/world.glsl",
+        "wgsl/atlas.wgsl",
+        "wgsl/bins.wgsl",
+        "wgsl/bounds.wgsl",
+        "wgsl/finish.wgsl",
+        "wgsl/harvest.wgsl",
+        "wgsl/land.wgsl",
+        "wgsl/pose.wgsl",
+        "wgsl/rice.wgsl",
+        "wgsl/solar.wgsl",
+        "wgsl/windows.wgsl",
+        "wgsl/world.wgsl"
+      ],
+      "definition": {
+        "name": "Lantern Acre",
+        "func": "lanternAcre",
+        "description": "A flooded rice terrace at twilight. Paper lanterns rise off the water in slow waves, their bamboo hoops outlined by the burner inside.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "veil": {
+            "type": "float",
+            "default": 0.46,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "veil",
+            "ui": {
+              "label": "veil",
+              "control": "slider"
+            }
+          },
+          "motes": {
+            "type": "float",
+            "default": 0.55,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "motes",
+            "ui": {
+              "label": "motes",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.53,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "draft": {
+            "type": "float",
+            "default": 0.52,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "draft",
+            "ui": {
+              "label": "draft",
+              "control": "slider"
+            }
+          },
+          "flame": {
+            "type": "float",
+            "default": 0.69,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "flame",
+            "ui": {
+              "label": "flame",
+              "control": "slider",
+              "category": "lighting"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet paperLift = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet fireFlicker = osc(type: oscKind.sine, min: 0.41, max: 0.97, speed: 3, offset: 0.24)\n\nlanternAcre(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  draft: paperLift,\n  flame: fireFlicker\n)\n  .subchain(name: \"optics\", id: \"lare\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "veil": {
+            "slot": 1,
+            "components": "z"
+          },
+          "motes": {
+            "slot": 1,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 2,
+            "components": "x"
+          },
+          "draft": {
+            "slot": 2,
+            "components": "y"
+          },
+          "flame": {
+            "slot": 2,
+            "components": "z"
+          }
+        },
+        "textures": {
+          "_pose": {
+            "width": 4,
+            "height": 200,
+            "format": "rgba32f"
+          },
+          "_bounds": {
+            "width": 2,
+            "height": 25,
+            "format": "rgba32f"
+          },
+          "_solar": {
+            "width": 512,
+            "height": 256,
+            "format": "rgba32f"
+          },
+          "_land": {
+            "width": 1024,
+            "height": 640,
+            "format": "rgba16f"
+          },
+          "_world": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          },
+          "_atlas": {
+            "width": 768,
+            "height": 768,
+            "format": "rgba16f"
+          },
+          "_windows": {
+            "width": 128,
+            "height": 64,
+            "format": "rgba32f"
+          },
+          "_rice": {
+            "width": 3,
+            "height": 160,
+            "format": "rgba32f"
+          },
+          "_bins": {
+            "width": 128,
+            "height": 384,
+            "format": "rgba32f"
+          },
+          "_harvest": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          }
+        },
+        "passes": [
+          {
+            "name": "atlas",
+            "program": "atlas",
+            "inputs": {},
+            "outputs": {
+              "color": "_atlas"
+            }
+          },
+          {
+            "name": "land",
+            "program": "land",
+            "inputs": {},
+            "outputs": {
+              "color": "_land"
+            }
+          },
+          {
+            "name": "pose",
+            "program": "pose",
+            "inputs": {
+              "landTex": "_land"
+            },
+            "outputs": {
+              "color": "_pose"
+            },
+            "samplerTypes": {
+              "fieldSampler": "default"
+            }
+          },
+          {
+            "name": "bounds",
+            "program": "bounds",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_bounds"
+            }
+          },
+          {
+            "name": "solar",
+            "program": "solar",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds"
+            },
+            "outputs": {
+              "color": "_solar"
+            }
+          },
+          {
+            "name": "windows",
+            "program": "windows",
+            "inputs": {
+              "poseTex": "_pose"
+            },
+            "outputs": {
+              "color": "_windows"
+            }
+          },
+          {
+            "name": "world",
+            "program": "world",
+            "inputs": {
+              "poseTex": "_pose",
+              "boundsTex": "_bounds",
+              "solarTex": "_solar",
+              "landTex": "_land",
+              "atlasTex": "_atlas",
+              "windowsTex": "_windows"
+            },
+            "outputs": {
+              "color": "_world"
+            },
+            "samplerTypes": {
+              "fieldSampler": "default"
+            }
+          },
+          {
+            "name": "rice",
+            "program": "rice",
+            "inputs": {},
+            "outputs": {
+              "color": "_rice"
+            }
+          },
+          {
+            "name": "bins",
+            "program": "bins",
+            "inputs": {
+              "riceTex": "_rice"
+            },
+            "outputs": {
+              "color": "_bins"
+            }
+          },
+          {
+            "name": "harvest",
+            "program": "harvest",
+            "inputs": {
+              "worldTex": "_world",
+              "riceTex": "_rice",
+              "binsTex": "_bins"
+            },
+            "outputs": {
+              "color": "_harvest"
+            }
+          },
+          {
+            "name": "finish",
+            "program": "finish",
+            "inputs": {
+              "worldTex": "_harvest"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the lanterns and flooded terrace in a single continuous view.",
         "namespace": "scenery"
       }
     },
