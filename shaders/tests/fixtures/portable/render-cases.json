@@ -47258,6 +47258,55 @@
         }
       }
     },
+    "scenery/copperwood": {
+      "source": "parity-case",
+      "effects": [
+        "scenery/copperwood"
+      ],
+      "dsl": "search scenery\n\ncopperwood().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 11.7
+        },
+        "webgpu": {
+          "budgetMs": 13.8
+        }
+      }
+    },
     "scenery/coralAtoll": {
       "source": "parity-case",
       "effects": [

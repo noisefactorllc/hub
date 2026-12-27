@@ -209284,6 +209284,284 @@
     "defaultProgram": "search scenery, filter\n// One opening in the roof. The chapel takes the color of whatever the sun touches.\ncolorChapel(color: #e00000).write(o1)\ncolorChapel(color: #ffffff).write(o2)\n\nscene(\n  ambient: 0, sky: [0.018, 0.016, 0.013], exposure: 1.4, ssao: 0, reflections: 0, background: [0.75, 0.88, 1],\n  gi(mode: \"world\", intensity: 4),\n  camera(fov: 60, pos: [0.4 * sin(2 * Math.PI * time - 1.1), 1.6, 3.6], target: [0, 1.75, -4]),\n  light(type: \"directional\", dir: [0.55 * sin(2 * Math.PI * time - 1.1), -1, -0.1], intensity: 3.6, color: [1, 0.95, 0.88], shadow: true),\n\n  // Three fields of glazed tile\n  mesh(\"plane\", id: \"gold\", width: 2.1, height: 8, pos: [-2.1, 0.02, 0]).material(surface(o2, uvScale: [1, 4], tint: [1, 0.41, 0]).pbr(roughness: 0.35)),\n  mesh(\"plane\", id: \"red\", width: 2.1, height: 8, pos: [0, 0.02, 0]).material(surface(o1, uvScale: [1, 4]).pbr(roughness: 0.35)),\n  mesh(\"plane\", id: \"blue\", width: 2.1, height: 8, pos: [2.1, 0.02, 0]).material(surface(o2, uvScale: [1, 4], tint: [0, 0.02, 1]).pbr(roughness: 0.35)),\n\n  // Three quiet solids of stone\n  group(\n    mesh(\"cone\", radius: 0.52, height: 1.15, segments: 64, pos: [-1.7, 0.585, -0.4]),\n    mesh(\"box\", size: [0.8, 0.8, 0.8], pos: [0, 0.41, -0.4], rot: [0, 28, 0]),\n    mesh(\"sphere\", radius: 0.54, segments: 64, pos: [1.7, 0.55, -0.4])\n  ).material(solid(color: [0.52, 0.51, 0.49])),\n\n  // Half a chapel, and once more turned around\n  iterate(half: 2, group(rot: [0, 180 * half.index, 0],\n    group(\n      mesh(\"box\", size: [0.25, 2.65, 8.36], pos: [-3.275, 1.335, 0]),\n      mesh(\"box\", size: [6.3, 2.5, 0.18], pos: [0, 1.26, -4.09]),\n      group(pos: [0, 4.2, 0], rot: [0, 0, 28.4],\n        mesh(\"box\", size: [2.61, 0.3, 8.36], pos: [-2.385, 0.15, 0]),\n        iterate(end: 2, mesh(\"box\", size: [1.24, 0.3, 1.38], pos: [-0.46, 0.15, -3.49 + 6.98 * end.index])),\n        iterate(end: 2, mesh(\"box\", size: [3.69, 2.4, 0.18], pos: [-1.845, -1.1, -4.09 + 8.18 * end.index])))\n    ).material(solid(color: [0.86, 0.84, 0.79])),\n    // Timber\n    group(pos: [0, 4.2, 0], rot: [0, 0, 28.4],\n      iterate(rafter: 4, mesh(\"box\", size: [3.69, 0.14, 0.1], pos: [-1.845, -0.07, -2.1 + 1.4 * rafter.index])),\n      mesh(\"box\", size: [0.05, 0.34, 5.6], pos: [-1.06, 0.13, 0])\n    ).material(solid(color: [0.24, 0.13, 0.07]))\n  ))\n).fxaa().write(o0)\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/copperwood": {
+    "func": "copperwood",
+    "name": "Copperwood",
+    "namespace": "scenery",
+    "description": "Thin sheets of hammered copper gather into spiraling trees on a green hillside. Each opens from the center like a mechanical pine cone.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "veil": {
+        "type": "float",
+        "default": 0.46,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "veil",
+        "ui": {
+          "label": "veil",
+          "control": "slider"
+        },
+        "name": "veil"
+      },
+      "motes": {
+        "type": "float",
+        "default": 0.55,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "motes",
+        "ui": {
+          "label": "motes",
+          "control": "slider"
+        },
+        "name": "motes"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.53,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "spread": {
+        "type": "float",
+        "default": 0.52,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "spread",
+        "ui": {
+          "label": "spread",
+          "control": "slider"
+        },
+        "name": "spread"
+      },
+      "twist": {
+        "type": "float",
+        "default": 0.52,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "twist",
+        "ui": {
+          "label": "twist",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "twist"
+      }
+    },
+    "passes": [
+      {
+        "program": "land",
+        "inputs": {},
+        "outputs": {
+          "color": "_land"
+        },
+        "name": "land"
+      },
+      {
+        "program": "pose",
+        "inputs": {
+          "landTex": "_land"
+        },
+        "outputs": {
+          "color": "_pose"
+        },
+        "name": "pose"
+      },
+      {
+        "program": "bounds",
+        "inputs": {
+          "poseTex": "_pose"
+        },
+        "outputs": {
+          "color": "_bounds"
+        },
+        "name": "bounds"
+      },
+      {
+        "program": "bins",
+        "inputs": {
+          "boundsTex": "_bounds"
+        },
+        "outputs": {
+          "color": "_bins"
+        },
+        "name": "bins"
+      },
+      {
+        "program": "solar",
+        "inputs": {
+          "poseTex": "_pose",
+          "boundsTex": "_bounds"
+        },
+        "outputs": {
+          "color": "_solar"
+        },
+        "name": "solar"
+      },
+      {
+        "program": "world",
+        "inputs": {
+          "poseTex": "_pose",
+          "boundsTex": "_bounds",
+          "solarTex": "_solar",
+          "landTex": "_land",
+          "binsTex": "_bins"
+        },
+        "outputs": {
+          "color": "_world"
+        },
+        "name": "world"
+      },
+      {
+        "program": "finish",
+        "inputs": {
+          "worldTex": "_world"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "finish"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_pose": {
+        "width": 4,
+        "height": 1360,
+        "format": "rgba32f"
+      },
+      "_bounds": {
+        "width": 2,
+        "height": 136,
+        "format": "rgba32f"
+      },
+      "_solar": {
+        "width": 512,
+        "height": 256,
+        "format": "rgba32f"
+      },
+      "_land": {
+        "width": 640,
+        "height": 512,
+        "format": "rgba32f"
+      },
+      "_world": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      },
+      "_bins": {
+        "width": 192,
+        "height": 144,
+        "format": "rgba32f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "veil": {
+        "slot": 1,
+        "components": "z"
+      },
+      "motes": {
+        "slot": 1,
+        "components": "w"
+      },
+      "focus": {
+        "slot": 2,
+        "components": "x"
+      },
+      "spread": {
+        "slot": 2,
+        "components": "y"
+      },
+      "twist": {
+        "slot": 2,
+        "components": "z"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mistTide = osc(type: oscKind.sine, min: 0.31, max: 0.75, speed: 2, offset: 0.15)\nlet plateFan = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\nlet trunkTurn = osc(type: oscKind.sine, min: 0.23, max: 0.81, speed: 2, offset: 0.34)\n\ncopperwood(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: mistTide,\n  motes: 0.55,\n  focus: 0.53,\n  spread: plateFan,\n  twist: trunkTurn\n)\n  .subchain(name: \"optics\", id: \"cood\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/coralAtoll": {
     "func": "coralAtoll",
     "name": "Coral Atoll",
