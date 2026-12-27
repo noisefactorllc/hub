@@ -16,8 +16,8 @@ uniform float wind;
 uniform float ember;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -31,7 +31,7 @@ vec4 draw(vec2 pixel) {
     for (int i = 0; i<4; i++) {
         vec2 q = p+vec2(17.0,7.0)*float(i);
         q -= floor(q/vec2(128.0,16.0))*vec2(128.0,16.0);
-        value[i] = hashCell(q);
+        value[i] = hashCell(ivec2(q));
     }
     return value;
 }

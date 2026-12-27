@@ -16,8 +16,8 @@ struct Uniforms {
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 @group(0) @binding(1) var scatterTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f, layer: i32) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u) ^ (u32(layer)*2654435761u);
+fn hashCell(p: vec2i, layer: i32) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u) ^ (u32(layer)*2654435761u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -27,8 +27,8 @@ fn noise2(p: vec2f, layer: i32) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i,layer),hashCell(i+vec2f(1.0,0.0),layer),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0),layer),hashCell(i+vec2f(1.0),layer),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i),layer),hashCell(vec2i(i+vec2f(1.0,0.0)),layer),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0)),layer),hashCell(vec2i(i+vec2f(1.0)),layer),f.x),f.y);
 }
 
 // Extend the authored noise plane into the sky sphere. Its zero layer

@@ -24,8 +24,8 @@ struct Uniforms {
 @group(0) @binding(3) var<uniform> viewTanHalfFov: f32;
 
 // Keep the paper fibres and the silhouettes in register on both backends.
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -35,8 +35,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn strata(origin: vec2f) -> f32 {
@@ -257,7 +257,7 @@ fn pine(p: vec2f, seed: f32, phase: f32, aa: f32) -> f32 {
     }
     for (var i: i32 = 0; i<8; i++) {
         var k: f32 = f32(i);
-        var rnd: f32 = hashCell(vec2f(k,seed*322.0));
+        var rnd: f32 = hashCell(vec2i(vec2f(k,seed*322.0)));
         var h: f32 = 0.24+0.098*k+0.055*(rnd-0.5);
         if (p.y<h-0.21 || p.y>h+0.27) { continue; }
         var d: f32 = 1.0-4.0*fract(0.5*k);
@@ -315,7 +315,7 @@ fn blades(paper: vec3f, p: vec2f, seed: f32, phase: f32, px: f32) -> vec3f {
     for (var i: i32 = 0; i<9; i++) {
         var id: f32 = f32(i);
         var a: f32 = (id-4.0)/4.0;
-        var rand: f32 = hashCell(vec2f(id,seed));
+        var rand: f32 = hashCell(vec2i(vec2f(id,seed)));
         var lengthY: f32 = 0.017+0.037*(1.0-a*a)*(0.57+0.431*rand);
         var v: f32 = p.y/lengthY;
         if (v>=1.0) { continue; }
@@ -446,7 +446,7 @@ fn drawPrint(pixel: vec2f) -> vec4f {
         if (isle.y<0.351) {
             for (var j: i32 = 0; j<9; j++) {
                 var k: f32 = f32(j);
-                var seed: f32 = hashCell(vec2f(k,171.0));
+                var seed: f32 = hashCell(vec2i(vec2f(k,171.0)));
                 var side: f32 = 2.0*step(0.5,fract(0.5*k))-1.0;
                 var x: f32 = side*(0.069+0.021*k+0.017*seed);
                 var y: f32 = 0.171-0.249*smoothstep(0.021,0.291,abs(x-0.031))+0.14*max(x,0.0);
@@ -487,7 +487,7 @@ fn drawPrint(pixel: vec2f) -> vec4f {
             var bay: f32 = abs(fract(column)-0.5);
             var lit: f32 = bar(vec2f(x,h+0.029),vec2f(0.337*w,0.013),px);
             lit *= stroke(bay,0.381,px*3.11/w);
-            var cell: f32 = hashCell(vec2f(floor(column)+24.0,k+7.0));
+            var cell: f32 = hashCell(vec2i(vec2f(floor(column)+24.0,k+7.0)));
             lit *= 0.613+0.297*cell+0.087*sin(phase*2.0+cell*31.0);
             c = mix(c,vec3f(1.0,0.801,0.511),lit);
             var beam: f32 = bar(vec2f(x,h+0.031),vec2f(0.471*w,0.0027),px);
@@ -515,7 +515,7 @@ fn drawPrint(pixel: vec2f) -> vec4f {
     if (q.y<0.32 && abs(q.x)<0.54) {
         for (var i: i32 = 0;i<8;i++) {
             var k: f32 = f32(i);
-            var seed: f32 = hashCell(vec2f(k,42.0));
+            var seed: f32 = hashCell(vec2i(vec2f(k,42.0)));
             var tx: f32 = 0.241+0.033*k;
             if (i>3) { tx = -tx+0.127; }
             var b: vec2f = vec2f(tx,0.074-0.28*(abs(tx)-0.17));
@@ -545,7 +545,7 @@ fn drawPrint(pixel: vec2f) -> vec4f {
         var signX: f32 = 2.0*step(0.0,q.x)-1.0;
         for (var j: i32 = 0; j<9; j++) {
             var id: f32 = f32(j);
-            var seed: f32 = hashCell(vec2f(id,signX+3.0));
+            var seed: f32 = hashCell(vec2i(vec2f(id,signX+3.0)));
             var x: f32 = 0.181+0.097*f32(j%3)+0.079*(seed-0.5);
             var y: f32 = 0.079-0.031*floor(id/3.0)-0.31*(x-0.179);
             var extent: vec2f = vec2f(0.029+0.053*seed,0.017+0.043*seed*seed);
@@ -1431,7 +1431,7 @@ fn shadeHeadlandHit(h: vec3f, ray: vec3f, tAA: f32, matId: f32, localScale: f32,
                 let bay = abs(fract(column) - 0.5);
                 var lit: f32 = bar(vec2f(abs(faceCoord), dy + 0.029), vec2f(0.337 * w, 0.0125), px);
                 lit *= stroke(bay, 0.36, px * 3.2 / w) * smoothstep(0.35, 0.75, 1.0 - abs(n.y));
-                let cell = hashCell(vec2f(floor(column) + 24.0 + 7.0 * faceId, k + 7.0));
+                let cell = hashCell(vec2i(vec2f(floor(column) + 24.0 + 7.0 * faceId, k + 7.0)));
                 lit *= 0.613 + 0.297 * cell + 0.087 * sin(phase * 2.0 + cell * 31.0);
                 if (rMax < 0.43 * w) {
                     col = mix(col, vec3f(1.0, 0.801, 0.511), lit);

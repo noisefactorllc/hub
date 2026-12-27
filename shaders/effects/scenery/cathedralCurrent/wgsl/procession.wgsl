@@ -21,8 +21,8 @@ struct Uniforms {
 @group(0) @binding(3) var gatherTex: texture_2d<f32>;
 @group(0) @binding(4) var strandTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u))*2.32830643654e-10;
@@ -36,8 +36,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 
@@ -210,8 +210,8 @@ fn membrane(p: vec2f, t: f32, side: f32, aa: f32, flex: f32, bearing: f32) -> ve
     var pore: vec2f = vec2f(a*1.27323954,h*19.1+0.77*sin(a*2.0));
     var id: vec2f = floor(pore);
     id.x -= 96.0*floor(id.x/96.0);
-    var spot: vec2f = fract(pore)-vec2f(0.5)-0.57*(vec2f(hashCell(id),hashCell(id+vec2f(35.0,1.0)))-vec2f(0.5));
-    var grain: f32 = (1.0-smoothstep(0.036,0.24,length(spot)))*hashCell(id+vec2f(19.0,23.0));
+    var spot: vec2f = fract(pore)-vec2f(0.5)-0.57*(vec2f(hashCell(vec2i(id)),hashCell(vec2i(id+vec2f(35.0,1.0))))-vec2f(0.5));
+    var grain: f32 = (1.0-smoothstep(0.036,0.24,length(spot)))*hashCell(vec2i(id+vec2f(19.0,23.0)));
     col += mix(blue,pearl,ribs)*(0.41+2.2*signal)*grain*radial*resolved;
     // Branching radial canals. A travelling contraction catches the
     // combs of hair on either side of the luminous vessel.
@@ -492,10 +492,10 @@ fn medusa(bg: vec4f, screen: vec2f, center: vec2f, radius: f32, depth: f32, t: f
                     var tiltY: f32 = inclination(t)*cos(k*2.39996+baseAngle);
                     var offset: f32 = tiltY*(0.73+0.22*flex)*inverseSqrt(1.0+square(tiltY))-0.031;
                     var age: f32 = y-offset;
-                    var seed: f32 = hashCell(vec2f(k,31.0));
+                    var seed: f32 = hashCell(vec2i(vec2f(k,31.0)));
                     var reach: f32 = 0.56+2.80*seed;
                     if (age < 0.0 || age>reach) { continue; }
-                    var id: f32 = hashCell(vec2f(k,41.0));
+                    var id: f32 = hashCell(vec2i(vec2f(k,41.0)));
                     var phase: f32 = t*3.0+6.2831853*id-(2.3+seed*1.4)*y;
                     var flicker: f32 = t*5.0+6.2*y+19.0*id;
                     stem += sin(phase)*(0.029+0.11*y)+0.033*sin(flicker)*y;
@@ -764,8 +764,8 @@ fn shoal(bg: vec4f, p: vec2f, cam: vec2f, t: f32, px: f32) -> vec4f {
             if ((cell-lastCell)*stepX>0.0) { break; }
             var wrapped: f32 = cell-44.0*floor(cell/44.0);
             var id: vec2f = vec2f(wrapped,lane);
-            var seed: f32 = hashCell(id);
-            var size: f32 = hashCell(id+vec2f(26.0,75.0));
+            var seed: f32 = hashCell(vec2i(id));
+            var size: f32 = hashCell(vec2i(id+vec2f(26.0,75.0)));
             var offset: f32 = 0.5+0.31*(seed-0.5);
             var dx: f32 = 0.09*(fract(grid)-offset);
             var x: f32 = start.x-dx;
@@ -784,7 +784,7 @@ fn shoal(bg: vec4f, p: vec2f, cam: vec2f, t: f32, px: f32) -> vec4f {
             if (rigChanged()) { dx = view.x; dy = view.y; }
             var range: f32 = view.z*length(ray);
             var heading: f32 = swimmerAxis(center,depth).z;
-            var radius: f32 = (0.014+0.009*hashCell(id+vec2f(14.0,7.0)))*(0.83+0.044*lane);
+            var radius: f32 = (0.014+0.009*hashCell(vec2i(id+vec2f(14.0,7.0))))*(0.83+0.044*lane);
             var pixelWidth: f32 = min(view.w*px,max(px,0.31*radius));
             if (abs(dy)>1.08*radius+pixelWidth || abs(dx)>1.29*radius+pixelWidth) { continue; }
             var velocity: f32 = flow-0.28*cos(t+lane);
@@ -869,8 +869,8 @@ fn rearShoal(bg: vec4f, eye: vec3f, ray: vec3f, rayLen: f32, cam: vec2f, t: f32,
         let cell: f32 = floor(grid);
         let wrapped: f32 = cell-44.0*floor(cell/44.0);
         let id: vec2f = vec2f(wrapped,lane+7.0);
-        let seed: f32 = hashCell(id);
-        let size: f32 = hashCell(id+vec2f(26.0,75.0));
+        let seed: f32 = hashCell(vec2i(id));
+        let size: f32 = hashCell(vec2i(id+vec2f(26.0,75.0)));
         let offset: f32 = 0.5+0.31*(seed-0.5);
         let dx: f32 = 0.09*(fract(grid)-offset);
         let x: f32 = s.x-dx;
@@ -881,7 +881,7 @@ fn rearShoal(bg: vec4f, eye: vec3f, ray: vec3f, rayLen: f32, cam: vec2f, t: f32,
         let height: f32 = 0.02+0.096*sin(w)+0.034*sin(v+0.11*lane)+0.055*(uniforms.tide-0.5);
         let spread: f32 = 0.044+0.042*school;
         let dy: f32 = s.y-height-spread*(0.42*(lane-1.0)+0.53*(size-0.5));
-        let radius: f32 = (0.014+0.009*hashCell(id+vec2f(14.0,7.0)))*(0.85+0.055*lane);
+        let radius: f32 = (0.014+0.009*hashCell(vec2i(id+vec2f(14.0,7.0))))*(0.85+0.055*lane);
         if (abs(dy) > 1.08*radius+pxS || abs(dx) > 1.29*radius+pxS) { continue; }
         let velocity: f32 = flow-0.28*cos(t+lane);
         let bend: f32 = (3.7-1.0/velocity)*0.096*cos(w)+(6.41-3.0/velocity)*0.034*cos(v+0.11*lane);
@@ -952,9 +952,9 @@ fn draw(pixel: vec2f) -> vec4f {
     for (var i: i32 = 0; i<9; i++) {
         var k: f32 = f32(i);
         var side: f32 = 1.0-2.0*(k-2.0*floor(0.5*k));
-        var seed: f32 = hashCell(vec2f(k,17.0));
+        var seed: f32 = hashCell(vec2i(vec2f(k,17.0)));
         var depth: f32 = 24.0-1.65*k;
-        var center: vec2f = vec2f(side*(0.21+0.76*seed),0.49*hashCell(vec2f(k,3.0))-0.195);
+        var center: vec2f = vec2f(side*(0.21+0.76*seed),0.49*hashCell(vec2i(vec2f(k,3.0)))-0.195);
         center += vec2f(0.065*sin(t+2.2*k),0.06*cos(2.0*t+7.9*k))-cam/depth;
         var f: f32 = 0.5+0.45*sin(4.0*t+3.0*k);
         var radius: f32 = (0.79+0.78*seed)*(1.0-0.24*f)/depth;

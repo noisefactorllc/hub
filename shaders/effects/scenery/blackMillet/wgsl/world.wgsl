@@ -43,8 +43,8 @@ fn landLinear(uv: vec2f) -> vec4f {
     return mix(lo,hi,f.y);
 }
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -54,8 +54,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn sat(a: f32) -> f32 { return clamp(a,0.0,1.0); }
@@ -184,7 +184,7 @@ fn huskRelief(u: f32, axis: vec3f, radial: vec3f, seed: f32) -> vec4f {
     for (var k: i32 = 0; k<4; k++) {
         var site: vec2f = cell+vec2f(f32(k%2),f32(k/2));
         var index: vec2f = vec2f(site.x,site.y-6.0*floor(site.y/6.0));
-        var key: f32 = hashCell(index+vec2f(37.0,floor(seed*253.0)));
+        var key: f32 = hashCell(vec2i(index+vec2f(37.0,floor(seed*253.0))));
         var offset: vec2f = (fract(key*vec2f(33.71,117.43))-vec2f(0.5))*0.43;
         var delta: vec2f = shell-site-vec2f(0.5)-offset;
         delta.y -= 0.33*delta.x;
@@ -309,7 +309,7 @@ fn stalks(eye: vec3f, ray: vec3f, depth: f32) -> vec4f {
                     if (organ==1 && stem<0) {
                         var roll: f32 = 0.36*across+tip.w;
                         var kernel: f32 = u*22.0+roll+0.41*sin(13.0*u+elbow.w*31.0);
-                        var key: f32 = hashCell(vec2f(floor(kernel),f32(id)));
+                        var key: f32 = hashCell(vec2i(vec2f(floor(kernel),f32(id))));
                         var d: f32 = abs(fract(kernel)-0.5);
                         var awn: f32 = sin(6.2831853*(kernel*2.0+roll*3.41+across*across));
                         var barbs: f32 = smoothstep(0.81-2.0*pitch*z,0.99,awn);

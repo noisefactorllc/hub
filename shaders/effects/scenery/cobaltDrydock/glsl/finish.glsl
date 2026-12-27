@@ -18,8 +18,8 @@ uniform highp sampler2D worldTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -147,7 +147,7 @@ vec3 shower(vec3 eye, vec3 ray, float depth, float t, vec2 axis) {
         float slant = dot(tangent,vec2(0.111+0.03*sin(2.0*t+0.171*k),0.067));
         vec2 st = vec2((dot(p.xz,tangent)-slant*p.y)*7.117,p.y*1.713+fract(time)*96.0)+vec2(k*3.711);
         vec2 cell = floor(st);
-        float seed = hashCell(vec2(cell.x,cell.y-96.0*floor(cell.y/96.0)));
+        float seed = hashCell(ivec2(vec2(cell.x,cell.y-96.0*floor(cell.y/96.0))));
         vec2 q = fract(st)-vec2(0.5);
         q.x -= 0.339*sin(seed*47.113);
         float radius = 0.027+0.013*abs(d-1.71-9.311*focus);
@@ -172,7 +172,7 @@ vec3 scatter(vec3 eye, vec3 ray, float depth, float t) {
         float slant = 0.111+0.03*sin(t*2.0+k*0.171);
         vec2 st = vec2((p.x-slant*p.y)*7.117,p.y*1.713+fract(time)*96.0)+vec2(3.711*k);
         vec2 coord = floor(st);
-        float id = hashCell(vec2(coord.x,coord.y-96.0*floor(coord.y/96.0)));
+        float id = hashCell(ivec2(vec2(coord.x,coord.y-96.0*floor(coord.y/96.0))));
         vec2 q = fract(st)-vec2(0.5);
         q.x -= 0.339*sin(id*47.113);
         float blur = 0.013*abs(d-1.71-9.311*focus);
@@ -197,7 +197,7 @@ vec4 draw(vec2 uv) {
     ivec2 pixel = ivec2(uv*vec2(textureSize(worldTex,0)));
     vec4 sampleColor = texelFetch(worldTex,pixel,0);
     vec3 radiance = sampleColor.rgb+scatter(camera(),viewRay(uv),sampleColor.a,6.28318530718*fract(time));
-    float grain = (hashCell(vec2(pixel))-0.5)*0.007;
+    float grain = (hashCell(ivec2(vec2(pixel)))-0.5)*0.007;
     return vec4(clamp(expose(radiance)+vec3(grain),vec3(0.0),vec3(1.0)),1.0);
 }
 

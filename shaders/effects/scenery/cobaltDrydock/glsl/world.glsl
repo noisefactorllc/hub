@@ -22,8 +22,8 @@ uniform highp sampler2D binsTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -371,7 +371,7 @@ vec3 plating(vec3 p, vec3 ray) {
     vec4 m = wash(uv*0.531);
     float red = 1.0 - smoothstep(2.617, 2.671, p.y + 0.065 * m.z - 0.42 * m.w);
     vec3 paint = mix(vec3(0.013, 0.093, 0.293), vec3(0.557, 0.046, 0.013), red);
-    paint *= (0.70 + 0.44 * hashCell(floor(plates))) * (0.36 + 0.72 * m.y + 0.46 * s.z);
+    paint *= (0.70 + 0.44 * hashCell(ivec2(floor(plates)))) * (0.36 + 0.72 * m.y + 0.46 * s.z);
     vec2 streak = vec2(uv.x * 17.11, uv.y * 0.731 + 8.0 * fract(time));
     vec4 rivulet = wash(streak);
     float bead = smoothstep(0.71, 0.839, rivulet.x) * smoothstep(0.417, 0.591, s.y) * rain;
@@ -650,7 +650,7 @@ vec4 rigging(vec3 ray, vec4 bg, int mirror, float clipT) {
                     normal = surface.xyz;
                     point = eye+ray*nearest;
                     coverage = cover;
-                    seed = hashCell(vec2(float(i),float(k)));
+                    seed = hashCell(ivec2(vec2(float(i),float(k))));
                     kind = i;
                 }
             }
@@ -730,7 +730,7 @@ vec3 shadeMember(vec3 hit, vec3 eye, vec3 ray) {
         float grout = smoothstep(-0.021,0.046,max(cut.x,cut.y)+0.097*(m.z-0.5));
         vec4 wet = wash(vec2(p.z*3.47,p.y*0.213));
         vec4 stone = wash(vec2(p.z,p.y)*5.791);
-        vec3 tideColor = mix(vec3(0.086,0.091,0.103),vec3(0.167,0.169,0.181),hashCell(floor(stoneUV)));
+        vec3 tideColor = mix(vec3(0.086,0.091,0.103),vec3(0.167,0.169,0.181),hashCell(ivec2(floor(stoneUV))));
         float seep = sat(wet.y*1.871-0.561+0.263*m.y);
         float tidal = 1.0-smoothstep(0.81,2.671,p.y+0.59*(wet.x-0.5));
         float algae = tidal*smoothstep(0.27,0.691,wet.w+0.33*s.y);
@@ -953,7 +953,7 @@ vec3 aftShade(vec3 p, vec3 n, vec3 ray, int mat, float t) {
         vec2 cell = floor(grid);
         vec2 f = abs(fract(grid) - vec2(0.5));
         float mullion = smoothstep(0.415, 0.455, max(f.x, f.y));
-        float paneSeed = hashCell(cell + vec2(31.0, 17.0));
+        float paneSeed = hashCell(ivec2(cell + vec2(31.0, 17.0)));
         float litPane = mix(0.42, 1.18, smoothstep(0.12, 0.88, paneSeed));
         float innerGlow = 0.66 + 0.42 * s.x - 0.28 * length(f);
         vec3 glass = sodium() * vec3(1.0, 0.805, 0.38) * (isMonitor ? 4.4 : 6.8) * litPane * sat(innerGlow);
@@ -980,7 +980,7 @@ vec3 aftShade(vec3 p, vec3 n, vec3 ray, int mat, float t) {
         float grout = smoothstep(-0.020, 0.045, max(cut.x, cut.y) + 0.092 * (m.z - 0.5));
         vec4 wet = wash(vec2(uv.x * 3.15, p.y * 0.213));
         vec4 stone = wash(uv * 5.65);
-        vec3 baseStone = mix(vec3(0.084, 0.090, 0.104), vec3(0.165, 0.168, 0.180), hashCell(floor(stoneUV)));
+        vec3 baseStone = mix(vec3(0.084, 0.090, 0.104), vec3(0.165, 0.168, 0.180), hashCell(ivec2(floor(stoneUV))));
         float seep = sat(wet.y * 1.82 - 0.54 + 0.25 * m.y);
         float tidal = 1.0 - smoothstep(0.85, 2.75, p.y + 0.55 * (wet.x - 0.5));
         float algae = tidal * smoothstep(0.28, 0.69, wet.w + 0.32 * s.y);
@@ -1012,7 +1012,7 @@ vec3 aftShade(vec3 p, vec3 n, vec3 ray, int mat, float t) {
         float flake = smoothstep(0.50, 0.78, stains.y + 0.24 * m.w) * (0.45 + 0.72 * weathering);
         float jointRust = (1.0 - smoothstep(0.010, 0.11, joint)) * (0.30 + 0.40 * weathering);
         float decay = sat(m.w * (0.20 + 0.58 * s.y) + 0.18 * s.w + 0.30 * flake + jointRust);
-        vec3 paint = vec3(0.036, 0.072, 0.155) * (0.72 + 0.40 * hashCell(floor(plates))) * (0.45 + 0.65 * m.y);
+        vec3 paint = vec3(0.036, 0.072, 0.155) * (0.72 + 0.40 * hashCell(ivec2(floor(plates)))) * (0.45 + 0.65 * m.y);
         vec3 rust = mix(vec3(0.15, 0.052, 0.025), vec3(0.35, 0.118, 0.034), smoothstep(0.28, 0.78, s.z * 0.6 + m.y * 0.4));
         albedo = mix(paint, rust, decay) * (0.22 + 0.78 * smoothstep(0.002, 0.022, joint));
         albedo = mix(albedo, vec3(0.16, 0.095, 0.06), head);
@@ -1036,7 +1036,7 @@ vec3 aftShade(vec3 p, vec3 n, vec3 ray, int mat, float t) {
         float mortar = smoothstep(0.43, 0.485, max(cf.x, cf.y));
         vec4 streak = wash(vec2(uv.x * 2.4, p.y * 0.16));
         float grime = sat(streak.y * 1.5 - 0.35 + 0.28 * weathering);
-        vec3 brick = mix(vec3(0.078, 0.074, 0.082), vec3(0.155, 0.125, 0.108), hashCell(floor(course)));
+        vec3 brick = mix(vec3(0.078, 0.074, 0.082), vec3(0.155, 0.125, 0.108), hashCell(ivec2(floor(course))));
         albedo = brick * (0.48 + 0.72 * s.z) * (1.0 - 0.52 * mortar) * (1.08 - 0.42 * grime);
         vec3 tA = aftTangent(n);
         vec3 tB = cross(n, tA);
@@ -1348,7 +1348,7 @@ vec4 piers(vec3 eye, vec3 ray, vec4 scene) {
         vec2 glass = vec2(st.x*0.91,below*1.23);
         vec2 edge = abs(fract(glass)-vec2(0.5));
         float panes = (1.0-smoothstep(0.33,0.43,edge.x))*(1.0-smoothstep(0.17,0.29,edge.y));
-        float lit = hashCell(floor(glass));
+        float lit = hashCell(ivec2(floor(glass)));
         float row = smoothstep(0.57,0.73,below)*(1.0-smoothstep(2.51,2.61,below));
         float sheet = 0.79+0.21*sin(st.x*39.7);
         base *= vec3(0.47,0.73,1.03)*sheet;
@@ -1474,7 +1474,7 @@ vec2 rings(vec2 p) {
     vec2 grid = p*2.391;
     vec2 cell = floor(grid);
     vec2 f = fract(grid)-vec2(0.5);
-    float id = hashCell(cell);
+    float id = hashCell(ivec2(cell));
     vec2 v = f-vec2(0.131*sin(27.3*id),0.131*cos(51.1*id));
     float d = length(v);
     float u = fract(7.0*fract(time)+id);

@@ -17,8 +17,8 @@ uniform float focus;
 uniform float motes;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -28,8 +28,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -133,8 +133,8 @@ vec4 draw(vec2 pixel) {
         float branch = 3.0+floor(index/9.0);
         float h = (fract(index/9.0+0.0001)*9.0+0.861)/9.0;
         vec3 origin = shoot(branch,h,t);
-        float a = hashCell(vec2(i,19.0));
-        float b = hashCell(vec2(i,81.0));
+        float a = hashCell(ivec2(vec2(i,19.0)));
+        float b = hashCell(ivec2(vec2(i,81.0)));
         float theta = v*38.48+1.89*index;
         float lengthBud = (0.079+0.163*b)*(0.81+0.24*sin(3.24*index));
         float gust = 0.18*wind*cos(3.0*t+1.21*k+v*5.67);

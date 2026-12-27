@@ -18,8 +18,8 @@ uniform float ember;
 uniform highp sampler2D poseTex;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -42,8 +42,8 @@ vec4 draw(vec2 pixel) {
     vec4 a = texelFetch(poseTex,ivec2(0,i),0);
     vec4 b = texelFetch(poseTex,ivec2(1,i),0);
     vec4 c = texelFetch(poseTex,ivec2(2,i),0);
-    float seed = hashCell(vec2(k,float(i)));
-    float turnKey = hashCell(vec2(k+23.0,float(i)));
+    float seed = hashCell(ivec2(vec2(k,float(i))));
+    float turnKey = hashCell(ivec2(vec2(k+23.0,float(i))));
     float u = (k+0.17+0.661*turnKey)/72.0;
     vec3 p = arch(a.xyz,b.xyz,c.xyz,u);
     vec3 axis = normalize(mix(b.xyz-a.xyz,c.xyz-b.xyz,u));

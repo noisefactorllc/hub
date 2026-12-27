@@ -20,8 +20,8 @@ struct Uniforms {
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
 // Keep the paper fibres and the silhouettes in register on both backends.
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -31,8 +31,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn strata(origin: vec2f) -> f32 {
@@ -225,7 +225,7 @@ fn mountain(p: vec2f, k: f32, phase: f32, aa: f32) -> vec4f {
     var copse: f32 = 0.0;
     if (k>1.5 && shoulder>0.1 && abs(d)<0.154) {
         var id: f32 = floor(x*8.0);
-        var seed: f32 = hashCell(vec2f(id,k+51.0));
+        var seed: f32 = hashCell(vec2i(vec2f(id,k+51.0)));
         var crownX: f32 = (id+0.41+0.17*seed)/8.0;
         var h: f32 = 0.033+0.026*seed;
         var rootY: f32 = ridgeHeight(crownX,k)-0.019;
@@ -297,7 +297,7 @@ fn skyPaint(p: vec2f, phase: f32, aa: f32, elevation: f32) -> vec3f {
     if (abs(flight.x)<0.31 && abs(flight.y)<0.24) {
         for (var i: i32 = 0; i<18; i++) {
             var k: f32 = f32(i);
-            var seed: f32 = hashCell(vec2f(k,71.0));
+            var seed: f32 = hashCell(vec2i(vec2f(k,71.0)));
             var v: f32 = (k-8.5)/8.5;
             var q: vec2f = flight-vec2f(v*0.24+0.023*sin(k+phase),-0.11*abs(v)+0.12*(seed-0.5)+0.06*sin(phase*2.0+v*1.9));
             var span: f32 = (0.005+0.011*seed)*(0.58+uniforms.flock);

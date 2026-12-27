@@ -17,8 +17,8 @@ struct Uniforms {
 }
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u))*2.32830643654e-10;
@@ -32,8 +32,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 
@@ -81,7 +81,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var id: f32 = f32(row);
     var plane: f32 = f32(row/20);
     var cell: f32 = f32(row%20)-9.5;
-    var seed: f32 = hashCell(vec2f(id,29.0));
+    var seed: f32 = hashCell(vec2i(vec2f(id,29.0)));
     var z: f32 = 3.417-1.211*plane;
     var x: f32 = cell*0.231+0.069*(seed-0.5);
     var skirt: f32 = smoothstep(0.197,0.937,abs(x));
@@ -91,15 +91,15 @@ fn draw(pixel: vec2f) -> vec4f {
     var r: f32 = 0.0171+0.019*seed;
     if (node>0) {
         var twist: f32 = 0.213*(seed-0.5)+0.213*sin(2.0*t+1.791*id)+0.417*(uniforms.tide-0.5);
-        var taper: f32 = 0.513+0.377*hashCell(vec2f(id,17.1))+0.417*skirt;
+        var taper: f32 = 0.513+0.377*hashCell(vec2i(vec2f(id,17.1)))+0.417*skirt;
         var span: f32 = 0.0647*z*taper;
-        var angle: f32 = 6.28318531*hashCell(vec2f(id,1.791));
+        var angle: f32 = 6.28318531*hashCell(vec2i(vec2f(id,1.791)));
         var level: i32 = i32(bitcast<u32>(f32(node))>>23u)-127;
         for (var j: i32 = 0; j<6; j++) {
             if (j>level) { break; }
             var branch: i32 = node>>u32(level-j);
             var side: f32 = 2.0*f32(branch%2)-1.0;
-            var seedB: f32 = hashCell(vec2f(id,f32(branch)));
+            var seedB: f32 = hashCell(vec2i(vec2f(id,f32(branch))));
             if (j>0) {
                 twist = 0.731*twist+side*(0.191+0.741*seedB);
                 angle += 0.311*side+0.613*(seedB-0.5);

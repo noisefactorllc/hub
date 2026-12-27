@@ -128,8 +128,8 @@ vec2 projectView(vec2 pixel) {
     float span = max(1.0,1.03*resolution.y/resolution.x);
     return (pixel-vec2(0.5,0.211+0.052*altitude)*resolution)*span/resolution.y;
 }
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -202,7 +202,7 @@ vec4 pineCrown(float nx, float lateral, float ny, float height, float stepX, flo
     float along = ny * order + 0.24 * sidePhase + 1.02 * (twig.r - 0.5) + bend * (0.72 + 0.42 * seed);
     along += 0.9 * (spray.r - 0.5) + 0.077 * wind * sin(ph * 2.0 + ny * 12.0) * outwards;
     float row = floor(along);
-    float tuft = hashCell(vec2(row + 1.0, idx + 91.0 + 28.0 * k));
+    float tuft = hashCell(ivec2(vec2(row + 1.0, idx + 91.0 + 28.0 * k)));
     float angle = fract(along) - 0.48;
     float plume = 1.0 - smoothstep(0.04, 0.51, abs(angle));
     float fringe = 0.33 * (spray.r - 0.48) + 0.094 * (twig.r - 0.46);
@@ -266,7 +266,7 @@ vec4 authoredDrift(vec2 pixel) {
         float pan = (travel-0.5)*(0.31+0.19*k);
         float x = (p.x+pan)/stepX+1.65+0.9*k;
         float idx = floor(x);
-        float seed = hashCell(vec2(idx+75.0,k+9.0));
+        float seed = hashCell(ivec2(vec2(idx+75.0,k+9.0)));
         if (side<0.15 && p.y>-0.20) { continue; }
         float rough = field(vec2((p.x+pan)*1.12,0.6+k*0.32)).r;
         float bank = ground+0.024*sin(13.0*sqrt(side*side+0.0004)+3.0*k)+0.056*(rough-0.5);
@@ -328,7 +328,7 @@ vec4 authoredDrift(vec2 pixel) {
             float u = x/pitch+0.26+0.39*k;
             float id = floor(u);
             float center = (id+0.24-0.39*k)*pitch;
-            float salt = hashCell(vec2(94.0+id,57.0+k));
+            float salt = hashCell(ivec2(vec2(94.0+id,57.0+k)));
             float r = abs(center);
             float shore = smoothstep(0.37,0.56,abs(bankX));
             if (shore<=0.0 || r>0.932+0.033*k) { continue; }
@@ -360,9 +360,9 @@ vec4 authoredDrift(vec2 pixel) {
             id.x += 8.0*cycle;
             id.y -= 16.0*cycle;
             id.y += 99.0*k;
-            float seed = hashCell(id);
+            float seed = hashCell(ivec2(id));
             if (seed>0.164*snow) { continue; }
-            vec2 jitter = vec2(hashCell(id+vec2(14.0)),hashCell(id+vec2(83.0)));
+            vec2 jitter = vec2(hashCell(ivec2(id+vec2(14.0))),hashCell(ivec2(id+vec2(83.0))));
             vec2 delta = (fract(q)-vec2(0.18)-0.64*jitter)*pitch/z;
             float energy = crystal(delta,jitter,z,seed,ph,dist,aa);
             col += vec3(0.81,1.15,1.41)*energy;
@@ -522,8 +522,8 @@ vec4 shore(vec3 cameraPos, vec3 ray, float ph, float aa, vec4 scene) {
             }
         } else { previous = 1.0; }
         vec2 key = cell+vec2(75.0,9.0);
-        float seed = hashCell(key);
-        vec2 jitter = vec2(hashCell(key+vec2(35.0,19.0)),hashCell(key+vec2(71.0,24.0)));
+        float seed = hashCell(ivec2(key));
+        vec2 jitter = vec2(hashCell(ivec2(key+vec2(35.0,19.0))),hashCell(ivec2(key+vec2(71.0,24.0))));
         vec2 anchor = (cell+vec2(0.5)+0.14*(jitter-vec2(0.5)))*width;
         float ground = bankHeight(anchor);
         float radial = length(anchor);
@@ -564,10 +564,10 @@ vec3 blizzard(vec3 eye, vec3 ray, float dist, float ph, float aa) {
     for (int i = 0; i<110; i++) {
         float cycle = floor(cell.y/16.0);
         vec2 id = cell.xy+cycle*vec2(8.0,-16.0)+cell.z*vec2(23.0,99.0);
-        float seed = hashCell(id);
+        float seed = hashCell(ivec2(id));
         if (seed<0.164*snow) {
-            vec2 jitter = vec2(hashCell(id+vec2(14.0)),hashCell(id+vec2(83.0)));
-            vec3 flake = vec3(jitter,hashCell(id+vec2(31.0,54.0)));
+            vec2 jitter = vec2(hashCell(ivec2(id+vec2(14.0))),hashCell(ivec2(id+vec2(83.0))));
+            vec3 flake = vec3(jitter,hashCell(ivec2(id+vec2(31.0,54.0))));
             vec3 flutter = vec3(sin(2.0*ph+73.0*seed),cos(ph+49.0*seed),sin(ph+31.0*seed));
             vec3 rel = (cell-grid+vec3(0.24)+0.52*flake+0.053*flutter)*pitch;
             float t = dot(ray,rel);

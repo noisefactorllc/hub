@@ -16,8 +16,8 @@ uniform float breath;
 uniform float curl;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -27,8 +27,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -63,12 +63,12 @@ float trabecularWebCavity(vec2 uv, float field, float grit) {
     float key = 0.0;
     for (int i = 0; i < 9; i++) {
       vec2 cell = floor(p) + vec2(float(i % 3), float(i / 3)) - vec2(1.0);
-      vec2 q = cell - p + vec2(hashCell(cell), hashCell(cell + vec2(1.13, 4.71)));
+      vec2 q = cell - p + vec2(hashCell(ivec2(cell)), hashCell(ivec2(cell + vec2(1.13, 4.71))));
       float r = dot(q, q);
       b = min(b, max(a, r));
       if (r < a) {
         a = r;
-        key = hashCell(cell + vec2(17.0, 21.0));
+        key = hashCell(ivec2(cell + vec2(17.0, 21.0)));
       }
     }
     float webWall = sqrt(b) - sqrt(a);

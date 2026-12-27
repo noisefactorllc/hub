@@ -15,8 +15,8 @@ struct Uniforms {
 }
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -37,10 +37,10 @@ fn draw(pixel: vec2f) -> vec4f {
     var i: f32 = floor(row*0.25);
     var organ: i32 = i32(row)%4;
     var t: f32 = tau();
-    var alpha: f32 = hashCell(vec2f(i,23.0));
-    var seed: f32 = hashCell(vec2f(i,68.0));
-    var id: f32 = hashCell(vec2f(i,97.0));
-    var spin: f32 = hashCell(vec2f(i,37.0));
+    var alpha: f32 = hashCell(vec2i(vec2f(i,23.0)));
+    var seed: f32 = hashCell(vec2i(vec2f(i,68.0)));
+    var id: f32 = hashCell(vec2i(vec2f(i,97.0)));
+    var spin: f32 = hashCell(vec2i(vec2f(i,37.0)));
     var rank: f32 = floor(i/16.0);
     var z: f32 = 1.1+0.271*(rank+alpha)+0.024*rank*rank;
     var x: f32 = ((i-16.0*rank+seed)/16.0-0.5)*(2.17*z+0.59)-0.426;
@@ -100,7 +100,7 @@ fn draw(pixel: vec2f) -> vec4f {
     if (organ>=2) {
         var dir: f32 = 1.0;
         if (organ==3) { dir = -1.0; }
-        var h: f32 = 0.18+0.36*hashCell(vec2f(i,f32(organ)));
+        var h: f32 = 0.18+0.36*hashCell(vec2i(vec2f(i,f32(organ))));
         var side: f32 = 0.56*(alpha-0.5);
         a = arch(root,elbow,joint,h);
         b = a+height*vec3f(dir*0.233+0.109*gust,0.343+0.191*id,side*0.51);

@@ -16,8 +16,8 @@ struct Uniforms {
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 @group(0) @binding(1) var landTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -79,7 +79,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var part: i32 = row%10;
     var g: f32 = f32(tree);
     var j: f32 = f32(part);
-    var seed: f32 = hashCell(vec2f(g,17.0));
+    var seed: f32 = hashCell(vec2i(vec2f(g,17.0)));
     var side: f32 = 1.0-4.0*fract(g*0.5);
     var z: f32 = 5.717+floor(g*0.5)*4.171+seed*2.141;
     var x: f32 = side*(3.241+seed*2.91)+1.47*sin(z*0.331);
@@ -93,7 +93,7 @@ fn draw(pixel: vec2f) -> vec4f {
     // Continue the path around the clearing and let the outer rows
     // shelter the opening without hiding the original line of sight.
     if (tree>=12) {
-        var age: f32 = hashCell(vec2f(g,31.0));
+        var age: f32 = hashCell(vec2i(vec2f(g,31.0)));
         size = 0.45+0.84*age;
         height = 7.53+8.61*age+2.35*seed;
         if (tree==12) { x=4.76; z=-7.23; size=1.06; }
@@ -110,9 +110,9 @@ fn draw(pixel: vec2f) -> vec4f {
         if (tree==23) { x=22.63; z=-8.41; }
     }
     var base: vec3f = vec3f(x,floorAt(vec2f(x,z))-0.389,z);
-    var a: f32 = hashCell(vec2f(f32(groupId),j+0.0));
-    var b: f32 = hashCell(vec2f(f32(groupId),j+23.0));
-    var c: f32 = hashCell(vec2f(f32(groupId),j+45.0));
+    var a: f32 = hashCell(vec2i(vec2f(f32(groupId),j+0.0)));
+    var b: f32 = hashCell(vec2i(vec2f(f32(groupId),j+23.0)));
+    var c: f32 = hashCell(vec2i(vec2f(f32(groupId),j+45.0)));
     var key: f32 = min(seed,0.99999);
     var start: vec3f = base;
     var stop: vec3f = base+vec3f(0.0,1.0,0.0);
@@ -146,14 +146,14 @@ fn draw(pixel: vec2f) -> vec4f {
     } else if (tree>=10 && tree<12) {
         // Grow wiry ferns on the flared root. Every leaflet starts on its stem.
         var id: i32 = groupId-50;
-        var rootSeed: f32 = hashCell(vec2f(1.0,17.0));
+        var rootSeed: f32 = hashCell(vec2i(vec2f(1.0,17.0)));
         var trunk: vec2f = vec2f(-2.77,3.711);
         var core: vec3f = vec3f(trunk.x,floorAt(trunk)-0.389,trunk.y);
         var toe: vec2f = vec2f(1.631,3.77);
-        var unit: f32 = hashCell(vec2f(5.0,28.0));
+        var unit: f32 = hashCell(vec2i(vec2f(5.0,28.0)));
         var joint: vec3f = heart(core,9.71,-1.0,rootSeed,0.095+0.077*unit);
         var heel: vec3f = vec3f(toe.x,floorAt(toe)-0.107,toe.y);
-        var rad: f32 = 1.245*(0.491+0.33*hashCell(vec2f(5.0,5.0)));
+        var rad: f32 = 1.245*(0.491+0.33*hashCell(vec2i(vec2f(5.0,5.0))));
         var endRad: f32 = 0.139+0.171*1.245*unit;
         var pos: f32 = f32(id);
         if (id<3) {
@@ -166,7 +166,7 @@ fn draw(pixel: vec2f) -> vec4f {
             low=0.331-0.236*f;
             high=0.331-0.236*f1;
         } else {
-            var sprout: f32 = hashCell(vec2f(pos,46.0));
+            var sprout: f32 = hashCell(vec2i(vec2f(pos,46.0)));
             var f: f32 = 0.29+0.102*(pos-3.0)+0.049*(sprout-0.5);
             var span: f32 = mix(rad,endRad,f);
             var sprig: vec3f = mix(joint,heel,f)+span*vec3f(0.0,0.81,-0.43*sprout);
@@ -216,8 +216,8 @@ fn draw(pixel: vec2f) -> vec4f {
     } else {
         var s: f32 = f32(section-1);
         var family: f32 = f32(groupId);
-        var h: f32 = hashCell(vec2f(family,11.0));
-        var w: f32 = hashCell(vec2f(family,17.0));
+        var h: f32 = hashCell(vec2i(vec2f(family,11.0)));
+        var w: f32 = hashCell(vec2i(vec2f(family,17.0)));
         var u: f32 = 0.319+0.203*s;
         var theta: f32 = 1.711*s+6.28*seed+1.47*uniforms.twist;
         var reach: f32 = (2.181+1.49*h+0.921*uniforms.spread);

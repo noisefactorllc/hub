@@ -25,8 +25,8 @@ uniform mat4 viewMatrix;
 uniform float viewTanHalfFov;
 
 // Keep the paper fibres and the silhouettes in register on both backends.
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -36,8 +36,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float strata(vec2 origin) {
@@ -106,7 +106,7 @@ float pine(vec2 p, float seed, float phase, float aa) {
     }
     for (int i = 0; i<8; i++) {
         float k = float(i);
-        float rnd = hashCell(vec2(k,seed*322.0));
+        float rnd = hashCell(ivec2(vec2(k,seed*322.0)));
         float h = 0.24+0.098*k+0.055*(rnd-0.5);
         if (p.y<h-0.21 || p.y>h+0.27) { continue; }
         float d = 1.0-4.0*fract(0.5*k);
@@ -164,7 +164,7 @@ vec3 blades(vec3 paper, vec2 p, float seed, float phase, float px) {
     for (int i = 0; i<9; i++) {
         float id = float(i);
         float a = (id-4.0)/4.0;
-        float rand = hashCell(vec2(id,seed));
+        float rand = hashCell(ivec2(vec2(id,seed)));
         float lengthY = 0.017+0.037*(1.0-a*a)*(0.57+0.431*rand);
         float v = p.y/lengthY;
         if (v>=1.0) { continue; }
@@ -184,7 +184,7 @@ float tassel(vec2 p, float span, float seed, float aa) {
     float count = 8.07+4.37*seed;
     float sweep = count*phi+seed*3.17+0.31*r*r;
     float n = floor(sweep+0.5);
-    float s = hashCell(vec2(n,seed*311.0));
+    float s = hashCell(ivec2(vec2(n,seed*311.0)));
     float theta = abs(sweep-n+0.179*(s-0.5));
     float fall = 1.0-0.3*pow(min(abs(phi)*0.63,1.0),2.0);
     float d = theta*r/count;
@@ -209,7 +209,7 @@ vec2 sprays(vec2 p, vec2 a, vec2 b, float len, float seed, float aa) {
     marks = max(marks,twig(p,mid,side,0.0043,0.001,aa));
     for (int i = 0; i<5; i++) {
         float k = float(i);
-        float f = hashCell(vec2(k,seed*227.0));
+        float f = hashCell(ivec2(vec2(k,seed*227.0)));
         vec2 stem = mix(mid,b,0.25*k);
         vec2 bud = stem+vec2(dir*len*(0.61*k-0.94),len*(0.387+0.431*f-0.141*(k-2.0)*(k-2.0)));
         if (abs(p.x-bud.x)>len*1.61 || abs(p.y-bud.y)>len*1.21) { continue; }
@@ -440,10 +440,10 @@ vec3 leaves(vec3 bg, vec2 paperPoint, float phase, float brushWidth, float mask,
         q += stream*(0.71/(1.0+2.3*pitch));
         vec2 cell = floor(q);
         vec2 id = cell-vec2(7.0,5.0)*floor(cell/vec2(7.0,5.0))+vec2(19.0*k);
-        float seed = hashCell(id);
+        float seed = hashCell(ivec2(id));
         if (seed>petals*0.73) { continue; }
-        float a = hashCell(id+vec2(59.0,12.0));
-        float b = hashCell(id+vec2(87.0,31.0));
+        float a = hashCell(ivec2(id+vec2(59.0,12.0)));
+        float b = hashCell(ivec2(id+vec2(87.0,31.0)));
         float twirl = phase*(3.0+floor(4.0*a))+23.0*b;
         vec2 r = (fract(q)-vec2(0.5)-0.58*(vec2(a,b)-vec2(0.5))-0.059*vec2(cos(twirl),sin(twirl)))*pitch;
         float size = pitch*(0.017+0.043*b);
@@ -484,8 +484,8 @@ vec3 mapleShoot(vec3 bg, vec2 p, vec2 a, vec2 b, float seed, float phase, float 
     vec3 c = mix(bg,vec3(0.211,0.129,0.087),limb);
     for (int j = 0; j<6; j++) {
         float k = float(j);
-        float r = hashCell(vec2(k,seed*323.0));
-        float hue = hashCell(vec2(171.0*seed,k));
+        float r = hashCell(ivec2(vec2(k,seed*323.0)));
+        float hue = hashCell(ivec2(vec2(171.0*seed,k)));
         vec2 stem = mix(a,m,k*0.381);
         if (j>2) { stem = mix(m,b,(k-2.0)/3.0); }
         float s = 1.0-4.0*fract(k*0.5);
@@ -679,7 +679,7 @@ vec4 drawPrint(vec2 pixel) {
         float base = -0.5*scaleFactor();
         for (int i = 0; i<4; i++) {
             float k = float(i);
-            float seed = hashCell(vec2(k,168.0));
+            float seed = hashCell(ivec2(vec2(k,168.0)));
             float ht = 0.127+0.179*seed+0.18*(scaleFactor()-1.0);
             float x = extent+0.311+0.141*k;
             if (i>1) { x = -x+0.123; }
@@ -699,7 +699,7 @@ vec4 drawPrint(vec2 pixel) {
     }
     c = leaves(c,p,phase,aa,clamp(printed.a,0.0,1.0),nearMask,vec3(0.0),vec3(0.0),0.0);
     c = maple(c,p,phase,aa);
-    float fleck = hashCell(floor(pixel))-0.5;
+    float fleck = hashCell(ivec2(floor(pixel)))-0.5;
     float fibre = noise2(p*vec2(64.0,650.0))-0.5;
     float wash = strata(p*14.0)-0.5;
     vec3 paper = vec3(0.985,0.954,0.865);
@@ -850,7 +850,7 @@ vec3 sidePines(vec3 bg, vec2 p, float facing, float phase, float aa) {
     vec3 c = bankReeds(bg,p,0.5+0.31*facing,phase,aa);
     for (int i = 0; i<2; i++) {
         float k = float(i)+1.0-facing;
-        float seed = hashCell(vec2(k,168.0));
+        float seed = hashCell(ivec2(vec2(k,168.0)));
         float ht = 0.127+0.179*seed+0.18*(scaleFactor()-1.0);
         vec2 v = vec2(p.x-facing*(float(i)-0.5)*0.141,p.y-0.03)/ht;
         vec2 foot = vec2(v.x-trunk(0.0,seed,phase),v.y)*ht;
@@ -1024,7 +1024,7 @@ vec4 drawWorld(vec2 pixel) {
     c = foreground(c,eye,ray,maxT,phase,aa);
     vec2 p = sheet(pixel);
     c = leaves(c,p,phase,aa,0.0,0.0,eye,ray,maxT);
-    float fleck = hashCell(floor(pixel))-0.5;
+    float fleck = hashCell(ivec2(floor(pixel)))-0.5;
     float fibre = noise2(p*vec2(64.0,650.0))-0.5;
     float wash = strata(p*14.0)-0.5;
     vec3 paper = vec3(0.985,0.954,0.865);

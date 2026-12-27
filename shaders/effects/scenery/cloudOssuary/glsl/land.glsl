@@ -16,8 +16,8 @@ uniform float breath;
 uniform float curl;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -27,8 +27,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -67,7 +67,7 @@ float marrowPit(vec2 p, float scale) {
     for (int iy = -1; iy <= 1; iy++) {
         for (int ix = -1; ix <= 1; ix++) {
             vec2 g = id + vec2(float(ix), float(iy));
-            vec2 o = vec2(hashCell(g + vec2(11.0, 3.0)), hashCell(g + vec2(29.0, 17.0)));
+            vec2 o = vec2(hashCell(ivec2(g + vec2(11.0, 3.0))), hashCell(ivec2(g + vec2(29.0, 17.0))));
             vec2 d = (g + vec2(0.18) + 0.64 * o) - q;
             bestD = min(bestD, dot(d, d));
         }
@@ -102,18 +102,18 @@ float heightAt(vec2 p) {
 
     vec2 grit = turn(p, 0.371) * 6.71;
     vec2 id = floor(grit);
-    vec2 drift = vec2(hashCell(id), hashCell(id + vec2(3.0))) - vec2(0.5);
+    vec2 drift = vec2(hashCell(ivec2(id)), hashCell(ivec2(id + vec2(3.0)))) - vec2(0.5);
     vec2 q = fract(grit) - vec2(0.5) - 0.431 * drift;
-    float r = 0.067 + 0.214 * hashCell(id + vec2(5.0));
+    float r = 0.067 + 0.214 * hashCell(ivec2(id + vec2(5.0)));
     float pebble = sqrt(max(0.0, r * r - dot(q, q))) * 0.067;
     float scree = smoothstep(0.637,1.227,x);
-    ridge += pebble * scree * smoothstep(0.271, 0.721, 0.511 * hashCell(id+vec2(13.0)) + 0.389*noise2(p * 1.15) + x * 0.131);
+    ridge += pebble * scree * smoothstep(0.271, 0.721, 0.511 * hashCell(ivec2(id+vec2(13.0))) + 0.389*noise2(p * 1.15) + x * 0.131);
 
     vec2 ledge = turn(p, -0.31) * 2.217;
     vec2 key = floor(ledge);
-    vec2 grain = fract(ledge) - vec2(0.5) - 0.367 * (vec2(hashCell(key),hashCell(key+vec2(11.0)))-vec2(0.5));
-    float large = sqrt(max(0.0,sq(0.117+0.201*hashCell(key+vec2(3.1,4.1))) - dot(grain,grain)));
-    ridge += large * 0.193 * scree * smoothstep(0.547,0.803,0.71*macroWear+0.347*hashCell(key+vec2(13.0))+0.167*x);
+    vec2 grain = fract(ledge) - vec2(0.5) - 0.367 * (vec2(hashCell(ivec2(key)),hashCell(ivec2(key+vec2(11.0))))-vec2(0.5));
+    float large = sqrt(max(0.0,sq(0.117+0.201*hashCell(ivec2(key+vec2(3.1,4.1)))) - dot(grain,grain)));
+    ridge += large * 0.193 * scree * smoothstep(0.547,0.803,0.71*macroWear+0.347*hashCell(ivec2(key+vec2(13.0)))+0.167*x);
     ridge += 0.013 * noise2(p*19.13) * (macroWear+0.217);
     float edge = smoothstep(1.611, 2.171, x + 0.12 * (macroWear - 0.5) + 0.381 * fold);
     return baseY + ridge * size - edge * 2.07 - smoothstep(1.86, 2.237, x) * 8.0 - smoothstep(24.11, 28.0, p.y) * 9.0;

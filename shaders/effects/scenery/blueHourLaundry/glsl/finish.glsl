@@ -21,8 +21,8 @@ uniform highp sampler2D auraTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -32,8 +32,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -132,8 +132,8 @@ vec3 scatter(vec3 eye, vec3 ray, float depth, float t) {
         float span = 0.56+0.04*z;
         vec2 flow = (p-(vec2(0.69*sin(t+z),0.39*cos(2.0*t-z))))/span+vec2(z*17.0);
         vec2 cell = floor(flow);
-        float id = hashCell(cell);
-        vec2 shift = vec2(id,hashCell(cell+vec2(3.0,27.0)));
+        float id = hashCell(ivec2(cell));
+        vec2 shift = vec2(id,hashCell(ivec2(cell+vec2(3.0,27.0))));
         vec2 delta = fract(flow)-vec2(0.5)-(shift-vec2(0.5))*0.65;
         delta += vec2(sin(t*2.0+id*42.0),cos(t+id*75.0))*0.078;
         float blur = 0.0024*abs(dist-6.0*focus-1.2);
@@ -159,7 +159,7 @@ vec4 draw(vec2 uv) {
     ivec2 pixel = ivec2(uv*vec2(textureSize(worldTex,0)));
     vec4 sampleColor = texelFetch(worldTex,pixel,0);
     vec3 radiance = sampleColor.rgb+scatter(camera(),viewRay(uv),sampleColor.a,6.28318530718*fract(time));
-    float grain = (hashCell(vec2(pixel))-0.5)*0.007;
+    float grain = (hashCell(ivec2(vec2(pixel)))-0.5)*0.007;
     return vec4(clamp(expose(radiance*vec3(1.097,1.039,1.082)+glare(uv)*vec3(0.279,0.207,0.157))+vec3(grain),vec3(0.0),vec3(1.0)),1.0);
 }
 

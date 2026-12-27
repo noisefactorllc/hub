@@ -20,8 +20,8 @@ struct Uniforms {
 @group(0) @binding(5) var rigTex: texture_2d<f32>;
 @group(0) @binding(6) var binsTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -369,7 +369,7 @@ fn plating(p: vec3f, ray: vec3f) -> vec3f {
     var m: vec4f = wash(uv*0.531);
     var red: f32 = 1.0 - smoothstep(2.617, 2.671, p.y + 0.065 * m.z - 0.42 * m.w);
     var paint: vec3f = mix(vec3f(0.013, 0.093, 0.293), vec3f(0.557, 0.046, 0.013), red);
-    paint *= (0.70 + 0.44 * hashCell(floor(plates))) * (0.36 + 0.72 * m.y + 0.46 * s.z);
+    paint *= (0.70 + 0.44 * hashCell(vec2i(floor(plates)))) * (0.36 + 0.72 * m.y + 0.46 * s.z);
     var streak: vec2f = vec2f(uv.x * 17.11, uv.y * 0.731 + 8.0 * fract(uniforms.time));
     var rivulet: vec4f = wash(streak);
     var bead: f32 = smoothstep(0.71, 0.839, rivulet.x) * smoothstep(0.417, 0.591, s.y) * uniforms.rain;
@@ -648,7 +648,7 @@ fn rigging(ray: vec3f, bg: vec4f, mirror: i32, clipT: f32) -> vec4f {
                     normal = surface.xyz;
                     point = eye+ray*nearest;
                     coverage = cover;
-                    seed = hashCell(vec2f(f32(i),f32(k)));
+                    seed = hashCell(vec2i(vec2f(f32(i),f32(k))));
                     kind = i;
                 }
             }
@@ -728,7 +728,7 @@ fn shadeMember(hit: vec3f, eye: vec3f, ray: vec3f) -> vec3f {
         var grout: f32 = smoothstep(-0.021,0.046,max(cut.x,cut.y)+0.097*(m.z-0.5));
         var wet: vec4f = wash(vec2f(p.z*3.47,p.y*0.213));
         var stone: vec4f = wash(vec2f(p.z,p.y)*5.791);
-        var tideColor: vec3f = mix(vec3f(0.086,0.091,0.103),vec3f(0.167,0.169,0.181),hashCell(floor(stoneUV)));
+        var tideColor: vec3f = mix(vec3f(0.086,0.091,0.103),vec3f(0.167,0.169,0.181),hashCell(vec2i(floor(stoneUV))));
         var seep: f32 = sat(wet.y*1.871-0.561+0.263*m.y);
         var tidal: f32 = 1.0-smoothstep(0.81,2.671,p.y+0.59*(wet.x-0.5));
         var algae: f32 = tidal*smoothstep(0.27,0.691,wet.w+0.33*s.y);
@@ -953,7 +953,7 @@ fn aftShade(p: vec3f, n: vec3f, ray: vec3f, mat: i32, t: f32) -> vec3f {
         let cell: vec2f = floor(grid);
         let f: vec2f = abs(fract(grid) - vec2f(0.5));
         let mullion: f32 = smoothstep(0.415, 0.455, max(f.x, f.y));
-        let paneSeed: f32 = hashCell(cell + vec2f(31.0, 17.0));
+        let paneSeed: f32 = hashCell(vec2i(cell + vec2f(31.0, 17.0)));
         let litPane: f32 = mix(0.42, 1.18, smoothstep(0.12, 0.88, paneSeed));
         let innerGlow: f32 = 0.66 + 0.42 * s.x - 0.28 * length(f);
         let glass: vec3f = sodium() * vec3f(1.0, 0.805, 0.38) * select(6.8, 4.4, isMonitor) * litPane * sat(innerGlow);
@@ -980,7 +980,7 @@ fn aftShade(p: vec3f, n: vec3f, ray: vec3f, mat: i32, t: f32) -> vec3f {
         let grout: f32 = smoothstep(-0.020, 0.045, max(cut.x, cut.y) + 0.092 * (m.z - 0.5));
         let wet: vec4f = wash(vec2f(uv.x * 3.15, p.y * 0.213));
         let stone: vec4f = wash(uv * 5.65);
-        let baseStone: vec3f = mix(vec3f(0.084, 0.090, 0.104), vec3f(0.165, 0.168, 0.180), hashCell(floor(stoneUV)));
+        let baseStone: vec3f = mix(vec3f(0.084, 0.090, 0.104), vec3f(0.165, 0.168, 0.180), hashCell(vec2i(floor(stoneUV))));
         let seep: f32 = sat(wet.y * 1.82 - 0.54 + 0.25 * m.y);
         let tidal: f32 = 1.0 - smoothstep(0.85, 2.75, p.y + 0.55 * (wet.x - 0.5));
         let algae: f32 = tidal * smoothstep(0.28, 0.69, wet.w + 0.32 * s.y);
@@ -1014,7 +1014,7 @@ fn aftShade(p: vec3f, n: vec3f, ray: vec3f, mat: i32, t: f32) -> vec3f {
         let flake: f32 = smoothstep(0.50, 0.78, stains.y + 0.24 * m.w) * (0.45 + 0.72 * uniforms.weathering);
         let jointRust: f32 = (1.0 - smoothstep(0.010, 0.11, joint)) * (0.30 + 0.40 * uniforms.weathering);
         let decay: f32 = sat(m.w * (0.20 + 0.58 * s.y) + 0.18 * s.w + 0.30 * flake + jointRust);
-        let paint: vec3f = vec3f(0.036, 0.072, 0.155) * (0.72 + 0.40 * hashCell(floor(plates))) * (0.45 + 0.65 * m.y);
+        let paint: vec3f = vec3f(0.036, 0.072, 0.155) * (0.72 + 0.40 * hashCell(vec2i(floor(plates)))) * (0.45 + 0.65 * m.y);
         let rust: vec3f = mix(vec3f(0.15, 0.052, 0.025), vec3f(0.35, 0.118, 0.034), smoothstep(0.28, 0.78, s.z * 0.6 + m.y * 0.4));
         albedo = mix(paint, rust, decay) * (0.22 + 0.78 * smoothstep(0.002, 0.022, joint));
         albedo = mix(albedo, vec3f(0.16, 0.095, 0.06), head);
@@ -1038,7 +1038,7 @@ fn aftShade(p: vec3f, n: vec3f, ray: vec3f, mat: i32, t: f32) -> vec3f {
         let mortar: f32 = smoothstep(0.43, 0.485, max(cf.x, cf.y));
         let streak: vec4f = wash(vec2f(uv.x * 2.4, p.y * 0.16));
         let grime: f32 = sat(streak.y * 1.5 - 0.35 + 0.28 * uniforms.weathering);
-        let brick: vec3f = mix(vec3f(0.078, 0.074, 0.082), vec3f(0.155, 0.125, 0.108), hashCell(floor(course)));
+        let brick: vec3f = mix(vec3f(0.078, 0.074, 0.082), vec3f(0.155, 0.125, 0.108), hashCell(vec2i(floor(course))));
         albedo = brick * (0.48 + 0.72 * s.z) * (1.0 - 0.52 * mortar) * (1.08 - 0.42 * grime);
         let tA: vec3f = aftTangent(n);
         let tB: vec3f = cross(n, tA);
@@ -1350,7 +1350,7 @@ fn piers(eye: vec3f, ray: vec3f, scene: vec4f) -> vec4f {
         var glass: vec2f = vec2f(st.x*0.91,below*1.23);
         var edge: vec2f = abs(fract(glass)-vec2f(0.5));
         var panes: f32 = (1.0-smoothstep(0.33,0.43,edge.x))*(1.0-smoothstep(0.17,0.29,edge.y));
-        var lit: f32 = hashCell(floor(glass));
+        var lit: f32 = hashCell(vec2i(floor(glass)));
         var row: f32 = smoothstep(0.57,0.73,below)*(1.0-smoothstep(2.51,2.61,below));
         var sheet: f32 = 0.79+0.21*sin(st.x*39.7);
         base *= vec3f(0.47,0.73,1.03)*sheet;
@@ -1476,7 +1476,7 @@ fn rings(p: vec2f) -> vec2f {
     var grid: vec2f = p*2.391;
     var cell: vec2f = floor(grid);
     var f: vec2f = fract(grid)-vec2f(0.5);
-    var id: f32 = hashCell(cell);
+    var id: f32 = hashCell(vec2i(cell));
     var v: vec2f = f-vec2f(0.131*sin(27.3*id),0.131*cos(51.1*id));
     var d: f32 = length(v);
     var u: f32 = fract(7.0*fract(uniforms.time)+id);

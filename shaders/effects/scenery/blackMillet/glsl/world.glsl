@@ -46,8 +46,8 @@ vec4 landLinear(vec2 uv) {
     return mix(lo,hi,f.y);
 }
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -57,8 +57,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float sat(float a) { return clamp(a,0.0,1.0); }
@@ -187,7 +187,7 @@ vec4 huskRelief(float u, vec3 axis, vec3 radial, float seed) {
     for (int k = 0; k<4; k++) {
         vec2 site = cell+vec2(float(k%2),float(k/2));
         vec2 index = vec2(site.x,site.y-6.0*floor(site.y/6.0));
-        float key = hashCell(index+vec2(37.0,floor(seed*253.0)));
+        float key = hashCell(ivec2(index+vec2(37.0,floor(seed*253.0))));
         vec2 offset = (fract(key*vec2(33.71,117.43))-vec2(0.5))*0.43;
         vec2 delta = shell-site-vec2(0.5)-offset;
         delta.y -= 0.33*delta.x;
@@ -312,7 +312,7 @@ vec4 stalks(vec3 eye, vec3 ray, float depth) {
                     if (organ==1 && stem<0) {
                         float roll = 0.36*across+tip.w;
                         float kernel = u*22.0+roll+0.41*sin(13.0*u+elbow.w*31.0);
-                        float key = hashCell(vec2(floor(kernel),float(id)));
+                        float key = hashCell(ivec2(vec2(floor(kernel),float(id))));
                         float d = abs(fract(kernel)-0.5);
                         float awn = sin(6.2831853*(kernel*2.0+roll*3.41+across*across));
                         float barbs = smoothstep(0.81-2.0*pitch*z,0.99,awn);

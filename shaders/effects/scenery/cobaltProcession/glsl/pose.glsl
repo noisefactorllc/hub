@@ -18,8 +18,8 @@ uniform float bankAngle;
 uniform highp sampler2D landTex;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -69,7 +69,7 @@ vec4 draw(vec2 pixel) {
     vec3 extent = vec3(1.691,thickness,depth);
     if (j>=4) {
         float side = float(2*j-9);
-        float lift = 0.031+(0.217+0.171*hashCell(vec2(key,side)))*smoothstep(14.31,29.0,z);
+        float lift = 0.031+(0.217+0.171*hashCell(ivec2(vec2(key,side))))*smoothstep(14.31,29.0,z);
         center += side*right*1.633+axis*(thickness-0.041);
         center.y += lift*0.5;
         extent = vec3(0.031,lift*0.5,0.031);
@@ -81,7 +81,7 @@ vec4 draw(vec2 pixel) {
     if (row>=192) {
         float id = float((row-192)/2);
         float side = float((row%2)*2-1);
-        float seed = hashCell(vec2(id+1.0,side+8.0));
+        float seed = hashCell(ivec2(vec2(id+1.0,side+8.0)));
         float hz = 3.771+id*1.977+1.31*seed;
         float hx = side*(3.731+2.21*seed+id*0.177)+0.87*procession(hz,0.0);
         if (id==0.0) {

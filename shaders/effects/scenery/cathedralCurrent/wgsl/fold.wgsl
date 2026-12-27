@@ -17,8 +17,8 @@ struct Uniforms {
 }
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u))*2.32830643654e-10;
@@ -32,8 +32,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 
@@ -72,7 +72,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var normal: vec2f = vec2f(cos(ang), sin(ang));
     var rib: f32 = 0.34 + 0.66 * taper;
     var shift: f32 = (0.175 + 0.052 * fold) * side;
-    var seed: f32 = hashCell(floor(pixel));
+    var seed: f32 = hashCell(vec2i(floor(pixel)));
     core += normal * ((0.064 * fold + 0.036 * (seed - 0.5) + shift) * rib);
     var radius: f32 = (0.058 + 0.021 * seed + 0.011 * sin(2.0 * g)) * taper;
     radius *= (1.0 - 0.34 * abs(side)) * smoothstep(-0.171, -0.051, y);

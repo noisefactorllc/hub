@@ -130,8 +130,8 @@ vec2 projectView(vec2 pixel) {
     float span = max(1.0,1.03*resolution.y/resolution.x);
     return (pixel-vec2(0.5,0.211+0.052*altitude)*resolution)*span/resolution.y;
 }
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -173,14 +173,14 @@ vec3 polarStars(vec3 beam, float starlight) {
     for (int y = -1; y<=1; y++) {
         for (int x = -1; x<=1; x++) {
             vec2 cell = grid+vec2(float(x),float(y));
-            float h = hashCell(cell);
+            float h = hashCell(ivec2(cell));
             if (h<=0.85) { continue; }
-            vec2 delta = starPos-cell-vec2(0.105)-0.79*vec2(hashCell(cell+vec2(1.0)),hashCell(cell+vec2(4.0)));
+            vec2 delta = starPos-cell-vec2(0.105)-0.79*vec2(hashCell(ivec2(cell+vec2(1.0))),hashCell(ivec2(cell+vec2(4.0))));
             float b = 0.75+0.25*sin(h*412.0+phaseAngle()*3.0);
             float bright = smoothstep(0.85,1.0,h);
             float d2 = dot(delta,delta);
             float disc = (1.37+0.91*h)*exp(-72.0*d2/width)/width;
-            vec3 spectral = mix(vec3(0.52,0.80,1.0),vec3(1.0,0.73,0.44),hashCell(cell+vec2(7.0,14.0)));
+            vec3 spectral = mix(vec3(0.52,0.80,1.0),vec3(1.0,0.73,0.44),hashCell(ivec2(cell+vec2(7.0,14.0))));
             float glint = bright*bright*disc;
             if (h>0.998) { glint += 0.27*exp(-18.0*d2/haloWidth)/haloWidth; }
             stars += spectral*b*glint*starlight*(1.0-smoothstep(0.81,1.21,d2));
@@ -210,13 +210,13 @@ vec3 night(vec2 sensor, vec2 uv) {
     if (dome<1.0) {
         vec2 starPos = (p+vec2(0.08*(travel-0.5),0.0))*126.0;
         vec2 cell = floor(starPos);
-        float h = hashCell(cell);
-        vec2 delta = (fract(starPos)-vec2(0.105)-0.79*vec2(hashCell(cell+vec2(1.0)),hashCell(cell+vec2(4.0))));
+        float h = hashCell(ivec2(cell));
+        vec2 delta = (fract(starPos)-vec2(0.105)-0.79*vec2(hashCell(ivec2(cell+vec2(1.0))),hashCell(ivec2(cell+vec2(4.0)))));
         float b = 0.75+0.25*sin(h*412.0+phaseAngle()*3.0);
         float bright = smoothstep(0.85,1.0,h);
         float d2 = dot(delta,delta);
         float disc = (1.37+0.91*h)*exp(-72.0*d2);
-        vec3 spectral = mix(vec3(0.52,0.80,1.0),vec3(1.0,0.73,0.44),hashCell(cell+vec2(7.0,14.0)));
+        vec3 spectral = mix(vec3(0.52,0.80,1.0),vec3(1.0,0.73,0.44),hashCell(ivec2(cell+vec2(7.0,14.0))));
         sky += spectral*b*bright*bright*starlight*disc;
         if (h>0.998) {
             sky += spectral*b*0.27*starlight*exp(-18.0*d2);
@@ -248,8 +248,8 @@ vec3 night(vec2 sensor, vec2 uv) {
                 float k = float(j);
                 vec2 grid = atlas*(3.69+6.5*k)+vec2(7.83,18.15);
                 vec2 tile = floor(grid);
-                float rock = hashCell(tile);
-                vec2 center = vec2(hashCell(tile+vec2(58.0)),hashCell(tile+vec2(124.0)));
+                float rock = hashCell(ivec2(tile));
+                vec2 center = vec2(hashCell(ivec2(tile+vec2(58.0))),hashCell(ivec2(tile+vec2(124.0))));
                 vec2 rel = fract(grid)-vec2(0.5)-0.26*(center-vec2(0.5));
                 float size = 0.071+0.212*rock;
                 float range = length(rel);
@@ -275,7 +275,7 @@ vec3 night(vec2 sensor, vec2 uv) {
     if (beam.z>0.00001 && p.y>0.25) {
         for (int j = 0; j<4; j++) {
             float k = float(j);
-            float id = hashCell(vec2(k,86.0));
+            float id = hashCell(ivec2(vec2(k,86.0)));
             float age = fract(fract(time)+0.286*k+0.09*id);
             if (age>=0.086) { continue; }
             float t = age/0.086;
@@ -494,7 +494,7 @@ vec4 draw(vec2 pixel) {
             }
             float x = shorePos.x+(0.222+0.029*k)*(travel-0.5);
             float u = x/pitch+19.77*k;
-            float salt = hashCell(vec2(317.0+floor(u),223.0+k));
+            float salt = hashCell(ivec2(vec2(317.0+floor(u),223.0+k)));
             float section = (floor(u)+0.5-19.77*k)*pitch;
             float rise = smoothstep(0.205,0.767,abs(section));
             float thicket = field(vec2(0.44*section+0.31*k,0.24+0.23*k)).r;
@@ -515,7 +515,7 @@ vec4 draw(vec2 pixel) {
     if (p.y < 0.044 && (!rigChanged() || p.y>=0.0)) {
         float x = p.x+0.26*(travel-0.5);
         vec2 cell = vec2(floor(x*213.0),17.0);
-        float randomLight = hashCell(cell);
+        float randomLight = hashCell(ivec2(cell));
         float shore = field(vec2(x*0.50,0.61)).r;
         float level = 0.004+0.016*shore*shore+0.006*randomLight;
         float lights = smoothstep(0.31,0.58,shore)*smoothstep(0.42,0.91,randomLight);

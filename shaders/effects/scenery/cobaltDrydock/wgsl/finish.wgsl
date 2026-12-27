@@ -15,8 +15,8 @@ struct Uniforms {
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 @group(0) @binding(1) var worldTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -144,7 +144,7 @@ fn shower(eye: vec3f, ray: vec3f, depth: f32, t: f32, axis: vec2f) -> vec3f {
         var slant: f32 = dot(tangent,vec2f(0.111+0.03*sin(2.0*t+0.171*k),0.067));
         var st: vec2f = vec2f((dot(p.xz,tangent)-slant*p.y)*7.117,p.y*1.713+fract(uniforms.time)*96.0)+vec2f(k*3.711);
         var cell: vec2f = floor(st);
-        var seed: f32 = hashCell(vec2f(cell.x,cell.y-96.0*floor(cell.y/96.0)));
+        var seed: f32 = hashCell(vec2i(vec2f(cell.x,cell.y-96.0*floor(cell.y/96.0))));
         var q: vec2f = fract(st)-vec2f(0.5);
         q.x -= 0.339*sin(seed*47.113);
         var radius: f32 = 0.027+0.013*abs(d-1.71-9.311*uniforms.focus);
@@ -169,7 +169,7 @@ fn scatter(eye: vec3f, ray: vec3f, depth: f32, t: f32) -> vec3f {
         var slant: f32 = 0.111+0.03*sin(t*2.0+k*0.171);
         var st: vec2f = vec2f((p.x-slant*p.y)*7.117,p.y*1.713+fract(uniforms.time)*96.0)+vec2f(3.711*k);
         var coord: vec2f = floor(st);
-        var id: f32 = hashCell(vec2f(coord.x,coord.y-96.0*floor(coord.y/96.0)));
+        var id: f32 = hashCell(vec2i(vec2f(coord.x,coord.y-96.0*floor(coord.y/96.0))));
         var q: vec2f = fract(st)-vec2f(0.5);
         q.x -= 0.339*sin(id*47.113);
         var blur: f32 = 0.013*abs(d-1.71-9.311*uniforms.focus);
@@ -194,7 +194,7 @@ fn draw(uv: vec2f) -> vec4f {
     var pixel: vec2i = vec2i(uv*vec2f(textureDimensions(worldTex,0)));
     var sampleColor: vec4f = textureLoad(worldTex,pixel,0);
     var radiance: vec3f = sampleColor.rgb+scatter(camera(),viewRay(uv),sampleColor.a,6.28318530718*fract(uniforms.time));
-    var grain: f32 = (hashCell(vec2f(pixel))-0.5)*0.007;
+    var grain: f32 = (hashCell(vec2i(vec2f(pixel)))-0.5)*0.007;
     return vec4f(clamp(expose(radiance)+vec3f(grain),vec3f(0.0),vec3f(1.0)),1.0);
 }
 

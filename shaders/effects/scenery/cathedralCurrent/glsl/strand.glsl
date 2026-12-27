@@ -18,8 +18,8 @@ uniform float particles;
 uniform float focus;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u))*2.32830643654e-10;
@@ -33,8 +33,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 
@@ -70,10 +70,10 @@ vec4 draw(vec2 pixel) {
             float angle = k*2.39996+baseAngle;
             float tiltY = inclination(t)*cos(angle);
             float offset = tiltY*(0.73+0.22*pulse)*inversesqrt(1.0+square(tiltY))-0.031;
-            float seed = hashCell(vec2(k,31.0));
+            float seed = hashCell(ivec2(vec2(k,31.0)));
             float age = y-offset;
             if (age< -0.011 || age>0.571+2.80*seed) { continue; }
-            float id = hashCell(vec2(k,41.0));
+            float id = hashCell(ivec2(vec2(k,41.0)));
             float phase = t*3.0+6.2831853*id-(2.3+seed*1.4)*y;
             float flicker = t*5.0+6.2*y+19.0*id;
             float stem = sin(angle)*spread+sin(phase)*(0.029+0.11*y)+0.033*sin(flicker)*y;

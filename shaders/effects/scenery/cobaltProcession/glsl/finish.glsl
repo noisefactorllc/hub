@@ -19,8 +19,8 @@ uniform highp sampler2D worldTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -30,8 +30,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -178,8 +178,8 @@ vec3 scatter(vec3 eye, vec3 ray, float depth, float t) {
         float span = 0.56+0.04*z;
         vec2 flow = (p-(vec2(1.3*sin(t+z),0.56*cos(t*2.0+z))))/span+vec2(z*17.0);
         vec2 cell = floor(flow);
-        float id = hashCell(cell);
-        vec2 shift = vec2(id,hashCell(cell+vec2(3.0,27.0)));
+        float id = hashCell(ivec2(cell));
+        vec2 shift = vec2(id,hashCell(ivec2(cell+vec2(3.0,27.0))));
         vec2 delta = fract(flow)-vec2(0.5)-(shift-vec2(0.5))*0.51;
         delta += vec2(sin(t*2.0+id*42.0),cos(t+id*75.0))*0.078;
         float blur = 0.0024*abs(dist-6.0*focus-1.2);
@@ -213,8 +213,8 @@ vec3 stardust(vec3 eye, vec3 ray, float depth, float t) {
         vec2 st = vec2(p.x*scale-t*6.366197724,gap*scale)+vec2(59.0*k);
         vec2 cell = floor(st);
         vec2 seed = vec2(cell.x-40.0*floor(cell.x/40.0),cell.y);
-        float id = hashCell(seed);
-        vec2 local = fract(st)-vec2(0.5)-0.409*(vec2(id,hashCell(seed+vec2(17.0,31.0)))-vec2(0.5));
+        float id = hashCell(ivec2(seed));
+        vec2 local = fract(st)-vec2(0.5)-0.409*(vec2(id,hashCell(ivec2(seed+vec2(17.0,31.0))))-vec2(0.5));
         float blur = 0.008*abs(d-5.0-6.0*focus);
         float rad = min(0.103,0.051+0.043*id+blur);
         float radius = dot(local,local)/sq(rad);
@@ -245,8 +245,8 @@ vec3 airMotes(vec3 eye, vec3 ray, float depth, float t) {
     float light = 0.0;
     for (int j = 0; j<36; j++) {
         vec2 key = cell.xy+cell.z*vec2(71.0,127.0);
-        float id = hashCell(key);
-        vec3 shift = vec3(id,hashCell(key+vec2(3.0,27.0)),hashCell(key+vec2(41.0,5.0)));
+        float id = hashCell(ivec2(key));
+        vec3 shift = vec3(id,hashCell(ivec2(key+vec2(3.0,27.0))),hashCell(ivec2(key+vec2(41.0,5.0))));
         vec3 drift = vec3(sin(t*2.0+id*42.0),cos(t+id*75.0),sin(t+id*17.0));
         vec3 p = (cell-start+vec3(0.5)+(shift-vec3(0.5))*0.51-0.078*drift)*span;
         float dist = dot(p,ray);
@@ -324,13 +324,13 @@ vec3 arcDust(vec3 eye, vec3 ray, float depth, float t) {
             if (all(equal(cell,previous))) { continue; }
             previous = cell;
             vec2 seed = vec2(cell.x-40.0*floor(cell.x/40.0),cell.y);
-            float id = hashCell(seed);
-            vec2 jitter = vec2(0.5)+0.409*(vec2(id,hashCell(seed+vec2(17.0,31.0)))-vec2(0.5));
+            float id = hashCell(ivec2(seed));
+            vec2 jitter = vec2(0.5)+0.409*(vec2(id,hashCell(ivec2(seed+vec2(17.0,31.0))))-vec2(0.5));
             vec2 origin = (cell+jitter-vec2(59.0*k)+vec2(t*6.366197724,0.0))/scale;
             float x = origin.x;
             float height = origin.y;
             // Carry the lateral offset with each particle through the phase wrap.
-            float drift = 0.295*(hashCell(seed+vec2(37.0,11.0))+hashCell(seed+vec2(23.0,53.0))-1.0);
+            float drift = 0.295*(hashCell(ivec2(seed+vec2(37.0,11.0)))+hashCell(ivec2(seed+vec2(23.0,53.0)))-1.0);
             drift += 0.035*sin(2.0*t+0.77*x+id*48.0);
             vec3 center = vec3(x,arcCrest(x,k,t)+height,z-0.429*x+drift);
             vec3 rel = center-eye;
@@ -388,7 +388,7 @@ vec4 draw(vec2 uv) {
         halo += max(spill-vec3(0.54),vec3(0.0));
     }
     radiance += halo*0.041;
-    float grain = (hashCell(vec2(pixel))-0.5)*0.007;
+    float grain = (hashCell(ivec2(vec2(pixel)))-0.5)*0.007;
     return vec4(clamp(expose(radiance)+vec3(grain),vec3(0.0),vec3(1.0)),1.0);
 }
 

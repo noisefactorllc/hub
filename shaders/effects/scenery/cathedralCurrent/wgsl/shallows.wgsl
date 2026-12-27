@@ -22,8 +22,8 @@ struct Uniforms {
 @group(0) @binding(4) var binTex: texture_2d<f32>;
 @group(0) @binding(5) var fluxTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u))*2.32830643654e-10;
@@ -37,8 +37,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 
@@ -125,8 +125,8 @@ fn polyp(back: vec4f, p: vec2f, cam: vec2f, t: f32, hitInfo: vec4f, shape: vec4f
     var coverage: f32 = shape.w;
     var normal: vec3f = shape.xyz;
     var planeDepth: f32 = 3.417-1.211*step(20.0,root);
-    var pigment: f32 = hashCell(vec2f(root,24.0));
-    var facing: f32 = hashCell(vec2f(hitInfo.z,root));
+    var pigment: f32 = hashCell(vec2i(vec2f(root,24.0)));
+    var facing: f32 = hashCell(vec2i(vec2f(hitInfo.z,root)));
     var uv: vec2f = p*planeDepth+cam*vec2f(1.0,0.41);
     var height: f32 = p.y;
     var incidence: f32 = normal.z;
@@ -381,9 +381,9 @@ fn seabed(back: vec4f, eye: vec3f, ray: vec3f, cam: vec2f, activeBed: f32, t: f3
         var k: f32 = f32(i);
         var tile: vec2f = spin(uv,0.79*k)*(6.9+9.8*k);
         var cell: vec2f = floor(tile);
-        var seed: f32 = hashCell(cell+vec2f(79.0,102.0*k));
+        var seed: f32 = hashCell(vec2i(cell+vec2f(79.0,102.0*k)));
         if (seed<0.57) { continue; }
-        var d: vec2f = fract(tile)-vec2f(0.5)+0.25*(vec2f(seed,hashCell(cell))-vec2f(0.5));
+        var d: vec2f = fract(tile)-vec2f(0.5)+0.25*(vec2f(seed,hashCell(vec2i(cell)))-vec2f(0.5));
         var r: f32 = length(d)/(0.123+0.249*seed);
         if (r>1.12) { continue; }
         var turn: f32 = atan2(d.y,d.x+0.000001);
@@ -515,9 +515,9 @@ fn draw(pixel: vec2f) -> vec4f {
         col = vec4f(mix(col.rgb,cold,cover),col.a);
         for (var j: i32 = -1; j<2; j++) {
             var id: f32 = base+f32(j);
-            var seed: f32 = hashCell(vec2f(id,k));
-            var b: f32 = hashCell(vec2f(id+27.0,k));
-            var c: f32 = hashCell(vec2f(id-44.0,k+89.0));
+            var seed: f32 = hashCell(vec2i(vec2f(id,k)));
+            var b: f32 = hashCell(vec2i(vec2f(id+27.0,k)));
+            var c: f32 = hashCell(vec2i(vec2f(id-44.0,k+89.0)));
             var size: f32 = (0.056+0.19*seed*seed)*(0.91-0.10*k);
             var u: f32 = h/size;
             var d: f32 = g-id-0.5+0.61*(b-0.5)+0.42*u*(c-0.5);
@@ -610,10 +610,10 @@ fn draw(pixel: vec2f) -> vec4f {
             var drift: vec2f = vec2f(0.24*sin(t+0.53*k+point.y),0.36*cos(2.0*t+point.x+k));
             var grid: vec2f = (point+drift)/pitch;
             var id: vec2f = floor(grid)+vec2f(730.0*k,51.0*k);
-            var seed: f32 = hashCell(id);
+            var seed: f32 = hashCell(vec2i(id));
             if (seed>uniforms.particles*0.39) { continue; }
-            var a: f32 = hashCell(id+vec2f(72.0,8.0));
-            var b: f32 = hashCell(id+vec2f(13.0,37.0));
+            var a: f32 = hashCell(vec2i(id+vec2f(72.0,8.0)));
+            var b: f32 = hashCell(vec2i(id+vec2f(13.0,37.0)));
             var delta: vec2f = (fract(grid)-vec2f(0.5)-0.61*(vec2f(a,b)-vec2f(0.5)))*pitch;
             var d2: f32 = dot(delta,delta);
             var body: f32 = 0.0028+0.0055*pow(a,7.0);

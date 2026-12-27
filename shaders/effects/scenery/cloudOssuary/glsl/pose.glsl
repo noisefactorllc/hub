@@ -16,8 +16,8 @@ uniform float breath;
 uniform float curl;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -27,8 +27,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -93,7 +93,7 @@ vec4 draw(vec2 pixel) {
         j -= left;
         steps = 22.0-left;
     }
-    float seed = hashCell(vec2(g,17.0));
+    float seed = hashCell(ivec2(vec2(g,17.0)));
     float side = 4.0*fract(g*0.5)-1.0;
     float z = 2.51+row*1.687+0.107*sin(1.92*row);
     vec4 a = joint(z,side,seed,j/steps,row);
@@ -105,7 +105,7 @@ vec4 draw(vec2 pixel) {
         b.w *= 0.861;
     }
     if (j>steps) {
-        float r = hashCell(vec2(g,j));
+        float r = hashCell(ivec2(vec2(g,j)));
         float u = (2.0+2.0*(j-steps-1.0))/9.0;
         if (side>0.0) { u = 0.631+0.079*r+0.107*(j-steps-1.0); }
         a = joint(z,side,seed,u,row);
@@ -117,7 +117,7 @@ vec4 draw(vec2 pixel) {
         b = vec4(a.xyz+delta,0.009);
         a.w *= 0.53;
         if (side>0.0) {
-            float shard = hashCell(vec2(g*7.11,j));
+            float shard = hashCell(ivec2(vec2(g*7.11,j)));
             vec3 splinter = da*(0.169+0.199*shard);
             splinter += vec3(-0.139*shard+0.015*r,0.051*(seed-0.471),0.069*(j-steps-2.0));
             b = vec4(a.xyz+splinter*scaleAt(z),0.004+0.005*r);

@@ -21,8 +21,8 @@ struct Uniforms {
 @group(0) @binding(2) var glowTex: texture_2d<f32>;
 @group(0) @binding(3) var veilTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -67,7 +67,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var film: vec3f = light*(light+vec3f(0.12))/(light*(light+vec3f(0.57))+vec3f(0.30));
     var chroma: vec3f = light*((peak+0.12)/(peak*(peak+0.57)+0.30));
     var display: vec3f = sqrt(mix(film,chroma,0.25));
-    return vec4f(clamp(display+vec3f(0.009*(hashCell(pixel)-0.5)),vec3f(0.0),vec3f(1.0)),1.0);
+    return vec4f(clamp(display+vec3f(0.009*(hashCell(vec2i(pixel))-0.5)),vec3f(0.0),vec3f(1.0)),1.0);
 }
 
 @fragment

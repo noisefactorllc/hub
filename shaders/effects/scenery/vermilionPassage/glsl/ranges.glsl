@@ -21,8 +21,8 @@ uniform float grain;
 out vec4 fragColor;
 
 // Keep the paper fibres and the silhouettes in register on both backends.
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -32,8 +32,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float strata(vec2 origin) {
@@ -226,7 +226,7 @@ vec4 mountain(vec2 p, float k, float phase, float aa) {
     float copse = 0.0;
     if (k>1.5 && shoulder>0.1 && abs(d)<0.154) {
         float id = floor(x*8.0);
-        float seed = hashCell(vec2(id,k+51.0));
+        float seed = hashCell(ivec2(vec2(id,k+51.0)));
         float crownX = (id+0.41+0.17*seed)/8.0;
         float h = 0.033+0.026*seed;
         float rootY = ridgeHeight(crownX,k)-0.019;
@@ -298,7 +298,7 @@ vec3 skyPaint(vec2 p, float phase, float aa, float elevation) {
     if (abs(flight.x)<0.31 && abs(flight.y)<0.24) {
         for (int i = 0; i<18; i++) {
             float k = float(i);
-            float seed = hashCell(vec2(k,71.0));
+            float seed = hashCell(ivec2(vec2(k,71.0)));
             float v = (k-8.5)/8.5;
             vec2 q = flight-vec2(v*0.24+0.023*sin(k+phase),-0.11*abs(v)+0.12*(seed-0.5)+0.06*sin(phase*2.0+v*1.9));
             float span = (0.005+0.011*seed)*(0.58+flock);

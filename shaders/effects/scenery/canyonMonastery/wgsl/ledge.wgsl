@@ -17,8 +17,8 @@ struct Uniforms {
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 @group(0) @binding(1) var pathTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -28,8 +28,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -92,8 +92,8 @@ fn trailAt(p: vec2f) -> vec4f {
 }
 fn draw(pixel: vec2f) -> vec4f {
     var id: f32 = floor(pixel.x);
-    var seed: f32 = hashCell(vec2f(id,13.0));
-    var rand: f32 = hashCell(vec2f(id,27.0));
+    var seed: f32 = hashCell(vec2i(vec2f(id,13.0)));
+    var rand: f32 = hashCell(vec2i(vec2f(id,27.0)));
     var z: f32 = 1.82+0.64*id+0.411*rand;
     var r: f32 = 0.121+0.353*seed;
     if (id==2.0 || id==6.0) { r = 0.489; }

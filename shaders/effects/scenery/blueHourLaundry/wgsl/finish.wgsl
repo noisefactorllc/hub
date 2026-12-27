@@ -18,8 +18,8 @@ struct Uniforms {
 @group(0) @binding(1) var worldTex: texture_2d<f32>;
 @group(0) @binding(2) var auraTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -29,8 +29,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -129,8 +129,8 @@ fn scatter(eye: vec3f, ray: vec3f, depth: f32, t: f32) -> vec3f {
         var span: f32 = 0.56+0.04*z;
         var flow: vec2f = (p-(vec2f(0.69*sin(t+z),0.39*cos(2.0*t-z))))/span+vec2f(z*17.0);
         var cell: vec2f = floor(flow);
-        var id: f32 = hashCell(cell);
-        var shift: vec2f = vec2f(id,hashCell(cell+vec2f(3.0,27.0)));
+        var id: f32 = hashCell(vec2i(cell));
+        var shift: vec2f = vec2f(id,hashCell(vec2i(cell+vec2f(3.0,27.0))));
         var delta: vec2f = fract(flow)-vec2f(0.5)-(shift-vec2f(0.5))*0.65;
         delta += vec2f(sin(t*2.0+id*42.0),cos(t+id*75.0))*0.078;
         var blur: f32 = 0.0024*abs(dist-6.0*uniforms.focus-1.2);
@@ -156,7 +156,7 @@ fn draw(uv: vec2f) -> vec4f {
     var pixel: vec2i = vec2i(uv*vec2f(textureDimensions(worldTex,0)));
     var sampleColor: vec4f = textureLoad(worldTex,pixel,0);
     var radiance: vec3f = sampleColor.rgb+scatter(camera(),viewRay(uv),sampleColor.a,6.28318530718*fract(uniforms.time));
-    var grain: f32 = (hashCell(vec2f(pixel))-0.5)*0.007;
+    var grain: f32 = (hashCell(vec2i(vec2f(pixel)))-0.5)*0.007;
     return vec4f(clamp(expose(radiance*vec3f(1.097,1.039,1.082)+glare(uv)*vec3f(0.279,0.207,0.157))+vec3f(grain),vec3f(0.0),vec3f(1.0)),1.0);
 }
 

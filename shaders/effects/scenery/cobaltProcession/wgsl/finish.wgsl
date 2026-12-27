@@ -16,8 +16,8 @@ struct Uniforms {
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 @group(0) @binding(1) var worldTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -27,8 +27,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -175,8 +175,8 @@ fn scatter(eye: vec3f, ray: vec3f, depth: f32, t: f32) -> vec3f {
         var span: f32 = 0.56+0.04*z;
         var flow: vec2f = (p-(vec2f(1.3*sin(t+z),0.56*cos(t*2.0+z))))/span+vec2f(z*17.0);
         var cell: vec2f = floor(flow);
-        var id: f32 = hashCell(cell);
-        var shift: vec2f = vec2f(id,hashCell(cell+vec2f(3.0,27.0)));
+        var id: f32 = hashCell(vec2i(cell));
+        var shift: vec2f = vec2f(id,hashCell(vec2i(cell+vec2f(3.0,27.0))));
         var delta: vec2f = fract(flow)-vec2f(0.5)-(shift-vec2f(0.5))*0.51;
         delta += vec2f(sin(t*2.0+id*42.0),cos(t+id*75.0))*0.078;
         var blur: f32 = 0.0024*abs(dist-6.0*uniforms.focus-1.2);
@@ -210,8 +210,8 @@ fn stardust(eye: vec3f, ray: vec3f, depth: f32, t: f32) -> vec3f {
         var st: vec2f = vec2f(p.x*scale-t*6.366197724,gap*scale)+vec2f(59.0*k);
         var cell: vec2f = floor(st);
         var seed: vec2f = vec2f(cell.x-40.0*floor(cell.x/40.0),cell.y);
-        var id: f32 = hashCell(seed);
-        var local: vec2f = fract(st)-vec2f(0.5)-0.409*(vec2f(id,hashCell(seed+vec2f(17.0,31.0)))-vec2f(0.5));
+        var id: f32 = hashCell(vec2i(seed));
+        var local: vec2f = fract(st)-vec2f(0.5)-0.409*(vec2f(id,hashCell(vec2i(seed+vec2f(17.0,31.0))))-vec2f(0.5));
         var blur: f32 = 0.008*abs(d-5.0-6.0*uniforms.focus);
         var rad: f32 = min(0.103,0.051+0.043*id+blur);
         var radius: f32 = dot(local,local)/sq(rad);
@@ -242,8 +242,8 @@ fn airMotes(eye: vec3f, ray: vec3f, depth: f32, t: f32) -> vec3f {
     var light: f32 = 0.0;
     for (var j: i32 = 0; j<36; j++) {
         var key: vec2f = cell.xy+cell.z*vec2f(71.0,127.0);
-        var id: f32 = hashCell(key);
-        var shift: vec3f = vec3f(id,hashCell(key+vec2f(3.0,27.0)),hashCell(key+vec2f(41.0,5.0)));
+        var id: f32 = hashCell(vec2i(key));
+        var shift: vec3f = vec3f(id,hashCell(vec2i(key+vec2f(3.0,27.0))),hashCell(vec2i(key+vec2f(41.0,5.0))));
         var drift: vec3f = vec3f(sin(t*2.0+id*42.0),cos(t+id*75.0),sin(t+id*17.0));
         var p: vec3f = (cell-start+vec3f(0.5)+(shift-vec3f(0.5))*0.51-0.078*drift)*span;
         var dist: f32 = dot(p,ray);
@@ -321,13 +321,13 @@ fn arcDust(eye: vec3f, ray: vec3f, depth: f32, t: f32) -> vec3f {
             if (all(cell==previous)) { continue; }
             previous = cell;
             var seed: vec2f = vec2f(cell.x-40.0*floor(cell.x/40.0),cell.y);
-            var id: f32 = hashCell(seed);
-            var jitter: vec2f = vec2f(0.5)+0.409*(vec2f(id,hashCell(seed+vec2f(17.0,31.0)))-vec2f(0.5));
+            var id: f32 = hashCell(vec2i(seed));
+            var jitter: vec2f = vec2f(0.5)+0.409*(vec2f(id,hashCell(vec2i(seed+vec2f(17.0,31.0))))-vec2f(0.5));
             var origin: vec2f = (cell+jitter-vec2f(59.0*k)+vec2f(t*6.366197724,0.0))/scale;
             var x: f32 = origin.x;
             var height: f32 = origin.y;
             // Carry the lateral offset with each particle through the phase wrap.
-            var drift: f32 = 0.295*(hashCell(seed+vec2f(37.0,11.0))+hashCell(seed+vec2f(23.0,53.0))-1.0);
+            var drift: f32 = 0.295*(hashCell(vec2i(seed+vec2f(37.0,11.0)))+hashCell(vec2i(seed+vec2f(23.0,53.0)))-1.0);
             drift += 0.035*sin(2.0*t+0.77*x+id*48.0);
             var center: vec3f = vec3f(x,arcCrest(x,k,t)+height,z-0.429*x+drift);
             var rel: vec3f = center-eye;
@@ -385,7 +385,7 @@ fn draw(uv: vec2f) -> vec4f {
         halo += max(spill-vec3f(0.54),vec3f(0.0));
     }
     radiance += halo*0.041;
-    var grain: f32 = (hashCell(vec2f(pixel))-0.5)*0.007;
+    var grain: f32 = (hashCell(vec2i(vec2f(pixel)))-0.5)*0.007;
     return vec4f(clamp(expose(radiance)+vec3f(grain),vec3f(0.0),vec3f(1.0)),1.0);
 }
 

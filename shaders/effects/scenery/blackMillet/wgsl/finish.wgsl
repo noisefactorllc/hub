@@ -27,8 +27,8 @@ fn worldLinear(uv: vec2f) -> vec4f {
 }
 
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -122,8 +122,8 @@ fn windLayer(eye: vec3f, ray: vec3f, depth: f32, t: f32) -> vec3f {
         var span: f32 = 0.56+0.04*z;
         var flow: vec2f = (p-(vec2f(1.3*sin(t+z),0.56*cos(t*2.0+z))))/span+vec2f(z*17.0);
         var cell: vec2f = floor(flow);
-        var id: f32 = hashCell(cell);
-        var shift: vec2f = vec2f(id,hashCell(cell+vec2f(3.0,27.0)));
+        var id: f32 = hashCell(vec2i(cell));
+        var shift: vec2f = vec2f(id,hashCell(vec2i(cell+vec2f(3.0,27.0))));
         var delta: vec2f = fract(flow)-vec2f(0.5)-(shift-vec2f(0.5))*0.65;
         delta += vec2f(sin(t*2.0+id*42.0),cos(t+id*75.0))*0.078;
         var blur: f32 = 0.0024*abs(dist-6.0*uniforms.focus-1.2);
@@ -198,7 +198,7 @@ fn draw(uv: vec2f) -> vec4f {
         halo += max(spill-vec3f(0.329),vec3f(0.0));
     }
     radiance += halo*0.079;
-    var grain: f32 = (hashCell(vec2f(pixel))-0.5)*0.007;
+    var grain: f32 = (hashCell(vec2i(vec2f(pixel)))-0.5)*0.007;
     return vec4f(clamp(expose(radiance)+vec3f(grain),vec3f(0.0),vec3f(1.0)),1.0);
 }
 

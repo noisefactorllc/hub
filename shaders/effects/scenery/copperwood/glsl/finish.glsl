@@ -19,8 +19,8 @@ uniform highp sampler2D worldTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -30,8 +30,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -158,8 +158,8 @@ float airMove() {
     return smoothstep(0.0, 0.45, max(shift, max(turnAng, abs(rigFov() - 1.0))));
 }
 
-float airHash3(vec3 p) {
-    return hashCell(vec2(p.x + p.z * 37.0, p.y - p.z * 19.0));
+float airHash3(ivec3 p) {
+    return hashCell(ivec2(p.x + p.z * 37, p.y - p.z * 19));
 }
 
 vec3 airScatterAuthored(vec3 eye, vec3 ray, float depth, float t) {
@@ -172,8 +172,8 @@ vec3 airScatterAuthored(vec3 eye, vec3 ray, float depth, float t) {
         float span = 0.56+0.04*z;
         vec2 flow = (p-(vec2(1.3*sin(t+z),0.56*cos(t*2.0+z))))/span+vec2(z*17.0);
         vec2 cell = floor(flow);
-        float id = hashCell(cell);
-        vec2 shift = vec2(id,hashCell(cell+vec2(3.0,27.0)));
+        float id = hashCell(ivec2(cell));
+        vec2 shift = vec2(id,hashCell(ivec2(cell+vec2(3.0,27.0))));
         vec2 delta = fract(flow)-vec2(0.5)-(shift-vec2(0.5))*0.53;
         delta += vec2(sin(t*2.0+id*42.0),cos(t+id*75.0))*0.078;
         float blur = 0.0024*abs(dist-6.0*focus-1.2);
@@ -191,10 +191,10 @@ vec3 airMoteCell(vec3 cell, vec3 eye, vec3 ray, float maxD, float t, float fovSc
     vec3 acc = vec3(0.0);
     for (int s = 0; s < 2; s++) {
         vec3 key = cell + vec3(float(s) * 13.0, float(s) * 29.0, float(s) * 47.0);
-        float id = airHash3(key);
-        float jx = airHash3(key + vec3(3.0, 17.0, 5.0));
-        float jy = airHash3(key + vec3(19.0, 7.0, 23.0));
-        float jz = airHash3(key + vec3(11.0, 31.0, 13.0));
+        float id = airHash3(ivec3(key));
+        float jx = airHash3(ivec3(key + vec3(3.0, 17.0, 5.0)));
+        float jy = airHash3(ivec3(key + vec3(19.0, 7.0, 23.0)));
+        float jz = airHash3(ivec3(key + vec3(11.0, 31.0, 13.0)));
         vec3 baseLocal = vec3(0.24) + 0.52 * vec3(jx, jy, jz);
         vec3 drift = vec3(
             0.082 * sin(t + id * 41.0 + float(s) * 2.1),
@@ -286,7 +286,7 @@ vec4 draw(vec2 uv) {
         halo += max(spill-vec3(0.54),vec3(0.0));
     }
     radiance += halo*0.041;
-    float grain = (hashCell(vec2(pixel))-0.5)*0.007;
+    float grain = (hashCell(ivec2(vec2(pixel)))-0.5)*0.007;
     return vec4(clamp(expose(radiance)+vec3(grain),vec3(0.0),vec3(1.0)),1.0);
 }
 

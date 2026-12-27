@@ -19,8 +19,8 @@ struct Uniforms {
 @group(0) @binding(2) var ledgeTex: texture_2d<f32>;
 @group(0) @binding(3) var tileTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -30,8 +30,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -167,8 +167,8 @@ fn scatter(eye: vec3f, ray: vec3f, depth: f32, t: f32) -> vec3f {
         var span: f32 = 0.47+0.027*z;
         var flow: vec2f = (p-(vec2f(0.73*sin(t+z),0.39*cos(2.0*t+z))))/span+vec2f(z*17.0);
         var cell: vec2f = floor(flow);
-        var id: f32 = hashCell(cell);
-        var shift: vec2f = vec2f(id,hashCell(cell+vec2f(3.0,27.0)));
+        var id: f32 = hashCell(vec2i(cell));
+        var shift: vec2f = vec2f(id,hashCell(vec2i(cell+vec2f(3.0,27.0))));
         var delta: vec2f = fract(flow)-vec2f(0.5)-(shift-vec2f(0.5))*0.65;
         delta += vec2f(sin(t*2.0+id*42.0),cos(t+id*75.0))*0.078;
         var blur: f32 = 0.00089*abs(dist-6.0*uniforms.focus-1.2);
@@ -355,7 +355,7 @@ fn scree(eye: vec3f, ray: vec3f, background: vec4f, t: f32, uvTile: vec2f) -> ve
             var root: vec2f = delta.xy-vec2f(0.651*r+0.071,0.051);
             var s: f32 = root.x/max(0.091,root.y)-0.171*root.y*sin(t*2.0+id);
             var stem: f32 = floor(14.0*s);
-            var lengthY: f32 = (0.191+0.291*hashCell(vec2f(stem,id)))*bell(0.981*s);
+            var lengthY: f32 = (0.191+0.291*hashCell(vec2i(vec2f(stem,id))))*bell(0.981*s);
             var d: f32 = abs(fract(14.0*s)-0.5)*max(0.091,root.y);
             var blade: f32 = (1.0-smoothstep(0.014,0.037+0.009*stalk,d))*(1.0-smoothstep(lengthY-0.041,lengthY,root.y));
             var hay: vec3f = mix(vec3f(0.119,0.039,0.007),vec3f(1.31,0.671,0.237),sat(root.y*1.43));
@@ -367,7 +367,7 @@ fn scree(eye: vec3f, ray: vec3f, background: vec4f, t: f32, uvTile: vec2f) -> ve
 // Swifts bank on different thermals. Project each pair of tapered,
 // articulated wings through the same ray as the terrain.
 fn swift(k: f32, t: f32) -> vec4f {
-    var id: f32 = hashCell(vec2f(k,34.0));
+    var id: f32 = hashCell(vec2i(vec2f(k,34.0)));
     var phase: f32 = t+1.93*id+0.097*k;
     var z: f32 = 26.13+6.11*sin(phase)+9.031*id;
     var pos: vec3f = vec3f(-13.17+4.73*cos(phase)+2.631*cos(3.61*k),9.51+2.31*sin(2.0*phase+1.21*k)+1.71*cos(0.71*k),z);
@@ -411,7 +411,7 @@ fn draw(uv: vec2f) -> vec4f {
     var birds: u32 = u32(textureLoad(tileTex,tile,0).w);
     var c: vec3f = flock(eye,ray,layer,t,birds);
     var radiance: vec3f = c+scatter(eye,ray,layer.a,t);
-    var grain: f32 = (hashCell(floor(uv*uniforms.resolution))-0.5)*0.016;
+    var grain: f32 = (hashCell(vec2i(floor(uv*uniforms.resolution)))-0.5)*0.016;
     return vec4f(clamp(expose(radiance)+vec3f(grain),vec3f(0.0),vec3f(1.0)),1.0);
 }
 

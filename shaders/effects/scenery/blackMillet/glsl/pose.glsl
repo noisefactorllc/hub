@@ -16,8 +16,8 @@ uniform float wind;
 uniform float ember;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -38,10 +38,10 @@ vec4 draw(vec2 pixel) {
     float i = floor(row*0.25);
     int organ = int(row)%4;
     float t = tau();
-    float alpha = hashCell(vec2(i,23.0));
-    float seed = hashCell(vec2(i,68.0));
-    float id = hashCell(vec2(i,97.0));
-    float spin = hashCell(vec2(i,37.0));
+    float alpha = hashCell(ivec2(vec2(i,23.0)));
+    float seed = hashCell(ivec2(vec2(i,68.0)));
+    float id = hashCell(ivec2(vec2(i,97.0)));
+    float spin = hashCell(ivec2(vec2(i,37.0)));
     float rank = floor(i/16.0);
     float z = 1.1+0.271*(rank+alpha)+0.024*rank*rank;
     float x = ((i-16.0*rank+seed)/16.0-0.5)*(2.17*z+0.59)-0.426;
@@ -101,7 +101,7 @@ vec4 draw(vec2 pixel) {
     if (organ>=2) {
         float dir = 1.0;
         if (organ==3) { dir = -1.0; }
-        float h = 0.18+0.36*hashCell(vec2(i,float(organ)));
+        float h = 0.18+0.36*hashCell(ivec2(vec2(i,float(organ))));
         float side = 0.56*(alpha-0.5);
         a = arch(root,elbow,joint,h);
         b = a+height*vec3(dir*0.233+0.109*gust,0.343+0.191*id,side*0.51);

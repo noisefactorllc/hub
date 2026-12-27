@@ -128,8 +128,8 @@ fn projectView(pixel: vec2f) -> vec2f {
     var span: f32 = max(1.0,1.03*uniforms.resolution.y/uniforms.resolution.x);
     return (pixel-vec2f(0.5,0.211+0.052*uniforms.altitude)*uniforms.resolution)*span/uniforms.resolution.y;
 }
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -171,14 +171,14 @@ fn polarStars(beam: vec3f, starlight: f32) -> vec3f {
     for (var y: i32 = -1; y<=1; y++) {
         for (var x: i32 = -1; x<=1; x++) {
             var cell: vec2f = grid+vec2f(f32(x),f32(y));
-            var h: f32 = hashCell(cell);
+            var h: f32 = hashCell(vec2i(cell));
             if (h<=0.85) { continue; }
-            var delta: vec2f = starPos-cell-vec2f(0.105)-0.79*vec2f(hashCell(cell+vec2f(1.0)),hashCell(cell+vec2f(4.0)));
+            var delta: vec2f = starPos-cell-vec2f(0.105)-0.79*vec2f(hashCell(vec2i(cell+vec2f(1.0))),hashCell(vec2i(cell+vec2f(4.0))));
             var b: f32 = 0.75+0.25*sin(h*412.0+phaseAngle()*3.0);
             var bright: f32 = smoothstep(0.85,1.0,h);
             var d2: f32 = dot(delta,delta);
             var disc: f32 = (1.37+0.91*h)*exp(-72.0*d2/width)/width;
-            var spectral: vec3f = mix(vec3f(0.52,0.80,1.0),vec3f(1.0,0.73,0.44),hashCell(cell+vec2f(7.0,14.0)));
+            var spectral: vec3f = mix(vec3f(0.52,0.80,1.0),vec3f(1.0,0.73,0.44),hashCell(vec2i(cell+vec2f(7.0,14.0))));
             var glint: f32 = bright*bright*disc;
             if (h>0.998) { glint += 0.27*exp(-18.0*d2/haloWidth)/haloWidth; }
             stars += spectral*b*glint*starlight*(1.0-smoothstep(0.81,1.21,d2));
@@ -208,13 +208,13 @@ fn night(sensor: vec2f, uv: vec2f) -> vec3f {
     if (dome<1.0) {
         var starPos: vec2f = (p+vec2f(0.08*(uniforms.travel-0.5),0.0))*126.0;
         var cell: vec2f = floor(starPos);
-        var h: f32 = hashCell(cell);
-        var delta: vec2f = (fract(starPos)-vec2f(0.105)-0.79*vec2f(hashCell(cell+vec2f(1.0)),hashCell(cell+vec2f(4.0))));
+        var h: f32 = hashCell(vec2i(cell));
+        var delta: vec2f = (fract(starPos)-vec2f(0.105)-0.79*vec2f(hashCell(vec2i(cell+vec2f(1.0))),hashCell(vec2i(cell+vec2f(4.0)))));
         var b: f32 = 0.75+0.25*sin(h*412.0+phaseAngle()*3.0);
         var bright: f32 = smoothstep(0.85,1.0,h);
         var d2: f32 = dot(delta,delta);
         var disc: f32 = (1.37+0.91*h)*exp(-72.0*d2);
-        var spectral: vec3f = mix(vec3f(0.52,0.80,1.0),vec3f(1.0,0.73,0.44),hashCell(cell+vec2f(7.0,14.0)));
+        var spectral: vec3f = mix(vec3f(0.52,0.80,1.0),vec3f(1.0,0.73,0.44),hashCell(vec2i(cell+vec2f(7.0,14.0))));
         sky += spectral*b*bright*bright*starlight*disc;
         if (h>0.998) {
             sky += spectral*b*0.27*starlight*exp(-18.0*d2);
@@ -246,8 +246,8 @@ fn night(sensor: vec2f, uv: vec2f) -> vec3f {
                 var k: f32 = f32(j);
                 var grid: vec2f = atlas*(3.69+6.5*k)+vec2f(7.83,18.15);
                 var tile: vec2f = floor(grid);
-                var rock: f32 = hashCell(tile);
-                var center: vec2f = vec2f(hashCell(tile+vec2f(58.0)),hashCell(tile+vec2f(124.0)));
+                var rock: f32 = hashCell(vec2i(tile));
+                var center: vec2f = vec2f(hashCell(vec2i(tile+vec2f(58.0))),hashCell(vec2i(tile+vec2f(124.0))));
                 var rel: vec2f = fract(grid)-vec2f(0.5)-0.26*(center-vec2f(0.5));
                 var size: f32 = 0.071+0.212*rock;
                 var range: f32 = length(rel);
@@ -273,7 +273,7 @@ fn night(sensor: vec2f, uv: vec2f) -> vec3f {
     if (beam.z>0.00001 && p.y>0.25) {
         for (var j: i32 = 0; j<4; j++) {
             var k: f32 = f32(j);
-            var id: f32 = hashCell(vec2f(k,86.0));
+            var id: f32 = hashCell(vec2i(vec2f(k,86.0)));
             var age: f32 = fract(fract(uniforms.time)+0.286*k+0.09*id);
             if (age>=0.086) { continue; }
             var t: f32 = age/0.086;
@@ -492,7 +492,7 @@ fn draw(pixel: vec2f) -> vec4f {
             }
             var x: f32 = shorePos.x+(0.222+0.029*k)*(uniforms.travel-0.5);
             var u: f32 = x/pitch+19.77*k;
-            var salt: f32 = hashCell(vec2f(317.0+floor(u),223.0+k));
+            var salt: f32 = hashCell(vec2i(vec2f(317.0+floor(u),223.0+k)));
             var section: f32 = (floor(u)+0.5-19.77*k)*pitch;
             var rise: f32 = smoothstep(0.205,0.767,abs(section));
             var thicket: f32 = field(vec2f(0.44*section+0.31*k,0.24+0.23*k)).r;
@@ -513,7 +513,7 @@ fn draw(pixel: vec2f) -> vec4f {
     if (p.y < 0.044 && (!rigChanged() || p.y>=0.0)) {
         var x: f32 = p.x+0.26*(uniforms.travel-0.5);
         var cell: vec2f = vec2f(floor(x*213.0),17.0);
-        var randomLight: f32 = hashCell(cell);
+        var randomLight: f32 = hashCell(vec2i(cell));
         var shore: f32 = field(vec2f(x*0.50,0.61)).r;
         var level: f32 = 0.004+0.016*shore*shore+0.006*randomLight;
         var lights: f32 = smoothstep(0.31,0.58,shore)*smoothstep(0.42,0.91,randomLight);

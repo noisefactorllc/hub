@@ -15,8 +15,8 @@ struct Uniforms {
 }
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -26,8 +26,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -66,7 +66,7 @@ fn marrowPit(p: vec2f, scale: f32) -> f32 {
     for (var iy: i32 = -1; iy <= 1; iy++) {
         for (var ix: i32 = -1; ix <= 1; ix++) {
             var g: vec2f = id + vec2f(f32(ix), f32(iy));
-            var o: vec2f = vec2f(hashCell(g + vec2f(11.0, 3.0)), hashCell(g + vec2f(29.0, 17.0)));
+            var o: vec2f = vec2f(hashCell(vec2i(g + vec2f(11.0, 3.0))), hashCell(vec2i(g + vec2f(29.0, 17.0))));
             var d: vec2f = (g + vec2f(0.18) + 0.64 * o) - q;
             bestD = min(bestD, dot(d, d));
         }
@@ -101,18 +101,18 @@ fn heightAt(p: vec2f) -> f32 {
 
     var grit: vec2f = turn(p, 0.371) * 6.71;
     var id: vec2f = floor(grit);
-    var drift: vec2f = vec2f(hashCell(id), hashCell(id + vec2f(3.0))) - vec2f(0.5);
+    var drift: vec2f = vec2f(hashCell(vec2i(id)), hashCell(vec2i(id + vec2f(3.0)))) - vec2f(0.5);
     var q: vec2f = fract(grit) - vec2f(0.5) - 0.431 * drift;
-    var r: f32 = 0.067 + 0.214 * hashCell(id + vec2f(5.0));
+    var r: f32 = 0.067 + 0.214 * hashCell(vec2i(id + vec2f(5.0)));
     var pebble: f32 = sqrt(max(0.0, r * r - dot(q, q))) * 0.067;
     var scree: f32 = smoothstep(0.637,1.227,x);
-    ridge += pebble * scree * smoothstep(0.271, 0.721, 0.511 * hashCell(id+vec2f(13.0)) + 0.389*noise2(p * 1.15) + x * 0.131);
+    ridge += pebble * scree * smoothstep(0.271, 0.721, 0.511 * hashCell(vec2i(id+vec2f(13.0))) + 0.389*noise2(p * 1.15) + x * 0.131);
 
     var ledge: vec2f = turn(p, -0.31) * 2.217;
     var key: vec2f = floor(ledge);
-    var grain: vec2f = fract(ledge) - vec2f(0.5) - 0.367 * (vec2f(hashCell(key),hashCell(key+vec2f(11.0)))-vec2f(0.5));
-    var large: f32 = sqrt(max(0.0,sq(0.117+0.201*hashCell(key+vec2f(3.1,4.1))) - dot(grain,grain)));
-    ridge += large * 0.193 * scree * smoothstep(0.547,0.803,0.71*macroWear+0.347*hashCell(key+vec2f(13.0))+0.167*x);
+    var grain: vec2f = fract(ledge) - vec2f(0.5) - 0.367 * (vec2f(hashCell(vec2i(key)),hashCell(vec2i(key+vec2f(11.0))))-vec2f(0.5));
+    var large: f32 = sqrt(max(0.0,sq(0.117+0.201*hashCell(vec2i(key+vec2f(3.1,4.1)))) - dot(grain,grain)));
+    ridge += large * 0.193 * scree * smoothstep(0.547,0.803,0.71*macroWear+0.347*hashCell(vec2i(key+vec2f(13.0)))+0.167*x);
     ridge += 0.013 * noise2(p*19.13) * (macroWear+0.217);
     var edge: f32 = smoothstep(1.611, 2.171, x + 0.12 * (macroWear - 0.5) + 0.381 * fold);
     return baseY + ridge * size - edge * 2.07 - smoothstep(1.86, 2.237, x) * 8.0 - smoothstep(24.11, 28.0, p.y) * 9.0;

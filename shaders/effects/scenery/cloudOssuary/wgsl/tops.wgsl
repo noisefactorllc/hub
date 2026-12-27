@@ -15,8 +15,8 @@ struct Uniforms {
 }
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -26,8 +26,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -55,7 +55,7 @@ fn caps(p: vec2f) -> f32 {
     var b: f32 = 2.0;
     for (var i: i32 = 0; i<9; i++) {
         var c: vec2f = floor(p)+vec2f(f32(i%3),f32(i/3))-vec2f(1.0);
-        var q: vec2f = p-c-vec2f(hashCell(c),hashCell(c+vec2f(17.0,71.0)));
+        var q: vec2f = p-c-vec2f(hashCell(vec2i(c)),hashCell(vec2i(c+vec2f(17.0,71.0))));
         var d: f32 = dot(q,q);
         b = min(b,max(a,d));
         a = min(a,d);

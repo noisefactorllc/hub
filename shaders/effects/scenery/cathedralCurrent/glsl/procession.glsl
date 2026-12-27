@@ -23,8 +23,8 @@ uniform highp sampler2D gatherTex;
 uniform highp sampler2D strandTex;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u))*2.32830643654e-10;
@@ -38,8 +38,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 
@@ -212,8 +212,8 @@ vec4 membrane(vec2 p, float t, float side, float aa, float flex, float bearing) 
     vec2 pore = vec2(a*1.27323954,h*19.1+0.77*sin(a*2.0));
     vec2 id = floor(pore);
     id.x -= 96.0*floor(id.x/96.0);
-    vec2 spot = fract(pore)-vec2(0.5)-0.57*(vec2(hashCell(id),hashCell(id+vec2(35.0,1.0)))-vec2(0.5));
-    float grain = (1.0-smoothstep(0.036,0.24,length(spot)))*hashCell(id+vec2(19.0,23.0));
+    vec2 spot = fract(pore)-vec2(0.5)-0.57*(vec2(hashCell(ivec2(id)),hashCell(ivec2(id+vec2(35.0,1.0))))-vec2(0.5));
+    float grain = (1.0-smoothstep(0.036,0.24,length(spot)))*hashCell(ivec2(id+vec2(19.0,23.0)));
     col += mix(blue,pearl,ribs)*(0.41+2.2*signal)*grain*radial*resolved;
     // Branching radial canals. A travelling contraction catches the
     // combs of hair on either side of the luminous vessel.
@@ -494,10 +494,10 @@ vec4 medusa(vec4 bg, vec2 screen, vec2 center, float radius, float depth, float 
                     float tiltY = inclination(t)*cos(k*2.39996+baseAngle);
                     float offset = tiltY*(0.73+0.22*flex)*inversesqrt(1.0+square(tiltY))-0.031;
                     float age = y-offset;
-                    float seed = hashCell(vec2(k,31.0));
+                    float seed = hashCell(ivec2(vec2(k,31.0)));
                     float reach = 0.56+2.80*seed;
                     if (age < 0.0 || age>reach) { continue; }
-                    float id = hashCell(vec2(k,41.0));
+                    float id = hashCell(ivec2(vec2(k,41.0)));
                     float phase = t*3.0+6.2831853*id-(2.3+seed*1.4)*y;
                     float flicker = t*5.0+6.2*y+19.0*id;
                     stem += sin(phase)*(0.029+0.11*y)+0.033*sin(flicker)*y;
@@ -766,8 +766,8 @@ vec4 shoal(vec4 bg, vec2 p, vec2 cam, float t, float px) {
             if ((cell-lastCell)*stepX>0.0) { break; }
             float wrapped = cell-44.0*floor(cell/44.0);
             vec2 id = vec2(wrapped,lane);
-            float seed = hashCell(id);
-            float size = hashCell(id+vec2(26.0,75.0));
+            float seed = hashCell(ivec2(id));
+            float size = hashCell(ivec2(id+vec2(26.0,75.0)));
             float offset = 0.5+0.31*(seed-0.5);
             float dx = 0.09*(fract(grid)-offset);
             float x = start.x-dx;
@@ -786,7 +786,7 @@ vec4 shoal(vec4 bg, vec2 p, vec2 cam, float t, float px) {
             if (rigChanged()) { dx = view.x; dy = view.y; }
             float range = view.z*length(ray);
             float heading = swimmerAxis(center,depth).z;
-            float radius = (0.014+0.009*hashCell(id+vec2(14.0,7.0)))*(0.83+0.044*lane);
+            float radius = (0.014+0.009*hashCell(ivec2(id+vec2(14.0,7.0))))*(0.83+0.044*lane);
             float pixelWidth = min(view.w*px,max(px,0.31*radius));
             if (abs(dy)>1.08*radius+pixelWidth || abs(dx)>1.29*radius+pixelWidth) { continue; }
             float velocity = flow-0.28*cos(t+lane);
@@ -871,8 +871,8 @@ vec4 rearShoal(vec4 bg, vec3 eye, vec3 ray, float rayLen, vec2 cam, float t, flo
         float cell = floor(grid);
         float wrapped = cell-44.0*floor(cell/44.0);
         vec2 id = vec2(wrapped,lane+7.0);
-        float seed = hashCell(id);
-        float size = hashCell(id+vec2(26.0,75.0));
+        float seed = hashCell(ivec2(id));
+        float size = hashCell(ivec2(id+vec2(26.0,75.0)));
         float offset = 0.5+0.31*(seed-0.5);
         float dx = 0.09*(fract(grid)-offset);
         float x = s.x-dx;
@@ -883,7 +883,7 @@ vec4 rearShoal(vec4 bg, vec3 eye, vec3 ray, float rayLen, vec2 cam, float t, flo
         float height = 0.02+0.096*sin(w)+0.034*sin(v+0.11*lane)+0.055*(tide-0.5);
         float spread = 0.044+0.042*school;
         float dy = s.y-height-spread*(0.42*(lane-1.0)+0.53*(size-0.5));
-        float radius = (0.014+0.009*hashCell(id+vec2(14.0,7.0)))*(0.85+0.055*lane);
+        float radius = (0.014+0.009*hashCell(ivec2(id+vec2(14.0,7.0))))*(0.85+0.055*lane);
         if (abs(dy) > 1.08*radius+pxS || abs(dx) > 1.29*radius+pxS) { continue; }
         float velocity = flow-0.28*cos(t+lane);
         float bend = (3.7-1.0/velocity)*0.096*cos(w)+(6.41-3.0/velocity)*0.034*cos(v+0.11*lane);
@@ -954,9 +954,9 @@ vec4 draw(vec2 pixel) {
     for (int i = 0; i<9; i++) {
         float k = float(i);
         float side = 1.0-2.0*(k-2.0*floor(0.5*k));
-        float seed = hashCell(vec2(k,17.0));
+        float seed = hashCell(ivec2(vec2(k,17.0)));
         float depth = 24.0-1.65*k;
-        vec2 center = vec2(side*(0.21+0.76*seed),0.49*hashCell(vec2(k,3.0))-0.195);
+        vec2 center = vec2(side*(0.21+0.76*seed),0.49*hashCell(ivec2(vec2(k,3.0)))-0.195);
         center += vec2(0.065*sin(t+2.2*k),0.06*cos(2.0*t+7.9*k))-cam/depth;
         float f = 0.5+0.45*sin(4.0*t+3.0*k);
         float radius = (0.79+0.78*seed)*(1.0-0.24*f)/depth;

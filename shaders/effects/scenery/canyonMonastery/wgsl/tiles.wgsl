@@ -18,8 +18,8 @@ struct Uniforms {
 @group(0) @binding(1) var ledgeTex: texture_2d<f32>;
 @group(0) @binding(2) var sizeTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -29,8 +29,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -133,7 +133,7 @@ fn keyLight() -> vec3f { return normalize(vec3f(-1.131,0.417,1.0)); }
 // Bound the screen-space footprints of the stones, tufts, and the
 // projected contact shadows. Store one bit per clast in each ray tile.
 fn swift(k: f32, t: f32) -> vec4f {
-    var id: f32 = hashCell(vec2f(k,34.0));
+    var id: f32 = hashCell(vec2i(vec2f(k,34.0)));
     var phase: f32 = t+1.93*id+0.097*k;
     var z: f32 = 26.13+6.11*sin(phase)+9.031*id;
     var pos: vec3f = vec3f(-13.17+4.73*cos(phase)+2.631*cos(3.61*k),9.51+2.31*sin(2.0*phase+1.21*k)+1.71*cos(0.71*k),z);

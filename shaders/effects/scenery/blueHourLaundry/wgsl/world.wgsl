@@ -23,8 +23,8 @@ struct Uniforms {
 @group(0) @binding(6) var coverTex: texture_2d<f32>;
 @group(0) @binding(7) var plasterTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -34,8 +34,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -226,7 +226,7 @@ fn islandProfile(bearing: f32, h: f32, k: f32, moved: f32) -> vec3f {
     var u: f32 = bearing*9.61+124.1*k;
     var edge: f32 = 0.013+0.041*(fbm(vec2f(u,11.0))-0.38)+0.008*(fbm(vec2f(7.0*u,61.0))-0.47)+0.016*sin(0.71*u);
     edge -= 0.021*k;
-    var lampsAlong: f32 = hashCell(vec2f(floor(u*34.0),k));
+    var lampsAlong: f32 = hashCell(vec2i(vec2f(floor(u*34.0),k)));
     // The nearest lights in the original shot are already in the fog.
     // In the open bay put that row above the waterline on the island.
     let row = h+0.014*k+0.006*lampsAlong;
@@ -424,8 +424,8 @@ fn terraces(eye: vec3f, rd: vec3f, bg: vec4f) -> vec4f {
         for (var j: i32 = first; j <= last; j++) {
             var col: f32 = f32(j);
             var key: vec2f = vec2f(k,col);
-            var a: f32 = hashCell(key);
-            var b: f32 = hashCell(key+vec2f(51.0,91.0));
+            var a: f32 = hashCell(vec2i(key));
+            var b: f32 = hashCell(vec2i(key+vec2f(51.0,91.0)));
             var x: f32 = (col+0.49)*2.29-setback;
             var halfWidth: f32 = 0.91+0.236*b;
             if (x > shore || x-halfWidth < west || b < 0.071) { continue; }
@@ -486,14 +486,14 @@ fn terraces(eye: vec3f, rd: vec3f, bg: vec4f) -> vec4f {
             var lattice: vec2f = vec2f(x*(0.84+0.57*tile)+1.137*tile,(gap-0.692)*0.849);
             var q: vec2f = fract(lattice+vec2f(0.5))-vec2f(0.5);
             var key: vec2f = floor(lattice+vec2f(0.5))+vec2f(114.0*tile);
-            var glow: f32 = smoothstep(0.378,0.569,hashCell(key));
+            var glow: f32 = smoothstep(0.378,0.569,hashCell(vec2i(key)));
             var arch: f32 = max(length(vec2f(q.x,max(-q.y-0.089,0.0)))-0.141,q.y-0.219);
             var lintel: f32 = max(abs(q.x)-0.213,abs(q.y-0.226)-0.024);
             var shade: f32 = 1.0-smoothstep(0.0,0.23,abs(gap-0.193));
             wall *= 1.0-0.39*shade;
             if (abs(q.x)<0.27 && abs(q.y)<0.217 && tile<0.59) { wall *= vec3f(0.136,0.229,0.44); }
             if (gap<0.103 || lintel<0.0) { wall += vec3f(0.194,0.167,0.243); }
-            var emission: vec3f = honey()*glow*(1.35+2.34*hashCell(key+vec2f(19.31)));
+            var emission: vec3f = honey()*glow*(1.35+2.34*hashCell(vec2i(key+vec2f(19.31))));
             wall += emission*(0.157*exp(-6.71*abs(arch))+0.216*exp(-7.91*length(q+vec2f(0.31,0.0))));
             if (arch < 0.0) { wall = vec3f(0.013,0.017,0.057)+emission*(0.41+0.59*smoothstep(0.01,0.041,abs(q.x))); }
         } else {
@@ -593,9 +593,9 @@ fn landingEdge(k: f32, x: f32) -> f32 {
 fn seawall(p: vec3f, normal: vec3f, rd: vec3f) -> vec3f {
     var u: vec2f = wallUV(p,normal);
     var row: f32 = u.y*3.17+0.069*noise2(u*11.2);
-    var joint: f32 = u.x*1.79+hashCell(vec2f(floor(row),8.1))+0.037*noise2(u*9.7);
+    var joint: f32 = u.x*1.79+hashCell(vec2i(vec2f(floor(row),8.1)))+0.037*noise2(u*9.7);
     var course: f32 = smoothstep(0.018,0.085,min(delta(row),delta(joint)));
-    var tone: f32 = hashCell(floor(vec2f(joint,row)));
+    var tone: f32 = hashCell(vec2i(floor(vec2f(joint,row))));
     var wall: vec3f = lime(p,normal,u,0.4,rd);
     var dry: f32 = smoothstep(-6.14,-5.61,p.y-0.11*noise2(u*2.1));
     var chalk: vec3f = mix(vec3f(0.116,0.127,0.213),vec3f(0.47,0.43,0.51),dry);
@@ -692,8 +692,8 @@ fn walk(p: vec3f, rd: vec3f, t: f32, lip: f32) -> vec3f {
     for (var j: i32 = -1; j <= 1; j++) {
         for (var i: i32 = -1; i <= 1; i++) {
             var key: vec2f = base+vec2f(f32(i),f32(j));
-            var b: f32 = hashCell(key);
-            var diff: vec2f = q-key-vec2f(0.13)-vec2f(b,hashCell(key+vec2f(71.0)))*0.74;
+            var b: f32 = hashCell(vec2i(key));
+            var diff: vec2f = q-key-vec2f(0.13)-vec2f(b,hashCell(vec2i(key+vec2f(71.0))))*0.74;
             var d: f32 = dot(diff,diff);
             if (d < first) { id = b; second = first; first = d; }
             else if (d < second) { second = d; }
@@ -777,8 +777,8 @@ fn laneHit(eye: vec3f, rd: vec3f, t: f32, behind: vec4f) -> vec4f {
         var z: f32 = 2.013+3.39*j;
         if (i>0 && z-2.51 > eye.z+max(0.0,rd.z)*hit.a) { break; }
         var rise: f32 = gradeAt(z+1.69);
-        var x: f32 = -1.233-0.151*j-0.19*hashCell(vec2f(j,67.0));
-        var top: f32 = rise+2.41+1.19*hashCell(vec2f(j,7.0));
+        var x: f32 = -1.233-0.151*j-0.19*hashCell(vec2i(vec2f(j,67.0)));
+        var top: f32 = rise+2.41+1.19*hashCell(vec2i(vec2f(j,7.0)));
         if (i == 0) { x = -1.289; top = 4.61; }
         // The nearest house wraps the landing and meets the uphill row.
         var centerZ: f32 = z;
@@ -1011,7 +1011,7 @@ fn lampHit(eye: vec3f, rd: vec3f, bg: vec4f) -> vec4f {
         }
         // The forged arm meets the wall even where the houses recede.
         var arm: f32 = 0.426;
-        if (k>0) { arm = (lamp.x+1.233+0.151*f32(k)+0.19*hashCell(vec2f(f32(k),67.0)))/size+0.023; }
+        if (k>0) { arm = (lamp.x+1.233+0.151*f32(k)+0.19*hashCell(vec2i(vec2f(f32(k),67.0))))/size+0.023; }
         if (d>0.0 && d < hit.a && rt.x < 0.039 && rt.x> -arm) {
             var bar: f32 = max(abs(rt.y-0.361)-0.014,rt.x-0.011);
             var hook: f32 = max(abs(rt.x)-0.009,abs(rt.y-0.32)-0.09);
@@ -1325,7 +1325,7 @@ fn foliage(eye: vec3f, rd: vec3f, bg: vec4f, t: f32) -> vec4f {
                 var det: f32 = 1.0-dot(offset,offset);
                 if (det < 0.0) { continue; }
                 // Carve bracts radially from the closest approach, retaining the solid core.
-                var face: f32 = hashCell(vec2f(f32(i),46.0));
+                var face: f32 = hashCell(vec2i(vec2f(f32(i),46.0)));
                 var lobe: f32 = 0.0;
                 var span: f32 = 1.0;
                 if (b.w > 1.5) {
@@ -1805,9 +1805,9 @@ fn rearLane(eye: vec3f, rd: vec3f, t: f32, behind: vec4f) -> vec4f {
         let fc: f32 = f32(col);
         let zc: f32 = -3.45-4.15*fc-0.65*fr;
         let xc: f32 = -6.65-3.65*fr-0.45*sin(1.9*fc+fr);
-        let top: f32 = 5.45+1.25*fr+0.62*fc+0.55*hashCell(vec2f(fc+11.0,fr+3.0));
-        let wx: f32 = 1.85+0.32*hashCell(vec2f(fc,fr+19.0));
-        var wz: f32 = 2.08+0.28*hashCell(vec2f(fc+7.0,fr));
+        let top: f32 = 5.45+1.25*fr+0.62*fc+0.55*hashCell(vec2i(vec2f(fc+11.0,fr+3.0)));
+        let wx: f32 = 1.85+0.32*hashCell(vec2i(vec2f(fc,fr+19.0)));
+        var wz: f32 = 2.08+0.28*hashCell(vec2i(vec2f(fc+7.0,fr)));
         if (zc+wz > -1.6) { wz = -1.6-zc; }
         let backHouse: vec4f = box(eye,rd,vec3f(xc,0.5*(top-6.3),zc),vec3f(wx,0.5*(top+6.3),wz));
         if (backHouse.a < hit.a) {
@@ -2008,7 +2008,7 @@ fn rearLane(eye: vec3f, rd: vec3f, t: f32, behind: vec4f) -> vec4f {
         color += rearLampLight(p,normal)*vec3f(0.45,0.32,0.22);
     } else if (kind == 9) {
         // Distant hillside village houses harmonized with terraces() Cycladic limewash & arched windows.
-        let tile: f32 = hashCell(vec2f(aux.w,29.0));
+        let tile: f32 = hashCell(vec2i(vec2f(aux.w,29.0)));
         let gap: f32 = aux.z-p.y;
         let wash: f32 = noise2(p.xy*8.97)+noise2(p.zy*16.21)*0.32;
         var wall: vec3f = mix(vec3f(0.32,0.31,0.47),vec3f(0.64,0.61,0.78),tile);
@@ -2019,13 +2019,13 @@ fn rearLane(eye: vec3f, rd: vec3f, t: f32, behind: vec4f) -> vec4f {
             let lat: vec2f = vec2f(span*(0.72+0.28*tile)+tile*1.13,(gap-0.78)*0.68);
             let q: vec2f = fract(lat+vec2f(0.5))-vec2f(0.5);
             let key: vec2f = floor(lat+vec2f(0.5))+vec2f(47.0*aux.w);
-            let glow: f32 = smoothstep(0.28,0.52,hashCell(key));
+            let glow: f32 = smoothstep(0.28,0.52,hashCell(vec2i(key)));
             let arch: f32 = max(length(vec2f(q.x,max(-q.y-0.08,0.0)))-0.145,q.y-0.22);
             let lintel: f32 = max(abs(q.x)-0.21,abs(q.y-0.225)-0.024);
             wall *= 1.0-0.34*(1.0-smoothstep(0.0,0.22,abs(gap-0.19)));
             if (gap < 0.11 || lintel < 0.0) { wall += vec3f(0.18,0.16,0.23); }
             if (gap > 0.35 && gap < 5.2) {
-                let em: vec3f = honey()*glow*(1.15+1.85*hashCell(key+vec2f(19.31)));
+                let em: vec3f = honey()*glow*(1.15+1.85*hashCell(vec2i(key+vec2f(19.31))));
                 wall += em*(0.13*exp(-6.5*abs(arch)));
                 if (arch < 0.0) {
                     wall = vec3f(0.014,0.019,0.058)+em*(0.42+0.58*smoothstep(0.01,0.041,abs(q.x)));

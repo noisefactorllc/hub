@@ -129,8 +129,8 @@ vec2 projectView(vec2 pixel) {
     return (pixel-vec2(0.5,0.211+0.052*altitude)*resolution)*span/resolution.y;
 }
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -285,14 +285,14 @@ vec3 reflectEnv(vec3 beam, vec3 hitGeo, vec2 citCenter, float ph) {
     float starScale = 1.42/(1.0+max(0.0,beam.y));
     vec2 starPos = (vec2(beam.x,-beam.z)*starScale+vec2(0.08*(travel-0.5),0.0))*126.0;
     vec2 sCell = floor(starPos);
-    float sh = hashCell(sCell);
+    float sh = hashCell(ivec2(sCell));
     if (sh>0.85) {
-        vec2 sDelta = fract(starPos)-vec2(0.105)-0.79*vec2(hashCell(sCell+vec2(1.0)),hashCell(sCell+vec2(4.0)));
+        vec2 sDelta = fract(starPos)-vec2(0.105)-0.79*vec2(hashCell(ivec2(sCell+vec2(1.0))),hashCell(ivec2(sCell+vec2(4.0))));
         float sb = 0.75+0.25*sin(sh*412.0+ph*3.0);
         float sBright = smoothstep(0.85,1.0,sh);
         float sd2 = dot(sDelta,sDelta);
         float sDisc = (1.37+0.91*sh)*exp(-38.0*sd2);
-        vec3 spectral = mix(vec3(0.52,0.80,1.0),vec3(1.0,0.73,0.44),hashCell(sCell+vec2(7.0,14.0)));
+        vec3 spectral = mix(vec3(0.52,0.80,1.0),vec3(1.0,0.73,0.44),hashCell(ivec2(sCell+vec2(7.0,14.0))));
         sky += spectral*sb*sBright*sBright*starlight*sDisc*0.72;
     }
     // Moon, halo, and lunar disc on the forward azimuth.
@@ -521,13 +521,13 @@ vec4 quietFjord(vec2 pixel) {
             for (int i = -1; i <= 1; i++) {
                 vec2 off = vec2(float(i), float(j));
                 vec2 cid = cell + off;
-                vec2 seed = vec2(hashCell(cid), hashCell(cid + vec2(17.0, 38.0)));
+                vec2 seed = vec2(hashCell(ivec2(cid)), hashCell(ivec2(cid + vec2(17.0, 38.0))));
                 vec2 v = off + vec2(0.14) + 0.72 * seed - f;
                 float d = dot(v, v);
                 if (d < closest) {
                     second = closest;
                     closest = d;
-                    cellId = hashCell(cid + vec2(53.0, 91.0));
+                    cellId = hashCell(ivec2(cid + vec2(53.0, 91.0)));
                 } else {
                     second = min(second, d);
                 }
@@ -694,13 +694,13 @@ vec4 draw(vec2 pixel) {
             for (int i = -1; i<=1; i++) {
                 vec2 off = vec2(float(i),float(j));
                 vec2 cid = cell+off;
-                vec2 seed = vec2(hashCell(cid),hashCell(cid+vec2(17.0,38.0)));
+                vec2 seed = vec2(hashCell(ivec2(cid)),hashCell(ivec2(cid+vec2(17.0,38.0))));
                 vec2 v = off+vec2(0.14)+0.72*seed-f;
                 float d = dot(v,v);
                 if (d<closest) {
                     second = closest;
                     closest = d;
-                    cellId = hashCell(cid+vec2(53.0,91.0));
+                    cellId = hashCell(ivec2(cid+vec2(53.0,91.0)));
                 } else {
                     second = min(second,d);
                 }

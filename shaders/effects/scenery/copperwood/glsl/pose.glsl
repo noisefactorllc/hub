@@ -18,8 +18,8 @@ uniform float twist;
 uniform highp sampler2D landTex;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -81,7 +81,7 @@ vec4 draw(vec2 pixel) {
     int part = row%10;
     float g = float(tree);
     float j = float(part);
-    float seed = hashCell(vec2(g,17.0));
+    float seed = hashCell(ivec2(vec2(g,17.0)));
     float side = 1.0-4.0*fract(g*0.5);
     float z = 5.717+floor(g*0.5)*4.171+seed*2.141;
     float x = side*(3.241+seed*2.91)+1.47*sin(z*0.331);
@@ -95,7 +95,7 @@ vec4 draw(vec2 pixel) {
     // Continue the path around the clearing and let the outer rows
     // shelter the opening without hiding the original line of sight.
     if (tree>=12) {
-        float age = hashCell(vec2(g,31.0));
+        float age = hashCell(ivec2(vec2(g,31.0)));
         size = 0.45+0.84*age;
         height = 7.53+8.61*age+2.35*seed;
         if (tree==12) { x=4.76; z=-7.23; size=1.06; }
@@ -112,9 +112,9 @@ vec4 draw(vec2 pixel) {
         if (tree==23) { x=22.63; z=-8.41; }
     }
     vec3 base = vec3(x,floorAt(vec2(x,z))-0.389,z);
-    float a = hashCell(vec2(float(groupId),j+0.0));
-    float b = hashCell(vec2(float(groupId),j+23.0));
-    float c = hashCell(vec2(float(groupId),j+45.0));
+    float a = hashCell(ivec2(vec2(float(groupId),j+0.0)));
+    float b = hashCell(ivec2(vec2(float(groupId),j+23.0)));
+    float c = hashCell(ivec2(vec2(float(groupId),j+45.0)));
     float key = min(seed,0.99999);
     vec3 start = base;
     vec3 stop = base+vec3(0.0,1.0,0.0);
@@ -148,14 +148,14 @@ vec4 draw(vec2 pixel) {
     } else if (tree>=10 && tree<12) {
         // Grow wiry ferns on the flared root. Every leaflet starts on its stem.
         int id = groupId-50;
-        float rootSeed = hashCell(vec2(1.0,17.0));
+        float rootSeed = hashCell(ivec2(vec2(1.0,17.0)));
         vec2 trunk = vec2(-2.77,3.711);
         vec3 core = vec3(trunk.x,floorAt(trunk)-0.389,trunk.y);
         vec2 toe = vec2(1.631,3.77);
-        float unit = hashCell(vec2(5.0,28.0));
+        float unit = hashCell(ivec2(vec2(5.0,28.0)));
         vec3 joint = heart(core,9.71,-1.0,rootSeed,0.095+0.077*unit);
         vec3 heel = vec3(toe.x,floorAt(toe)-0.107,toe.y);
-        float rad = 1.245*(0.491+0.33*hashCell(vec2(5.0,5.0)));
+        float rad = 1.245*(0.491+0.33*hashCell(ivec2(vec2(5.0,5.0))));
         float endRad = 0.139+0.171*1.245*unit;
         float pos = float(id);
         if (id<3) {
@@ -168,7 +168,7 @@ vec4 draw(vec2 pixel) {
             low=0.331-0.236*f;
             high=0.331-0.236*f1;
         } else {
-            float sprout = hashCell(vec2(pos,46.0));
+            float sprout = hashCell(ivec2(vec2(pos,46.0)));
             float f = 0.29+0.102*(pos-3.0)+0.049*(sprout-0.5);
             float span = mix(rad,endRad,f);
             vec3 sprig = mix(joint,heel,f)+span*vec3(0.0,0.81,-0.43*sprout);
@@ -218,8 +218,8 @@ vec4 draw(vec2 pixel) {
     } else {
         float s = float(section-1);
         float family = float(groupId);
-        float h = hashCell(vec2(family,11.0));
-        float w = hashCell(vec2(family,17.0));
+        float h = hashCell(ivec2(vec2(family,11.0)));
+        float w = hashCell(ivec2(vec2(family,17.0)));
         float u = 0.319+0.203*s;
         float theta = 1.711*s+6.28*seed+1.47*twist;
         float reach = (2.181+1.49*h+0.921*spread);

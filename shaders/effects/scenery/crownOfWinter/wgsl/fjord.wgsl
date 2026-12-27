@@ -127,8 +127,8 @@ fn projectView(pixel: vec2f) -> vec2f {
     return (pixel-vec2f(0.5,0.211+0.052*uniforms.altitude)*uniforms.resolution)*span/uniforms.resolution.y;
 }
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -283,14 +283,14 @@ fn reflectEnv(beam: vec3f, hitGeo: vec3f, citCenter: vec2f, ph: f32) -> vec3f {
     var starScale: f32 = 1.42/(1.0+max(0.0,beam.y));
     var starPos: vec2f = (vec2f(beam.x,-beam.z)*starScale+vec2f(0.08*(uniforms.travel-0.5),0.0))*126.0;
     var sCell: vec2f = floor(starPos);
-    var sh: f32 = hashCell(sCell);
+    var sh: f32 = hashCell(vec2i(sCell));
     if (sh>0.85) {
-        var sDelta: vec2f = fract(starPos)-vec2f(0.105)-0.79*vec2f(hashCell(sCell+vec2f(1.0)),hashCell(sCell+vec2f(4.0)));
+        var sDelta: vec2f = fract(starPos)-vec2f(0.105)-0.79*vec2f(hashCell(vec2i(sCell+vec2f(1.0))),hashCell(vec2i(sCell+vec2f(4.0))));
         var sb: f32 = 0.75+0.25*sin(sh*412.0+ph*3.0);
         var sBright: f32 = smoothstep(0.85,1.0,sh);
         var sd2: f32 = dot(sDelta,sDelta);
         var sDisc: f32 = (1.37+0.91*sh)*exp(-38.0*sd2);
-        var spectral: vec3f = mix(vec3f(0.52,0.80,1.0),vec3f(1.0,0.73,0.44),hashCell(sCell+vec2f(7.0,14.0)));
+        var spectral: vec3f = mix(vec3f(0.52,0.80,1.0),vec3f(1.0,0.73,0.44),hashCell(vec2i(sCell+vec2f(7.0,14.0))));
         sky += spectral*sb*sBright*sBright*starlight*sDisc*0.72;
     }
     // Moon, halo, and lunar disc on the forward azimuth.
@@ -519,13 +519,13 @@ fn quietFjord(pixel: vec2f) -> vec4f {
             for (var i: i32 = -1; i <= 1; i++) {
                 var off: vec2f = vec2f(f32(i), f32(j));
                 var cid: vec2f = cell + off;
-                var seed: vec2f = vec2f(hashCell(cid), hashCell(cid + vec2f(17.0, 38.0)));
+                var seed: vec2f = vec2f(hashCell(vec2i(cid)), hashCell(vec2i(cid + vec2f(17.0, 38.0))));
                 var v: vec2f = off + vec2f(0.14) + 0.72 * seed - f;
                 var d: f32 = dot(v, v);
                 if (d < closest) {
                     second = closest;
                     closest = d;
-                    cellId = hashCell(cid + vec2f(53.0, 91.0));
+                    cellId = hashCell(vec2i(cid + vec2f(53.0, 91.0)));
                 } else {
                     second = min(second, d);
                 }
@@ -692,13 +692,13 @@ fn draw(pixel: vec2f) -> vec4f {
             for (var i: i32 = -1; i<=1; i++) {
                 var off: vec2f = vec2f(f32(i),f32(j));
                 var cid: vec2f = cell+off;
-                var seed: vec2f = vec2f(hashCell(cid),hashCell(cid+vec2f(17.0,38.0)));
+                var seed: vec2f = vec2f(hashCell(vec2i(cid)),hashCell(vec2i(cid+vec2f(17.0,38.0))));
                 var v: vec2f = off+vec2f(0.14)+0.72*seed-f;
                 var d: f32 = dot(v,v);
                 if (d<closest) {
                     second = closest;
                     closest = d;
-                    cellId = hashCell(cid+vec2f(53.0,91.0));
+                    cellId = hashCell(vec2i(cid+vec2f(53.0,91.0)));
                 } else {
                     second = min(second,d);
                 }

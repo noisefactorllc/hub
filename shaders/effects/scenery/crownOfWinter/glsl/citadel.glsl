@@ -128,8 +128,8 @@ vec2 projectView(vec2 pixel) {
     float span = max(1.0,1.03*resolution.y/resolution.x);
     return (pixel-vec2(0.5,0.211+0.052*altitude)*resolution)*span/resolution.y;
 }
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -356,7 +356,7 @@ vec3 spire(vec2 q, float seed, float width, float height, float aa, vec3 back) {
         float a = abs(fract(cell+0.5)-0.5);
         float b = fract(row);
         float windowD = max(a-0.295,max(0.158-b+0.74*a*a+0.49*a,b-0.78));
-        float h = hashCell(vec2(floor(cell+0.5)+seed*211.0+11.0,floor(row)));
+        float h = hashCell(ivec2(vec2(floor(cell+0.5)+seed*211.0+11.0,floor(row))));
         float light = (0.008+0.66*smoothstep(0.34,0.85,h))*(0.77+0.23*sin(h*49.0+ph*2.0));
         float pane = 1.0-smoothstep(-px*2.3,px*2.3,windowD);
         pane *= (0.79+0.38*stone.x)*(0.63+0.37*b);
@@ -430,7 +430,7 @@ vec3 coursing(vec2 uv, float side, float aa) {
     joint.x += 0.5*floor(joint.y);
     vec2 gap = abs(fract(joint)-vec2(0.5));
     float lime = max(inlay(gap.y-0.47,0.064,aa*191.0),inlay(gap.x-0.46,0.039,aa*89.0));
-    float lichen = hashCell(floor(joint)+vec2(311.0));
+    float lichen = hashCell(ivec2(floor(joint)+vec2(311.0)));
     vec2 flake = field(uv*vec2(15.3,24.1)).rb;
     vec3 rock = mix(vec3(0.019,0.027,0.044),vec3(0.14,0.18,0.21),side);
     return rock*(0.3+0.37*lichen+0.61*flake.r+0.33*flake.g)*(1.0-0.42*lime);
@@ -485,7 +485,7 @@ vec3 hall(vec2 p, float span, float aa, float salt, vec3 back) {
             cx = p.x;
             wy = rise-0.35*span;
         }
-        float warm = hashCell(vec2(ix+salt*14.0,level+14.0+slope*9.0));
+        float warm = hashCell(ivec2(vec2(ix+salt*14.0,level+14.0+slope*9.0)));
         float light = (0.031+0.57*smoothstep(0.20,0.77,warm))*beacon;
         light *= 0.87+0.13*sin(phaseAngle()*3.0+41.0*warm);
         float mullion = max(inlay(cx,0.00088,aa),inlay(wy-0.27*rail,0.00094,aa));
@@ -633,7 +633,7 @@ vec4 elevation(vec2 pixel) {
             float u = (court.x+0.011*k*look)/stepX+0.5+0.38*k;
             float idx = floor(u);
             float cx = (idx-0.38*k)*stepX;
-            float seed = hashCell(vec2(idx+73.0,12.0+k));
+            float seed = hashCell(ivec2(vec2(idx+73.0,12.0+k)));
             float height = 0.353-abs(cx)*(0.57+0.23*seed)+0.047*(seed-0.5)-0.134*k;
             if (i==0 && idx==0.0) { height = 0.353; }
             if (abs(cx)>0.201 || height<0.053 || court.y>height+0.005) { continue; }
@@ -694,7 +694,7 @@ vec4 elevation(vec2 pixel) {
             float pitch = 0.083-0.029*k;
             float u = (q.x+(0.042+k*0.006)*look)/pitch+0.29*k;
             float id = floor(u);
-            float salt = hashCell(vec2(179.0+id,7.0+k));
+            float salt = hashCell(ivec2(vec2(179.0+id,7.0+k)));
             float h = (0.052-0.0188*k)*(0.42+0.58*salt)*(0.26+0.74*arch);
             vec2 v = vec2((fract(u)-0.5)*2.54,(q.y+0.18*h)/h);
             vec4 rock = graniteBlock(v,salt,footprint/h);
@@ -715,8 +715,8 @@ vec4 elevation(vec2 pixel) {
                 float id = floor(row)+float(n);
                 float wrapped = id-16.0*floor(id/16.0);
                 vec2 key = vec2(wrapped,lane+108.0);
-                float h0 = hashCell(key);
-                float h1 = hashCell(key+vec2(51.0));
+                float h0 = hashCell(ivec2(key));
+                float h1 = hashCell(ivec2(key+vec2(51.0)));
                 float y = 0.04+(id+16.0*fract(time)+0.36*lane+0.67*h0)/38.0;
                 float theta = y*17.0+lane*2.16+0.95*h0+0.23*sin(2.0*ph+y*6.0);
                 float x = (0.238-0.19*y)*cos(theta)+0.10*(h1-0.5)+0.37*wind*y;
@@ -1223,7 +1223,7 @@ vec4 courtShore(vec3 eye, vec3 dir, vec4 prior, float look, float aa) {
                 float radius = min(0.439*pitch,reach-abs(center));
                 if (wall==0) { radius = min(radius,abs(center+0.115)-0.017); }
                 if (radius<0.002) { continue; }
-                float salt = hashCell(vec2(179.0+float(j),7.0+k+11.0*float(wall)));
+                float salt = hashCell(ivec2(vec2(179.0+float(j),7.0+k+11.0*float(wall))));
                 float height = high*(0.42+0.58*salt)*(1.0-0.68*abs(center)/reach);
                 float z = outer+(salt-0.5)*0.19*pitch;
                 vec3 radii = vec3(radius,height,0.379*pitch);
@@ -1295,8 +1295,8 @@ vec3 courtLights(vec3 eye, vec3 dir, float look, float aa, float depth) {
             if (id+lift>(top-0.04)*38.0) { break; }
             float wrapped = id-16.0*floor(id/16.0);
             vec2 key = vec2(wrapped,lane+108.0);
-            float h0 = hashCell(key);
-            float h1 = hashCell(key+vec2(51.0));
+            float h0 = hashCell(ivec2(key));
+            float h1 = hashCell(ivec2(key+vec2(51.0)));
             float y = 0.04+(id+16.0*fract(time)+0.36*lane+0.67*h0)/38.0;
             float theta = y*17.0+lane*2.16+0.95*h0+0.23*sin(2.0*ph+y*6.0);
             float x = (0.238-0.19*y)*cos(theta)+0.10*(h1-0.5)+0.37*wind*y;
@@ -1361,7 +1361,7 @@ vec4 stronghold(vec2 pixel) {
             float idx = float(j);
             float cx = (idx-0.38*k)*stepX;
             if (abs(cx)>0.201) { continue; }
-            float seed = hashCell(vec2(idx+73.0,12.0+k));
+            float seed = hashCell(ivec2(vec2(idx+73.0,12.0+k)));
             float height = 0.353-abs(cx)*(0.57+0.23*seed)+0.047*(seed-0.5)-0.134*k;
             if (i==0 && j==0) { height = 0.353; }
             if (height<0.053) { continue; }

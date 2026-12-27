@@ -22,8 +22,8 @@ uniform highp sampler2D landTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -33,8 +33,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -349,7 +349,7 @@ float terrain(vec3 eye, vec3 ray, float limit) {
 vec3 impacts(vec2 q, float seed) {
     vec2 grid = floor(q);
     vec2 f = fract(q)-vec2(0.5);
-    vec2 jitter = vec2(hashCell(grid+vec2(seed,0.0)),hashCell(grid+vec2(0.0,seed)));
+    vec2 jitter = vec2(hashCell(ivec2(grid+vec2(seed,0.0))),hashCell(ivec2(grid+vec2(0.0,seed))));
     vec2 r = f-0.227*(jitter-vec2(0.5));
     float radius = 0.067+0.211*sq(jitter.x);
     float d = length(r)/radius;
@@ -368,13 +368,13 @@ vec2 kintsugiVoronoi(vec2 p) {
     for (int y = -1; y <= 1; y++) {
         for (int x = -1; x <= 1; x++) {
             vec2 g = vec2(float(x), float(y));
-            vec2 o = vec2(hashCell(i + g + vec2(3.1, 7.7)), hashCell(i + g + vec2(19.3, 11.9)));
+            vec2 o = vec2(hashCell(ivec2(i + g + vec2(3.1, 7.7))), hashCell(ivec2(i + g + vec2(19.3, 11.9))));
             vec2 r = g + vec2(0.16) + 0.68 * o - f;
             float d = dot(r, r);
             if (d < d1) {
                 d2 = d1;
                 d1 = d;
-                cid = hashCell(i + g + vec2(41.0, 13.0));
+                cid = hashCell(ivec2(i + g + vec2(41.0, 13.0)));
             } else if (d < d2) {
                 d2 = d;
             }
@@ -416,7 +416,7 @@ vec3 domeStars(vec3 ray, float t) {
     for (int j = -1; j<=1; j++) {
         for (int i = -1; i<=1; i++) {
             vec2 cell = grid+vec2(float(i),float(j));
-            float seed = hashCell(cell);
+            float seed = hashCell(ivec2(cell));
             if (seed<=0.984) { continue; }
             vec2 site = coord-cell-vec2(0.5);
             float r2 = dot(site,site);
@@ -444,7 +444,7 @@ vec3 horizon(vec3 eye, vec3 ray, float t) {
     if (dome<1.0) {
         layers = skyCloud(slope,t);
         vec2 index = vec2(floor(382.0 * slope.x), floor(382.0 * slope.y));
-        float seed = hashCell(index);
+        float seed = hashCell(ivec2(index));
         vec2 site = fract(382.0 * slope) - vec2(0.5);
         float star = smoothstep(0.984, 1.0, seed) * exp(-16.0 * dot(site, site));
         stars = vec3(0.58, 0.78, 1.08) * star * (0.68 + 0.32 * cos(t * 3.0 + seed * 93.0));
@@ -592,7 +592,7 @@ vec3 duneRearPaving(vec2 xz, vec3 baseN, vec3 ray, float foot, float sunlit, flo
     float jointGap = max(tileFrac.x, tileFrac.y);
     float vorAA = exp(-sq(foot * 5.2));
     float jointLine = smoothstep(0.455 - seamAA * 0.5, 0.495 + seamAA * 0.5, jointGap) * vorAA;
-    float slabSeed = hashCell(floor(tileCoord) + vec2(17.0, 43.0));
+    float slabSeed = hashCell(ivec2(floor(tileCoord) + vec2(17.0, 43.0)));
 
     float ringA = exp(-sq((courtR - 3.35) / (0.11 + seamAA * 1.4))) * courtMask;
     float ringB = exp(-sq((courtR - 5.15) / (0.13 + seamAA * 1.4))) * courtMask;
@@ -1154,7 +1154,7 @@ vec3 rearShade(vec3 p, vec3 n, vec3 ray, float dist, int mat, float t) {
     vec2 cellCoord = vec2(blockUV.x + 0.5 * (rowId - 2.0 * floor(rowId * 0.5)), blockUV.y);
     vec2 cellFrac = abs(fract(cellCoord) - vec2(0.5));
     float joint = smoothstep(0.455 - foot * 0.25, 0.496 + foot * 0.25, max(cellFrac.x, cellFrac.y)) * veinAA;
-    float blockTone = hashCell(floor(cellCoord) + vec2(23.0, 59.0));
+    float blockTone = hashCell(ivec2(floor(cellCoord) + vec2(23.0, 59.0)));
 
     // Fine molten-gold kintsugi fissures matching the tread fracture scale.
     vec2 vor = kintsugiVoronoi(uv * 1.18 + vec2(0.44 * warp, -0.40 * warp));

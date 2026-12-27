@@ -15,8 +15,8 @@ struct Uniforms {
 }
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -26,8 +26,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -92,7 +92,7 @@ fn draw(pixel: vec2f) -> vec4f {
         j -= left;
         steps = 22.0-left;
     }
-    var seed: f32 = hashCell(vec2f(g,17.0));
+    var seed: f32 = hashCell(vec2i(vec2f(g,17.0)));
     var side: f32 = 4.0*fract(g*0.5)-1.0;
     var z: f32 = 2.51+row*1.687+0.107*sin(1.92*row);
     var a: vec4f = joint(z,side,seed,j/steps,row);
@@ -104,7 +104,7 @@ fn draw(pixel: vec2f) -> vec4f {
         b.w *= 0.861;
     }
     if (j>steps) {
-        var r: f32 = hashCell(vec2f(g,j));
+        var r: f32 = hashCell(vec2i(vec2f(g,j)));
         var u: f32 = (2.0+2.0*(j-steps-1.0))/9.0;
         if (side>0.0) { u = 0.631+0.079*r+0.107*(j-steps-1.0); }
         a = joint(z,side,seed,u,row);
@@ -116,7 +116,7 @@ fn draw(pixel: vec2f) -> vec4f {
         b = vec4f(a.xyz+delta,0.009);
         a.w *= 0.53;
         if (side>0.0) {
-            var shard: f32 = hashCell(vec2f(g*7.11,j));
+            var shard: f32 = hashCell(vec2i(vec2f(g*7.11,j)));
             var splinter: vec3f = da*(0.169+0.199*shard);
             splinter += vec3f(-0.139*shard+0.015*r,0.051*(seed-0.471),0.069*(j-steps-2.0));
             b = vec4f(a.xyz+splinter*scaleAt(z),0.004+0.005*r);

@@ -23,8 +23,8 @@ uniform highp sampler2D glowTex;
 uniform highp sampler2D veilTex;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -69,7 +69,7 @@ vec4 draw(vec2 pixel) {
     vec3 film = light*(light+vec3(0.12))/(light*(light+vec3(0.57))+vec3(0.30));
     vec3 chroma = light*((peak+0.12)/(peak*(peak+0.57)+0.30));
     vec3 display = sqrt(mix(film,chroma,0.25));
-    return vec4(clamp(display+vec3(0.009*(hashCell(pixel)-0.5)),vec3(0.0),vec3(1.0)),1.0);
+    return vec4(clamp(display+vec3(0.009*(hashCell(ivec2(pixel))-0.5)),vec3(0.0),vec3(1.0)),1.0);
 }
 
 void main() { fragColor = draw(gl_FragCoord.xy); }

@@ -26,8 +26,8 @@ uniform mat4 viewMatrix;
 uniform float viewTanHalfFov;
 
 // Keep the paper fibres and the silhouettes in register on both backends.
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -37,8 +37,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float strata(vec2 origin) {
@@ -259,7 +259,7 @@ float pine(vec2 p, float seed, float phase, float aa) {
     }
     for (int i = 0; i<8; i++) {
         float k = float(i);
-        float rnd = hashCell(vec2(k,seed*322.0));
+        float rnd = hashCell(ivec2(vec2(k,seed*322.0)));
         float h = 0.24+0.098*k+0.055*(rnd-0.5);
         if (p.y<h-0.21 || p.y>h+0.27) { continue; }
         float d = 1.0-4.0*fract(0.5*k);
@@ -317,7 +317,7 @@ vec3 blades(vec3 paper, vec2 p, float seed, float phase, float px) {
     for (int i = 0; i<9; i++) {
         float id = float(i);
         float a = (id-4.0)/4.0;
-        float rand = hashCell(vec2(id,seed));
+        float rand = hashCell(ivec2(vec2(id,seed)));
         float lengthY = 0.017+0.037*(1.0-a*a)*(0.57+0.431*rand);
         float v = p.y/lengthY;
         if (v>=1.0) { continue; }
@@ -448,7 +448,7 @@ vec4 drawPrint(vec2 pixel) {
         if (isle.y<0.351) {
             for (int j = 0; j<9; j++) {
                 float k = float(j);
-                float seed = hashCell(vec2(k,171.0));
+                float seed = hashCell(ivec2(vec2(k,171.0)));
                 float side = 2.0*step(0.5,fract(0.5*k))-1.0;
                 float x = side*(0.069+0.021*k+0.017*seed);
                 float y = 0.171-0.249*smoothstep(0.021,0.291,abs(x-0.031))+0.14*max(x,0.0);
@@ -489,7 +489,7 @@ vec4 drawPrint(vec2 pixel) {
             float bay = abs(fract(column)-0.5);
             float lit = bar(vec2(x,h+0.029),vec2(0.337*w,0.013),px);
             lit *= stroke(bay,0.381,px*3.11/w);
-            float cell = hashCell(vec2(floor(column)+24.0,k+7.0));
+            float cell = hashCell(ivec2(vec2(floor(column)+24.0,k+7.0)));
             lit *= 0.613+0.297*cell+0.087*sin(phase*2.0+cell*31.0);
             c = mix(c,vec3(1.0,0.801,0.511),lit);
             float beam = bar(vec2(x,h+0.031),vec2(0.471*w,0.0027),px);
@@ -517,7 +517,7 @@ vec4 drawPrint(vec2 pixel) {
     if (q.y<0.32 && abs(q.x)<0.54) {
         for (int i = 0;i<8;i++) {
             float k = float(i);
-            float seed = hashCell(vec2(k,42.0));
+            float seed = hashCell(ivec2(vec2(k,42.0)));
             float tx = 0.241+0.033*k;
             if (i>3) { tx = -tx+0.127; }
             vec2 b = vec2(tx,0.074-0.28*(abs(tx)-0.17));
@@ -547,7 +547,7 @@ vec4 drawPrint(vec2 pixel) {
         float signX = 2.0*step(0.0,q.x)-1.0;
         for (int j = 0; j<9; j++) {
             float id = float(j);
-            float seed = hashCell(vec2(id,signX+3.0));
+            float seed = hashCell(ivec2(vec2(id,signX+3.0)));
             float x = 0.181+0.097*float(j%3)+0.079*(seed-0.5);
             float y = 0.079-0.031*floor(id/3.0)-0.31*(x-0.179);
             vec2 extent = vec2(0.029+0.053*seed,0.017+0.043*seed*seed);
@@ -1460,7 +1460,7 @@ vec3 shadeHeadlandHit(vec3 h, vec3 ray, float tAA, float matId, float localScale
                 float bay = abs(fract(column) - 0.5);
                 float lit = bar(vec2(abs(faceCoord), dy + 0.029), vec2(0.337 * w, 0.0125), px);
                 lit *= stroke(bay, 0.36, px * 3.2 / w) * smoothstep(0.35, 0.75, 1.0 - abs(n.y));
-                float cell = hashCell(vec2(floor(column) + 24.0 + 7.0 * faceId, k + 7.0));
+                float cell = hashCell(ivec2(vec2(floor(column) + 24.0 + 7.0 * faceId, k + 7.0)));
                 lit *= 0.613 + 0.297 * cell + 0.087 * sin(phase * 2.0 + cell * 31.0);
                 if (rMax < 0.43 * w) {
                     col = mix(col, vec3(1.0, 0.801, 0.511), lit);

@@ -15,8 +15,8 @@ struct Uniforms {
 }
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -30,7 +30,7 @@ fn draw(pixel: vec2f) -> vec4f {
     for (var i: i32 = 0; i<4; i++) {
         var q: vec2f = p+vec2f(17.0,7.0)*f32(i);
         q -= floor(q/vec2f(128.0,16.0))*vec2f(128.0,16.0);
-        value[i] = hashCell(q);
+        value[i] = hashCell(vec2i(q));
     }
     return value;
 }

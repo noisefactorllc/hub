@@ -19,8 +19,8 @@ struct Uniforms {
 @group(0) @binding(3) var solarTex: texture_2d<f32>;
 @group(0) @binding(4) var landTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -30,8 +30,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -346,7 +346,7 @@ fn terrain(eye: vec3f, ray: vec3f, limit: f32) -> f32 {
 fn impacts(q: vec2f, seed: f32) -> vec3f {
     var grid: vec2f = floor(q);
     var f: vec2f = fract(q)-vec2f(0.5);
-    var jitter: vec2f = vec2f(hashCell(grid+vec2f(seed,0.0)),hashCell(grid+vec2f(0.0,seed)));
+    var jitter: vec2f = vec2f(hashCell(vec2i(grid+vec2f(seed,0.0))),hashCell(vec2i(grid+vec2f(0.0,seed))));
     var r: vec2f = f-0.227*(jitter-vec2f(0.5));
     var radius: f32 = 0.067+0.211*sq(jitter.x);
     var d: f32 = length(r)/radius;
@@ -365,13 +365,13 @@ fn kintsugiVoronoi(p: vec2f) -> vec2f {
     for (var y: i32 = -1; y <= 1; y++) {
         for (var x: i32 = -1; x <= 1; x++) {
             var g: vec2f = vec2f(f32(x), f32(y));
-            var o: vec2f = vec2f(hashCell(i + g + vec2f(3.1, 7.7)), hashCell(i + g + vec2f(19.3, 11.9)));
+            var o: vec2f = vec2f(hashCell(vec2i(i + g + vec2f(3.1, 7.7))), hashCell(vec2i(i + g + vec2f(19.3, 11.9))));
             var r: vec2f = g + vec2f(0.16) + 0.68 * o - f;
             var d: f32 = dot(r, r);
             if (d < d1) {
                 d2 = d1;
                 d1 = d;
-                cid = hashCell(i + g + vec2f(41.0, 13.0));
+                cid = hashCell(vec2i(i + g + vec2f(41.0, 13.0)));
             } else if (d < d2) {
                 d2 = d;
             }
@@ -413,7 +413,7 @@ fn domeStars(ray: vec3f, t: f32) -> vec3f {
     for (var j: i32 = -1; j<=1; j++) {
         for (var i: i32 = -1; i<=1; i++) {
             var cell: vec2f = grid+vec2f(f32(i),f32(j));
-            var seed: f32 = hashCell(cell);
+            var seed: f32 = hashCell(vec2i(cell));
             if (seed<=0.984) { continue; }
             var site: vec2f = coord-cell-vec2f(0.5);
             var r2: f32 = dot(site,site);
@@ -441,7 +441,7 @@ fn horizon(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
     if (dome<1.0) {
         layers = skyCloud(slope,t);
         var index: vec2f = vec2f(floor(382.0 * slope.x), floor(382.0 * slope.y));
-        var seed: f32 = hashCell(index);
+        var seed: f32 = hashCell(vec2i(index));
         var site: vec2f = fract(382.0 * slope) - vec2f(0.5);
         var star: f32 = smoothstep(0.984, 1.0, seed) * exp(-16.0 * dot(site, site));
         stars = vec3f(0.58, 0.78, 1.08) * star * (0.68 + 0.32 * cos(t * 3.0 + seed * 93.0));
@@ -589,7 +589,7 @@ fn duneRearPaving(xz: vec2f, baseN: vec3f, ray: vec3f, foot: f32, sunlit: f32, a
     let jointGap = max(tileFrac.x, tileFrac.y);
     let vorAA = exp(-sq(foot * 5.2));
     let jointLine = smoothstep(0.455 - seamAA * 0.5, 0.495 + seamAA * 0.5, jointGap) * vorAA;
-    let slabSeed = hashCell(floor(tileCoord) + vec2f(17.0, 43.0));
+    let slabSeed = hashCell(vec2i(floor(tileCoord) + vec2f(17.0, 43.0)));
 
     let ringA = exp(-sq((courtR - 3.35) / (0.11 + seamAA * 1.4))) * courtMask;
     let ringB = exp(-sq((courtR - 5.15) / (0.13 + seamAA * 1.4))) * courtMask;
@@ -1151,7 +1151,7 @@ fn rearShade(p: vec3f, n: vec3f, ray: vec3f, dist: f32, mat: i32, t: f32) -> vec
     let cellCoord = vec2f(blockUV.x + 0.5 * (rowId - 2.0 * floor(rowId * 0.5)), blockUV.y);
     let cellFrac = abs(fract(cellCoord) - vec2f(0.5));
     let joint = smoothstep(0.455 - foot * 0.25, 0.496 + foot * 0.25, max(cellFrac.x, cellFrac.y)) * veinAA;
-    let blockTone = hashCell(floor(cellCoord) + vec2f(23.0, 59.0));
+    let blockTone = hashCell(vec2i(floor(cellCoord) + vec2f(23.0, 59.0)));
 
     // Fine molten-gold kintsugi fissures matching the tread fracture scale.
     let vor = kintsugiVoronoi(uv * 1.18 + vec2f(0.44 * warp, -0.40 * warp));

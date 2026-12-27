@@ -16,8 +16,8 @@ struct Uniforms {
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 @group(0) @binding(1) var landTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -67,7 +67,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var extent: vec3f = vec3f(1.691,thickness,depth);
     if (j>=4) {
         var side: f32 = f32(2*j-9);
-        var lift: f32 = 0.031+(0.217+0.171*hashCell(vec2f(key,side)))*smoothstep(14.31,29.0,z);
+        var lift: f32 = 0.031+(0.217+0.171*hashCell(vec2i(vec2f(key,side))))*smoothstep(14.31,29.0,z);
         center += side*right*1.633+axis*(thickness-0.041);
         center.y += lift*0.5;
         extent = vec3f(0.031,lift*0.5,0.031);
@@ -79,7 +79,7 @@ fn draw(pixel: vec2f) -> vec4f {
     if (row>=192) {
         var id: f32 = f32((row-192)/2);
         var side: f32 = f32((row%2)*2-1);
-        var seed: f32 = hashCell(vec2f(id+1.0,side+8.0));
+        var seed: f32 = hashCell(vec2i(vec2f(id+1.0,side+8.0)));
         var hz: f32 = 3.771+id*1.977+1.31*seed;
         var hx: f32 = side*(3.731+2.21*seed+id*0.177)+0.87*procession(hz,0.0);
         if (id==0.0) {

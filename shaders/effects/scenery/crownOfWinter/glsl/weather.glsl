@@ -19,8 +19,8 @@ uniform float snow;
 uniform float focus;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -30,8 +30,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float strata(vec2 origin) {
@@ -55,7 +55,7 @@ vec4 draw(vec2 pixel) {
     vec2 b = vec2(8.0,0.0);
     float f = mix(mix(strata(a),strata(a-b),w.x),mix(strata(a-b.yx),strata(a-b-b.yx),w.x),w.y);
     float n = mix(mix(noise2(a),noise2(a-b),w.x),mix(noise2(a-b.yx),noise2(a-b-b.yx),w.x),w.y);
-    float h = hashCell(pixel);
+    float h = hashCell(ivec2(pixel));
     return vec4(f,n,h,abs(f-0.5));
 }
 

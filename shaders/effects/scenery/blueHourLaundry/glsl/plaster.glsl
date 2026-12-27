@@ -17,8 +17,8 @@ uniform float focus;
 uniform float motes;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -34,8 +34,8 @@ float limeField(vec2 uv, float steps) {
     if (hi.x>=steps) { hi.x = 0.0; }
     if (hi.y>=steps) { hi.y = 0.0; }
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(lo),hashCell(vec2(hi.x,lo.y)),f.x),
-               mix(hashCell(vec2(lo.x,hi.y)),hashCell(hi),f.x),f.y);
+    return mix(mix(hashCell(ivec2(lo)),hashCell(ivec2(vec2(hi.x,lo.y))),f.x),
+               mix(hashCell(ivec2(vec2(lo.x,hi.y))),hashCell(ivec2(hi)),f.x),f.y);
 }
 vec4 draw(vec2 pixel) {
     vec2 p = pixel/448.0;
@@ -44,7 +44,7 @@ vec4 draw(vec2 pixel) {
     float c = limeField(p+vec2(0.012*b),42.0);
     float d = limeField(p+vec2(0.003*c),97.0);
     float e = limeField(p,231.0);
-    float f = hashCell(floor(pixel));
+    float f = hashCell(ivec2(floor(pixel)));
     float frost = 0.31*a+0.29*b+0.169*c+0.12*d+0.067*e+0.044*f;
     float scale = smoothstep(0.622,0.653,frost);
     float vein = abs(b+0.22*c+0.13*d+0.046*e-0.715);

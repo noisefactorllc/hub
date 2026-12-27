@@ -15,8 +15,8 @@ uniform float focus;
 uniform float lamps;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -39,8 +39,8 @@ vec4 draw(vec2 pixel) {
         g = 13.0+floor((pixel.y-156.0)/8.0);
         j = floor(pixel.y)-156.0-(g-13.0)*8.0;
     }
-    float seed = hashCell(vec2(g,17.0));
-    float a = hashCell(vec2(g,j));
+    float seed = hashCell(ivec2(vec2(g,17.0)));
+    float a = hashCell(ivec2(vec2(g,j)));
     float key = 1.0;
     vec3 center = vec3(0.0);
     vec3 direction = vec3(0.0,1.0,0.0);

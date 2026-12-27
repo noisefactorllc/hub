@@ -23,8 +23,8 @@ uniform highp sampler2D hitTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -34,8 +34,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -242,7 +242,7 @@ vec4 trailAt(vec2 p) {
     float ledge = p.x-lip(p.y)-0.19*(rock-0.5);
     vec2 seam = abs(fract(grid+0.026*rock)-vec2(0.5));
     float joint = smoothstep(0.459,0.496,max(seam.x,seam.y));
-    float flag = hashCell(floor(grid));
+    float flag = hashCell(ivec2(floor(grid)));
     float height = 0.011+0.027*flag+0.024*rock-0.026*joint;
     height -= (0.84+0.32*flag)*smoothstep(-0.37,0.21,-ledge);
     float fall = smoothstep(27.0,34.0,into);

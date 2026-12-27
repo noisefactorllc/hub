@@ -23,8 +23,8 @@ uniform highp sampler2D binsTex;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -34,8 +34,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -778,7 +778,7 @@ vec4 draw(vec2 uv) {
         float fade = smoothstep(26.0,65.0,depth)*groveView();
         color = mix(color,horizon(eye,ray,t),fade);
     }
-    float dither = fract(52.9829189*fract(dot(floor(uv*resolution),vec2(0.06711056,0.00583715)))+0.211*hashCell(floor(uv*resolution)));
+    float dither = fract(52.9829189*fract(dot(floor(uv*resolution),vec2(0.06711056,0.00583715)))+0.211*hashCell(ivec2(floor(uv*resolution))));
     return vec4(mist(eye,ray,color,depth,t,dither),depth);
 }
 

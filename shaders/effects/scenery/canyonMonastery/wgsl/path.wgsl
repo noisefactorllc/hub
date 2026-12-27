@@ -16,8 +16,8 @@ struct Uniforms {
 }
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -27,8 +27,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn fbm(q: vec2f) -> f32 {
@@ -97,7 +97,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var wear: f32 = 1.0-shoulder;
     var height: f32 = clamp(floor(stair)+smoothstep(0.834-0.191*wear,1.0,fract(stair)),0.0,6.0)*0.147;
     var seam: f32 = min(abs(fract(fx*1.093+floor(stair)*0.481)-0.5),min(fract(stair),1.0-fract(stair)));
-    var block: f32 = hashCell(vec2f(floor(stair),floor(fx*1.093+floor(stair)*0.481+0.5)));
+    var block: f32 = hashCell(vec2i(vec2f(floor(stair),floor(fx*1.093+floor(stair)*0.481+0.5))));
     var crack: f32 = 1.0-smoothstep(0.011,0.061,seam);
     var worn: f32 = smoothstep(0.21,0.84,band+0.316*(ridge-0.419));
     var outcrop: f32 = smoothstep(0.63,1.61,abs(mid))*smoothstep(0.26,0.671,band);

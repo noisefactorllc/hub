@@ -17,8 +17,8 @@ uniform float motes;
 uniform float focus;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -28,8 +28,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 float fbm(vec2 q) {
@@ -98,7 +98,7 @@ vec4 draw(vec2 pixel) {
     float wear = 1.0-shoulder;
     float height = clamp(floor(stair)+smoothstep(0.834-0.191*wear,1.0,fract(stair)),0.0,6.0)*0.147;
     float seam = min(abs(fract(fx*1.093+floor(stair)*0.481)-0.5),min(fract(stair),1.0-fract(stair)));
-    float block = hashCell(vec2(floor(stair),floor(fx*1.093+floor(stair)*0.481+0.5)));
+    float block = hashCell(ivec2(vec2(floor(stair),floor(fx*1.093+floor(stair)*0.481+0.5))));
     float crack = 1.0-smoothstep(0.011,0.061,seam);
     float worn = smoothstep(0.21,0.84,band+0.316*(ridge-0.419));
     float outcrop = smoothstep(0.63,1.61,abs(mid))*smoothstep(0.26,0.671,band);

@@ -126,8 +126,8 @@ fn projectView(pixel: vec2f) -> vec2f {
     var span: f32 = max(1.0,1.03*uniforms.resolution.y/uniforms.resolution.x);
     return (pixel-vec2f(0.5,0.211+0.052*uniforms.altitude)*uniforms.resolution)*span/uniforms.resolution.y;
 }
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -200,7 +200,7 @@ fn pineCrown(nx: f32, lateral: f32, ny: f32, height: f32, stepX: f32, idx: f32, 
     var along: f32 = ny * order + 0.24 * sidePhase + 1.02 * (twig.r - 0.5) + bend * (0.72 + 0.42 * seed);
     along += 0.9 * (spray.r - 0.5) + 0.077 * uniforms.wind * sin(ph * 2.0 + ny * 12.0) * outwards;
     var row: f32 = floor(along);
-    var tuft: f32 = hashCell(vec2f(row + 1.0, idx + 91.0 + 28.0 * k));
+    var tuft: f32 = hashCell(vec2i(vec2f(row + 1.0, idx + 91.0 + 28.0 * k)));
     var angle: f32 = fract(along) - 0.48;
     var plume: f32 = 1.0 - smoothstep(0.04, 0.51, abs(angle));
     var fringe: f32 = 0.33 * (spray.r - 0.48) + 0.094 * (twig.r - 0.46);
@@ -264,7 +264,7 @@ fn authoredDrift(pixel: vec2f) -> vec4f {
         var pan: f32 = (uniforms.travel-0.5)*(0.31+0.19*k);
         var x: f32 = (p.x+pan)/stepX+1.65+0.9*k;
         var idx: f32 = floor(x);
-        var seed: f32 = hashCell(vec2f(idx+75.0,k+9.0));
+        var seed: f32 = hashCell(vec2i(vec2f(idx+75.0,k+9.0)));
         if (side<0.15 && p.y>-0.20) { continue; }
         var rough: f32 = field(vec2f((p.x+pan)*1.12,0.6+k*0.32)).r;
         var bank: f32 = ground+0.024*sin(13.0*sqrt(side*side+0.0004)+3.0*k)+0.056*(rough-0.5);
@@ -326,7 +326,7 @@ fn authoredDrift(pixel: vec2f) -> vec4f {
             var u: f32 = x/pitch+0.26+0.39*k;
             var id: f32 = floor(u);
             var center: f32 = (id+0.24-0.39*k)*pitch;
-            var salt: f32 = hashCell(vec2f(94.0+id,57.0+k));
+            var salt: f32 = hashCell(vec2i(vec2f(94.0+id,57.0+k)));
             var r: f32 = abs(center);
             var shore: f32 = smoothstep(0.37,0.56,abs(bankX));
             if (shore<=0.0 || r>0.932+0.033*k) { continue; }
@@ -358,9 +358,9 @@ fn authoredDrift(pixel: vec2f) -> vec4f {
             id.x += 8.0*cycle;
             id.y -= 16.0*cycle;
             id.y += 99.0*k;
-            var seed: f32 = hashCell(id);
+            var seed: f32 = hashCell(vec2i(id));
             if (seed>0.164*uniforms.snow) { continue; }
-            var jitter: vec2f = vec2f(hashCell(id+vec2f(14.0)),hashCell(id+vec2f(83.0)));
+            var jitter: vec2f = vec2f(hashCell(vec2i(id+vec2f(14.0))),hashCell(vec2i(id+vec2f(83.0))));
             var delta: vec2f = (fract(q)-vec2f(0.18)-0.64*jitter)*pitch/z;
             var energy: f32 = crystal(delta,jitter,z,seed,ph,dist,aa);
             col += vec3f(0.81,1.15,1.41)*energy;
@@ -520,8 +520,8 @@ fn shore(cameraPos: vec3f, ray: vec3f, ph: f32, aa: f32, scene: vec4f) -> vec4f 
             }
         } else { previous = 1.0; }
         var key: vec2f = cell+vec2f(75.0,9.0);
-        var seed: f32 = hashCell(key);
-        var jitter: vec2f = vec2f(hashCell(key+vec2f(35.0,19.0)),hashCell(key+vec2f(71.0,24.0)));
+        var seed: f32 = hashCell(vec2i(key));
+        var jitter: vec2f = vec2f(hashCell(vec2i(key+vec2f(35.0,19.0))),hashCell(vec2i(key+vec2f(71.0,24.0))));
         var anchor: vec2f = (cell+vec2f(0.5)+0.14*(jitter-vec2f(0.5)))*width;
         var ground: f32 = bankHeight(anchor);
         var radial: f32 = length(anchor);
@@ -562,10 +562,10 @@ fn blizzard(eye: vec3f, ray: vec3f, dist: f32, ph: f32, aa: f32) -> vec3f {
     for (var i: i32 = 0; i<110; i++) {
         var cycle: f32 = floor(cell.y/16.0);
         var id: vec2f = cell.xy+cycle*vec2f(8.0,-16.0)+cell.z*vec2f(23.0,99.0);
-        var seed: f32 = hashCell(id);
+        var seed: f32 = hashCell(vec2i(id));
         if (seed<0.164*uniforms.snow) {
-            var jitter: vec2f = vec2f(hashCell(id+vec2f(14.0)),hashCell(id+vec2f(83.0)));
-            var flake: vec3f = vec3f(jitter,hashCell(id+vec2f(31.0,54.0)));
+            var jitter: vec2f = vec2f(hashCell(vec2i(id+vec2f(14.0))),hashCell(vec2i(id+vec2f(83.0))));
+            var flake: vec3f = vec3f(jitter,hashCell(vec2i(id+vec2f(31.0,54.0))));
             var flutter: vec3f = vec3f(sin(2.0*ph+73.0*seed),cos(ph+49.0*seed),sin(ph+31.0*seed));
             var rel: vec3f = (cell-grid+vec3f(0.24)+0.52*flake+0.053*flutter)*pitch;
             var t: f32 = dot(ray,rel);

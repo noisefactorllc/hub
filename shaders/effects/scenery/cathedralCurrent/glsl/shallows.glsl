@@ -24,8 +24,8 @@ uniform highp sampler2D binTex;
 uniform highp sampler2D fluxTex;
 out vec4 fragColor;
 
-float hashCell(vec2 p) {
-    uint h = (uint(int(p.x))*1597334677u) ^ (uint(int(p.y))*3812015801u);
+float hashCell(ivec2 p) {
+    uint h = (uint(p.x)*1597334677u) ^ (uint(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return float(h ^ (h >> 16u))*2.32830643654e-10;
@@ -39,8 +39,8 @@ float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f*f*(vec2(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2(0.0,1.0)),hashCell(i+vec2(1.0)),f.x),f.y);
+    return mix(mix(hashCell(ivec2(i)),hashCell(ivec2(i+vec2(1.0,0.0))),f.x),
+               mix(hashCell(ivec2(i+vec2(0.0,1.0))),hashCell(ivec2(i+vec2(1.0))),f.x),f.y);
 }
 
 
@@ -127,8 +127,8 @@ vec4 polyp(vec4 back, vec2 p, vec2 cam, float t, vec4 hitInfo, vec4 shape, float
     float coverage = shape.w;
     vec3 normal = shape.xyz;
     float planeDepth = 3.417-1.211*step(20.0,root);
-    float pigment = hashCell(vec2(root,24.0));
-    float facing = hashCell(vec2(hitInfo.z,root));
+    float pigment = hashCell(ivec2(vec2(root,24.0)));
+    float facing = hashCell(ivec2(vec2(hitInfo.z,root)));
     vec2 uv = p*planeDepth+cam*vec2(1.0,0.41);
     float height = p.y;
     float incidence = normal.z;
@@ -383,9 +383,9 @@ vec4 seabed(vec4 back, vec3 eye, vec3 ray, vec2 cam, float activeBed, float t) {
         float k = float(i);
         vec2 tile = spin(uv,0.79*k)*(6.9+9.8*k);
         vec2 cell = floor(tile);
-        float seed = hashCell(cell+vec2(79.0,102.0*k));
+        float seed = hashCell(ivec2(cell+vec2(79.0,102.0*k)));
         if (seed<0.57) { continue; }
-        vec2 d = fract(tile)-vec2(0.5)+0.25*(vec2(seed,hashCell(cell))-vec2(0.5));
+        vec2 d = fract(tile)-vec2(0.5)+0.25*(vec2(seed,hashCell(ivec2(cell)))-vec2(0.5));
         float r = length(d)/(0.123+0.249*seed);
         if (r>1.12) { continue; }
         float turn = atan(d.y,d.x+0.000001);
@@ -517,9 +517,9 @@ vec4 draw(vec2 pixel) {
         col = vec4(mix(col.rgb,cold,cover),col.a);
         for (int j = -1; j<2; j++) {
             float id = base+float(j);
-            float seed = hashCell(vec2(id,k));
-            float b = hashCell(vec2(id+27.0,k));
-            float c = hashCell(vec2(id-44.0,k+89.0));
+            float seed = hashCell(ivec2(vec2(id,k)));
+            float b = hashCell(ivec2(vec2(id+27.0,k)));
+            float c = hashCell(ivec2(vec2(id-44.0,k+89.0)));
             float size = (0.056+0.19*seed*seed)*(0.91-0.10*k);
             float u = h/size;
             float d = g-id-0.5+0.61*(b-0.5)+0.42*u*(c-0.5);
@@ -612,10 +612,10 @@ vec4 draw(vec2 pixel) {
             vec2 drift = vec2(0.24*sin(t+0.53*k+point.y),0.36*cos(2.0*t+point.x+k));
             vec2 grid = (point+drift)/pitch;
             vec2 id = floor(grid)+vec2(730.0*k,51.0*k);
-            float seed = hashCell(id);
+            float seed = hashCell(ivec2(id));
             if (seed>particles*0.39) { continue; }
-            float a = hashCell(id+vec2(72.0,8.0));
-            float b = hashCell(id+vec2(13.0,37.0));
+            float a = hashCell(ivec2(id+vec2(72.0,8.0)));
+            float b = hashCell(ivec2(id+vec2(13.0,37.0)));
             vec2 delta = (fract(grid)-vec2(0.5)-0.61*(vec2(a,b)-vec2(0.5)))*pitch;
             float d2 = dot(delta,delta);
             float body = 0.0028+0.0055*pow(a,7.0);

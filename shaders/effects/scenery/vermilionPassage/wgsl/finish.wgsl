@@ -24,8 +24,8 @@ struct Uniforms {
 @group(0) @binding(3) var<uniform> viewTanHalfFov: f32;
 
 // Keep the paper fibres and the silhouettes in register on both backends.
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -35,8 +35,8 @@ fn noise2(p: vec2f) -> f32 {
     var i: vec2f = floor(p);
     var f: vec2f = fract(p);
     f = f*f*(vec2f(3.0)-2.0*f);
-    return mix(mix(hashCell(i),hashCell(i+vec2f(1.0,0.0)),f.x),
-               mix(hashCell(i+vec2f(0.0,1.0)),hashCell(i+vec2f(1.0)),f.x),f.y);
+    return mix(mix(hashCell(vec2i(i)),hashCell(vec2i(i+vec2f(1.0,0.0))),f.x),
+               mix(hashCell(vec2i(i+vec2f(0.0,1.0))),hashCell(vec2i(i+vec2f(1.0))),f.x),f.y);
 }
 
 fn strata(origin: vec2f) -> f32 {
@@ -105,7 +105,7 @@ fn pine(p: vec2f, seed: f32, phase: f32, aa: f32) -> f32 {
     }
     for (var i: i32 = 0; i<8; i++) {
         var k: f32 = f32(i);
-        var rnd: f32 = hashCell(vec2f(k,seed*322.0));
+        var rnd: f32 = hashCell(vec2i(vec2f(k,seed*322.0)));
         var h: f32 = 0.24+0.098*k+0.055*(rnd-0.5);
         if (p.y<h-0.21 || p.y>h+0.27) { continue; }
         var d: f32 = 1.0-4.0*fract(0.5*k);
@@ -163,7 +163,7 @@ fn blades(paper: vec3f, p: vec2f, seed: f32, phase: f32, px: f32) -> vec3f {
     for (var i: i32 = 0; i<9; i++) {
         var id: f32 = f32(i);
         var a: f32 = (id-4.0)/4.0;
-        var rand: f32 = hashCell(vec2f(id,seed));
+        var rand: f32 = hashCell(vec2i(vec2f(id,seed)));
         var lengthY: f32 = 0.017+0.037*(1.0-a*a)*(0.57+0.431*rand);
         var v: f32 = p.y/lengthY;
         if (v>=1.0) { continue; }
@@ -183,7 +183,7 @@ fn tassel(p: vec2f, span: f32, seed: f32, aa: f32) -> f32 {
     var count: f32 = 8.07+4.37*seed;
     var sweep: f32 = count*phi+seed*3.17+0.31*r*r;
     var n: f32 = floor(sweep+0.5);
-    var s: f32 = hashCell(vec2f(n,seed*311.0));
+    var s: f32 = hashCell(vec2i(vec2f(n,seed*311.0)));
     var theta: f32 = abs(sweep-n+0.179*(s-0.5));
     var fall: f32 = 1.0-0.3*pow(min(abs(phi)*0.63,1.0),2.0);
     var d: f32 = theta*r/count;
@@ -208,7 +208,7 @@ fn sprays(p: vec2f, a: vec2f, b: vec2f, len: f32, seed: f32, aa: f32) -> vec2f {
     marks = max(marks,twig(p,mid,side,0.0043,0.001,aa));
     for (var i: i32 = 0; i<5; i++) {
         var k: f32 = f32(i);
-        var f: f32 = hashCell(vec2f(k,seed*227.0));
+        var f: f32 = hashCell(vec2i(vec2f(k,seed*227.0)));
         var stem: vec2f = mix(mid,b,0.25*k);
         var bud: vec2f = stem+vec2f(dir*len*(0.61*k-0.94),len*(0.387+0.431*f-0.141*(k-2.0)*(k-2.0)));
         if (abs(p.x-bud.x)>len*1.61 || abs(p.y-bud.y)>len*1.21) { continue; }
@@ -439,10 +439,10 @@ fn leaves(bg: vec3f, paperPoint: vec2f, phase: f32, brushWidth: f32, mask: f32, 
         q += stream*(0.71/(1.0+2.3*pitch));
         var cell: vec2f = floor(q);
         var id: vec2f = cell-vec2f(7.0,5.0)*floor(cell/vec2f(7.0,5.0))+vec2f(19.0*k);
-        var seed: f32 = hashCell(id);
+        var seed: f32 = hashCell(vec2i(id));
         if (seed>uniforms.petals*0.73) { continue; }
-        var a: f32 = hashCell(id+vec2f(59.0,12.0));
-        var b: f32 = hashCell(id+vec2f(87.0,31.0));
+        var a: f32 = hashCell(vec2i(id+vec2f(59.0,12.0)));
+        var b: f32 = hashCell(vec2i(id+vec2f(87.0,31.0)));
         var twirl: f32 = phase*(3.0+floor(4.0*a))+23.0*b;
         var r: vec2f = (fract(q)-vec2f(0.5)-0.58*(vec2f(a,b)-vec2f(0.5))-0.059*vec2f(cos(twirl),sin(twirl)))*pitch;
         var size: f32 = pitch*(0.017+0.043*b);
@@ -483,8 +483,8 @@ fn mapleShoot(bg: vec3f, p: vec2f, a: vec2f, b: vec2f, seed: f32, phase: f32, aa
     var c: vec3f = mix(bg,vec3f(0.211,0.129,0.087),limb);
     for (var j: i32 = 0; j<6; j++) {
         var k: f32 = f32(j);
-        var r: f32 = hashCell(vec2f(k,seed*323.0));
-        var hue: f32 = hashCell(vec2f(171.0*seed,k));
+        var r: f32 = hashCell(vec2i(vec2f(k,seed*323.0)));
+        var hue: f32 = hashCell(vec2i(vec2f(171.0*seed,k)));
         var stem: vec2f = mix(a,m,k*0.381);
         if (j>2) { stem = mix(m,b,(k-2.0)/3.0); }
         var s: f32 = 1.0-4.0*fract(k*0.5);
@@ -678,7 +678,7 @@ fn drawPrint(pixel: vec2f) -> vec4f {
         var base: f32 = -0.5*scaleFactor();
         for (var i: i32 = 0; i<4; i++) {
             var k: f32 = f32(i);
-            var seed: f32 = hashCell(vec2f(k,168.0));
+            var seed: f32 = hashCell(vec2i(vec2f(k,168.0)));
             var ht: f32 = 0.127+0.179*seed+0.18*(scaleFactor()-1.0);
             var x: f32 = extent+0.311+0.141*k;
             if (i>1) { x = -x+0.123; }
@@ -698,7 +698,7 @@ fn drawPrint(pixel: vec2f) -> vec4f {
     }
     c = leaves(c,p,phase,aa,clamp(printed.a,0.0,1.0),nearMask,vec3f(0.0),vec3f(0.0),0.0);
     c = maple(c,p,phase,aa);
-    var fleck: f32 = hashCell(floor(pixel))-0.5;
+    var fleck: f32 = hashCell(vec2i(floor(pixel)))-0.5;
     var fibre: f32 = noise2(p*vec2f(64.0,650.0))-0.5;
     var wash: f32 = strata(p*14.0)-0.5;
     var paper: vec3f = vec3f(0.985,0.954,0.865);
@@ -849,7 +849,7 @@ fn sidePines(bg: vec3f, p: vec2f, facing: f32, phase: f32, aa: f32) -> vec3f {
     var c: vec3f = bankReeds(bg,p,0.5+0.31*facing,phase,aa);
     for (var i: i32 = 0; i<2; i++) {
         var k: f32 = f32(i)+1.0-facing;
-        var seed: f32 = hashCell(vec2f(k,168.0));
+        var seed: f32 = hashCell(vec2i(vec2f(k,168.0)));
         var ht: f32 = 0.127+0.179*seed+0.18*(scaleFactor()-1.0);
         var v: vec2f = vec2f(p.x-facing*(f32(i)-0.5)*0.141,p.y-0.03)/ht;
         var foot: vec2f = vec2f(v.x-trunk(0.0,seed,phase),v.y)*ht;
@@ -1023,7 +1023,7 @@ fn drawWorld(pixel: vec2f) -> vec4f {
     c = foreground(c,eye,ray,maxT,phase,aa);
     var p: vec2f = sheet(pixel);
     c = leaves(c,p,phase,aa,0.0,0.0,eye,ray,maxT);
-    var fleck: f32 = hashCell(floor(pixel))-0.5;
+    var fleck: f32 = hashCell(vec2i(floor(pixel)))-0.5;
     var fibre: f32 = noise2(p*vec2f(64.0,650.0))-0.5;
     var wash: f32 = strata(p*14.0)-0.5;
     var paper: vec3f = vec3f(0.985,0.954,0.865);

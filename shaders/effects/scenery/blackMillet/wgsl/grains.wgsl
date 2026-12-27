@@ -16,8 +16,8 @@ struct Uniforms {
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 @group(0) @binding(1) var poseTex: texture_2d<f32>;
 
-fn hashCell(p: vec2f) -> f32 {
-    var h: u32 = (u32(i32(p.x))*1597334677u) ^ (u32(i32(p.y))*3812015801u);
+fn hashCell(p: vec2i) -> f32 {
+    var h: u32 = (u32(p.x)*1597334677u) ^ (u32(p.y)*3812015801u);
     h = (h ^ (h >> 16u))*2246822519u;
     h = (h ^ (h >> 13u))*3266489917u;
     return f32(h ^ (h >> 16u)) * 2.32830643654e-10;
@@ -40,8 +40,8 @@ fn draw(pixel: vec2f) -> vec4f {
     var a: vec4f = textureLoad(poseTex,vec2i(0,i),0);
     var b: vec4f = textureLoad(poseTex,vec2i(1,i),0);
     var c: vec4f = textureLoad(poseTex,vec2i(2,i),0);
-    var seed: f32 = hashCell(vec2f(k,f32(i)));
-    var turnKey: f32 = hashCell(vec2f(k+23.0,f32(i)));
+    var seed: f32 = hashCell(vec2i(vec2f(k,f32(i))));
+    var turnKey: f32 = hashCell(vec2i(vec2f(k+23.0,f32(i))));
     var u: f32 = (k+0.17+0.661*turnKey)/72.0;
     var p: vec3f = arch(a.xyz,b.xyz,c.xyz,u);
     var axis: vec3f = normalize(mix(b.xyz-a.xyz,c.xyz-b.xyz,u));
