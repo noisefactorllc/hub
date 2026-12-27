@@ -1,0 +1,307 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Painted Horses",
+    "func": "paintedHorses",
+    "description": "Follow a firelit frieze of running horses across a limestone gallery above a dark pool.",
+    "tags": [
+        "3d",
+        "noise"
+    ],
+    "starter": true,
+    "globals": {
+        "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+                "label": "approach",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+                "label": "altitude",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "ochre": {
+            "type": "float",
+            "default": 0.91,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "ochre",
+            "ui": {
+                "label": "ochre",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "torch": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "torch",
+            "ui": {
+                "label": "torch",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "karst": {
+            "type": "float",
+            "default": 0.731,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "karst",
+            "ui": {
+                "label": "karst",
+                "control": "slider"
+            }
+        },
+        "skylight": {
+            "type": "float",
+            "default": 0.81,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "skylight",
+            "ui": {
+                "label": "skylight",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "embers": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "embers",
+            "ui": {
+                "label": "embers",
+                "control": "slider"
+            }
+        },
+        "pools": {
+            "type": "float",
+            "default": 0.71,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "pools",
+            "ui": {
+                "label": "pools",
+                "control": "slider"
+            }
+        }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet galleryWalk = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet wallReach = osc(type: oscKind.sine, min: 0.19, max: 0.81, speed: 1, offset: 0.31)\nlet stepLift = osc(type: oscKind.sine, min: 0.23, max: 0.68, speed: 2, offset: 0.08)\nlet torchBreathe = osc(type: oscKind.sine, min: 0.59, max: 0.83, speed: 4, offset: 0.08)\nlet shaftGlow = osc(type: oscKind.sine, min: 0.53, max: 0.81, speed: 2, offset: 0.17)\nlet sparkFall = osc(type: oscKind.sine, min: 0.41, max: 0.89, speed: 3, offset: 0.27)\n\npaintedHorses(\n  travel: galleryWalk,\n  approach: wallReach,\n  altitude: stepLift,\n  ochre: 0.91,\n  torch: torchBreathe,\n  karst: 0.731,\n  skylight: shaftGlow,\n  embers: sparkFall,\n  pools: 0.71\n)\n  .subchain(name: \"optics\", id: \"phrs\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "uniformLayout": {
+        "resolution": {
+            "slot": 0,
+            "components": "xy"
+        },
+        "time": {
+            "slot": 0,
+            "components": "z"
+        },
+        "travel": {
+            "slot": 0,
+            "components": "w"
+        },
+        "approach": {
+            "slot": 1,
+            "components": "x"
+        },
+        "altitude": {
+            "slot": 1,
+            "components": "y"
+        },
+        "ochre": {
+            "slot": 1,
+            "components": "z"
+        },
+        "torch": {
+            "slot": 1,
+            "components": "w"
+        },
+        "karst": {
+            "slot": 2,
+            "components": "x"
+        },
+        "skylight": {
+            "slot": 2,
+            "components": "y"
+        },
+        "embers": {
+            "slot": 2,
+            "components": "z"
+        },
+        "pools": {
+            "slot": 2,
+            "components": "w"
+        }
+    },
+    "textures": {
+        "_paint": {
+            "width": 896,
+            "height": 448,
+            "format": "rgba32f"
+        },
+        "_rock": {
+            "width": 513,
+            "height": 768,
+            "format": "rgba32f"
+        },
+        "_world": {
+            "width": {
+                "scale": 1
+            },
+            "height": {
+                "scale": 1
+            },
+            "format": "rgba16f"
+        },
+        "_ridge": {
+            "width": 128,
+            "height": 192,
+            "format": "rgba32f"
+        },
+        "_rim": {
+            "width": 32,
+            "height": 48,
+            "format": "rgba32f"
+        },
+        "_vapor": {
+            "width": 520,
+            "height": 520,
+            "format": "rgba16f"
+        },
+        "_contact": {
+            "width": {
+                "scale": 0.611
+            },
+            "height": {
+                "scale": 0.611
+            },
+            "format": "rgba32f"
+        }
+    },
+    "passes": {
+        "paint": {
+            "program": "paint",
+            "inputs": {},
+            "outputs": {
+                "color": "_paint"
+            }
+        },
+        "rock": {
+            "program": "rock",
+            "inputs": {},
+            "outputs": {
+                "color": "_rock"
+            }
+        },
+        "ridge": {
+            "program": "ridge",
+            "inputs": {
+                "rockTex": "_rock"
+            },
+            "outputs": {
+                "color": "_ridge"
+            }
+        },
+        "rim": {
+            "program": "rim",
+            "inputs": {
+                "ridgeTex": "_ridge"
+            },
+            "outputs": {
+                "color": "_rim"
+            }
+        },
+        "vapor": {
+            "program": "vapor",
+            "inputs": {},
+            "outputs": {
+                "color": "_vapor"
+            }
+        },
+        "contact": {
+            "program": "contact",
+            "inputs": {
+                "rockTex": "_rock",
+                "ridgeTex": "_ridge",
+                "rimTex": "_rim"
+            },
+            "outputs": {
+                "color": "_contact"
+            }
+        },
+        "world": {
+            "program": "world",
+            "inputs": {
+                "paintTex": "_paint",
+                "rockTex": "_rock",
+                "contactTex": "_contact",
+                "vaporTex": "_vapor"
+            },
+            "outputs": {
+                "color": "_world"
+            },
+            "samplerTypes": {
+                "fieldSampler": "default"
+            }
+        },
+        "finish": {
+            "program": "finish",
+            "inputs": {
+                "worldTex": "_world"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "feature": "effects.spatialCamera",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The camera frames the frieze and cave in a single continuous view.",
+    "namespace": "scenery"
+}

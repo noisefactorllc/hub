@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "effect": "scenery/paintedHorses",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
+  "review": "The ochre horse outlines and wet rock texture match, including reflected torchlight under the frieze. A few individual RGB samples differ by a single level without changing any strokes or silhouettes.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "scenery/paintedHorses"
+        ],
+        "dsl": "search scenery\n\npaintedHorses().write(o0)\nrender(o0)"
+      },
+      "channels": [
+        {
+          "x": 28,
+          "y": 2,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 41,
+          "webgpu": 42
+        },
+        {
+          "x": 23,
+          "y": 4,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 49,
+          "webgpu": 50
+        },
+        {
+          "x": 56,
+          "y": 5,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 132,
+          "webgpu": 131
+        },
+        {
+          "x": 59,
+          "y": 9,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 45,
+          "webgpu": 46
+        },
+        {
+          "x": 16,
+          "y": 12,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 32,
+          "webgpu": 31
+        },
+        {
+          "x": 63,
+          "y": 12,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 178,
+          "webgpu": 179
+        },
+        {
+          "x": 31,
+          "y": 15,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 60,
+          "webgpu": 59
+        },
+        {
+          "x": 25,
+          "y": 29,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 165,
+          "webgpu": 166
+        },
+        {
+          "x": 39,
+          "y": 35,
+          "channel": 2,
+          "maxDiff": 1,
+          "webgl2": 78,
+          "webgpu": 79
+        },
+        {
+          "x": 10,
+          "y": 36,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 10,
+          "webgpu": 9
+        },
+        {
+          "x": 9,
+          "y": 41,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 99,
+          "webgpu": 98
+        },
+        {
+          "x": 63,
+          "y": 44,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 164,
+          "webgpu": 163
+        },
+        {
+          "x": 20,
+          "y": 46,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 27,
+          "webgpu": 26
+        },
+        {
+          "x": 9,
+          "y": 47,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 119,
+          "webgpu": 118
+        },
+        {
+          "x": 27,
+          "y": 53,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 136,
+          "webgpu": 135
+        }
+      ]
+    }
+  ]
+}
