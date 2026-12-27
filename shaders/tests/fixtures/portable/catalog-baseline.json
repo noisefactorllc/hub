@@ -29183,6 +29183,12 @@
       "change": "added",
       "commit": "9bea28a9aa8cb29476d239c4598d985c989268e0",
       "reason": "Pass the input color by value to the Hub WGSL compositor."
+    },
+    {
+      "effectId": "synth/perlin",
+      "change": "changed",
+      "commit": "eff2774041301e5c4b1b4706c9d9f3c3394cd446",
+      "reason": "Use a scale of 75 and two octaves by default for Perlin noise."
     }
   ],
   "exportKinds": [
