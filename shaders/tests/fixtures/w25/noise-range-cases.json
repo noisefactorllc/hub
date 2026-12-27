@@ -132,7 +132,7 @@
         false,
         true
       ],
-      "dslTemplate": "search synth\nmigration 12\nperlin(seed: {seed}, octaves: {octaves}, ridges: {ridges}).write(o0)\nrender(o0)"
+      "dslTemplate": "search synth\nmigration 12\nperlin(seed: {seed}, scale: 25, octaves: {octaves}, ridges: {ridges}).write(o0)\nrender(o0)"
     },
     "synth3d/noise3d": {
       "measureTarget": "volumeCache",
