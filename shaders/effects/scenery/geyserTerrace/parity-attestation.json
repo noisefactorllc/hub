@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/geyserTerrace",
-  "sourceHash": "1b32efa19c99103b382929482a5f18b76f31a4cbee800c387c1e2cc739fbe8a4",
+  "sourceHash": "8ee0c44d5043408bd05249ef83ab9220eda799cb3ed94990feed95b80fcc377d",
   "caseHash": "6098dbb5e850c8b3a7b1a159a17cacbe00e5e91795c90be336766aeea7dc7662",
   "resolution": [
     64,
@@ -13,7 +13,7 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3837
+      "uniqueColors": 3836
     },
     "webgpu": {
       "width": 64,
@@ -29,14 +29,14 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 4,
-    "meanDiff": 0.00152587890625,
-    "mismatchCount": 17,
-    "mismatchPercent": 0.103759765625
+    "maxDiff": 1,
+    "meanDiff": 0.000244140625,
+    "mismatchCount": 4,
+    "mismatchPercent": 0.0244140625
   },
   "near": {
     "status": "near",
-    "policyHash": "bba06085c3328ba77a1fc5cea8c24bbe853f6b1791f97080c2386933395e038a",
+    "policyHash": "69c81b2d24f6548f9df7b744eb66655d1bf93d9d4cc0a3a857891f0d8197a784",
     "differences": [
       {
         "x": 24,
@@ -55,46 +55,6 @@
         "difference": 1
       },
       {
-        "x": 57,
-        "y": 14,
-        "channel": 0,
-        "webgl2": 71,
-        "webgpu": 70,
-        "difference": 1
-      },
-      {
-        "x": 43,
-        "y": 27,
-        "channel": 0,
-        "webgl2": 221,
-        "webgpu": 218,
-        "difference": 3
-      },
-      {
-        "x": 43,
-        "y": 27,
-        "channel": 1,
-        "webgl2": 197,
-        "webgpu": 193,
-        "difference": 4
-      },
-      {
-        "x": 43,
-        "y": 27,
-        "channel": 2,
-        "webgl2": 162,
-        "webgpu": 158,
-        "difference": 4
-      },
-      {
-        "x": 1,
-        "y": 28,
-        "channel": 0,
-        "webgl2": 130,
-        "webgpu": 129,
-        "difference": 1
-      },
-      {
         "x": 11,
         "y": 29,
         "channel": 2,
@@ -103,75 +63,11 @@
         "difference": 1
       },
       {
-        "x": 9,
-        "y": 39,
+        "x": 7,
+        "y": 31,
         "channel": 0,
-        "webgl2": 228,
-        "webgpu": 229,
-        "difference": 1
-      },
-      {
-        "x": 55,
-        "y": 42,
-        "channel": 0,
-        "webgl2": 196,
-        "webgpu": 197,
-        "difference": 1
-      },
-      {
-        "x": 3,
-        "y": 44,
-        "channel": 1,
-        "webgl2": 80,
-        "webgpu": 81,
-        "difference": 1
-      },
-      {
-        "x": 49,
-        "y": 47,
-        "channel": 2,
-        "webgl2": 77,
-        "webgpu": 78,
-        "difference": 1
-      },
-      {
-        "x": 25,
-        "y": 49,
-        "channel": 1,
-        "webgl2": 113,
-        "webgpu": 112,
-        "difference": 1
-      },
-      {
-        "x": 31,
-        "y": 55,
-        "channel": 2,
-        "webgl2": 86,
-        "webgpu": 85,
-        "difference": 1
-      },
-      {
-        "x": 17,
-        "y": 61,
-        "channel": 2,
-        "webgl2": 89,
-        "webgpu": 90,
-        "difference": 1
-      },
-      {
-        "x": 11,
-        "y": 63,
-        "channel": 1,
-        "webgl2": 163,
-        "webgpu": 164,
-        "difference": 1
-      },
-      {
-        "x": 23,
-        "y": 63,
-        "channel": 1,
-        "webgl2": 130,
-        "webgpu": 131,
+        "webgl2": 201,
+        "webgpu": 202,
         "difference": 1
       }
     ]

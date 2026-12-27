@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "effect": "scenery/paperLanternCanal",
   "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 160.0.8195.19.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
   "review": "Side by side, the paper lanterns, bridge and reflections align. No change in color or orientation was visible.",
   "cases": [
     {
@@ -22,76 +22,28 @@
       },
       "channels": [
         {
-          "x": 8,
-          "y": 19,
-          "channel": 0,
+          "x": 10,
+          "y": 0,
+          "channel": 2,
           "maxDiff": 1,
-          "webgl2": 80,
-          "webgpu": 79
+          "webgl2": 48,
+          "webgpu": 47
         },
         {
-          "x": 36,
-          "y": 34,
+          "x": 52,
+          "y": 8,
           "channel": 0,
           "maxDiff": 1,
-          "webgl2": 89,
-          "webgpu": 90
-        },
-        {
-          "x": 28,
-          "y": 35,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 89,
-          "webgpu": 90
+          "webgl2": 62,
+          "webgpu": 61
         },
         {
           "x": 30,
-          "y": 37,
+          "y": 43,
           "channel": 0,
           "maxDiff": 1,
-          "webgl2": 81,
-          "webgpu": 80
-        },
-        {
-          "x": 30,
-          "y": 37,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 94,
-          "webgpu": 93
-        },
-        {
-          "x": 25,
-          "y": 38,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 81,
-          "webgpu": 82
-        },
-        {
-          "x": 39,
-          "y": 38,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 57,
+          "webgl2": 59,
           "webgpu": 58
-        },
-        {
-          "x": 39,
-          "y": 41,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 64,
-          "webgpu": 65
-        },
-        {
-          "x": 40,
-          "y": 41,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 50,
-          "webgpu": 51
         },
         {
           "x": 34,
@@ -102,14 +54,6 @@
           "webgpu": 58
         },
         {
-          "x": 35,
-          "y": 43,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 51,
-          "webgpu": 52
-        },
-        {
           "x": 11,
           "y": 47,
           "channel": 0,
@@ -118,44 +62,12 @@
           "webgpu": 125
         },
         {
-          "x": 22,
-          "y": 48,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 195,
-          "webgpu": 196
-        },
-        {
-          "x": 60,
-          "y": 50,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 121,
-          "webgpu": 120
-        },
-        {
           "x": 17,
           "y": 53,
           "channel": 2,
           "maxDiff": 1,
           "webgl2": 52,
           "webgpu": 53
-        },
-        {
-          "x": 62,
-          "y": 57,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 54,
-          "webgpu": 55
-        },
-        {
-          "x": 18,
-          "y": 61,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 44,
-          "webgpu": 45
         }
       ]
     }

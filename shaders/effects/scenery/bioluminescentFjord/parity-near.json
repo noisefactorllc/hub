@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "effect": "scenery/bioluminescentFjord",
   "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-  "cause": "The two backend captures differ by at most one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 160.0.8195.19.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
   "review": "The aurora, ridgeline, reflections and wake align. No shift in color or orientation was visible.",
   "cases": [
     {
@@ -22,20 +22,20 @@
       },
       "channels": [
         {
-          "x": 15,
-          "y": 13,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 97,
-          "webgpu": 96
-        },
-        {
-          "x": 3,
-          "y": 26,
+          "x": 0,
+          "y": 25,
           "channel": 2,
           "maxDiff": 1,
-          "webgl2": 98,
-          "webgpu": 99
+          "webgl2": 50,
+          "webgpu": 49
+        },
+        {
+          "x": 56,
+          "y": 30,
+          "channel": 0,
+          "maxDiff": 1,
+          "webgl2": 22,
+          "webgpu": 23
         },
         {
           "x": 1,
@@ -52,30 +52,6 @@
           "maxDiff": 1,
           "webgl2": 58,
           "webgpu": 59
-        },
-        {
-          "x": 16,
-          "y": 37,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 29,
-          "webgpu": 28
-        },
-        {
-          "x": 36,
-          "y": 39,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 56,
-          "webgpu": 57
-        },
-        {
-          "x": 53,
-          "y": 42,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 45,
-          "webgpu": 44
         },
         {
           "x": 40,
@@ -110,44 +86,20 @@
           "webgpu": 81
         },
         {
-          "x": 22,
-          "y": 56,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 90,
-          "webgpu": 91
-        },
-        {
-          "x": 10,
-          "y": 57,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 99,
-          "webgpu": 98
-        },
-        {
-          "x": 33,
-          "y": 57,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 24,
-          "webgpu": 23
-        },
-        {
-          "x": 3,
-          "y": 58,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 16,
-          "webgpu": 15
-        },
-        {
           "x": 58,
           "y": 59,
           "channel": 2,
           "maxDiff": 1,
           "webgl2": 19,
           "webgpu": 18
+        },
+        {
+          "x": 34,
+          "y": 63,
+          "channel": 1,
+          "maxDiff": 1,
+          "webgl2": 87,
+          "webgpu": 86
         }
       ]
     }
