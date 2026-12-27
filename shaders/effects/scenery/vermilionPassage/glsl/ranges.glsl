@@ -605,18 +605,22 @@ float ridgeT(vec3 eye, vec3 ray, vec2 span, float radius, float k) {
 
 vec4 cliffFace(vec3 hit, float radius, float k, float phase, float aa) {
     vec4 info = ridgeArc(hit,k);
-    vec2 p = ridgePoint(info,0.0);
     float across = (length(hit.xz-vec2(0.0,5.0))-radius)/(0.18*radius);
     float slope = across*across;
     float gap = ridgeGap(hit,radius,k);
     float fringe = slope*(1.0-smoothstep(-0.013,0.0,gap));
-    vec4 layer = mountain(p+vec2(0.0,fringe),k,phase,aa);
-    if (info.w>0.0) {
-        vec2 q = ridgePoint(info,1.0);
-        vec4 next = mountain(q+vec2(0.0,fringe),k,phase,aa);
-        float cover = mix(layer.a,next.a,info.w);
-        vec3 paint = mix(layer.rgb*layer.a,next.rgb*next.a,info.w);
-        layer = vec4(paint/max(cover,0.00001),cover);
+    vec4 layer = vec4(0.0);
+    for (int s = 0; s<2; s++) {
+        if (s==1 && info.w<=0.0) { break; }
+        vec2 pt = ridgePoint(info,float(s));
+        vec4 m = mountain(pt+vec2(0.0,fringe),k,phase,aa);
+        if (s==0) {
+            layer = m;
+        } else {
+            float cover = mix(layer.a,m.a,info.w);
+            vec3 paint = mix(layer.rgb*layer.a,m.rgb*m.a,info.w);
+            layer = vec4(paint/max(cover,0.00001),cover);
+        }
     }
     return layer;
 }
@@ -658,8 +662,9 @@ vec4 drawWorld(vec2 pixel) {
         if (bounce==0) {
             directLimit = limit;
         } else {
-            c = flyingCrane(c,eye,ray,limit,1.0,phase,aa);
-            c = flyingCrane(c,eye,ray,limit,0.0,phase,aa);
+            for (int ci = 0; ci<2; ci++) {
+                c = flyingCrane(c,eye,ray,limit,1.0-float(ci),phase,aa);
+            }
         }
         result += transmission*c;
         transmission *= clearPaper;
@@ -669,8 +674,11 @@ vec4 drawWorld(vec2 pixel) {
         ray = waterBounce(eye,ray);
         lake = 1e6;
     }
-    result = flyingCrane(result,printEye(),printRay(pixel),directLimit,1.0,phase,aa);
-    result = flyingCrane(result,printEye(),printRay(pixel),directLimit,0.0,phase,aa);
+    vec3 directEye = printEye();
+    vec3 directRay = printRay(pixel);
+    for (int ci = 0; ci<2; ci++) {
+        result = flyingCrane(result,directEye,directRay,directLimit,1.0-float(ci),phase,aa);
+    }
     float distanceToRock = 0.0;
     if (directLimit<initialLake) { distanceToRock = min(4096.0,directLimit); }
     return vec4(result,distanceToRock);
@@ -678,10 +686,12 @@ vec4 drawWorld(vec2 pixel) {
 
 vec4 draw(vec2 pixel) {
     float weight = viewWeight();
-    if (weight==0.0) { return drawPrint(pixel); }
-    if (weight==1.0) { return drawWorld(pixel); }
+    vec4 printed = vec4(0.0);
+    if (weight<1.0) { printed = drawPrint(pixel); }
+    if (weight==0.0) { return printed; }
     vec4 world = drawWorld(pixel);
-    return vec4(mix(drawPrint(pixel).rgb,world.rgb,weight),world.a);
+    if (weight==1.0) { return world; }
+    return vec4(mix(printed.rgb,world.rgb,weight),world.a);
 }
 
 void main() { fragColor = draw(gl_FragCoord.xy); }

@@ -122,12 +122,15 @@ float pine(vec2 p, float seed, float phase, float aa) {
         vec2 tip = vec2(len,lift);
         vec2 fork = vec2(len*0.61,lift+0.071);
         float w = 0.0034+0.026*len;
-        tree = max(tree,twig(q,rootJoint,elbow,w,0.62*w,aa));
-        tree = max(tree,twig(q,elbow,tip,w*0.65,0.002,aa));
-        tree = max(tree,twig(q,elbow,fork,w*0.48,0.0015,aa));
-        tree = max(tree,pad(q-tip,0.073+0.16*len,aa));
-        tree = max(tree,pad(q-fork,0.04+0.15*len,aa));
-        tree = max(tree,pad(q-elbow,0.031+0.11*len,aa));
+        vec2 bA[3] = vec2[3](rootJoint,elbow,elbow);
+        vec2 bB[3] = vec2[3](elbow,tip,fork);
+        vec2 bR[3] = vec2[3](vec2(w,0.62*w),vec2(w*0.65,0.002),vec2(w*0.48,0.0015));
+        vec2 pC[3] = vec2[3](tip,fork,elbow);
+        float pS[3] = float[3](0.073+0.16*len,0.04+0.15*len,0.031+0.11*len);
+        for (int bi = 0; bi<3; bi++) {
+            tree = max(tree,twig(q,bA[bi],bB[bi],bR[bi].x,bR[bi].y,aa));
+            tree = max(tree,pad(q-pC[bi],pS[bi],aa));
+        }
     }
     vec2 crown = vec2(trunk(1.0,seed,phase),1.0);
     tree = max(tree,pad(p-crown,0.121,aa));
@@ -262,47 +265,61 @@ vec4 blackPine(vec3 bg, vec2 paper, float phase, float aa) {
     p += vec2(0.011*(grainTree-0.47),0.007*(noise2(p*71.0)-0.5));
     vec3 c = bg;
     if (p.y<0.19) {
-        c = boulder(c,p,vec2(-0.119,-0.082),vec2(0.18,0.151),0.73,aa);
-        c = boulder(c,p,vec2(0.166,-0.057),vec2(0.227,0.137),0.37,aa);
-        c = boulder(c,p,vec2(0.329,-0.109),vec2(0.231,0.081),0.91,aa);
-        c = blades(c,(p-vec2(0.404,-0.067))*0.291,133.0,phase,aa*0.291);
-        c = blades(c,(p-vec2(-0.081,0.019))*0.36,37.0,phase,aa*0.36);
+        const vec2 bpP[3] = vec2[3](vec2(-0.119,-0.082),vec2(0.166,-0.057),vec2(0.329,-0.109));
+        const vec2 bpS[3] = vec2[3](vec2(0.18,0.151),vec2(0.227,0.137),vec2(0.231,0.081));
+        const float bpK[3] = float[3](0.73,0.37,0.91);
+        for (int bi = 0; bi<3; bi++) {
+            c = boulder(c,p,bpP[bi],bpS[bi],bpK[bi],aa);
+        }
+        const vec2 blP[2] = vec2[2](vec2(0.404,-0.067),vec2(-0.081,0.019));
+        const vec2 blK[2] = vec2[2](vec2(0.291,133.0),vec2(0.36,37.0));
+        for (int bi = 0; bi<2; bi++) {
+            c = blades(c,(p-blP[bi])*blK[bi].x,blK[bi].y,phase,aa*blK[bi].x);
+        }
     }
     vec2 fan = vec2(0.0);
-    if (p.y<0.57) {
-        fan = max(fan,sprays(p,vec2(0.397,0.324),vec2(0.647,0.307),0.078,0.41,aa));
-        fan = max(fan,sprays(p,vec2(0.431,0.287),vec2(0.623,0.176),0.059,0.17,aa));
-        fan = max(fan,sprays(p,vec2(0.637,0.181),vec2(0.893,0.079),0.087,0.89,aa));
-        fan = max(fan,sprays(p,vec2(0.188,0.411),vec2(-0.127,0.399),0.098,0.93,aa));
-    }
-    if (p.y>0.291) {
-        fan = max(fan,sprays(p,vec2(0.247,0.51),vec2(0.461,0.477),0.051,0.47,aa));
-        fan = max(fan,sprays(p,vec2(0.371,0.587),vec2(0.62,0.579),0.104,0.78,aa));
-        fan = max(fan,sprays(p,vec2(0.611,0.581),vec2(0.77,0.529),0.067,0.29,aa));
-        fan = max(fan,sprays(p,vec2(0.331,0.72),vec2(0.042,0.603),0.087,0.53,aa));
-        fan = max(fan,sprays(p,vec2(0.389,0.771),vec2(0.57,0.739),0.081,0.31,aa));
-        fan = max(fan,sprays(p,vec2(0.382,0.775),vec2(0.219,0.736),0.083,0.14,aa));
-        fan = max(fan,sprays(p,vec2(0.341,0.807),vec2(0.416,0.848),0.086,0.71,aa));
+    const vec4 spAB[11] = vec4[11](
+        vec4(0.397,0.324,0.647,0.307), vec4(0.431,0.287,0.623,0.176),
+        vec4(0.637,0.181,0.893,0.079), vec4(0.188,0.411,-0.127,0.399),
+        vec4(0.247,0.51,0.461,0.477), vec4(0.371,0.587,0.62,0.579),
+        vec4(0.611,0.581,0.77,0.529), vec4(0.331,0.72,0.042,0.603),
+        vec4(0.389,0.771,0.57,0.739), vec4(0.382,0.775,0.219,0.736),
+        vec4(0.341,0.807,0.416,0.848)
+    );
+    const vec2 spP[11] = vec2[11](
+        vec2(0.078,0.41), vec2(0.059,0.17), vec2(0.087,0.89), vec2(0.098,0.93),
+        vec2(0.051,0.47), vec2(0.104,0.78), vec2(0.067,0.29), vec2(0.087,0.53),
+        vec2(0.081,0.31), vec2(0.083,0.14), vec2(0.086,0.71)
+    );
+    for (int i = 0; i<11; i++) {
+        if ((i<4 && p.y<0.57) || (i>=4 && p.y>0.291)) {
+            fan = max(fan,sprays(p,spAB[i].xy,spAB[i].zw,spP[i].x,spP[i].y,aa));
+        }
     }
     c = mix(c,vec3(0.307,0.361,0.191),fan.y*0.813);
     c = mix(c,mix(vec3(0.037,0.052,0.043),vec3(0.161,0.193,0.13),grainTree),fan.x);
     if (p.x<0.737) {
         vec3 joint = vec3(1.0,0.0,0.01);
-        joint = graft(joint,p,vec2(0.186,0.299),vec2(0.32,0.363),0.024,0.014);
-        joint = graft(joint,p,vec2(0.32,0.363),vec2(0.42,0.294),0.014,0.008);
-        joint = graft(joint,p,vec2(0.42,0.294),vec2(0.613,0.186),0.008,0.003);
-        joint = graft(joint,p,vec2(0.308,0.611),vec2(0.475,0.573),0.021,0.007);
-        joint = graft(joint,p,vec2(0.226,0.477),vec2(0.076,0.439),0.013,0.005);
-        joint = graft(joint,p,vec2(-0.149,-0.13),vec2(0.012,0.077),0.012,0.041);
-        joint = graft(joint,p,vec2(0.247,-0.129),vec2(0.037,0.034),0.011,0.049);
-        joint = graft(joint,p,vec2(0.016,-0.013),vec2(0.06,0.137),0.061,0.042);
-        joint = graft(joint,p,vec2(0.06,0.137),vec2(0.188,0.25),0.042,0.029);
-        joint = graft(joint,p,vec2(0.188,0.25),vec2(0.178,0.417),0.029,0.031);
-        joint = graft(joint,p,vec2(0.178,0.417),vec2(0.251,0.532),0.031,0.021);
-        joint = graft(joint,p,vec2(0.251,0.532),vec2(0.336,0.574),0.021,0.022);
-        joint = graft(joint,p,vec2(0.336,0.574),vec2(0.292,0.698),0.022,0.017);
-        joint = graft(joint,p,vec2(0.292,0.698),vec2(0.397,0.738),0.017,0.013);
-        joint = graft(joint,p,vec2(0.397,0.738),vec2(0.348,0.832),0.013,0.007);
+        const vec4 grAB[15] = vec4[15](
+            vec4(0.186,0.299,0.32,0.363), vec4(0.32,0.363,0.42,0.294),
+            vec4(0.42,0.294,0.613,0.186), vec4(0.308,0.611,0.475,0.573),
+            vec4(0.226,0.477,0.076,0.439), vec4(-0.149,-0.13,0.012,0.077),
+            vec4(0.247,-0.129,0.037,0.034), vec4(0.016,-0.013,0.06,0.137),
+            vec4(0.06,0.137,0.188,0.25), vec4(0.188,0.25,0.178,0.417),
+            vec4(0.178,0.417,0.251,0.532), vec4(0.251,0.532,0.336,0.574),
+            vec4(0.336,0.574,0.292,0.698), vec4(0.292,0.698,0.397,0.738),
+            vec4(0.397,0.738,0.348,0.832)
+        );
+        const vec2 grR[15] = vec2[15](
+            vec2(0.024,0.014), vec2(0.014,0.008), vec2(0.008,0.003),
+            vec2(0.021,0.007), vec2(0.013,0.005), vec2(0.012,0.041),
+            vec2(0.011,0.049), vec2(0.061,0.042), vec2(0.042,0.029),
+            vec2(0.029,0.031), vec2(0.031,0.021), vec2(0.021,0.022),
+            vec2(0.022,0.017), vec2(0.017,0.013), vec2(0.013,0.007)
+        );
+        for (int i = 0; i<15; i++) {
+            joint = graft(joint,p,grAB[i].xy,grAB[i].zw,grR[i].x,grR[i].y);
+        }
         c = bark(c,joint,p,aa);
     }
     return vec4(c,max(max(fan.x,fan.y),smoothstep(0.037,0.23,length(c-bg))));
@@ -387,10 +404,14 @@ vec3 mapleLeaf(vec3 bg, vec2 q, float lengthScale, float angle, float hue, float
     vec2 v = vec2(dot(q,vec2(axis.y,-axis.x)),dot(q,axis))/lengthScale;
     v.x += 0.081*v.y*v.y*sin(2.0*windPhase+4.0*hue);
     v.x = abs(v.x)*(1.0+0.41*abs(sin(windPhase+5.0*hue)));
-    float d = lobe(v,vec2(0.0,1.0),1.0);
-    d = min(d,lobe(v,vec2(0.565,0.825),0.86));
-    d = min(d,lobe(v,vec2(0.924,0.382),0.70));
-    d = min(d,lobe(v,vec2(0.969,-0.247),0.42));
+    const vec3 lb[4] = vec3[4](
+        vec3(0.0,1.0,1.0), vec3(0.565,0.825,0.86),
+        vec3(0.924,0.382,0.70), vec3(0.969,-0.247,0.42)
+    );
+    float d = 1e6;
+    for (int i = 0; i<4; i++) {
+        d = min(d,lobe(v,lb[i].xy,lb[i].z));
+    }
     float px = 0.81*aa/lengthScale;
     float vein = min(v.x,min(abs(0.825*v.x-0.565*v.y),abs(0.382*v.x-0.924*v.y)));
     vec3 pigment = mix(vec3(0.559,0.123,0.071),vec3(0.899,0.413,0.131),hue);
@@ -532,35 +553,39 @@ vec3 maple(vec3 bg, vec2 p, float phase, float aa) {
     vec2 h = vec2(0.226,0.143);
     vec2 j = vec2(0.295,0.032);
     vec2 m = vec2(0.18,0.015);
-    float limb = twig(q,a,b,0.024,0.008,px);
-    limb = max(limb,twig(q,b,c,0.009,0.0068,px));
-    limb = max(limb,twig(q,c,d,0.007,0.0037,px));
-    limb = max(limb,twig(q,d,e,0.0046,0.0022,px));
-    limb = max(limb,twig(q,e,f,0.0024,0.00054,px));
-    limb = max(limb,twig(q,b,g,0.0039,0.00061,px));
-    limb = max(limb,twig(q,d,h,0.0029,0.00074,px));
-    limb = max(limb,twig(q,e,j,0.0019,0.0006,px));
-    limb = max(limb,twig(q,c,m,0.003,0.0006,px));
-    vec3 layer = mapleShoot(bg,q,b,vec2(0.268,0.011),0.41,gust,px);
-    layer = mapleShoot(layer,q,d,vec2(0.443,0.071),0.71,gust,px);
-    vec3 under = mapleShoot(layer,q,c,vec2(0.351,0.017),0.13,gust,px);
-    under = mapleShoot(under,q,b,vec2(-0.013,0.204),0.34,gust,px);
-    under = mapleShoot(under,q,j,vec2(0.571,0.013),0.31,gust,px);
-    under = mapleShoot(under,q,b,vec2(0.159,0.169),0.61,gust,px);
-    under = mapleShoot(under,q,e,vec2(0.619,0.117),0.52,gust,px);
-    under = mapleShoot(under,q,f,vec2(0.471,0.261),0.67,gust,px);
-    under = mapleShoot(under,q,h,vec2(0.417,0.211),0.79,gust,px);
-    under = mapleShoot(under,q,g,vec2(0.073,0.209),0.69,gust,px);
+    vec2 twA[9] = vec2[9](a,b,c,d,e,b,d,e,c);
+    vec2 twB[9] = vec2[9](b,c,d,e,f,g,h,j,m);
+    const vec2 twR[9] = vec2[9](
+        vec2(0.024,0.008), vec2(0.009,0.0068), vec2(0.007,0.0037),
+        vec2(0.0046,0.0022), vec2(0.0024,0.00054), vec2(0.0039,0.00061),
+        vec2(0.0029,0.00074), vec2(0.0019,0.0006), vec2(0.003,0.0006)
+    );
+    float limb = 0.0;
+    for (int i = 0; i<9; i++) {
+        limb = max(limb,twig(q,twA[i],twB[i],twR[i].x,twR[i].y,px));
+    }
+    vec2 shA[10] = vec2[10](b,d,c,b,j,b,e,f,h,g);
+    const vec2 shB[10] = vec2[10](
+        vec2(0.268,0.011), vec2(0.443,0.071), vec2(0.351,0.017), vec2(-0.013,0.204),
+        vec2(0.571,0.013), vec2(0.159,0.169), vec2(0.619,0.117), vec2(0.471,0.261),
+        vec2(0.417,0.211), vec2(0.073,0.209)
+    );
+    const float shS[10] = float[10](0.41,0.71,0.13,0.34,0.31,0.61,0.52,0.67,0.79,0.69);
+    vec3 under = bg;
+    for (int i = 0; i<10; i++) {
+        under = mapleShoot(under,q,shA[i],shB[i],shS[i],gust,px);
+    }
     vec3 outCol = mix(under,vec3(0.112,0.069,0.054),limb);
-    outCol = mapleLeaf(outCol,q-c,0.049,-0.18,0.53,gust,px);
-    outCol = mapleLeaf(outCol,q-g,0.066,-0.42,0.18,gust,px);
-    outCol = mapleLeaf(outCol,q-g,0.049,0.89,0.65,gust,px);
-    outCol = mapleLeaf(outCol,q-h,0.057,0.36,0.36,gust,px);
-    outCol = mapleLeaf(outCol,q-j,0.038,-1.32,0.57,gust,px);
-    outCol = mapleLeaf(outCol,q-m,0.054,1.18,0.25,gust,px);
-    outCol = mapleLeaf(outCol,q-e,0.057,-0.34,0.067,gust,px);
-    outCol = mapleLeaf(outCol,q-e,0.046,0.99,0.81,gust,px);
-    return mapleLeaf(outCol,q-f,0.044,0.59,0.29,gust,px);
+    vec2 lfP[9] = vec2[9](c,g,g,h,j,m,e,e,f);
+    const vec3 lfD[9] = vec3[9](
+        vec3(0.049,-0.18,0.53), vec3(0.066,-0.42,0.18), vec3(0.049,0.89,0.65),
+        vec3(0.057,0.36,0.36), vec3(0.038,-1.32,0.57), vec3(0.054,1.18,0.25),
+        vec3(0.057,-0.34,0.067), vec3(0.046,0.99,0.81), vec3(0.044,0.59,0.29)
+    );
+    for (int i = 0; i<9; i++) {
+        outCol = mapleLeaf(outCol,q-lfP[i],lfD[i].x,lfD[i].y,lfD[i].z,gust,px);
+    }
+    return outCol;
 }
 
 // Rays point down -Z from the program camera. The waterline on the
@@ -662,8 +687,9 @@ vec4 drawPrint(vec2 pixel) {
         c = mix(c,vec3(1.0,0.899,0.651),0.73*warmPath);
         if (depth>0.0 && depth<0.223) {
             vec2 pond = vec2(p.x,depth);
-            c = carp(c,pond,phase,1.0,aa,waves);
-            c = carp(c,pond,phase,0.0,aa,waves);
+            for (int ci = 0; ci<2; ci++) {
+                c = carp(c,pond,phase,1.0-float(ci),aa,waves);
+            }
         }
         // Broken strokes of gold follow the lantern reflections downstream.
         float dock = q.x/(0.887+0.221*approach)+((travel-0.5)*0.349+0.007)/scaleFactor();
@@ -747,11 +773,20 @@ vec4 nearBank(vec4 field, vec3 eye, vec3 ray, vec3 root, float unit, float seed,
     vec3 p = offset/unit;
     vec3 v = ray/unit;
     float width = 1.15470054*aa/unit;
-    vec4 hit = bankStone(field,p,v,vec3(0.003,-0.006,0.0),vec3(0.199,0.027,0.101),seed,width);
-    hit = bankStone(hit,p,v,vec3(-0.091,0.0,0.017),vec3(0.084,0.033,0.063),0.67*seed,width);
-    hit = bankStone(hit,p,v,vec3(0.061,0.0,-0.011),vec3(0.097,0.034,0.071),1.0-0.51*seed,width);
-    hit = bankStone(hit,p,v,vec3(-0.163,-0.004,-0.031),vec3(0.061,0.019,0.039),0.37,width);
-    return bankStone(hit,p,v,vec3(0.187,-0.003,0.013),vec3(0.041,0.017,0.037),0.81,width);
+    const vec3 bsC[5] = vec3[5](
+        vec3(0.003,-0.006,0.0), vec3(-0.091,0.0,0.017), vec3(0.061,0.0,-0.011),
+        vec3(-0.163,-0.004,-0.031), vec3(0.187,-0.003,0.013)
+    );
+    const vec3 bsR[5] = vec3[5](
+        vec3(0.199,0.027,0.101), vec3(0.084,0.033,0.063), vec3(0.097,0.034,0.071),
+        vec3(0.061,0.019,0.039), vec3(0.041,0.017,0.037)
+    );
+    float bsS[5] = float[5](seed,0.67*seed,1.0-0.51*seed,0.37,0.81);
+    vec4 hit = field;
+    for (int i = 0; i<5; i++) {
+        hit = bankStone(hit,p,v,bsC[i],bsR[i],bsS[i],width);
+    }
+    return hit;
 }
 
 vec3 bankReeds(vec3 bg, vec2 p, float seed, float phase, float aa) {
@@ -777,31 +812,35 @@ vec3 mapleTrunk(vec3 bg, vec2 p, vec2 tip, vec2 endGrain, float span, float phas
     vec3 c = bg;
     vec2 flip = vec2(1.0,-1.0);
     float gust = 3.0*phase;
-    c = mapleShoot(c,p*flip,elbow*flip,(elbow+vec2(-0.221,0.091))*flip,0.31,gust,aa);
-    c = mapleShoot(c,p*flip,elbow*flip,(elbow+vec2(-0.179,-0.121))*flip,0.71,gust,aa);
-    c = mapleShoot(c,p*flip,spur*flip,(spur+vec2(-0.101,0.141))*flip,0.17,gust,aa);
-    c = mapleShoot(c,p*flip,crown*flip,(crown+vec2(-0.261,0.047))*flip,0.81,gust,aa);
-    c = mapleShoot(c,p*flip,crown*flip,(crown+vec2(-0.207,0.163))*flip,0.37,gust,aa);
-    c = mapleShoot(c,p*flip,branch*flip,(branch+vec2(0.217,0.101))*flip,0.73,gust,aa);
-    c = mapleShoot(c,p*flip,branch*flip,(branch+vec2(-0.181,0.091))*flip,0.23,gust,aa);
-    c = mapleShoot(c,p*flip,shoulder*flip,(shoulder+vec2(0.113,-0.141))*flip,0.59,gust,aa);
+    vec2 msA[8] = vec2[8](elbow,elbow,spur,crown,crown,branch,branch,shoulder);
+    const vec2 msD[8] = vec2[8](
+        vec2(-0.221,0.091), vec2(-0.179,-0.121), vec2(-0.101,0.141), vec2(-0.261,0.047),
+        vec2(-0.207,0.163), vec2(0.217,0.101), vec2(-0.181,0.091), vec2(0.113,-0.141)
+    );
+    const float msS[8] = float[8](0.31,0.71,0.17,0.81,0.37,0.73,0.23,0.59);
+    for (int i = 0; i<8; i++) {
+        c = mapleShoot(c,p*flip,msA[i]*flip,(msA[i]+msD[i])*flip,msS[i],gust,aa);
+    }
     vec3 joint = vec3(1.0,0.0,0.01);
-    joint = graft(joint,p,vec2(-0.219,-0.053),vec2(0.017,0.047),0.009,0.067);
-    joint = graft(joint,p,vec2(0.197,-0.051),vec2(0.017,0.047),0.013,0.063);
-    joint = graft(joint,p,vec2(0.0,-0.014),ankle,0.081,0.059);
-    joint = graft(joint,p,ankle,knee,0.059,0.049);
-    joint = graft(joint,p,knee,knot,0.051,0.046);
-    joint = graft(joint,p,knot,fork,0.046,0.041);
-    joint = graft(joint,p,knot,spur,0.023,0.009);
-    joint = graft(joint,p,spur,elbow,0.009,0.0037);
-    joint = graft(joint,p,fork,crown,0.027,0.017);
-    joint = graft(joint,p,crown,branch,0.017,0.0041);
-    joint = graft(joint,p,fork,shoulder,0.039,0.029);
-    joint = graft(joint,p,shoulder,crook,0.029,0.026);
-    joint = graft(joint,p,crook,tip,0.026,0.024*span);
+    vec2 grA[14] = vec2[14](
+        vec2(-0.219,-0.053), vec2(0.197,-0.051), vec2(0.0,-0.014), ankle,
+        knee, knot, knot, spur, fork, crown, fork, shoulder, crook, tip
+    );
+    vec2 grB[14] = vec2[14](
+        vec2(0.017,0.047), vec2(0.017,0.047), ankle, knee,
+        knot, fork, spur, elbow, crown, branch, shoulder, crook, tip, endGrain
+    );
+    vec2 grR[14] = vec2[14](
+        vec2(0.009,0.067), vec2(0.013,0.063), vec2(0.081,0.059), vec2(0.059,0.049),
+        vec2(0.051,0.046), vec2(0.046,0.041), vec2(0.023,0.009), vec2(0.009,0.0037),
+        vec2(0.027,0.017), vec2(0.017,0.0041), vec2(0.039,0.029), vec2(0.029,0.026),
+        vec2(0.026,0.024*span), vec2(0.024*span,0.012*span)
+    );
     // Carry the grain down the first brush stroke. Its tapered end fits
     // inside the original limb, with no transverse line at the graft.
-    joint = graft(joint,p,tip,endGrain,0.024*span,0.012*span);
+    for (int i = 0; i<14; i++) {
+        joint = graft(joint,p,grA[i],grB[i],grR[i].x,grR[i].y);
+    }
     vec3 etched = bark(c,joint,p,aa);
     float u = (p.x-tip.x)/(0.321*span);
     float gap = abs(p.y-tip.y+0.312*(p.x-tip.x));
@@ -915,10 +954,13 @@ vec3 foreground(vec3 bg, vec3 eye, vec3 ray, float maxT, float phase, float aa) 
     vec3 east = vec3(right*unit.y,water,plane.y);
     vec3 mapleRock = vec3(mapleFoot.x*unit.z,water,plane.z);
 
-    vec4 field = nearBank(vec4(bg,maxT),eye,ray,oldPine,unit.x*size*1.91,0.73,aa);
-    field = nearBank(field,eye,ray,west,unit.y,0.19,aa);
-    field = nearBank(field,eye,ray,east,unit.y,0.81,aa);
-    field = nearBank(field,eye,ray,mapleRock,unit.z*1.41,0.87,aa);
+    vec3 nbP[4] = vec3[4](oldPine,west,east,mapleRock);
+    float nbU[4] = float[4](unit.x*size*1.91,unit.y,unit.y,unit.z*1.41);
+    const float nbS[4] = float[4](0.73,0.19,0.81,0.87);
+    vec4 field = vec4(bg,maxT);
+    for (int i = 0; i<4; i++) {
+        field = nearBank(field,eye,ray,nbP[i],nbU[i],nbS[i],aa);
+    }
     vec3 c = field.rgb;
     float projection = 5.77350269/5.0;
     vec2 black = standHits(eye,ray,oldPine,unit.x,vec2(0.641,-0.197/page),projection,field.a);
@@ -953,11 +995,10 @@ vec3 foreground(vec3 bg, vec3 eye, vec3 ray, float maxT, float phase, float aa) 
             if (p.x<1.11-extent) { c = foregroundMaple(c,p,mapleFoot,phase,px); }
         } else {
             float reach = 0.43+0.19*(page-1.0);
-            if (layer==1 && abs(p.x-left)<reach) {
-                c = sidePines(c,vec2(p.x-left,p.y-base+0.055),-1.0,phase,px);
-            }
-            if (layer==2 && abs(p.x-right)<reach) {
-                c = sidePines(c,vec2(p.x-right,p.y-base+0.055),1.0,phase,px);
+            float sideX = (layer==1) ? left : right;
+            float sideFacing = (layer==1) ? -1.0 : 1.0;
+            if (abs(p.x-sideX)<reach) {
+                c = sidePines(c,vec2(p.x-sideX,p.y-base+0.055),sideFacing,phase,px);
             }
         }
     }
@@ -993,8 +1034,9 @@ vec3 riverInk(vec3 reflected, vec3 hit, vec3 ray, float phase, float aa) {
     if (abs(u)<0.89 && z>0.0 && z<3.55) {
         vec2 pond = vec2(hit.x*0.17320508,z*0.067);
         float pixelSize = scaleFactor()/resolution.y;
-        c = carp(c,pond,phase,1.0,pixelSize,waves);
-        c = carp(c,pond,phase,0.0,pixelSize,waves);
+        for (int ci = 0; ci<2; ci++) {
+            c = carp(c,pond,phase,1.0-float(ci),pixelSize,waves);
+        }
     }
     return c;
 }
@@ -1010,19 +1052,30 @@ vec4 drawWorld(vec2 pixel) {
     vec3 c = printed.rgb;
     // The shrine layer stores positive distance for direct hits,
     // negative distance beyond the lake for reflections, zero for sky.
+    bool doRefl = false;
+    vec3 hit = vec3(0.0);
+    vec3 mirror = vec3(0.0);
+    float stopT = 1e6;
     if (printed.a>0.0) {
         maxT = printed.a;
     } else if (lakeT<1e6) {
-        vec3 hit = eye+lakeT*ray;
+        doRefl = true;
+        hit = eye+lakeT*ray;
         hit.y = waterLevel();
-        vec3 mirror = waterBounce(hit,ray);
-        float stopT = 1e6;
+        mirror = waterBounce(hit,ray);
         if (printed.a<0.0) { stopT = -printed.a; }
-        c = foreground(c,hit,mirror,stopT,phase,aa);
-        float horizon = smoothstep(0.0,0.041,-ray.y);
-        c = mix(printed.rgb,riverInk(c,hit,ray,phase,aa),horizon);
     }
-    c = foreground(c,eye,ray,maxT,phase,aa);
+    for (int fgPass = 0; fgPass<2; fgPass++) {
+        if (fgPass==0 && !doRefl) { continue; }
+        vec3 fgEye = (fgPass==0) ? hit : eye;
+        vec3 fgRay = (fgPass==0) ? mirror : ray;
+        float fgMax = (fgPass==0) ? stopT : maxT;
+        c = foreground(c,fgEye,fgRay,fgMax,phase,aa);
+        if (fgPass==0) {
+            float horizon = smoothstep(0.0,0.041,-ray.y);
+            c = mix(printed.rgb,riverInk(c,hit,ray,phase,aa),horizon);
+        }
+    }
     vec2 p = sheet(pixel);
     c = leaves(c,p,phase,aa,0.0,0.0,eye,ray,maxT);
     float fleck = hashCell(ivec2(floor(pixel)))-0.5;
@@ -1036,9 +1089,12 @@ vec4 drawWorld(vec2 pixel) {
 
 vec4 draw(vec2 pixel) {
     float weight = viewWeight();
-    if (weight==0.0) { return drawPrint(pixel); }
-    if (weight==1.0) { return drawWorld(pixel); }
-    return mix(drawPrint(pixel),drawWorld(pixel),weight);
+    vec4 printed = vec4(0.0);
+    if (weight<1.0) { printed = drawPrint(pixel); }
+    if (weight==0.0) { return printed; }
+    vec4 world = drawWorld(pixel);
+    if (weight==1.0) { return world; }
+    return mix(printed,world,weight);
 }
 
 void main() { fragColor = draw(gl_FragCoord.xy); }

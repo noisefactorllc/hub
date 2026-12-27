@@ -120,12 +120,15 @@ fn pine(p: vec2f, seed: f32, phase: f32, aa: f32) -> f32 {
         var tip: vec2f = vec2f(len,lift);
         var fork: vec2f = vec2f(len*0.61,lift+0.071);
         var w: f32 = 0.0034+0.026*len;
-        tree = max(tree,twig(q,rootJoint,elbow,w,0.62*w,aa));
-        tree = max(tree,twig(q,elbow,tip,w*0.65,0.002,aa));
-        tree = max(tree,twig(q,elbow,fork,w*0.48,0.0015,aa));
-        tree = max(tree,pad(q-tip,0.073+0.16*len,aa));
-        tree = max(tree,pad(q-fork,0.04+0.15*len,aa));
-        tree = max(tree,pad(q-elbow,0.031+0.11*len,aa));
+        var bA = array<vec2f, 3>(rootJoint,elbow,elbow);
+        var bB = array<vec2f, 3>(elbow,tip,fork);
+        var bR = array<vec2f, 3>(vec2f(w,0.62*w),vec2f(w*0.65,0.002),vec2f(w*0.48,0.0015));
+        var pC = array<vec2f, 3>(tip,fork,elbow);
+        var pS = array<f32, 3>(0.073+0.16*len,0.04+0.15*len,0.031+0.11*len);
+        for (var bi: i32 = 0; bi<3; bi++) {
+            tree = max(tree,twig(q,bA[bi],bB[bi],bR[bi].x,bR[bi].y,aa));
+            tree = max(tree,pad(q-pC[bi],pS[bi],aa));
+        }
     }
     var crown: vec2f = vec2f(trunk(1.0,seed,phase),1.0);
     tree = max(tree,pad(p-crown,0.121,aa));
@@ -260,47 +263,61 @@ fn blackPine(bg: vec3f, paper: vec2f, phase: f32, aa: f32) -> vec4f {
     p += vec2f(0.011*(grainTree-0.47),0.007*(noise2(p*71.0)-0.5));
     var c: vec3f = bg;
     if (p.y<0.19) {
-        c = boulder(c,p,vec2f(-0.119,-0.082),vec2f(0.18,0.151),0.73,aa);
-        c = boulder(c,p,vec2f(0.166,-0.057),vec2f(0.227,0.137),0.37,aa);
-        c = boulder(c,p,vec2f(0.329,-0.109),vec2f(0.231,0.081),0.91,aa);
-        c = blades(c,(p-vec2f(0.404,-0.067))*0.291,133.0,phase,aa*0.291);
-        c = blades(c,(p-vec2f(-0.081,0.019))*0.36,37.0,phase,aa*0.36);
+        var bpP = array<vec2f, 3>(vec2f(-0.119,-0.082),vec2f(0.166,-0.057),vec2f(0.329,-0.109));
+        var bpS = array<vec2f, 3>(vec2f(0.18,0.151),vec2f(0.227,0.137),vec2f(0.231,0.081));
+        var bpK = array<f32, 3>(0.73,0.37,0.91);
+        for (var bi: i32 = 0; bi<3; bi++) {
+            c = boulder(c,p,bpP[bi],bpS[bi],bpK[bi],aa);
+        }
+        var blP = array<vec2f, 2>(vec2f(0.404,-0.067),vec2f(-0.081,0.019));
+        var blK = array<vec2f, 2>(vec2f(0.291,133.0),vec2f(0.36,37.0));
+        for (var bi: i32 = 0; bi<2; bi++) {
+            c = blades(c,(p-blP[bi])*blK[bi].x,blK[bi].y,phase,aa*blK[bi].x);
+        }
     }
     var fan: vec2f = vec2f(0.0);
-    if (p.y<0.57) {
-        fan = max(fan,sprays(p,vec2f(0.397,0.324),vec2f(0.647,0.307),0.078,0.41,aa));
-        fan = max(fan,sprays(p,vec2f(0.431,0.287),vec2f(0.623,0.176),0.059,0.17,aa));
-        fan = max(fan,sprays(p,vec2f(0.637,0.181),vec2f(0.893,0.079),0.087,0.89,aa));
-        fan = max(fan,sprays(p,vec2f(0.188,0.411),vec2f(-0.127,0.399),0.098,0.93,aa));
-    }
-    if (p.y>0.291) {
-        fan = max(fan,sprays(p,vec2f(0.247,0.51),vec2f(0.461,0.477),0.051,0.47,aa));
-        fan = max(fan,sprays(p,vec2f(0.371,0.587),vec2f(0.62,0.579),0.104,0.78,aa));
-        fan = max(fan,sprays(p,vec2f(0.611,0.581),vec2f(0.77,0.529),0.067,0.29,aa));
-        fan = max(fan,sprays(p,vec2f(0.331,0.72),vec2f(0.042,0.603),0.087,0.53,aa));
-        fan = max(fan,sprays(p,vec2f(0.389,0.771),vec2f(0.57,0.739),0.081,0.31,aa));
-        fan = max(fan,sprays(p,vec2f(0.382,0.775),vec2f(0.219,0.736),0.083,0.14,aa));
-        fan = max(fan,sprays(p,vec2f(0.341,0.807),vec2f(0.416,0.848),0.086,0.71,aa));
+    var spAB = array<vec4f, 11>(
+        vec4f(0.397,0.324,0.647,0.307), vec4f(0.431,0.287,0.623,0.176),
+        vec4f(0.637,0.181,0.893,0.079), vec4f(0.188,0.411,-0.127,0.399),
+        vec4f(0.247,0.51,0.461,0.477), vec4f(0.371,0.587,0.62,0.579),
+        vec4f(0.611,0.581,0.77,0.529), vec4f(0.331,0.72,0.042,0.603),
+        vec4f(0.389,0.771,0.57,0.739), vec4f(0.382,0.775,0.219,0.736),
+        vec4f(0.341,0.807,0.416,0.848)
+    );
+    var spP = array<vec2f, 11>(
+        vec2f(0.078,0.41), vec2f(0.059,0.17), vec2f(0.087,0.89), vec2f(0.098,0.93),
+        vec2f(0.051,0.47), vec2f(0.104,0.78), vec2f(0.067,0.29), vec2f(0.087,0.53),
+        vec2f(0.081,0.31), vec2f(0.083,0.14), vec2f(0.086,0.71)
+    );
+    for (var i: i32 = 0; i<11; i++) {
+        if ((i<4 && p.y<0.57) || (i>=4 && p.y>0.291)) {
+            fan = max(fan,sprays(p,spAB[i].xy,spAB[i].zw,spP[i].x,spP[i].y,aa));
+        }
     }
     c = mix(c,vec3f(0.307,0.361,0.191),fan.y*0.813);
     c = mix(c,mix(vec3f(0.037,0.052,0.043),vec3f(0.161,0.193,0.13),grainTree),fan.x);
     if (p.x<0.737) {
         var joint: vec3f = vec3f(1.0,0.0,0.01);
-        joint = graft(joint,p,vec2f(0.186,0.299),vec2f(0.32,0.363),0.024,0.014);
-        joint = graft(joint,p,vec2f(0.32,0.363),vec2f(0.42,0.294),0.014,0.008);
-        joint = graft(joint,p,vec2f(0.42,0.294),vec2f(0.613,0.186),0.008,0.003);
-        joint = graft(joint,p,vec2f(0.308,0.611),vec2f(0.475,0.573),0.021,0.007);
-        joint = graft(joint,p,vec2f(0.226,0.477),vec2f(0.076,0.439),0.013,0.005);
-        joint = graft(joint,p,vec2f(-0.149,-0.13),vec2f(0.012,0.077),0.012,0.041);
-        joint = graft(joint,p,vec2f(0.247,-0.129),vec2f(0.037,0.034),0.011,0.049);
-        joint = graft(joint,p,vec2f(0.016,-0.013),vec2f(0.06,0.137),0.061,0.042);
-        joint = graft(joint,p,vec2f(0.06,0.137),vec2f(0.188,0.25),0.042,0.029);
-        joint = graft(joint,p,vec2f(0.188,0.25),vec2f(0.178,0.417),0.029,0.031);
-        joint = graft(joint,p,vec2f(0.178,0.417),vec2f(0.251,0.532),0.031,0.021);
-        joint = graft(joint,p,vec2f(0.251,0.532),vec2f(0.336,0.574),0.021,0.022);
-        joint = graft(joint,p,vec2f(0.336,0.574),vec2f(0.292,0.698),0.022,0.017);
-        joint = graft(joint,p,vec2f(0.292,0.698),vec2f(0.397,0.738),0.017,0.013);
-        joint = graft(joint,p,vec2f(0.397,0.738),vec2f(0.348,0.832),0.013,0.007);
+        var grAB = array<vec4f, 15>(
+            vec4f(0.186,0.299,0.32,0.363), vec4f(0.32,0.363,0.42,0.294),
+            vec4f(0.42,0.294,0.613,0.186), vec4f(0.308,0.611,0.475,0.573),
+            vec4f(0.226,0.477,0.076,0.439), vec4f(-0.149,-0.13,0.012,0.077),
+            vec4f(0.247,-0.129,0.037,0.034), vec4f(0.016,-0.013,0.06,0.137),
+            vec4f(0.06,0.137,0.188,0.25), vec4f(0.188,0.25,0.178,0.417),
+            vec4f(0.178,0.417,0.251,0.532), vec4f(0.251,0.532,0.336,0.574),
+            vec4f(0.336,0.574,0.292,0.698), vec4f(0.292,0.698,0.397,0.738),
+            vec4f(0.397,0.738,0.348,0.832)
+        );
+        var grR = array<vec2f, 15>(
+            vec2f(0.024,0.014), vec2f(0.014,0.008), vec2f(0.008,0.003),
+            vec2f(0.021,0.007), vec2f(0.013,0.005), vec2f(0.012,0.041),
+            vec2f(0.011,0.049), vec2f(0.061,0.042), vec2f(0.042,0.029),
+            vec2f(0.029,0.031), vec2f(0.031,0.021), vec2f(0.021,0.022),
+            vec2f(0.022,0.017), vec2f(0.017,0.013), vec2f(0.013,0.007)
+        );
+        for (var i: i32 = 0; i<15; i++) {
+            joint = graft(joint,p,grAB[i].xy,grAB[i].zw,grR[i].x,grR[i].y);
+        }
         c = bark(c,joint,p,aa);
     }
     return vec4f(c,max(max(fan.x,fan.y),smoothstep(0.037,0.23,length(c-bg))));
@@ -385,10 +402,14 @@ fn mapleLeaf(bg: vec3f, q: vec2f, lengthScale: f32, angle: f32, hue: f32, windPh
     var v: vec2f = vec2f(dot(q,vec2f(axis.y,-axis.x)),dot(q,axis))/lengthScale;
     v.x += 0.081*v.y*v.y*sin(2.0*windPhase+4.0*hue);
     v.x = abs(v.x)*(1.0+0.41*abs(sin(windPhase+5.0*hue)));
-    var d: f32 = lobe(v,vec2f(0.0,1.0),1.0);
-    d = min(d,lobe(v,vec2f(0.565,0.825),0.86));
-    d = min(d,lobe(v,vec2f(0.924,0.382),0.70));
-    d = min(d,lobe(v,vec2f(0.969,-0.247),0.42));
+    var lb = array<vec3f, 4>(
+        vec3f(0.0,1.0,1.0), vec3f(0.565,0.825,0.86),
+        vec3f(0.924,0.382,0.70), vec3f(0.969,-0.247,0.42)
+    );
+    var d: f32 = 1e6;
+    for (var i: i32 = 0; i<4; i++) {
+        d = min(d,lobe(v,lb[i].xy,lb[i].z));
+    }
     var px: f32 = 0.81*aa/lengthScale;
     var vein: f32 = min(v.x,min(abs(0.825*v.x-0.565*v.y),abs(0.382*v.x-0.924*v.y)));
     var pigment: vec3f = mix(vec3f(0.559,0.123,0.071),vec3f(0.899,0.413,0.131),hue);
@@ -530,35 +551,39 @@ fn maple(bg: vec3f, p: vec2f, phase: f32, aa: f32) -> vec3f {
     var h: vec2f = vec2f(0.226,0.143);
     var j: vec2f = vec2f(0.295,0.032);
     var m: vec2f = vec2f(0.18,0.015);
-    var limb: f32 = twig(q,a,b,0.024,0.008,px);
-    limb = max(limb,twig(q,b,c,0.009,0.0068,px));
-    limb = max(limb,twig(q,c,d,0.007,0.0037,px));
-    limb = max(limb,twig(q,d,e,0.0046,0.0022,px));
-    limb = max(limb,twig(q,e,f,0.0024,0.00054,px));
-    limb = max(limb,twig(q,b,g,0.0039,0.00061,px));
-    limb = max(limb,twig(q,d,h,0.0029,0.00074,px));
-    limb = max(limb,twig(q,e,j,0.0019,0.0006,px));
-    limb = max(limb,twig(q,c,m,0.003,0.0006,px));
-    var layer: vec3f = mapleShoot(bg,q,b,vec2f(0.268,0.011),0.41,gust,px);
-    layer = mapleShoot(layer,q,d,vec2f(0.443,0.071),0.71,gust,px);
-    var under: vec3f = mapleShoot(layer,q,c,vec2f(0.351,0.017),0.13,gust,px);
-    under = mapleShoot(under,q,b,vec2f(-0.013,0.204),0.34,gust,px);
-    under = mapleShoot(under,q,j,vec2f(0.571,0.013),0.31,gust,px);
-    under = mapleShoot(under,q,b,vec2f(0.159,0.169),0.61,gust,px);
-    under = mapleShoot(under,q,e,vec2f(0.619,0.117),0.52,gust,px);
-    under = mapleShoot(under,q,f,vec2f(0.471,0.261),0.67,gust,px);
-    under = mapleShoot(under,q,h,vec2f(0.417,0.211),0.79,gust,px);
-    under = mapleShoot(under,q,g,vec2f(0.073,0.209),0.69,gust,px);
+    var twA = array<vec2f, 9>(a,b,c,d,e,b,d,e,c);
+    var twB = array<vec2f, 9>(b,c,d,e,f,g,h,j,m);
+    var twR = array<vec2f, 9>(
+        vec2f(0.024,0.008), vec2f(0.009,0.0068), vec2f(0.007,0.0037),
+        vec2f(0.0046,0.0022), vec2f(0.0024,0.00054), vec2f(0.0039,0.00061),
+        vec2f(0.0029,0.00074), vec2f(0.0019,0.0006), vec2f(0.003,0.0006)
+    );
+    var limb: f32 = 0.0;
+    for (var i: i32 = 0; i<9; i++) {
+        limb = max(limb,twig(q,twA[i],twB[i],twR[i].x,twR[i].y,px));
+    }
+    var shA = array<vec2f, 10>(b,d,c,b,j,b,e,f,h,g);
+    var shB = array<vec2f, 10>(
+        vec2f(0.268,0.011), vec2f(0.443,0.071), vec2f(0.351,0.017), vec2f(-0.013,0.204),
+        vec2f(0.571,0.013), vec2f(0.159,0.169), vec2f(0.619,0.117), vec2f(0.471,0.261),
+        vec2f(0.417,0.211), vec2f(0.073,0.209)
+    );
+    var shS = array<f32, 10>(0.41,0.71,0.13,0.34,0.31,0.61,0.52,0.67,0.79,0.69);
+    var under: vec3f = bg;
+    for (var i: i32 = 0; i<10; i++) {
+        under = mapleShoot(under,q,shA[i],shB[i],shS[i],gust,px);
+    }
     var outCol: vec3f = mix(under,vec3f(0.112,0.069,0.054),limb);
-    outCol = mapleLeaf(outCol,q-c,0.049,-0.18,0.53,gust,px);
-    outCol = mapleLeaf(outCol,q-g,0.066,-0.42,0.18,gust,px);
-    outCol = mapleLeaf(outCol,q-g,0.049,0.89,0.65,gust,px);
-    outCol = mapleLeaf(outCol,q-h,0.057,0.36,0.36,gust,px);
-    outCol = mapleLeaf(outCol,q-j,0.038,-1.32,0.57,gust,px);
-    outCol = mapleLeaf(outCol,q-m,0.054,1.18,0.25,gust,px);
-    outCol = mapleLeaf(outCol,q-e,0.057,-0.34,0.067,gust,px);
-    outCol = mapleLeaf(outCol,q-e,0.046,0.99,0.81,gust,px);
-    return mapleLeaf(outCol,q-f,0.044,0.59,0.29,gust,px);
+    var lfP = array<vec2f, 9>(c,g,g,h,j,m,e,e,f);
+    var lfD = array<vec3f, 9>(
+        vec3f(0.049,-0.18,0.53), vec3f(0.066,-0.42,0.18), vec3f(0.049,0.89,0.65),
+        vec3f(0.057,0.36,0.36), vec3f(0.038,-1.32,0.57), vec3f(0.054,1.18,0.25),
+        vec3f(0.057,-0.34,0.067), vec3f(0.046,0.99,0.81), vec3f(0.044,0.59,0.29)
+    );
+    for (var i: i32 = 0; i<9; i++) {
+        outCol = mapleLeaf(outCol,q-lfP[i],lfD[i].x,lfD[i].y,lfD[i].z,gust,px);
+    }
+    return outCol;
 }
 
 // Rays point down -Z from the program camera. The waterline on the
@@ -660,8 +685,9 @@ fn drawPrint(pixel: vec2f) -> vec4f {
         c = mix(c,vec3f(1.0,0.899,0.651),0.73*warmPath);
         if (depth>0.0 && depth<0.223) {
             var pond: vec2f = vec2f(p.x,depth);
-            c = carp(c,pond,phase,1.0,aa,waves);
-            c = carp(c,pond,phase,0.0,aa,waves);
+            for (var ci: i32 = 0; ci<2; ci++) {
+                c = carp(c,pond,phase,1.0-f32(ci),aa,waves);
+            }
         }
         // Broken strokes of gold follow the lantern reflections downstream.
         var dock: f32 = q.x/(0.887+0.221*uniforms.approach)+((uniforms.travel-0.5)*0.349+0.007)/scaleFactor();
@@ -745,11 +771,20 @@ fn nearBank(field: vec4f, eye: vec3f, ray: vec3f, root: vec3f, unit: f32, seed: 
     var p: vec3f = offset/unit;
     var v: vec3f = ray/unit;
     var width: f32 = 1.15470054*aa/unit;
-    var hit: vec4f = bankStone(field,p,v,vec3f(0.003,-0.006,0.0),vec3f(0.199,0.027,0.101),seed,width);
-    hit = bankStone(hit,p,v,vec3f(-0.091,0.0,0.017),vec3f(0.084,0.033,0.063),0.67*seed,width);
-    hit = bankStone(hit,p,v,vec3f(0.061,0.0,-0.011),vec3f(0.097,0.034,0.071),1.0-0.51*seed,width);
-    hit = bankStone(hit,p,v,vec3f(-0.163,-0.004,-0.031),vec3f(0.061,0.019,0.039),0.37,width);
-    return bankStone(hit,p,v,vec3f(0.187,-0.003,0.013),vec3f(0.041,0.017,0.037),0.81,width);
+    var bsC = array<vec3f, 5>(
+        vec3f(0.003,-0.006,0.0), vec3f(-0.091,0.0,0.017), vec3f(0.061,0.0,-0.011),
+        vec3f(-0.163,-0.004,-0.031), vec3f(0.187,-0.003,0.013)
+    );
+    var bsR = array<vec3f, 5>(
+        vec3f(0.199,0.027,0.101), vec3f(0.084,0.033,0.063), vec3f(0.097,0.034,0.071),
+        vec3f(0.061,0.019,0.039), vec3f(0.041,0.017,0.037)
+    );
+    var bsS = array<f32, 5>(seed,0.67*seed,1.0-0.51*seed,0.37,0.81);
+    var hit: vec4f = field;
+    for (var i: i32 = 0; i<5; i++) {
+        hit = bankStone(hit,p,v,bsC[i],bsR[i],bsS[i],width);
+    }
+    return hit;
 }
 
 fn bankReeds(bg: vec3f, p: vec2f, seed: f32, phase: f32, aa: f32) -> vec3f {
@@ -775,31 +810,35 @@ fn mapleTrunk(bg: vec3f, p: vec2f, tip: vec2f, endGrain: vec2f, span: f32, phase
     var c: vec3f = bg;
     var flip: vec2f = vec2f(1.0,-1.0);
     var gust: f32 = 3.0*phase;
-    c = mapleShoot(c,p*flip,elbow*flip,(elbow+vec2f(-0.221,0.091))*flip,0.31,gust,aa);
-    c = mapleShoot(c,p*flip,elbow*flip,(elbow+vec2f(-0.179,-0.121))*flip,0.71,gust,aa);
-    c = mapleShoot(c,p*flip,spur*flip,(spur+vec2f(-0.101,0.141))*flip,0.17,gust,aa);
-    c = mapleShoot(c,p*flip,crown*flip,(crown+vec2f(-0.261,0.047))*flip,0.81,gust,aa);
-    c = mapleShoot(c,p*flip,crown*flip,(crown+vec2f(-0.207,0.163))*flip,0.37,gust,aa);
-    c = mapleShoot(c,p*flip,branch*flip,(branch+vec2f(0.217,0.101))*flip,0.73,gust,aa);
-    c = mapleShoot(c,p*flip,branch*flip,(branch+vec2f(-0.181,0.091))*flip,0.23,gust,aa);
-    c = mapleShoot(c,p*flip,shoulder*flip,(shoulder+vec2f(0.113,-0.141))*flip,0.59,gust,aa);
+    var msA = array<vec2f, 8>(elbow,elbow,spur,crown,crown,branch,branch,shoulder);
+    var msD = array<vec2f, 8>(
+        vec2f(-0.221,0.091), vec2f(-0.179,-0.121), vec2f(-0.101,0.141), vec2f(-0.261,0.047),
+        vec2f(-0.207,0.163), vec2f(0.217,0.101), vec2f(-0.181,0.091), vec2f(0.113,-0.141)
+    );
+    var msS = array<f32, 8>(0.31,0.71,0.17,0.81,0.37,0.73,0.23,0.59);
+    for (var i: i32 = 0; i<8; i++) {
+        c = mapleShoot(c,p*flip,msA[i]*flip,(msA[i]+msD[i])*flip,msS[i],gust,aa);
+    }
     var joint: vec3f = vec3f(1.0,0.0,0.01);
-    joint = graft(joint,p,vec2f(-0.219,-0.053),vec2f(0.017,0.047),0.009,0.067);
-    joint = graft(joint,p,vec2f(0.197,-0.051),vec2f(0.017,0.047),0.013,0.063);
-    joint = graft(joint,p,vec2f(0.0,-0.014),ankle,0.081,0.059);
-    joint = graft(joint,p,ankle,knee,0.059,0.049);
-    joint = graft(joint,p,knee,knot,0.051,0.046);
-    joint = graft(joint,p,knot,fork,0.046,0.041);
-    joint = graft(joint,p,knot,spur,0.023,0.009);
-    joint = graft(joint,p,spur,elbow,0.009,0.0037);
-    joint = graft(joint,p,fork,crown,0.027,0.017);
-    joint = graft(joint,p,crown,branch,0.017,0.0041);
-    joint = graft(joint,p,fork,shoulder,0.039,0.029);
-    joint = graft(joint,p,shoulder,crook,0.029,0.026);
-    joint = graft(joint,p,crook,tip,0.026,0.024*span);
+    var grA = array<vec2f, 14>(
+        vec2f(-0.219,-0.053), vec2f(0.197,-0.051), vec2f(0.0,-0.014), ankle,
+        knee, knot, knot, spur, fork, crown, fork, shoulder, crook, tip
+    );
+    var grB = array<vec2f, 14>(
+        vec2f(0.017,0.047), vec2f(0.017,0.047), ankle, knee,
+        knot, fork, spur, elbow, crown, branch, shoulder, crook, tip, endGrain
+    );
+    var grR = array<vec2f, 14>(
+        vec2f(0.009,0.067), vec2f(0.013,0.063), vec2f(0.081,0.059), vec2f(0.059,0.049),
+        vec2f(0.051,0.046), vec2f(0.046,0.041), vec2f(0.023,0.009), vec2f(0.009,0.0037),
+        vec2f(0.027,0.017), vec2f(0.017,0.0041), vec2f(0.039,0.029), vec2f(0.029,0.026),
+        vec2f(0.026,0.024*span), vec2f(0.024*span,0.012*span)
+    );
     // Carry the grain down the first brush stroke. Its tapered end fits
     // inside the original limb, with no transverse line at the graft.
-    joint = graft(joint,p,tip,endGrain,0.024*span,0.012*span);
+    for (var i: i32 = 0; i<14; i++) {
+        joint = graft(joint,p,grA[i],grB[i],grR[i].x,grR[i].y);
+    }
     var etched: vec3f = bark(c,joint,p,aa);
     var u: f32 = (p.x-tip.x)/(0.321*span);
     var gap: f32 = abs(p.y-tip.y+0.312*(p.x-tip.x));
@@ -913,10 +952,13 @@ fn foreground(bg: vec3f, eye: vec3f, ray: vec3f, maxT: f32, phase: f32, aa: f32)
     var east: vec3f = vec3f(right*unit.y,water,plane.y);
     var mapleRock: vec3f = vec3f(mapleFoot.x*unit.z,water,plane.z);
 
-    var field: vec4f = nearBank(vec4f(bg,maxT),eye,ray,oldPine,unit.x*size*1.91,0.73,aa);
-    field = nearBank(field,eye,ray,west,unit.y,0.19,aa);
-    field = nearBank(field,eye,ray,east,unit.y,0.81,aa);
-    field = nearBank(field,eye,ray,mapleRock,unit.z*1.41,0.87,aa);
+    var nbP = array<vec3f, 4>(oldPine,west,east,mapleRock);
+    var nbU = array<f32, 4>(unit.x*size*1.91,unit.y,unit.y,unit.z*1.41);
+    var nbS = array<f32, 4>(0.73,0.19,0.81,0.87);
+    var field: vec4f = vec4f(bg,maxT);
+    for (var i: i32 = 0; i<4; i++) {
+        field = nearBank(field,eye,ray,nbP[i],nbU[i],nbS[i],aa);
+    }
     var c: vec3f = field.rgb;
     var projection: f32 = 5.77350269/5.0;
     var black: vec2f = standHits(eye,ray,oldPine,unit.x,vec2f(0.641,-0.197/page),projection,field.a);
@@ -951,11 +993,10 @@ fn foreground(bg: vec3f, eye: vec3f, ray: vec3f, maxT: f32, phase: f32, aa: f32)
             if (p.x<1.11-extent) { c = foregroundMaple(c,p,mapleFoot,phase,px); }
         } else {
             var reach: f32 = 0.43+0.19*(page-1.0);
-            if (layer==1 && abs(p.x-left)<reach) {
-                c = sidePines(c,vec2f(p.x-left,p.y-base+0.055),-1.0,phase,px);
-            }
-            if (layer==2 && abs(p.x-right)<reach) {
-                c = sidePines(c,vec2f(p.x-right,p.y-base+0.055),1.0,phase,px);
+            var sideX: f32 = select(right,left,layer==1);
+            var sideFacing: f32 = select(1.0,-1.0,layer==1);
+            if (abs(p.x-sideX)<reach) {
+                c = sidePines(c,vec2f(p.x-sideX,p.y-base+0.055),sideFacing,phase,px);
             }
         }
     }
@@ -991,8 +1032,9 @@ fn riverInk(reflected: vec3f, hit: vec3f, ray: vec3f, phase: f32, aa: f32) -> ve
     if (abs(u)<0.89 && z>0.0 && z<3.55) {
         var pond: vec2f = vec2f(hit.x*0.17320508,z*0.067);
         var pixelSize: f32 = scaleFactor()/uniforms.resolution.y;
-        c = carp(c,pond,phase,1.0,pixelSize,waves);
-        c = carp(c,pond,phase,0.0,pixelSize,waves);
+        for (var ci: i32 = 0; ci<2; ci++) {
+            c = carp(c,pond,phase,1.0-f32(ci),pixelSize,waves);
+        }
     }
     return c;
 }
@@ -1008,19 +1050,30 @@ fn drawWorld(pixel: vec2f) -> vec4f {
     var c: vec3f = printed.rgb;
     // The shrine layer stores positive distance for direct hits,
     // negative distance beyond the lake for reflections, zero for sky.
+    var doRefl: bool = false;
+    var hit: vec3f = vec3f(0.0);
+    var mirror: vec3f = vec3f(0.0);
+    var stopT: f32 = 1e6;
     if (printed.a>0.0) {
         maxT = printed.a;
     } else if (lakeT<1e6) {
-        var hit: vec3f = eye+lakeT*ray;
+        doRefl = true;
+        hit = eye+lakeT*ray;
         hit.y = waterLevel();
-        var mirror: vec3f = waterBounce(hit,ray);
-        var stopT: f32 = 1e6;
+        mirror = waterBounce(hit,ray);
         if (printed.a<0.0) { stopT = -printed.a; }
-        c = foreground(c,hit,mirror,stopT,phase,aa);
-        var horizon: f32 = smoothstep(0.0,0.041,-ray.y);
-        c = mix(printed.rgb,riverInk(c,hit,ray,phase,aa),horizon);
     }
-    c = foreground(c,eye,ray,maxT,phase,aa);
+    for (var fgPass: i32 = 0; fgPass<2; fgPass++) {
+        if (fgPass==0 && !doRefl) { continue; }
+        var fgEye: vec3f = select(eye,hit,fgPass==0);
+        var fgRay: vec3f = select(ray,mirror,fgPass==0);
+        var fgMax: f32 = select(maxT,stopT,fgPass==0);
+        c = foreground(c,fgEye,fgRay,fgMax,phase,aa);
+        if (fgPass==0) {
+            var horizon: f32 = smoothstep(0.0,0.041,-ray.y);
+            c = mix(printed.rgb,riverInk(c,hit,ray,phase,aa),horizon);
+        }
+    }
     var p: vec2f = sheet(pixel);
     c = leaves(c,p,phase,aa,0.0,0.0,eye,ray,maxT);
     var fleck: f32 = hashCell(vec2i(floor(pixel)))-0.5;
@@ -1034,9 +1087,12 @@ fn drawWorld(pixel: vec2f) -> vec4f {
 
 fn draw(pixel: vec2f) -> vec4f {
     var weight: f32 = viewWeight();
-    if (weight==0.0) { return drawPrint(pixel); }
-    if (weight==1.0) { return drawWorld(pixel); }
-    return mix(drawPrint(pixel),drawWorld(pixel),weight);
+    var printed: vec4f = vec4f(0.0);
+    if (weight<1.0) { printed = drawPrint(pixel); }
+    if (weight==0.0) { return printed; }
+    var world: vec4f = drawWorld(pixel);
+    if (weight==1.0) { return world; }
+    return mix(printed,world,weight);
 }
 
 @fragment

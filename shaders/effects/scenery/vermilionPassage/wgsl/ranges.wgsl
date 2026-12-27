@@ -604,18 +604,22 @@ fn ridgeT(eye: vec3f, ray: vec3f, span: vec2f, radius: f32, k: f32) -> f32 {
 
 fn cliffFace(hit: vec3f, radius: f32, k: f32, phase: f32, aa: f32) -> vec4f {
     var info: vec4f = ridgeArc(hit,k);
-    var p: vec2f = ridgePoint(info,0.0);
     var across: f32 = (length(hit.xz-vec2f(0.0,5.0))-radius)/(0.18*radius);
     var slope: f32 = across*across;
     var gap: f32 = ridgeGap(hit,radius,k);
     var fringe: f32 = slope*(1.0-smoothstep(-0.013,0.0,gap));
-    var layer: vec4f = mountain(p+vec2f(0.0,fringe),k,phase,aa);
-    if (info.w>0.0) {
-        var q: vec2f = ridgePoint(info,1.0);
-        var next: vec4f = mountain(q+vec2f(0.0,fringe),k,phase,aa);
-        var cover: f32 = mix(layer.a,next.a,info.w);
-        var paint: vec3f = mix(layer.rgb*layer.a,next.rgb*next.a,info.w);
-        layer = vec4f(paint/max(cover,0.00001),cover);
+    var layer: vec4f = vec4f(0.0);
+    for (var s: i32 = 0; s<2; s++) {
+        if (s==1 && info.w<=0.0) { break; }
+        var pt: vec2f = ridgePoint(info,f32(s));
+        var m: vec4f = mountain(pt+vec2f(0.0,fringe),k,phase,aa);
+        if (s==0) {
+            layer = m;
+        } else {
+            var cover: f32 = mix(layer.a,m.a,info.w);
+            var paint: vec3f = mix(layer.rgb*layer.a,m.rgb*m.a,info.w);
+            layer = vec4f(paint/max(cover,0.00001),cover);
+        }
     }
     return layer;
 }
@@ -657,8 +661,9 @@ fn drawWorld(pixel: vec2f) -> vec4f {
         if (bounce==0) {
             directLimit = limit;
         } else {
-            c = flyingCrane(c,eye,ray,limit,1.0,phase,aa);
-            c = flyingCrane(c,eye,ray,limit,0.0,phase,aa);
+            for (var ci: i32 = 0; ci<2; ci++) {
+                c = flyingCrane(c,eye,ray,limit,1.0-f32(ci),phase,aa);
+            }
         }
         result += transmission*c;
         transmission *= clearPaper;
@@ -668,8 +673,11 @@ fn drawWorld(pixel: vec2f) -> vec4f {
         ray = waterBounce(eye,ray);
         lake = 1e6;
     }
-    result = flyingCrane(result,printEye(),printRay(pixel),directLimit,1.0,phase,aa);
-    result = flyingCrane(result,printEye(),printRay(pixel),directLimit,0.0,phase,aa);
+    var directEye: vec3f = printEye();
+    var directRay: vec3f = printRay(pixel);
+    for (var ci: i32 = 0; ci<2; ci++) {
+        result = flyingCrane(result,directEye,directRay,directLimit,1.0-f32(ci),phase,aa);
+    }
     var distanceToRock: f32 = 0.0;
     if (directLimit<initialLake) { distanceToRock = min(4096.0,directLimit); }
     return vec4f(result,distanceToRock);
@@ -677,10 +685,12 @@ fn drawWorld(pixel: vec2f) -> vec4f {
 
 fn draw(pixel: vec2f) -> vec4f {
     var weight: f32 = viewWeight();
-    if (weight==0.0) { return drawPrint(pixel); }
-    if (weight==1.0) { return drawWorld(pixel); }
+    var printed: vec4f = vec4f(0.0);
+    if (weight<1.0) { printed = drawPrint(pixel); }
+    if (weight==0.0) { return printed; }
     var world: vec4f = drawWorld(pixel);
-    return vec4f(mix(drawPrint(pixel).rgb,world.rgb,weight),world.a);
+    if (weight==1.0) { return world; }
+    return vec4f(mix(printed.rgb,world.rgb,weight),world.a);
 }
 
 @fragment

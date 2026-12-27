@@ -730,10 +730,21 @@ vec2 mapShrine(vec3 q, float phase) {
         float qSeed = sx * 0.6 + sz * 0.4;
         float rNoise = 0.013 * (rough - 0.46) + 0.005 * (grit - 0.5);
         vec3 bq = vec3(ax, q.y, az);
-        float dRock = sdRock3(bq - vec3(0.205 + 0.016 * qSeed, 0.052 + 0.012 * sx, 0.114 - 0.012 * sz), vec3(0.055, 0.044, 0.046), 0.24 - 0.42 * sx);
-        dRock = min(dRock, sdRock3(bq - vec3(0.282 - 0.014 * sz, 0.040 + 0.010 * sz, 0.082 + 0.012 * sx), vec3(0.062, 0.040, 0.052), -0.22 + 0.38 * sz));
-        dRock = min(dRock, sdRock3(bq - vec3(0.354 + 0.010 * sx, 0.024 + 0.007 * qSeed, 0.044), vec3(0.056, 0.032, 0.044), 0.18 - 0.34 * qSeed));
-        dRock = min(dRock, sdRock3(bq - vec3(0.298, 0.058 + 0.010 * (1.0 - sx), 0.020 + 0.014 * qSeed), vec3(0.056, 0.045, 0.048), -0.19 + 0.35 * sx));
+        vec3 rkC[4] = vec3[4](
+            vec3(0.205 + 0.016 * qSeed, 0.052 + 0.012 * sx, 0.114 - 0.012 * sz),
+            vec3(0.282 - 0.014 * sz, 0.040 + 0.010 * sz, 0.082 + 0.012 * sx),
+            vec3(0.354 + 0.010 * sx, 0.024 + 0.007 * qSeed, 0.044),
+            vec3(0.298, 0.058 + 0.010 * (1.0 - sx), 0.020 + 0.014 * qSeed)
+        );
+        const vec3 rkR[4] = vec3[4](
+            vec3(0.055, 0.044, 0.046), vec3(0.062, 0.040, 0.052),
+            vec3(0.056, 0.032, 0.044), vec3(0.056, 0.045, 0.048)
+        );
+        float rkT[4] = float[4](0.24 - 0.42 * sx, -0.22 + 0.38 * sz, 0.18 - 0.34 * qSeed, -0.19 + 0.35 * sx);
+        float dRock = 1e6;
+        for (int ri = 0; ri < 4; ri++) {
+            dRock = min(dRock, sdRock3(bq - rkC[ri], rkR[ri], rkT[ri]));
+        }
         dRock = dRock * 0.80 + rNoise;
         dLand = smin3(dLand, dRock, 0.008);
         res = opU(res, vec2(dLand, 1.0));
@@ -909,12 +920,23 @@ vec2 mapShrine(vec3 q, float phase) {
         dTree = min(dTree, sdCap3(pq, vec3(0.315 + sway * 0.5, 0.135 - 0.010 * s, -0.014), vec3(0.345 + sway, 0.188 - 0.014 * s, -0.016), 0.0055));
         dTree = min(dTree, sdCap3(pq, vec3(0.315 + sway * 0.5, 0.135 - 0.010 * s, -0.014), vec3(0.258 + sway, 0.152 - 0.008 * s, -0.028), 0.0045));
         dTree = min(dTree, sdCap3(pq, vec3(0.335, 0.048, 0.025), vec3(0.382 + sway, 0.122 + 0.008 * s, 0.016), 0.0065));
-        float dPad = sdPineCloud(pq - vec3(0.285 + sway, 0.156 - 0.010 * s, -0.022), vec3(0.068, 0.021, 0.046), 1.1 + s);
-        dPad = min(dPad, sdPineCloud(pq - vec3(0.342 + sway, 0.194 - 0.014 * s, -0.015), vec3(0.062, 0.019, 0.042), 2.3 + s));
-        dPad = min(dPad, sdPineCloud(pq - vec3(0.378 + sway, 0.128 + 0.008 * s, 0.015), vec3(0.066, 0.020, 0.044), 3.7 + s));
-        dPad = min(dPad, sdPineCloud(pq - vec3(0.246 + sway, 0.124 + 0.006 * s, -0.046), vec3(0.056, 0.018, 0.040), 5.1 + s));
-        dPad = min(dPad, sdPineCloud(pq - vec3(0.318 + sway, 0.106, -0.062), vec3(0.058, 0.018, 0.042), 6.4 + s));
-        dPad = min(dPad, sdPineCloud(pq - vec3(0.398 + sway, 0.152 - 0.006 * s, -0.026), vec3(0.050, 0.016, 0.036), 8.2 + s));
+        vec3 pcC[6] = vec3[6](
+            vec3(0.285 + sway, 0.156 - 0.010 * s, -0.022),
+            vec3(0.342 + sway, 0.194 - 0.014 * s, -0.015),
+            vec3(0.378 + sway, 0.128 + 0.008 * s, 0.015),
+            vec3(0.246 + sway, 0.124 + 0.006 * s, -0.046),
+            vec3(0.318 + sway, 0.106, -0.062),
+            vec3(0.398 + sway, 0.152 - 0.006 * s, -0.026)
+        );
+        const vec3 pcR[6] = vec3[6](
+            vec3(0.068, 0.021, 0.046), vec3(0.062, 0.019, 0.042), vec3(0.066, 0.020, 0.044),
+            vec3(0.056, 0.018, 0.040), vec3(0.058, 0.018, 0.042), vec3(0.050, 0.016, 0.036)
+        );
+        float pcS[6] = float[6](1.1 + s, 2.3 + s, 3.7 + s, 5.1 + s, 6.4 + s, 8.2 + s);
+        float dPad = 1e6;
+        for (int pi = 0; pi < 6; pi++) {
+            dPad = min(dPad, sdPineCloud(pq - pcC[pi], pcR[pi], pcS[pi]));
+        }
         dTree = min(dTree, dPad);
         res = opU(res, vec2(dTree, 7.0));
     }
@@ -952,10 +974,21 @@ vec2 mapHeadland(vec3 h, float phase) {
         float qSeed = step(0.0, h.x) * 0.5 + step(0.0, h.z) * 0.25;
         float xCap = (h.x < 0.0) ? 0.80 : 0.96;
         vec3 bh = vec3(ax, h.y, az);
-        float dRock = sdRock3(bh - vec3(0.135 * xCap, 0.090 + 0.012 * qSeed, 0.115), vec3(0.074, 0.056, 0.064), 0.20 - 0.35 * qSeed);
-        dRock = min(dRock, sdRock3(bh - vec3(0.215 * xCap, 0.052 + 0.010 * qSeed, 0.088), vec3(0.078, 0.050, 0.066), -0.18 + 0.32 * qSeed));
-        dRock = min(dRock, sdRock3(bh - vec3(0.280 * xCap, 0.022, 0.045), vec3(0.070, 0.040, 0.058), 0.15));
-        dRock = min(dRock, sdRock3(bh - vec3(0.170 * xCap, 0.070, 0.024), vec3(0.070, 0.052, 0.062), -0.22));
+        vec3 hkC[4] = vec3[4](
+            vec3(0.135 * xCap, 0.090 + 0.012 * qSeed, 0.115),
+            vec3(0.215 * xCap, 0.052 + 0.010 * qSeed, 0.088),
+            vec3(0.280 * xCap, 0.022, 0.045),
+            vec3(0.170 * xCap, 0.070, 0.024)
+        );
+        const vec3 hkR[4] = vec3[4](
+            vec3(0.074, 0.056, 0.064), vec3(0.078, 0.050, 0.066),
+            vec3(0.070, 0.040, 0.058), vec3(0.070, 0.052, 0.062)
+        );
+        float hkT[4] = float[4](0.20 - 0.35 * qSeed, -0.18 + 0.32 * qSeed, 0.15, -0.22);
+        float dRock = 1e6;
+        for (int ri = 0; ri < 4; ri++) {
+            dRock = min(dRock, sdRock3(bh - hkC[ri], hkR[ri], hkT[ri]));
+        }
         dRock = dRock * 0.78 + 0.012 * (gr - 0.48);
         dBluff = smin3(dBluff, dRock, 0.014);
         res = opU(res, vec2(dBluff, 8.0));
@@ -972,10 +1005,21 @@ vec2 mapHeadland(vec3 h, float phase) {
         vec3 ph = vec3(ax, h.y, h.z);
         float dPine = sdCap3(ph, vec3(0.155 * xMul, 0.105, 0.095), vec3(0.190 * xMul + sway, 0.175, 0.100), 0.008);
         dPine = min(dPine, sdCap3(ph, vec3(0.235 * xMul, 0.060, 0.055), vec3(0.270 * xMul + sway, 0.125, 0.050), 0.007));
-        float dPad = sdPineCloud(ph - vec3(0.180 * xMul + sway, 0.170 + 0.015 * s, 0.090), vec3(0.068, 0.022, 0.048), 1.7 + s);
-        dPad = min(dPad, sdPineCloud(ph - vec3(0.255 * xMul + sway, 0.120 + 0.018 * s, 0.055), vec3(0.072, 0.023, 0.050), 3.2 + s));
-        dPad = min(dPad, sdPineCloud(ph - vec3(0.155 * xMul + sway, 0.148 + 0.010 * s, -0.098), vec3(0.066, 0.021, 0.048), 4.8 + s));
-        dPad = min(dPad, sdPineCloud(ph - vec3(0.225 * xMul + sway, 0.098 + 0.012 * s, -0.072), vec3(0.068, 0.021, 0.046), 6.1 + s));
+        vec3 hpC[4] = vec3[4](
+            vec3(0.180 * xMul + sway, 0.170 + 0.015 * s, 0.090),
+            vec3(0.255 * xMul + sway, 0.120 + 0.018 * s, 0.055),
+            vec3(0.155 * xMul + sway, 0.148 + 0.010 * s, -0.098),
+            vec3(0.225 * xMul + sway, 0.098 + 0.012 * s, -0.072)
+        );
+        const vec3 hpR[4] = vec3[4](
+            vec3(0.068, 0.022, 0.048), vec3(0.072, 0.023, 0.050),
+            vec3(0.066, 0.021, 0.048), vec3(0.068, 0.021, 0.046)
+        );
+        float hpS[4] = float[4](1.7 + s, 3.2 + s, 4.8 + s, 6.1 + s);
+        float dPad = 1e6;
+        for (int pi = 0; pi < 4; pi++) {
+            dPad = min(dPad, sdPineCloud(ph - hpC[pi], hpR[pi], hpS[pi]));
+        }
         dPine = min(dPine, dPad);
         res = opU(res, vec2(dPine, 9.0));
     }
@@ -1033,25 +1077,33 @@ vec2 mapHeadland(vec3 h, float phase) {
 }
 
 vec3 normalShrine(vec3 q, float phase, float e) {
-    vec2 k = vec2(1.0, -1.0);
-    return normalize(
-        k.xyy * mapShrine(q + k.xyy * e, phase).x +
-        k.yyx * mapShrine(q + k.yyx * e, phase).x +
-        k.yxy * mapShrine(q + k.yxy * e, phase).x +
-        k.xxx * mapShrine(q + k.xxx * e, phase).x +
-        vec3(1e-6)
+    const vec3 offs[4] = vec3[4](
+        vec3(1.0, -1.0, -1.0),
+        vec3(-1.0, -1.0, 1.0),
+        vec3(-1.0, 1.0, -1.0),
+        vec3(1.0, 1.0, 1.0)
     );
+    vec3 acc = vec3(0.0);
+    for (int i = 0; i < 4; i++) {
+        vec3 o = offs[i];
+        acc += o * mapShrine(q + o * e, phase).x;
+    }
+    return normalize(acc + vec3(1e-6));
 }
 
 vec3 normalHeadland(vec3 h, float phase, float e) {
-    vec2 k = vec2(1.0, -1.0);
-    return normalize(
-        k.xyy * mapHeadland(h + k.xyy * e, phase).x +
-        k.yyx * mapHeadland(h + k.yyx * e, phase).x +
-        k.yxy * mapHeadland(h + k.yxy * e, phase).x +
-        k.xxx * mapHeadland(h + k.xxx * e, phase).x +
-        vec3(1e-6)
+    const vec3 offs[4] = vec3[4](
+        vec3(1.0, -1.0, -1.0),
+        vec3(-1.0, -1.0, 1.0),
+        vec3(-1.0, 1.0, -1.0),
+        vec3(1.0, 1.0, 1.0)
     );
+    vec3 acc = vec3(0.0);
+    for (int i = 0; i < 4; i++) {
+        vec3 o = offs[i];
+        acc += o * mapHeadland(h + o * e, phase).x;
+    }
+    return normalize(acc + vec3(1e-6));
 }
 
 vec2 marchShrine(vec3 roW, vec3 rdW, vec3 origin, float invScale, float tMin, float tMax, float phase) {
@@ -1522,31 +1574,31 @@ vec4 drawWorld(vec2 pixel) {
     vec3 ray = printRay(pixel);
     float wt = waterT(eye, ray);
 
-    // 1. Direct solid geometry trace up to the lake surface
-    float directMax = min(wt, 96.0);
-    if (ridges.a>0.0) { directMax = min(directMax,ridges.a); }
-    vec3 direct = traceAssemblies(eye, ray, shrineOrg, invShrineS, isleOrg, invIsleS, 0.02, directMax, phase);
-    if (direct.x > 0.0) {
-        vec3 hitW = eye + direct.x * ray;
-        vec3 col = (direct.z < 1.5)
-            ? shadeShrineHit((hitW - shrineOrg) * invShrineS, ray, direct.x, direct.y, u, phase)
-            : shadeHeadlandHit(pagodaFrame(hitW - isleOrg,isleOrg) * invIsleS, normalize(pagodaFrame(ray,isleOrg)), direct.x, direct.y, isleScale, phase);
-        return vec4(col, clamp(direct.x, 0.001, 4096.0));
-    }
-
-    // 2. If no nearer direct hit and water is visible, trace reflected geometry via waterBounce
-    if (ridges.a<=0.0 && wt < 1e5) {
-        vec3 wHit = eye + wt * ray;
-        wHit.y = waterLevel();
-        vec3 rRay = waterBounce(wHit, ray);
-        vec3 refl = traceAssemblies(wHit, rRay, shrineOrg, invShrineS, isleOrg, invIsleS, 0.02, 96.0, phase);
-        if (refl.x > 0.0) {
-            vec3 hitR = wHit + refl.x * rRay;
-            float tTotal = wt + refl.x;
-            vec3 col = (refl.z < 1.5)
-                ? shadeShrineHit((hitR - shrineOrg) * invShrineS, rRay, tTotal, refl.y, u, phase)
-                : shadeHeadlandHit(pagodaFrame(hitR - isleOrg,isleOrg) * invIsleS, normalize(pagodaFrame(rRay,isleOrg)), tTotal, refl.y, isleScale, phase);
-            return vec4(col, -clamp(refl.x, 0.001, 4096.0));
+    // 1. Direct trace up to the lake surface; 2. Reflected trace via waterBounce if no nearer hit
+    for (int bounce = 0; bounce < 2; bounce++) {
+        vec3 ro = eye;
+        vec3 rd = ray;
+        float tMax = min(wt, 96.0);
+        float tBase = 0.0;
+        if (bounce == 0) {
+            if (ridges.a > 0.0) { tMax = min(tMax, ridges.a); }
+        } else {
+            if (ridges.a > 0.0 || wt >= 1e5) { break; }
+            ro = eye + wt * ray;
+            ro.y = waterLevel();
+            rd = waterBounce(ro, ray);
+            tMax = 96.0;
+            tBase = wt;
+        }
+        vec3 hit = traceAssemblies(ro, rd, shrineOrg, invShrineS, isleOrg, invIsleS, 0.02, tMax, phase);
+        if (hit.x > 0.0) {
+            vec3 hitW = ro + hit.x * rd;
+            float tAA = tBase + hit.x;
+            vec3 col = (hit.z < 1.5)
+                ? shadeShrineHit((hitW - shrineOrg) * invShrineS, rd, tAA, hit.y, u, phase)
+                : shadeHeadlandHit(pagodaFrame(hitW - isleOrg,isleOrg) * invIsleS, normalize(pagodaFrame(rd,isleOrg)), tAA, hit.y, isleScale, phase);
+            float outA = clamp(hit.x, 0.001, 4096.0);
+            return vec4(col, (bounce == 0) ? outA : -outA);
         }
     }
 
@@ -1555,10 +1607,12 @@ vec4 drawWorld(vec2 pixel) {
 
 vec4 draw(vec2 pixel) {
     float weight = viewWeight();
-    if (weight==0.0) { return drawPrint(pixel); }
-    if (weight==1.0) { return drawWorld(pixel); }
+    vec4 printed = vec4(0.0);
+    if (weight<1.0) { printed = drawPrint(pixel); }
+    if (weight==0.0) { return printed; }
     vec4 world = drawWorld(pixel);
-    return vec4(mix(drawPrint(pixel).rgb,world.rgb,weight),world.a);
+    if (weight==1.0) { return world; }
+    return vec4(mix(printed.rgb,world.rgb,weight),world.a);
 }
 
 void main() { fragColor = draw(gl_FragCoord.xy); }
