@@ -213979,6 +213979,259 @@
     "defaultProgram": "search scenery, filter, render\n\nlet quaySway = osc(type: oscKind.sine, min: 0.21, max: 0.79, speed: 1, offset: 0.519)\nlet towpath = osc(type: oscKind.sine, min: 0.16, max: 0.91, speed: 1, offset: 0.767)\nlet footfall = osc(type: oscKind.sine, min: 0.33, max: 0.67, speed: 3, offset: 0.271)\nlet basinRise = osc(type: oscKind.sine, min: 0.15, max: 0.91, speed: 1, offset: 0.591)\nlet surge = osc(type: oscKind.sine, min: 0.31, max: 0.89, speed: 2, offset: 0.17)\nlet wick = osc(type: oscKind.sine, min: 0.61, max: 0.931, speed: 2, offset: 0.19)\n\ngraniteLock(\n  travel: quaySway,\n  approach: towpath,\n  altitude: footfall,\n  fill: basinRise,\n  pressure: surge,\n  lamps: wick,\n  weather: 0.61,\n  focus: 0.519,\n  motes: 0.37\n)\n  .subchain(name: \"optics\", id: \"grlk\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
     "format": "json"
   },
+  "scenery/honeylight": {
+    "func": "honeylight",
+    "name": "Honeylight",
+    "namespace": "scenery",
+    "description": "Follow a pollen-laden honeybee through a backlit meadow. Open the chamomile, change the wing stroke and rack focus through the drifting pollen.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "noise"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "approach": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "approach",
+        "ui": {
+          "label": "approach",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "approach"
+      },
+      "altitude": {
+        "type": "float",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "breeze": {
+        "type": "float",
+        "default": 0.485,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "breeze",
+        "ui": {
+          "label": "breeze",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "breeze"
+      },
+      "opening": {
+        "type": "float",
+        "default": 0.58,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "opening",
+        "ui": {
+          "label": "opening",
+          "control": "slider"
+        },
+        "name": "opening"
+      },
+      "sunlight": {
+        "type": "float",
+        "default": 0.6,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "sunlight",
+        "ui": {
+          "label": "sunlight",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "sunlight"
+      },
+      "hover": {
+        "type": "float",
+        "default": 0.461,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "hover",
+        "ui": {
+          "label": "hover",
+          "control": "slider"
+        },
+        "name": "hover"
+      },
+      "flutter": {
+        "type": "float",
+        "default": 0.69,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "flutter",
+        "ui": {
+          "label": "flutter",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "flutter"
+      },
+      "pollen": {
+        "type": "float",
+        "default": 0.64,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "pollen",
+        "ui": {
+          "label": "pollen",
+          "control": "slider"
+        },
+        "name": "pollen"
+      },
+      "focus": {
+        "type": "float",
+        "default": 0.44,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      }
+    },
+    "passes": [
+      {
+        "program": "meadow",
+        "inputs": {},
+        "outputs": {
+          "color": "_meadow"
+        },
+        "name": "meadow"
+      },
+      {
+        "program": "chamomile",
+        "inputs": {
+          "sceneTex": "_meadow"
+        },
+        "outputs": {
+          "color": "_chamomile"
+        },
+        "name": "chamomile"
+      },
+      {
+        "program": "forager",
+        "inputs": {
+          "sceneTex": "_chamomile"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "forager"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "_meadow": {
+        "width": {
+          "scale": 0.5
+        },
+        "height": {
+          "scale": 0.5
+        },
+        "format": "rgba16f"
+      },
+      "_chamomile": {
+        "width": {
+          "scale": 1
+        },
+        "height": {
+          "scale": 1
+        },
+        "format": "rgba16f"
+      }
+    },
+    "uniformLayout": {
+      "resolution": {
+        "slot": 0,
+        "components": "xy"
+      },
+      "time": {
+        "slot": 0,
+        "components": "z"
+      },
+      "travel": {
+        "slot": 0,
+        "components": "w"
+      },
+      "approach": {
+        "slot": 1,
+        "components": "x"
+      },
+      "altitude": {
+        "slot": 1,
+        "components": "y"
+      },
+      "breeze": {
+        "slot": 1,
+        "components": "z"
+      },
+      "opening": {
+        "slot": 1,
+        "components": "w"
+      },
+      "sunlight": {
+        "slot": 2,
+        "components": "x"
+      },
+      "hover": {
+        "slot": 2,
+        "components": "y"
+      },
+      "flutter": {
+        "slot": 2,
+        "components": "z"
+      },
+      "pollen": {
+        "slot": 2,
+        "components": "w"
+      },
+      "focus": {
+        "slot": 3,
+        "components": "x"
+      }
+    },
+    "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.04)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.09, max: 0.91, speed: 1, offset: 0.28)\nlet cameraLift = osc(type: oscKind.sine, min: 0.21, max: 0.79, speed: 2, offset: 0.42)\nlet stemSway = osc(type: oscKind.sine, min: 0.06, max: 0.91, speed: 3, offset: 0.63)\nlet petalReach = osc(type: oscKind.sine, min: 0.2, max: 0.96, speed: 2, offset: 0.32)\nlet sunVeil = osc(type: oscKind.sine, min: 0.31, max: 0.89, speed: 2, offset: 0.62)\nlet beeHover = osc(type: oscKind.sine, min: 0.012, max: 0.91, speed: 3, offset: 0.28)\nlet wingStroke = osc(type: oscKind.sine, min: 0.42, max: 0.96, speed: 4, offset: 0.7)\nlet pollenDust = osc(type: oscKind.sine, min: 0.32, max: 0.96, speed: 2, offset: 0.16)\nlet focalDepth = osc(type: oscKind.sine, min: 0.16, max: 0.72, speed: 2, offset: 0.31)\n\nhoneylight(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  breeze: stemSway,\n  opening: petalReach,\n  sunlight: sunVeil,\n  hover: beeHover,\n  flutter: wingStroke,\n  pollen: pollenDust,\n  focus: focalDepth\n)\n  .subchain(name: \"macro lens\", id: \"be3s\") {\n    .fxaa(strength: 0.46, sharpness: 1.2)\n    .bloom(threshold: 0.61, softKnee: 0.15, radius: 22, intensity: 0.145, taps: 15)\n    .grade(exposure: -0.02, vibrance: 0.09, curveMidtones: 0.04, vignetteAmount: 0.18, vigHiProtect: 0.83)\n  }\n  .write(o0)\n\nrender(o0)\n",
+    "format": "json"
+  },
   "scenery/icebergLagoon": {
     "func": "icebergLagoon",
     "name": "Iceberg Lagoon",

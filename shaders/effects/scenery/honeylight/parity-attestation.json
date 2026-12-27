@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "effect": "scenery/honeylight",
+  "sourceHash": "4ec39b90a372b10a510357efb7f28fc678835a6142259007d276bb604183e3e2",
+  "caseHash": "d97f2a1eada063dd0f9ace8804acf99fa629085a9c6d1d78b5e101abe8848a82",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3595
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3595
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 3,
+    "webgpuTargetPasses": 3
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "0d70950fd9e06cea35a6d9cc57ec60f5dc60363f372a7ce1b984143ba670adc5",
+    "differences": [
+      {
+        "x": 4,
+        "y": 39,
+        "channel": 0,
+        "webgl2": 110,
+        "webgpu": 111,
+        "difference": 1
+      }
+    ]
+  }
+}

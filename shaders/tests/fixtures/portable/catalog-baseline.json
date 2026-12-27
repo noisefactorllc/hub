@@ -911,6 +911,7 @@
     "scenery/glasshouseRain",
     "scenery/glasswingPrairie",
     "scenery/graniteLock",
+    "scenery/honeylight",
     "scenery/icebergLagoon",
     "scenery/ivoryTransit",
     "scenery/jadeWaterfall",
@@ -28928,6 +28929,12 @@
       "reason": "Added in Hub with the scenery collection, which this engine commit registers."
     },
     {
+      "effectId": "scenery/honeylight",
+      "change": "added",
+      "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
+      "reason": "Added in Hub with the scenery collection, which this engine commit registers."
+    },
+    {
       "effectId": "scenery/icebergLagoon",
       "change": "added",
       "commit": "c73ff83aed533fc702b2ae14e3a080b90e4ad1a6",
@@ -32863,6 +32870,10 @@
     ],
     [
       "scenery/graniteLock",
+      "instance"
+    ],
+    [
+      "scenery/honeylight",
       "instance"
     ],
     [
@@ -307684,6 +307695,333 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The camera frames the lock gates and water in a single continuous view.",
+        "namespace": "scenery"
+      }
+    },
+    "scenery/honeylight": {
+      "id": "scenery/honeylight",
+      "namespace": {
+        "directory": "scenery",
+        "declared": "scenery"
+      },
+      "func": "honeylight",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "meadow",
+          "meadow",
+          null
+        ],
+        [
+          "chamomile",
+          "chamomile",
+          null
+        ],
+        [
+          "forager",
+          "forager",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Follow a pollen-laden honeybee through a backlit meadow. Open the chamomile, change the wing stroke and rack focus through the drifting pollen.",
+        "glsl": {
+          "chamomile": "combined",
+          "forager": "combined",
+          "meadow": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "wgsl": {
+          "chamomile": 1,
+          "forager": 1,
+          "meadow": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/chamomile.glsl",
+        "glsl/forager.glsl",
+        "glsl/meadow.glsl",
+        "wgsl/chamomile.wgsl",
+        "wgsl/forager.wgsl",
+        "wgsl/meadow.wgsl"
+      ],
+      "definition": {
+        "name": "Honeylight",
+        "func": "honeylight",
+        "description": "Follow a pollen-laden honeybee through a backlit meadow. Open the chamomile, change the wing stroke and rack focus through the drifting pollen.",
+        "tags": [
+          "3d",
+          "noise"
+        ],
+        "globals": {
+          "travel": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "travel",
+            "ui": {
+              "label": "travel",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "approach": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "approach",
+            "ui": {
+              "label": "approach",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "altitude": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "altitude",
+            "ui": {
+              "label": "altitude",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "breeze": {
+            "type": "float",
+            "default": 0.485,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "breeze",
+            "ui": {
+              "label": "breeze",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "opening": {
+            "type": "float",
+            "default": 0.58,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "opening",
+            "ui": {
+              "label": "opening",
+              "control": "slider"
+            }
+          },
+          "sunlight": {
+            "type": "float",
+            "default": 0.6,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "sunlight",
+            "ui": {
+              "label": "sunlight",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "hover": {
+            "type": "float",
+            "default": 0.461,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "hover",
+            "ui": {
+              "label": "hover",
+              "control": "slider"
+            }
+          },
+          "flutter": {
+            "type": "float",
+            "default": 0.69,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "flutter",
+            "ui": {
+              "label": "flutter",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "pollen": {
+            "type": "float",
+            "default": 0.64,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "pollen",
+            "ui": {
+              "label": "pollen",
+              "control": "slider"
+            }
+          },
+          "focus": {
+            "type": "float",
+            "default": 0.44,
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "uniform": "focus",
+            "ui": {
+              "label": "focus",
+              "control": "slider",
+              "category": "view"
+            }
+          }
+        },
+        "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.04)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.09, max: 0.91, speed: 1, offset: 0.28)\nlet cameraLift = osc(type: oscKind.sine, min: 0.21, max: 0.79, speed: 2, offset: 0.42)\nlet stemSway = osc(type: oscKind.sine, min: 0.06, max: 0.91, speed: 3, offset: 0.63)\nlet petalReach = osc(type: oscKind.sine, min: 0.2, max: 0.96, speed: 2, offset: 0.32)\nlet sunVeil = osc(type: oscKind.sine, min: 0.31, max: 0.89, speed: 2, offset: 0.62)\nlet beeHover = osc(type: oscKind.sine, min: 0.012, max: 0.91, speed: 3, offset: 0.28)\nlet wingStroke = osc(type: oscKind.sine, min: 0.42, max: 0.96, speed: 4, offset: 0.7)\nlet pollenDust = osc(type: oscKind.sine, min: 0.32, max: 0.96, speed: 2, offset: 0.16)\nlet focalDepth = osc(type: oscKind.sine, min: 0.16, max: 0.72, speed: 2, offset: 0.31)\n\nhoneylight(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  breeze: stemSway,\n  opening: petalReach,\n  sunlight: sunVeil,\n  hover: beeHover,\n  flutter: wingStroke,\n  pollen: pollenDust,\n  focus: focalDepth\n)\n  .subchain(name: \"macro lens\", id: \"be3s\") {\n    .fxaa(strength: 0.46, sharpness: 1.2)\n    .bloom(threshold: 0.61, softKnee: 0.15, radius: 22, intensity: 0.145, taps: 15)\n    .grade(exposure: -0.02, vibrance: 0.09, curveMidtones: 0.04, vignetteAmount: 0.18, vigHiProtect: 0.83)\n  }\n  .write(o0)\n\nrender(o0)\n",
+        "passes": [
+          {
+            "name": "meadow",
+            "program": "meadow",
+            "inputs": {},
+            "outputs": {
+              "color": "_meadow"
+            }
+          },
+          {
+            "name": "chamomile",
+            "program": "chamomile",
+            "inputs": {
+              "sceneTex": "_meadow"
+            },
+            "outputs": {
+              "color": "_chamomile"
+            }
+          },
+          {
+            "name": "forager",
+            "program": "forager",
+            "inputs": {
+              "sceneTex": "_chamomile"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "uniformLayout": {
+          "resolution": {
+            "slot": 0,
+            "components": "xy"
+          },
+          "time": {
+            "slot": 0,
+            "components": "z"
+          },
+          "travel": {
+            "slot": 0,
+            "components": "w"
+          },
+          "approach": {
+            "slot": 1,
+            "components": "x"
+          },
+          "altitude": {
+            "slot": 1,
+            "components": "y"
+          },
+          "breeze": {
+            "slot": 1,
+            "components": "z"
+          },
+          "opening": {
+            "slot": 1,
+            "components": "w"
+          },
+          "sunlight": {
+            "slot": 2,
+            "components": "x"
+          },
+          "hover": {
+            "slot": 2,
+            "components": "y"
+          },
+          "flutter": {
+            "slot": 2,
+            "components": "z"
+          },
+          "pollen": {
+            "slot": 2,
+            "components": "w"
+          },
+          "focus": {
+            "slot": 3,
+            "components": "x"
+          }
+        },
+        "textures": {
+          "_meadow": {
+            "width": {
+              "scale": 0.5
+            },
+            "height": {
+              "scale": 0.5
+            },
+            "format": "rgba16f"
+          },
+          "_chamomile": {
+            "width": {
+              "scale": 1
+            },
+            "height": {
+              "scale": 1
+            },
+            "format": "rgba16f"
+          }
+        },
+        "feature": "effects.spatialCamera",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The camera frames the bee and meadow in a single continuous view.",
         "namespace": "scenery"
       }
     },
