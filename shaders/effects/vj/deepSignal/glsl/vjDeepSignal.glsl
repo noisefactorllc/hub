@@ -7,7 +7,30 @@ uniform float zoom;
 uniform float phase;
 uniform float hue;
 uniform float glow;
+uniform mat4 viewMatrix;
+uniform float viewTanHalfFov;
 out vec4 fragColor;
+
+bool rigChanged() {
+    return any(notEqual(viewMatrix[3].xyz, vec3(0.0, 0.0, -5.0))) ||
+        any(notEqual(viewMatrix[0].xyz, vec3(1.0, 0.0, 0.0))) ||
+        any(notEqual(viewMatrix[1].xyz, vec3(0.0, 1.0, 0.0))) ||
+        any(notEqual(viewMatrix[2].xyz, vec3(0.0, 0.0, 1.0))) ||
+        viewTanHalfFov != 0.5773502691896258;
+}
+
+vec3 projectPlane(vec2 plane) {
+    if (!rigChanged()) { return vec3(plane, 1.0); }
+    vec3 offset = -viewMatrix[3].xyz;
+    vec3 eye = vec3(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    vec3 localRay = vec3(2.0 * plane * viewTanHalfFov, -1.0);
+    vec3 ray = vec3(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    float side = 2.0 * step(0.0, eye.z) - 1.0;
+    float facing = -side * ray.z;
+    float distanceToPlane = max(0.075, abs(eye.z)) / max(0.045, facing);
+    vec2 hit = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
+    return vec3(hit, smoothstep(0.045, 0.18, facing));
+}
 
 const float TAU = 6.28318530718;
 
@@ -49,7 +72,10 @@ vec3 enamel(float d, float width, float tint, float light) {
 }
 
 void main() {
-    vec2 p = (2.0 * gl_FragCoord.xy - resolution) / (resolution.y * zoom);
+    vec3 proj = projectPlane((gl_FragCoord.xy - 0.5 * resolution) / resolution.y);
+    vec2 delta = (2.0 * gl_FragCoord.xy - resolution);
+    if (rigChanged()) { delta = 2.0 * proj.xy * resolution.y; }
+    vec2 p = delta / (resolution.y * zoom);
     float t = TAU * fract(time + phase);
     vec3 col = vec3(0.0);
 
@@ -135,5 +161,6 @@ void main() {
     }
 
     // Carry linear light and coverage separately until the final resolve.
+    col *= proj.z;
     fragColor = vec4(clamp(col, vec3(0.0), vec3(128.0)), 1.0);
 }

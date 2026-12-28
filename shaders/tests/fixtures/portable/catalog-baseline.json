@@ -366493,9 +366493,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -366527,8 +366535,8 @@
       ],
       "definition": {
         "name": "Abalone Steps",
-        "namespace": "tiles",
         "func": "abaloneSteps",
+        "namespace": "tiles",
         "description": "Pearlescent terraces slide through pink and sea green as the light moves. Broaden the ripples in the shell.",
         "tags": [
           "geometric"
@@ -366649,8 +366657,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nabaloneSteps().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/bullseyeBrick": {
@@ -366676,9 +366685,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -366710,8 +366727,8 @@
       ],
       "definition": {
         "name": "Bullseye Brick",
-        "namespace": "tiles",
         "func": "bullseyeBrick",
+        "namespace": "tiles",
         "description": "Concentric ridges refract travelling bands of amber and cyan through staggered glass bricks. Adjust the bulge at their centres.",
         "tags": [
           "geometric"
@@ -366832,8 +366849,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nbullseyeBrick().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/cairoFan": {
@@ -366859,9 +366877,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -366893,8 +366919,8 @@
       ],
       "definition": {
         "name": "Cairo Fan",
-        "namespace": "tiles",
         "func": "cairoFan",
+        "namespace": "tiles",
         "description": "Alternating pairs of Cairo pentagons open along their short edges. Pleated sectors follow the right angles across the pavement.",
         "tags": [
           "geometric"
@@ -367015,8 +367041,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ncairoFan().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/caneSeat": {
@@ -367042,9 +367069,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -367076,8 +367111,8 @@
       ],
       "definition": {
         "name": "Cane Seat",
-        "namespace": "tiles",
         "func": "caneSeat",
+        "namespace": "tiles",
         "description": "Lacquered rattan strands weave across each other around octagonal openings. Widen the cane to tighten the mesh.",
         "tags": [
           "geometric"
@@ -367198,8 +367233,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ncaneSeat().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/cedarHemp": {
@@ -367225,9 +367261,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -367259,8 +367303,8 @@
       ],
       "definition": {
         "name": "Cedar Hemp",
-        "namespace": "tiles",
         "func": "cedarHemp",
+        "namespace": "tiles",
         "description": "Slender cedar ribs trace the veins of a hemp leaf across a triangular screen. The knots slide in their frames as daylight passes over the paper.",
         "tags": [
           "geometric"
@@ -367381,8 +367425,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ncedarHemp().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/chairInflation": {
@@ -367408,9 +367453,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -367442,8 +367495,8 @@
       ],
       "definition": {
         "name": "Chair Inflation",
-        "namespace": "tiles",
         "func": "chairInflation",
+        "namespace": "tiles",
         "description": "Nested L-shaped trominoes turn through successive substitutions. Gutters reveal the larger outline as the smaller pieces contract.",
         "tags": [
           "geometric"
@@ -367564,8 +367617,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nchairInflation().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/chevronFolds": {
@@ -367591,9 +367645,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -367625,8 +367687,8 @@
       ],
       "definition": {
         "name": "Chevron Folds",
-        "namespace": "tiles",
         "func": "chevronFolds",
+        "namespace": "tiles",
         "description": "Translation turns a folded edge into a field of chevrons. Paper flaps rise and fall to reveal another layer of color.",
         "tags": [
           "geometric"
@@ -367747,8 +367809,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nchevronFolds().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/columnarTide": {
@@ -367774,9 +367837,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -367808,8 +367879,8 @@
       ],
       "definition": {
         "name": "Columnar Tide",
-        "namespace": "tiles",
         "func": "columnarTide",
+        "namespace": "tiles",
         "description": "Tidal bands sweep through a distorted hexagonal basalt tiling. Adjust the level of the sea.",
         "tags": [
           "geometric"
@@ -367930,8 +368001,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ncolumnarTide().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/compoundEye": {
@@ -367957,9 +368029,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -367991,8 +368071,8 @@
       ],
       "definition": {
         "name": "Compound Eye",
-        "namespace": "tiles",
         "func": "compoundEye",
+        "namespace": "tiles",
         "description": "Faceted lenses reflect a travelling strip of light across a domed insect eye. Change the distance between their rims.",
         "tags": [
           "geometric"
@@ -368113,8 +368193,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ncompoundEye().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/coolingFins": {
@@ -368140,9 +368221,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -368174,8 +368263,8 @@
       ],
       "definition": {
         "name": "Cooling Fins",
-        "namespace": "tiles",
         "func": "coolingFins",
+        "namespace": "tiles",
         "description": "Copper louvers tilt in staggered waves over a dark radiator. Adjust the gap between the fins.",
         "tags": [
           "geometric"
@@ -368296,8 +368385,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ncoolingFins().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/copperCross": {
@@ -368323,9 +368413,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -368357,8 +368455,8 @@
       ],
       "definition": {
         "name": "Copper Cross",
-        "namespace": "tiles",
         "func": "copperCross",
+        "namespace": "tiles",
         "description": "Paired squares form eight-point stars among turquoise cross pieces. Petals turn under a copper glaze.",
         "tags": [
           "geometric"
@@ -368479,8 +368577,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ncopperCross().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/corrugatedTiles": {
@@ -368698,9 +368797,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -368732,8 +368839,8 @@
       ],
       "definition": {
         "name": "Cross Stitch",
-        "namespace": "tiles",
         "func": "crossStitch",
+        "namespace": "tiles",
         "description": "Diagonal strands trade places on a square lattice. Twisted fibers catch light above the underpass.",
         "tags": [
           "geometric"
@@ -368854,8 +368961,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ncrossStitch().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/cubicBores": {
@@ -369073,9 +369181,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -369107,8 +369223,8 @@
       ],
       "definition": {
         "name": "Cutwork Grid",
-        "namespace": "tiles",
         "func": "cutworkGrid",
+        "namespace": "tiles",
         "description": "Linked diamond cuts expand and contract across a folded sheet. A second grid turns into view through the openings as the two layers slip past each other.",
         "tags": [
           "geometric"
@@ -369229,8 +369345,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ncutworkGrid().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/dovetailDance": {
@@ -369256,9 +369373,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -369290,8 +369415,8 @@
       ],
       "definition": {
         "name": "Dovetail Dance",
-        "namespace": "tiles",
         "func": "dovetailDance",
+        "namespace": "tiles",
         "description": "Two colours of wood lock together along a mirrored dovetail. The horizontal tongues lengthen as the vertical tongues withdraw.",
         "tags": [
           "geometric"
@@ -369412,8 +369537,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ndovetailDance().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/dragonflyGlass": {
@@ -369439,9 +369565,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -369473,8 +369607,8 @@
       ],
       "definition": {
         "name": "Dragonfly Glass",
-        "namespace": "tiles",
         "func": "dragonflyGlass",
+        "namespace": "tiles",
         "description": "Thin wing membranes shimmer between raised copper veins. Stretch the individual cells into long panes.",
         "tags": [
           "geometric"
@@ -369595,8 +369729,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ndragonflyGlass().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/duneRidges": {
@@ -369622,9 +369757,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -369656,8 +369799,8 @@
       ],
       "definition": {
         "name": "Dune Ridges",
-        "namespace": "tiles",
         "func": "duneRidges",
+        "namespace": "tiles",
         "description": "Ripples stream across alternating amber slopes and violet slip faces. Shift the crests toward the sun.",
         "tags": [
           "geometric"
@@ -369778,8 +369921,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nduneRidges().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/elongatedCells": {
@@ -370189,9 +370333,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -370223,8 +370375,8 @@
       ],
       "definition": {
         "name": "Fibonacci Rain",
-        "namespace": "tiles",
         "func": "fibonacciRain",
+        "namespace": "tiles",
         "description": "Two golden partitions meet in a woven screen of translucent color. Long and short slats rise in different rhythms.",
         "tags": [
           "geometric"
@@ -370345,8 +370497,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nfibonacciRain().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/foldedIslands": {
@@ -370372,9 +370525,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -370406,8 +370567,8 @@
       ],
       "definition": {
         "name": "Folded Islands",
-        "namespace": "tiles",
         "func": "foldedIslands",
+        "namespace": "tiles",
         "description": "Rhombi read as cubes above recessed inlays. Mirrored panels flip in a diagonal wave.",
         "tags": [
           "geometric"
@@ -370528,8 +370689,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nfoldedIslands().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/fourfoldCrease": {
@@ -370555,9 +370717,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -370589,8 +370759,8 @@
       ],
       "definition": {
         "name": "Fourfold Crease",
-        "namespace": "tiles",
         "func": "fourfoldCrease",
+        "namespace": "tiles",
         "description": "Every paper corner folds back into a neighbouring kite. Alternating pleats open in opposite directions around the square lattice.",
         "tags": [
           "geometric"
@@ -370711,8 +370881,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nfourfoldCrease().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/goldenKiln": {
@@ -370738,9 +370909,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -370772,8 +370951,8 @@
       ],
       "definition": {
         "name": "Golden Kiln",
-        "namespace": "tiles",
         "func": "goldenKiln",
+        "namespace": "tiles",
         "description": "Penrose rhombs in fired indigo and gilded clay. The light turns over the raised rims of a nonperiodic field.",
         "tags": [
           "geometric"
@@ -370894,8 +371073,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ngoldenKiln().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/granadaBraid": {
@@ -370921,9 +371101,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -370955,8 +371143,8 @@
       ],
       "definition": {
         "name": "Granada Braid",
-        "namespace": "tiles",
         "func": "granadaBraid",
+        "namespace": "tiles",
         "description": "Lapis and ochre straps alternate above and below one another around a jade octagon. Alternating mitres expand as the inner rosette turns.",
         "tags": [
           "geometric"
@@ -371077,8 +371265,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ngranadaBraid().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/greatCircles": {
@@ -371488,9 +371677,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -371522,8 +371719,8 @@
       ],
       "definition": {
         "name": "Hex Relay",
-        "namespace": "tiles",
         "func": "hexRelay",
+        "namespace": "tiles",
         "description": "A hexagonal Truchet network carries bright pulses between alternating three-way bends.",
         "tags": [
           "geometric"
@@ -371644,8 +371841,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nhexRelay().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/hexagonalWells": {
@@ -371863,9 +372061,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -371897,8 +372103,8 @@
       ],
       "definition": {
         "name": "Honey Armour",
-        "namespace": "tiles",
         "func": "honeyArmour",
+        "namespace": "tiles",
         "description": "A honeycomb of faceted wax gives way to overlapping bands of enamel. Light moves across the ridges as the cells unfold.",
         "tags": [
           "geometric"
@@ -372019,8 +372225,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nhoneyArmour().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/ikatFlight": {
@@ -372046,9 +372253,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -372080,8 +372295,8 @@
       ],
       "definition": {
         "name": "Ikat Flight",
-        "namespace": "tiles",
         "func": "ikatFlight",
+        "namespace": "tiles",
         "description": "Broken diamonds run along dyed silk warps. The colour moves by different amounts in each thread, feathering the tips of the chevrons.",
         "tags": [
           "geometric"
@@ -372202,8 +372417,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nikatFlight().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/interferenceGrille": {
@@ -372229,9 +372445,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -372263,8 +372487,8 @@
       ],
       "definition": {
         "name": "Interference Grille",
-        "namespace": "tiles",
         "func": "interferenceGrille",
+        "namespace": "tiles",
         "description": "Superposed screens turn in opposite directions. Offset openings create moving rosettes and interference bands.",
         "tags": [
           "geometric"
@@ -372385,8 +372609,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ninterferenceGrille().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/irisBank": {
@@ -372412,9 +372637,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -372446,8 +372679,8 @@
       ],
       "definition": {
         "name": "Iris Bank",
-        "namespace": "tiles",
         "func": "irisBank",
+        "namespace": "tiles",
         "description": "Heptagonal apertures open in sequence across a hexagonal grid of coated glass. Set the resting aperture of the shutters.",
         "tags": [
           "geometric"
@@ -372568,8 +372801,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nirisBank().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/janusArcade": {
@@ -372595,9 +372829,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -372629,8 +372871,8 @@
       ],
       "definition": {
         "name": "Janus Arcade",
-        "namespace": "tiles",
         "func": "janusArcade",
+        "namespace": "tiles",
         "description": "Checkerboard diamonds narrow into pleats. Diagonal cuts turn the pleats into alternating rows of curved profiles.",
         "tags": [
           "geometric"
@@ -372751,8 +372993,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\njanusArcade().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/kelvinCells": {
@@ -372970,9 +373213,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -373004,8 +373255,8 @@
       ],
       "definition": {
         "name": "Kilim Horns",
-        "namespace": "tiles",
         "func": "kilimHorns",
+        "namespace": "tiles",
         "description": "Stair-stepped lozenges fit a second set of lozenges in reverse. Mirrored hooks pull away from the centre and lock into the next row.",
         "tags": [
           "geometric"
@@ -373126,8 +373377,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nkilimHorns().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/kiteQuartet": {
@@ -373153,9 +373405,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -373187,8 +373447,8 @@
       ],
       "definition": {
         "name": "Kite Quartet",
-        "namespace": "tiles",
         "func": "kiteQuartet",
+        "namespace": "tiles",
         "description": "Checkers split into rays in a hyperbolic strip. Six squares meet at each vertex. A soft wave of curled wings travels through the middle as tiles shrink towards the edges.",
         "tags": [
           "geometric"
@@ -373309,8 +373569,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nkiteQuartet().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/linkedTori": {
@@ -373528,9 +373789,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -373562,8 +373831,8 @@
       ],
       "definition": {
         "name": "Lotus Pods",
-        "namespace": "tiles",
         "func": "lotusPods",
+        "namespace": "tiles",
         "description": "Nested hexagonal lattices rotate inside scalloped discs. Enlarge the seeds inside their recessed green cups.",
         "tags": [
           "geometric"
@@ -373684,8 +373953,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nlotusPods().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/mengerVoids": {
@@ -373903,9 +374173,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -373937,8 +374215,8 @@
       ],
       "definition": {
         "name": "Mirror Disk",
-        "namespace": "tiles",
         "func": "mirrorDisk",
+        "namespace": "tiles",
         "description": "A moving centre carries rosettes across a Poincaré disk. Near the rim, they settle into fine gold tracery between the arches.",
         "tags": [
           "geometric"
@@ -374059,8 +374337,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nmirrorDisk().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/moonHareTriad": {
@@ -374086,9 +374365,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -374120,8 +374407,8 @@
       ],
       "definition": {
         "name": "Moon Hare Triad",
-        "namespace": "tiles",
         "func": "moonHareTriad",
+        "namespace": "tiles",
         "description": "An oval of interlocking scrolls travels across a field of crystal lozenges. Three-way knots and rosettes unfold along its rim.",
         "tags": [
           "geometric"
@@ -374242,8 +374529,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nmoonHareTriad().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/morphoVeil": {
@@ -374269,9 +374557,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -374303,8 +374599,8 @@
       ],
       "definition": {
         "name": "Morpho Veil",
-        "namespace": "tiles",
         "func": "morphoVeil",
+        "namespace": "tiles",
         "description": "Shingled butterfly scales catch a wave of blue light. Deepen the forked tips to open gaps between overlapping rows.",
         "tags": [
           "geometric"
@@ -374425,8 +374721,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nmorphoVeil().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/nestedCages": {
@@ -374644,9 +374941,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -374678,8 +374983,8 @@
       ],
       "definition": {
         "name": "Oak Herringbone",
-        "namespace": "tiles",
         "func": "oakHerringbone",
+        "namespace": "tiles",
         "description": "Quarter-sawn oak boards turn at right angles under moving window reflections. Vary the bevel along each board.",
         "tags": [
           "geometric"
@@ -374800,8 +375105,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\noakHerringbone().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/obliqueBlocks": {
@@ -375211,9 +375517,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -375245,8 +375559,8 @@
       ],
       "definition": {
         "name": "Octave Lock",
-        "namespace": "tiles",
         "func": "octaveLock",
+        "namespace": "tiles",
         "description": "Octagons meet on the flats. Smaller brass squares counterturn as aperture blades retract.",
         "tags": [
           "geometric"
@@ -375367,8 +375681,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\noctaveLock().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/octetTruss": {
@@ -375778,9 +376093,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -375812,8 +376135,8 @@
       ],
       "definition": {
         "name": "Owl Parliament",
-        "namespace": "tiles",
         "func": "owlParliament",
+        "namespace": "tiles",
         "description": "Opposing triangles develop pleated sides and curved bases. Diamond inlays spread from the upright cells into the inverted rows.",
         "tags": [
           "geometric"
@@ -375934,8 +376257,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nowlParliament().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/paddyTerraces": {
@@ -375961,9 +376285,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -375995,8 +376327,8 @@
       ],
       "definition": {
         "name": "Paddy Terraces",
-        "namespace": "tiles",
         "func": "paddyTerraces",
+        "namespace": "tiles",
         "description": "Flooded rice terraces follow the contour of a green hillside. Adjust how far silver water extends across the steps.",
         "tags": [
           "geometric"
@@ -376117,8 +376449,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\npaddyTerraces().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/pantiles": {
@@ -376144,9 +376477,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -376178,8 +376519,8 @@
       ],
       "definition": {
         "name": "Pantiles",
-        "namespace": "tiles",
         "func": "pantiles",
+        "namespace": "tiles",
         "description": "Overlapping terracotta roof tiles throw curved shadows as the sun moves. Adjust the width of the rolled caps.",
         "tags": [
           "geometric"
@@ -376300,8 +376641,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\npantiles().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/peacockMail": {
@@ -376327,9 +376669,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -376361,8 +376711,8 @@
       ],
       "definition": {
         "name": "Peacock Mail",
-        "namespace": "tiles",
         "func": "peacockMail",
+        "namespace": "tiles",
         "description": "A fan of overlapping feather eyes turns from bronze to emerald. Expand the blue eyespots between individual barbs.",
         "tags": [
           "geometric"
@@ -376483,8 +376833,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\npeacockMail().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/piercedDuodecagon": {
@@ -376510,9 +376861,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -376544,8 +376903,8 @@
       ],
       "definition": {
         "name": "Pierced Duodecagon",
-        "namespace": "tiles",
         "func": "piercedDuodecagon",
+        "namespace": "tiles",
         "description": "Counter-rotating brass stars split into nested rings of triangles. Narrow ribs bridge each star to its six neighbours.",
         "tags": [
           "geometric"
@@ -376666,8 +377025,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\npiercedDuodecagon().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/pinwheelSplit": {
@@ -376693,9 +377053,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -376727,8 +377095,8 @@
       ],
       "definition": {
         "name": "Pinwheel Split",
-        "namespace": "tiles",
         "func": "pinwheelSplit",
+        "namespace": "tiles",
         "description": "Right triangles split into smaller pinwheels. Successive generations carry the changing orientation of their parents into the enamel.",
         "tags": [
           "geometric"
@@ -376849,8 +377217,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\npinwheelSplit().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/pistonGrid": {
@@ -377068,9 +377437,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -377102,8 +377479,8 @@
       ],
       "definition": {
         "name": "Pivot Country",
-        "namespace": "tiles",
         "func": "pivotCountry",
+        "namespace": "tiles",
         "description": "Concentric crop circles rotate inside a patchwork of furrowed rectangles. Vary the radius of the circles.",
         "tags": [
           "geometric"
@@ -377224,8 +377601,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\npivotCountry().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/pivotSquares": {
@@ -377251,9 +377629,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -377285,8 +377671,8 @@
       ],
       "definition": {
         "name": "Pivot Squares",
-        "namespace": "tiles",
         "func": "pivotSquares",
+        "namespace": "tiles",
         "description": "Corner joints open into star-shaped gaps as the checkerboard expands. A field of brass hinges moves with the plates.",
         "tags": [
           "geometric"
@@ -377407,8 +377793,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\npivotSquares().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/pleatedDrums": {
@@ -377626,9 +378013,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -377660,8 +378055,8 @@
       ],
       "definition": {
         "name": "Porcelain Fret",
-        "namespace": "tiles",
         "func": "porcelainFret",
+        "namespace": "tiles",
         "description": "Interlocking enamel keys make a continuous meander. The elbows extend and retract in alternating bands, sending a second line through each channel.",
         "tags": [
           "geometric"
@@ -377782,8 +378177,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nporcelainFret().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/powerDiagram": {
@@ -377809,9 +378205,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -377843,8 +378247,8 @@
       ],
       "definition": {
         "name": "Power Diagram",
-        "namespace": "tiles",
         "func": "powerDiagram",
+        "namespace": "tiles",
         "description": "Translucent polygons exchange territory as their weights change. Tinted bevels on a periodic grid mark the moving bisectors.",
         "tags": [
           "geometric"
@@ -377965,8 +378369,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\npowerDiagram().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/prismNet": {
@@ -377992,9 +378397,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -378026,8 +378439,8 @@
       ],
       "definition": {
         "name": "Prism Net",
-        "namespace": "tiles",
         "func": "prismNet",
+        "namespace": "tiles",
         "description": "A triangular mesh buckles into adjacent facets. Shared vertices carry the same height across every edge.",
         "tags": [
           "geometric"
@@ -378148,8 +378561,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nprismNet().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/pulseGrid": {
@@ -378175,9 +378589,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -378209,8 +378631,8 @@
       ],
       "definition": {
         "name": "Pulse Grid",
-        "namespace": "tiles",
         "func": "pulseGrid",
+        "namespace": "tiles",
         "description": "Crossing pulses slip through a grid of bevelled rectangular tiles. Widen the channels to open up the pattern.",
         "tags": [
           "geometric"
@@ -378331,8 +378753,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\npulseGrid().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/pythagoras": {
@@ -378358,9 +378781,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -378392,8 +378823,8 @@
       ],
       "definition": {
         "name": "Pythagoras",
-        "namespace": "tiles",
         "func": "pythagoras",
+        "namespace": "tiles",
         "description": "Alternating square sizes build a tilted pavement. Glazed counters slide into the diamond-shaped pockets.",
         "tags": [
           "geometric"
@@ -378514,8 +378945,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\npythagoras().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/quarterTurns": {
@@ -378541,9 +378973,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -378575,8 +379015,8 @@
       ],
       "definition": {
         "name": "Quarter Turns",
-        "namespace": "tiles",
         "func": "quarterTurns",
+        "namespace": "tiles",
         "description": "Two arcs join edge midpoints on each Truchet square. Sliding stripes follow the continuous paths around every turn.",
         "tags": [
           "geometric"
@@ -378697,8 +379137,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nquarterTurns().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/radialPress": {
@@ -378724,9 +379165,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -378758,8 +379207,8 @@
       ],
       "definition": {
         "name": "Radial Press",
-        "namespace": "tiles",
         "func": "radialPress",
+        "namespace": "tiles",
         "description": "Straight rows become concentric rings of trapezoids under a logarithmic projection. Each ring slides against its neighbor.",
         "tags": [
           "geometric"
@@ -378880,8 +379329,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nradialPress().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/reciprocalOgee": {
@@ -378907,9 +379357,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -378941,8 +379399,8 @@
       ],
       "definition": {
         "name": "Reciprocal Ogee",
-        "namespace": "tiles",
         "func": "reciprocalOgee",
+        "namespace": "tiles",
         "description": "The waist of each pointed arch becomes two shoulders in the opposite colour. Slender gold outlines slide along the changing curvature.",
         "tags": [
           "geometric"
@@ -379063,8 +379521,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nreciprocalOgee().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/reefKnot": {
@@ -379090,9 +379549,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -379124,8 +379591,8 @@
       ],
       "definition": {
         "name": "Reef Knot",
-        "namespace": "tiles",
         "func": "reefKnot",
+        "namespace": "tiles",
         "description": "Sea-green and ivory cords exchange places in a continuous knot. Twisted strands chase each crossing as the loops draw tight.",
         "tags": [
           "geometric"
@@ -379246,8 +379713,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nreefKnot().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/rhombicTransit": {
@@ -379465,9 +379933,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -379499,8 +379975,8 @@
       ],
       "definition": {
         "name": "Ribbed Bond",
-        "namespace": "tiles",
         "func": "ribbedBond",
+        "namespace": "tiles",
         "description": "Staggered, corrugated bars slide past one another beneath crossing shadows. Set the gap between rows.",
         "tags": [
           "geometric"
@@ -379621,8 +380097,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nribbedBond().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/rookery": {
@@ -379648,9 +380125,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -379682,8 +380167,8 @@
       ],
       "definition": {
         "name": "Rookery",
-        "namespace": "tiles",
         "func": "rookery",
+        "namespace": "tiles",
         "description": "Dark chevrons spread across the first columns. Pale scalloped fans fill the gaps as the chevrons recede.",
         "tags": [
           "geometric"
@@ -379804,8 +380289,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nrookery().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/saddleStack": {
@@ -380023,9 +380509,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -380057,8 +380551,8 @@
       ],
       "definition": {
         "name": "Salt Pans",
-        "namespace": "tiles",
         "func": "saltPans",
+        "namespace": "tiles",
         "description": "Rose, ochre and turquoise evaporation ponds reflect the sun between raised salt banks. Adjust the width of the banks.",
         "tags": [
           "geometric"
@@ -380179,8 +380673,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nsaltPans().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/shellExchange": {
@@ -380206,9 +380701,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -380240,8 +380743,8 @@
       ],
       "definition": {
         "name": "Shell Exchange",
-        "namespace": "tiles",
         "func": "shellExchange",
+        "namespace": "tiles",
         "description": "Opposing spirals grow in a moving ring. The diamond lattice winds into pearl chambers and straightens again at the centre.",
         "tags": [
           "geometric"
@@ -380362,8 +380865,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nshellExchange().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/shoalCut": {
@@ -380389,9 +380893,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -380423,8 +380935,8 @@
       ],
       "definition": {
         "name": "Shoal Cut",
-        "namespace": "tiles",
         "func": "shoalCut",
+        "namespace": "tiles",
         "description": "Hexagons fold into barred lozenges. The bars split into overlapping scales as the tile edges bend into alternating curves.",
         "tags": [
           "geometric"
@@ -380545,8 +381057,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nshoalCut().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/silicaWheel": {
@@ -380572,9 +381085,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -380606,8 +381127,8 @@
       ],
       "definition": {
         "name": "Silica Wheel",
-        "namespace": "tiles",
         "func": "silicaWheel",
+        "namespace": "tiles",
         "description": "Diatom-like wheels rotate across a triangular lattice. Adjust the inner discs at the centre of the perforated fans.",
         "tags": [
           "geometric"
@@ -380728,8 +381249,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nsilicaWheel().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/silverWindow": {
@@ -380755,9 +381277,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -380789,8 +381319,8 @@
       ],
       "definition": {
         "name": "Silver Window",
-        "namespace": "tiles",
         "func": "silverWindow",
+        "namespace": "tiles",
         "description": "An eightfold field of squares and rhombs cut from a four-dimensional lattice. Frosted lenses float above their copper settings.",
         "tags": [
           "geometric"
@@ -380911,8 +381441,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nsilverWindow().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/smithFold": {
@@ -380938,9 +381469,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -380972,8 +381511,8 @@
       ],
       "definition": {
         "name": "Smith Fold",
-        "namespace": "tiles",
         "func": "smithFold",
+        "namespace": "tiles",
         "description": "A diagonal divides each cell. Four turns of a bicolored triangle form zigzags, lozenges and opposing stepped bands.",
         "tags": [
           "geometric"
@@ -381094,8 +381633,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nsmithFold().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/spiralTreads": {
@@ -381505,9 +382045,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -381539,8 +382087,8 @@
       ],
       "definition": {
         "name": "Stepped Gables",
-        "namespace": "tiles",
         "func": "steppedGables",
+        "namespace": "tiles",
         "description": "Stepped arches interlock in alternating rows of jade and warm brass. Change the rise of the stair profile.",
         "tags": [
           "geometric"
@@ -381661,8 +382209,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nsteppedGables().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/steppedPyramids": {
@@ -381880,9 +382429,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -381914,8 +382471,8 @@
       ],
       "definition": {
         "name": "Stipple Waves",
-        "namespace": "tiles",
         "func": "stippleWaves",
+        "namespace": "tiles",
         "description": "Contoured rows of glazed dots swell and shrink in travelling waves. Vary the diameter of the beads.",
         "tags": [
           "geometric"
@@ -382036,8 +382593,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nstippleWaves().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/stomata": {
@@ -382063,9 +382621,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -382097,8 +382663,8 @@
       ],
       "definition": {
         "name": "Stomata",
-        "namespace": "tiles",
         "func": "stomata",
+        "namespace": "tiles",
         "description": "Curved pairs of guard cells stretch across a warped hexagonal tiling. Adjust the resting width of each opening.",
         "tags": [
           "geometric"
@@ -382219,8 +382785,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nstomata().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/tetrahedralHoneycomb": {
@@ -382438,9 +383005,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -382472,8 +383047,8 @@
       ],
       "definition": {
         "name": "Tidal Fans",
-        "namespace": "tiles",
         "func": "tidalFans",
+        "namespace": "tiles",
         "description": "Rows of ink waves rise through one another. Nested gold and pearl crests travel from the heart of each wave to its rim.",
         "tags": [
           "geometric"
@@ -382594,8 +383169,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ntidalFans().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/triadCourt": {
@@ -382621,9 +383197,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -382655,8 +383239,8 @@
       ],
       "definition": {
         "name": "Triad Court",
-        "namespace": "tiles",
         "func": "triadCourt",
+        "namespace": "tiles",
         "description": "Hexagons meet point to point around triangular gaps. Recessed blue hexagons shift below a moving ledge.",
         "tags": [
           "geometric"
@@ -382777,8 +383361,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ntriadCourt().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/triadicRift": {
@@ -382804,9 +383389,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -382838,8 +383431,8 @@
       ],
       "definition": {
         "name": "Triadic Rift",
-        "namespace": "tiles",
         "func": "triadicRift",
+        "namespace": "tiles",
         "description": "Alternating triangular subdivisions open into nested facets. Light races across the ridges at different scales.",
         "tags": [
           "geometric"
@@ -382960,8 +383553,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ntriadicRift().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/triangularPrisms": {
@@ -383179,9 +383773,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -383213,8 +383815,8 @@
       ],
       "definition": {
         "name": "Triskelion Inlay",
-        "namespace": "tiles",
         "func": "triskelionInlay",
+        "namespace": "tiles",
         "description": "Three curls share a hexagonal cell. Their tips wind into a single point as neighbouring cells unwind, opening a ring of triangular inlays.",
         "tags": [
           "geometric"
@@ -383335,8 +383937,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ntriskelionInlay().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/truchetPipes": {
@@ -383554,9 +384157,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -383588,8 +384199,8 @@
       ],
       "definition": {
         "name": "Tulip Vault",
-        "namespace": "tiles",
         "func": "tulipVault",
+        "namespace": "tiles",
         "description": "Six white stems climb a cobalt hexagon. Red tulips open from narrow buds while a second wreath turns beneath the leaves.",
         "tags": [
           "geometric"
@@ -383710,8 +384321,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ntulipVault().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/turquoiseFault": {
@@ -383737,9 +384349,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -383771,8 +384391,8 @@
       ],
       "definition": {
         "name": "Turquoise Fault",
-        "namespace": "tiles",
         "func": "turquoiseFault",
+        "namespace": "tiles",
         "description": "A wash of light crosses turquoise fragments threaded with metallic matrix. Widen the veins to expose more rock.",
         "tags": [
           "geometric"
@@ -383893,8 +384513,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nturquoiseFault().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/twelveChimes": {
@@ -383920,9 +384541,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -383954,8 +384583,8 @@
       ],
       "definition": {
         "name": "Twelve Chimes",
-        "namespace": "tiles",
         "func": "twelveChimes",
+        "namespace": "tiles",
         "description": "Truncated hexagonal cells meet triangular enamel spacers. A radial fan opens along each of the twelve faces.",
         "tags": [
           "geometric"
@@ -384076,8 +384705,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ntwelveChimes().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/twillShift": {
@@ -384103,9 +384733,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -384137,8 +384775,8 @@
       ],
       "definition": {
         "name": "Twill Shift",
-        "namespace": "tiles",
         "func": "twillShift",
+        "namespace": "tiles",
         "description": "Diagonal floats interlace contrasting bands of warp and weft into a houndstooth repeat. A moving fold crosses both yarn directions.",
         "tags": [
           "geometric"
@@ -384259,8 +384897,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\ntwillShift().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/vaultGlass": {
@@ -384286,9 +384925,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -384320,8 +384967,8 @@
       ],
       "definition": {
         "name": "Vault Glass",
-        "namespace": "tiles",
         "func": "vaultGlass",
+        "namespace": "tiles",
         "description": "Sunlight passes through violet pavement lenses set in worn cast iron. Change the diameter of the glass studs.",
         "tags": [
           "geometric"
@@ -384442,8 +385089,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nvaultGlass().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/vaultedGrid": {
@@ -384661,9 +385309,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -384695,8 +385351,8 @@
       ],
       "definition": {
         "name": "Velvet Paws",
-        "namespace": "tiles",
         "func": "velvetPaws",
+        "namespace": "tiles",
         "description": "Checkers develop stepped edges and paired notches. Fine ridges spread across the interlocking lacquered tiles.",
         "tags": [
           "geometric"
@@ -384817,8 +385473,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nvelvetPaws().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "tiles/vesperCuts": {
@@ -384844,9 +385501,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -384878,8 +385543,8 @@
       ],
       "definition": {
         "name": "Vesper Cuts",
-        "namespace": "tiles",
         "func": "vesperCuts",
+        "namespace": "tiles",
         "description": "A drifting arc separates pale fans from dark folds. The two patterns share a scalloped edge.",
         "tags": [
           "geometric"
@@ -385000,8 +385665,9 @@
           }
         ],
         "defaultProgram": "search tiles\n\nvesperCuts().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "exact",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera"
       }
     },
     "vj/afterimageCourt": {
@@ -385027,9 +385693,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -385088,8 +385762,8 @@
       ],
       "definition": {
         "name": "Afterimage Court",
-        "namespace": "vj",
         "func": "afterimageCourt",
+        "namespace": "vj",
         "description": "A staircase of luminous frames twists into the distance.",
         "tags": [
           "geometric"
@@ -385173,6 +385847,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -385219,30 +385910,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nafterimageCourt(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/amberFault": {
@@ -385268,9 +385943,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -385329,8 +386012,8 @@
       ],
       "definition": {
         "name": "Amber Fault",
-        "namespace": "vj",
         "func": "amberFault",
+        "namespace": "vj",
         "description": "Ribs of light ripple along a fissure in amber.",
         "tags": [
           "geometric"
@@ -385414,6 +386097,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -385460,30 +386160,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\namberFault(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/asterion": {
@@ -385509,9 +386193,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -385570,8 +386262,8 @@
       ],
       "definition": {
         "name": "Asterion",
-        "namespace": "vj",
         "func": "asterion",
+        "namespace": "vj",
         "description": "A folded maze surrounds a pearl set in a five-pointed star.",
         "tags": [
           "geometric"
@@ -385655,6 +386347,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -385701,30 +386410,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nasterion(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/axonCloud": {
@@ -385750,9 +386443,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -385811,8 +386512,8 @@
       ],
       "definition": {
         "name": "Axon Cloud",
-        "namespace": "vj",
         "func": "axonCloud",
+        "namespace": "vj",
         "description": "Sparks travel between pairs of glassy nerve cells.",
         "tags": [
           "geometric"
@@ -385896,6 +386597,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -385942,30 +386660,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\naxonCloud(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/binaryReef": {
@@ -386766,9 +387468,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -386827,8 +387537,8 @@
       ],
       "definition": {
         "name": "Cathedral Lung",
-        "namespace": "vj",
         "func": "cathedralLung",
+        "namespace": "vj",
         "description": "Vaults with glass rosettes sway overhead.",
         "tags": [
           "geometric"
@@ -386912,6 +387622,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -386958,30 +387685,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\ncathedralLung(\n    zoom: audio(band: low, min: 0.30232558, max: 0.34418605),\n    phase: audio(band: mid, min: 0, max: 0.006),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/causticCrown": {
@@ -387282,9 +387993,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -387343,8 +388062,8 @@
       ],
       "definition": {
         "name": "Chlorophyll",
-        "namespace": "vj",
         "func": "chlorophyll",
+        "namespace": "vj",
         "description": "Dew catches the light on overlapping leaves.",
         "tags": [
           "geometric"
@@ -387428,6 +388147,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -387474,30 +388210,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nchlorophyll(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/chromaticHarp": {
@@ -387798,9 +388518,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -387859,8 +388587,8 @@
       ],
       "definition": {
         "name": "Chrysalis Passage",
-        "namespace": "vj",
         "func": "chrysalisPassage",
+        "namespace": "vj",
         "description": "An opening in woven silk contracts and releases.",
         "tags": [
           "geometric"
@@ -387944,6 +388672,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -387990,30 +388735,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nchrysalisPassage(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/clearInterval": {
@@ -388539,9 +389268,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -388600,8 +389337,8 @@
       ],
       "definition": {
         "name": "Crown Of Eyes",
-        "namespace": "vj",
         "func": "crownOfEyes",
+        "namespace": "vj",
         "description": "A pleated ring of light opens around a glass spiral.",
         "tags": [
           "geometric"
@@ -388685,6 +389422,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -388731,30 +389485,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\ncrownOfEyes(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/crystalEngine": {
@@ -389280,9 +390018,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -389341,8 +390087,8 @@
       ],
       "definition": {
         "name": "Deep Signal",
-        "namespace": "vj",
         "func": "deepSignal",
+        "namespace": "vj",
         "description": "A glass sphere bends a pulse between two glowing waveforms.",
         "tags": [
           "geometric"
@@ -389426,6 +390172,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -389472,30 +390235,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\ndeepSignal(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/deltaGate": {
@@ -389771,9 +390518,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -389832,8 +390587,8 @@
       ],
       "definition": {
         "name": "Departure Board",
-        "namespace": "vj",
         "func": "departureBoard",
+        "namespace": "vj",
         "description": "A station clock bends a row of luminous bars above the tracks.",
         "tags": [
           "geometric"
@@ -389917,6 +390672,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -389963,30 +390735,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\ndepartureBoard(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/doubleHorizon": {
@@ -390287,9 +391043,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -390348,8 +391112,8 @@
       ],
       "definition": {
         "name": "Dream Ray",
-        "namespace": "vj",
         "func": "dreamRay",
+        "namespace": "vj",
         "description": "Translucent folds drift through shafts of underwater light.",
         "tags": [
           "geometric"
@@ -390433,6 +391197,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -390479,30 +391260,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\ndreamRay(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.012),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/dreamViaduct": {
@@ -390778,9 +391543,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -390839,8 +391612,8 @@
       ],
       "definition": {
         "name": "Droste Arcade",
-        "namespace": "vj",
         "func": "drosteArcade",
+        "namespace": "vj",
         "description": "A spiral gallery winds through nested rectangular doorways.",
         "tags": [
           "geometric"
@@ -390924,6 +391697,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -390970,30 +391760,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\ndrosteArcade(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/drownedFresco": {
@@ -391019,9 +391793,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -391080,8 +391862,8 @@
       ],
       "definition": {
         "name": "Drowned Fresco",
-        "namespace": "vj",
         "func": "drownedFresco",
+        "namespace": "vj",
         "description": "Ripples bend a compass rose and a map of islands set in glazed tile.",
         "tags": [
           "geometric"
@@ -391165,6 +391947,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -391211,30 +392010,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\ndrownedFresco(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/endlessOssuary": {
@@ -391510,9 +392293,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -391571,8 +392362,8 @@
       ],
       "definition": {
         "name": "Endless Print",
-        "namespace": "vj",
         "func": "endlessPrint",
+        "namespace": "vj",
         "description": "A recursive spiral winds a feed into the center.",
         "tags": [
           "distort"
@@ -391643,6 +392434,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -391690,30 +392498,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj, synth\n\nnoise(scaleX: 94, scaleY: 95, octaves: 4, ridges: true, speed: 0, seed: 43, colorMode: oklab, hueRotation: 113)\n    .endlessPrint(\n    zoom: audio(band: low, min: 0.30232558, max: 0.33953488),\n    phase: audio(band: mid, min: 0, max: 0.015),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/eventHorizon": {
@@ -392989,9 +393781,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -393050,8 +393850,8 @@
       ],
       "definition": {
         "name": "Glass Rain",
-        "namespace": "vj",
         "func": "glassRain",
+        "namespace": "vj",
         "description": "Magnify fragments of a feed in falling beads.",
         "tags": [
           "distort"
@@ -393122,6 +393922,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -393169,30 +393986,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj, synth\n\nnoise(scaleX: 96, scaleY: 91, octaves: 3, type: catmullRom3x3, speed: 0, seed: 37, colorMode: hsv, hueRotation: 127, hueRange: 18)\n    .glassRain(\n    zoom: audio(band: low, min: 0.30232558, max: 0.33953488),\n    phase: audio(band: mid, min: 0, max: 0.015),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/gordianCurrent": {
@@ -394768,9 +395569,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -394829,8 +395638,8 @@
       ],
       "definition": {
         "name": "Infinity Engine",
-        "namespace": "vj",
         "func": "infinityEngine",
+        "namespace": "vj",
         "description": "A figure eight turns inside out, carrying a fast electrical trace on the return path.",
         "tags": [
           "geometric"
@@ -394914,6 +395723,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -394960,30 +395786,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\ninfinityEngine(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/ionNautilus": {
@@ -395259,9 +396069,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -395320,8 +396138,8 @@
       ],
       "definition": {
         "name": "Iris Relay",
-        "namespace": "vj",
         "func": "irisRelay",
+        "namespace": "vj",
         "description": "Send a live image around a turning iris as its center opens.",
         "tags": [
           "distort"
@@ -395392,6 +396210,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -395439,30 +396274,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj, synth\n\nnoise(scaleX: 82, scaleY: 97, octaves: 3, speed: 0, seed: 25, colorMode: oklab, hueRotation: 62)\n    .irisRelay(\n    zoom: audio(band: low, min: 0.30232558, max: 0.33953488),\n    phase: audio(band: mid, min: 0, max: 0.015),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/jadeThroat": {
@@ -396238,9 +397057,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -396299,8 +397126,8 @@
       ],
       "definition": {
         "name": "Lacuna Choir",
-        "namespace": "vj",
         "func": "lacunaChoir",
+        "namespace": "vj",
         "description": "Luminous tunnels divide into bundles of arterial chambers.",
         "tags": [
           "geometric"
@@ -396384,6 +397211,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -396430,30 +397274,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nlacunaChoir(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/lastMeridian": {
@@ -397229,9 +398057,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -397290,8 +398126,8 @@
       ],
       "definition": {
         "name": "Liquid Splice",
-        "namespace": "vj",
         "func": "liquidSplice",
+        "namespace": "vj",
         "description": "Rippling folds stretch the source image into its reflection.",
         "tags": [
           "distort"
@@ -397362,6 +398198,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -397409,30 +398262,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj, synth\n\nnoise(scaleX: 96, scaleY: 91, octaves: 3, type: catmullRom3x3, speed: 0, seed: 31, colorMode: hsv, hueRotation: 37, hueRange: 18)\n    .liquidSplice(\n    zoom: audio(band: low, min: 0.30232558, max: 0.26511628),\n    phase: audio(band: mid, min: 0, max: 0.015),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/machinePsalm": {
@@ -398208,9 +399045,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -398269,8 +399114,8 @@
       ],
       "definition": {
         "name": "Mercury Lock",
-        "namespace": "vj",
         "func": "mercuryLock",
+        "namespace": "vj",
         "description": "A liquid keyhole stretches into a procession of polished jaws.",
         "tags": [
           "geometric"
@@ -398354,6 +399199,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -398400,30 +399262,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nmercuryLock(\n    zoom: audio(band: low, min: 0.30232558, max: 0.33255814),\n    phase: audio(band: mid, min: 0, max: 0.004),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/mirrorMoth": {
@@ -398949,9 +399795,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -399010,8 +399864,8 @@
       ],
       "definition": {
         "name": "Negative Sun",
-        "namespace": "vj",
         "func": "negativeSun",
+        "namespace": "vj",
         "description": "An eclipse cuts through a field of inversions.",
         "tags": [
           "geometric"
@@ -399095,6 +399949,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -399141,30 +400012,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nnegativeSun(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/nightFerry": {
@@ -400465,9 +401320,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -400526,8 +401389,8 @@
       ],
       "definition": {
         "name": "Parallax Ink",
-        "namespace": "vj",
         "func": "parallaxInk",
+        "namespace": "vj",
         "description": "Split a source along its own luminance.",
         "tags": [
           "distort"
@@ -400598,6 +401461,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -400645,30 +401525,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj, synth\n\nnoise(scaleX: 92, scaleY: 77, octaves: 3, type: hermite, speed: 0, seed: 28, colorMode: oklab, hueRotation: 248)\n    .parallaxInk(\n    zoom: audio(band: low, min: 0.30232558, max: 0.33953488),\n    phase: audio(band: mid, min: 0, max: 0.015),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/peacockDial": {
@@ -401469,9 +402333,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -401530,8 +402402,8 @@
       ],
       "definition": {
         "name": "Prism Swarm",
-        "namespace": "vj",
         "func": "prismSwarm",
+        "namespace": "vj",
         "description": "Refract live images through shifting triangular panes.",
         "tags": [
           "distort"
@@ -401602,6 +402474,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -401649,30 +402538,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj, synth\n\nnoise(scaleX: 96, scaleY: 91, octaves: 3, type: catmullRom3x3, speed: 0, seed: 16, colorMode: hsv, hueRotation: 168, hueRange: 18)\n    .prismSwarm(\n    zoom: audio(band: low, min: 0.30232558, max: 0.33953488),\n    phase: audio(band: mid, min: 0, max: 0.015),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/prismaticLift": {
@@ -402973,9 +403846,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -403034,8 +403915,8 @@
       ],
       "definition": {
         "name": "Rift Lens",
-        "namespace": "vj",
         "func": "riftLens",
+        "namespace": "vj",
         "description": "A moving circular lens turns and magnifies the source.",
         "tags": [
           "distort"
@@ -403106,6 +403987,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -403153,30 +404051,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj, synth\n\nnoise(scaleX: 97, scaleY: 83, octaves: 4, ridges: true, speed: 0, seed: 22, colorMode: hsv, hueRotation: 146, hueRange: 18)\n    .riftLens(\n    zoom: audio(band: low, min: 0.30232558, max: 0.32325581),\n    phase: audio(band: mid, min: 0, max: 0.012),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/rollerGhost": {
@@ -403202,9 +404084,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -403263,8 +404153,8 @@
       ],
       "definition": {
         "name": "Roller Ghost",
-        "namespace": "vj",
         "func": "rollerGhost",
+        "namespace": "vj",
         "description": "Rolling scan bands drag image fragments in opposite directions.",
         "tags": [
           "distort"
@@ -403335,6 +404225,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -403382,30 +404289,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj, synth\n\nnoise(scaleX: 91, scaleY: 91, octaves: 4, speed: 0, seed: 34, colorMode: hsv, hueRotation: 174, hueRange: 18)\n    .rollerGhost(\n    zoom: audio(band: low, min: 0.30232558, max: 0.33953488),\n    phase: audio(band: mid, min: 0, max: 0.015),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/rootMemory": {
@@ -405481,9 +406372,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -405542,8 +406441,8 @@
       ],
       "definition": {
         "name": "Spectral Accordion",
-        "namespace": "vj",
         "func": "spectralAccordion",
+        "namespace": "vj",
         "description": "Fold an image into a fan of vertical strips with shifting reflections.",
         "tags": [
           "distort"
@@ -405614,6 +406513,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -405661,30 +406577,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj, synth\n\nnoise(scaleX: 93, scaleY: 93, octaves: 2, type: sine, ridges: true, speed: 0, seed: 19, colorMode: oklab, hueRotation: 49)\n    .spectralAccordion(\n    zoom: audio(band: low, min: 0.30232558, max: 0.33953488),\n    phase: audio(band: mid, min: 0, max: 0.015),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/sphericalLoom": {
@@ -406235,9 +407135,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -406296,8 +407204,8 @@
       ],
       "definition": {
         "name": "Spore Choir",
-        "namespace": "vj",
         "func": "sporeChoir",
+        "namespace": "vj",
         "description": "Two mirrored colonies unfold as chains of luminous droplets.",
         "tags": [
           "geometric"
@@ -406381,6 +407289,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -406427,30 +407352,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nsporeChoir(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/squidChoir": {
@@ -406726,9 +407635,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -406787,8 +407704,8 @@
       ],
       "definition": {
         "name": "Synaptic Well",
-        "namespace": "vj",
         "func": "synapticWell",
+        "namespace": "vj",
         "description": "A honeycomb in free fall.",
         "tags": [
           "geometric"
@@ -406872,6 +407789,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -406918,30 +407852,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nsynapticWell(\n    zoom: audio(band: low, min: 0.30232558, max: 0.33953488),\n    phase: audio(band: mid, min: 0, max: 0.008),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/tessera": {
@@ -406967,9 +407885,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -407028,8 +407954,8 @@
       ],
       "definition": {
         "name": "Tessera",
-        "namespace": "vj",
         "func": "tessera",
+        "namespace": "vj",
         "description": "A field of articulated tiles breaks into smaller luminous ceramic chips.",
         "tags": [
           "geometric"
@@ -407113,6 +408039,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -407159,30 +408102,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\ntessera(\n    zoom: audio(band: low, min: 0.30232558, max: 0.26046512),\n    phase: audio(band: mid, min: 0, max: 0.018),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/threeSisters": {
@@ -407708,9 +408635,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -407769,8 +408704,8 @@
       ],
       "definition": {
         "name": "Time Mosaic",
-        "namespace": "vj",
         "func": "timeMosaic",
+        "namespace": "vj",
         "description": "A matrix of tilted screens samples overlapping parts of the image.",
         "tags": [
           "distort"
@@ -407841,6 +408776,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -407888,30 +408840,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj, synth\n\nnoise(scaleX: 82, scaleY: 97, octaves: 3, speed: 0, seed: 40, colorMode: oklab, hueRotation: 184)\n    .timeMosaic(\n    zoom: audio(band: low, min: 0.30232558, max: 0.27209302),\n    phase: audio(band: mid, min: 0, max: 0.012),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/trinaryRising": {
@@ -409187,9 +410123,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -409248,8 +410192,8 @@
       ],
       "definition": {
         "name": "Vitreous Seed",
-        "namespace": "vj",
         "func": "vitreousSeed",
+        "namespace": "vj",
         "description": "An articulated seed of lenticular petals.",
         "tags": [
           "geometric"
@@ -409333,6 +410277,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -409379,30 +410340,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nvitreousSeed(\n    zoom: audio(band: low, min: 0.30232558, max: 0.33953488),\n    phase: audio(band: mid, min: 0, max: 0.008),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     },
     "vj/waterClock": {
@@ -409678,9 +410623,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "render",
@@ -409739,8 +410692,8 @@
       ],
       "definition": {
         "name": "Woven Diamond",
-        "namespace": "vj",
         "func": "wovenDiamond",
+        "namespace": "vj",
         "description": "Shrinking lozenges cross a rhombic lattice.",
         "tags": [
           "geometric"
@@ -409824,6 +410777,23 @@
             }
           }
         },
+        "textures": {
+          "radiance": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "highlights": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          },
+          "veil": {
+            "width": "12.5%",
+            "height": "12.5%",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "render",
@@ -409870,30 +410840,14 @@
             "blend": false
           }
         ],
-        "textures": {
-          "radiance": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "highlights": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          },
-          "veil": {
-            "width": "12.5%",
-            "height": "12.5%",
-            "format": "rgba16f"
-          }
-        },
-        "paramAliases": {
-          "backdrop": "bgAlpha"
-        },
         "defaultProgram": "search vj\n\nwovenDiamond(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The bloom and diffraction passes gather light from the entire frame.",
-        "loopLevel": "exact"
+        "feature": "effects.spatialCamera",
+        "paramAliases": {
+          "backdrop": "bgAlpha"
+        }
       }
     }
   }

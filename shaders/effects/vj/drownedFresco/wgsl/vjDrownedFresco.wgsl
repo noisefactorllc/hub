@@ -4,6 +4,29 @@
 @group(0) @binding(3) var<uniform> phase: f32;
 @group(0) @binding(7) var<uniform> hue: f32;
 @group(0) @binding(8) var<uniform> glow: f32;
+@group(0) @binding(9) var<uniform> viewMatrix: mat4x4f;
+@group(0) @binding(10) var<uniform> viewTanHalfFov: f32;
+
+fn rigChanged() -> bool {
+    return any(viewMatrix[3].xyz != vec3f(0.0, 0.0, -5.0)) ||
+        any(viewMatrix[0].xyz != vec3f(1.0, 0.0, 0.0)) ||
+        any(viewMatrix[1].xyz != vec3f(0.0, 1.0, 0.0)) ||
+        any(viewMatrix[2].xyz != vec3f(0.0, 0.0, 1.0)) ||
+        viewTanHalfFov != 0.5773502691896258;
+}
+
+fn projectPlane(plane: vec2f) -> vec3f {
+    if (!rigChanged()) { return vec3f(plane, 1.0); }
+    let offset = -viewMatrix[3].xyz;
+    let eye = vec3f(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    let localRay = vec3f(2.0 * plane * viewTanHalfFov, -1.0);
+    let ray = vec3f(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    let side = 2.0 * step(0.0, eye.z) - 1.0;
+    let facing = -side * ray.z;
+    let distanceToPlane = max(0.075, abs(eye.z)) / max(0.045, facing);
+    let hit = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
+    return vec3f(hit, smoothstep(0.045, 0.18, facing));
+}
 
 const TAU: f32 = 6.28318530718;
 
@@ -44,7 +67,10 @@ fn neon(d: f32, width: f32, tint: f32) -> vec3f {
 
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
-    var p: vec2f = (2.0 * position.xy - resolution) / (resolution.y * zoom);
+    let proj = projectPlane((position.xy - 0.5 * resolution) / resolution.y);
+    var delta = (2.0 * position.xy - resolution);
+    if (rigChanged()) { delta = 2.0 * proj.xy * resolution.y; }
+    var p: vec2f = delta / (resolution.y * zoom);
     var t: f32 = TAU * fract(time + phase);
     var col: vec3f = vec3f(0.0);
 
@@ -157,5 +183,6 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     col *= 0.37 + 0.72 * bell(0.58 * length(p));
 
     // Carry linear light and coverage separately until the final resolve.
+    col *= proj.z;
     return vec4f(clamp(col, vec3f(0.0), vec3f(128.0)), 1.0);
 }

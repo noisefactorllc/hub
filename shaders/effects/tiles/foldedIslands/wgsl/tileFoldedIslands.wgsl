@@ -24,10 +24,36 @@ fn nmP3ToWorking(c: vec3f) -> vec3f {
 @group(0) @binding(5) var<uniform> shape: f32;
 @group(0) @binding(6) var<uniform> relief: f32;
 @group(0) @binding(7) var<uniform> motion: f32;
-@group(0) @binding(8) var<uniform> hueRotation: f32;
+struct AlphaUniforms {
+    hueRotation: f32,
+    alpha: f32,
+}
+@group(0) @binding(8) var<uniform> alphaUniforms: AlphaUniforms;
 @group(0) @binding(9) var<uniform> tileOffset: vec2f;
-@group(0) @binding(10) var<uniform> alpha: f32;
-@group(0) @binding(11) var inputTex: texture_2d<f32>;
+@group(0) @binding(10) var<uniform> viewMatrix: mat4x4f;
+@group(0) @binding(11) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(12) var inputTex: texture_2d<f32>;
+
+fn rigChanged() -> bool {
+    return any(viewMatrix[3].xyz != vec3f(0.0, 0.0, -5.0)) ||
+        any(viewMatrix[0].xyz != vec3f(1.0, 0.0, 0.0)) ||
+        any(viewMatrix[1].xyz != vec3f(0.0, 1.0, 0.0)) ||
+        any(viewMatrix[2].xyz != vec3f(0.0, 0.0, 1.0)) ||
+        viewTanHalfFov != 0.5773502691896258;
+}
+
+fn projectPlane(plane: vec2f) -> vec3f {
+    if (!rigChanged()) { return vec3f(plane, 1.0); }
+    let offset = -viewMatrix[3].xyz;
+    let eye = vec3f(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    let localRay = vec3f(2.0 * plane * viewTanHalfFov, -1.0);
+    let ray = vec3f(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    let side = 2.0 * step(0.0, eye.z) - 1.0;
+    let facing = -side * ray.z;
+    let distanceToPlane = max(0.075, abs(eye.z)) / max(0.045, facing);
+    let hit = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
+    return vec3f(hit, smoothstep(0.045, 0.18, facing));
+}
 
 const TAU: f32 = 6.28318530718;
 
@@ -114,7 +140,7 @@ fn pattern(p: vec2f, t: f32) -> vec3f {
 }
 
 fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
-    let a: f32 = clamp(alpha, 0.0, 1.0);
+    let a: f32 = clamp(alphaUniforms.alpha, 0.0, 1.0);
     if (a >= 1.0 && layer.a >= 1.0) { return layer; }
     let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
     if (a <= 0.0) { return base; }
@@ -124,13 +150,17 @@ fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
 
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
-    var p: vec2f = (2.0 * (position.xy + tileOffset) - fullResolution) / (fullResolution.y * zoom);
     var t: f32 = TAU * fract(time + phase);
     if (motion == 0.0) { t = TAU * fract(phase); }
+    let proj = projectPlane((position.xy + tileOffset - 0.5 * fullResolution) / fullResolution.y);
+    var delta = (2.0 * (position.xy + tileOffset) - fullResolution);
+    if (rigChanged()) { delta = 2.0 * proj.xy * fullResolution.y; }
+    var p: vec2f = delta / (fullResolution.y * zoom);
     var color: vec3f = pattern(rot(p, -rotation * PI / 180.0), t);
+    color *= proj.z;
     // Rotate chroma around the neutral axis without changing the grays.
     var axis: vec3f = vec3f(0.57735026919);
-    var a: f32 = TAU * (hueRotation / 360.0);
+    var a: f32 = TAU * (alphaUniforms.hueRotation / 360.0);
     var shifted: vec3f = color * cos(a) + cross(axis, color) * sin(a) + axis * dot(axis, color) * (1.0 - cos(a));
     let outColor: vec4f = select(vec4f(clamp(shifted, vec3f(0.0), vec3f(1.0)), 1.0), vec4f(nmP3ToWorking(shifted), 1.0), nmExtendedColor);
     return nmCompositeAlpha(outColor, position.xy);
