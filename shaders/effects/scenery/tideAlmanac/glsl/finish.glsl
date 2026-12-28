@@ -19,6 +19,8 @@ uniform sampler2D worldTex;
 uniform sampler2D maskTex;
 uniform sampler2D arcTex;
 in vec2 v_texCoord;
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {
@@ -245,13 +247,13 @@ vec3 lace(vec3 eye,vec3 ray,float depth) {
         float finger = smoothstep(5.0,7.1,v.y);
         torn = mix(torn,0.811+0.189*jitter,finger*0.671);
         thread = mix(thread,1.0,smoothstep(0.31,0.91,body)*(1.0-smoothstep(0.21,1.13,p.y)));
-        float alpha = open*pow(body,0.731)*lip*torn*thread*1.391;
+        float layerAlpha = open*pow(body,0.731)*lip*torn*thread*1.391;
         if (motion>0.0) {
             float signedCover = smoothstep(0.0001,0.039,abs(rate))*smoothstep(0.0,0.091,d);
-            alpha*=mix(step(0.071,rate),signedCover,motion);
+            layerAlpha*=mix(step(0.071,rate),signedCover,motion);
         }
         float backlight = sat(0.291+0.51*jitter+0.37*p.x);
-        result += vec3(alpha*(0.79+1.19*backlight),alpha,alpha*backlight*(0.671+0.329*finger));
+        result += vec3(layerAlpha*(0.79+1.19*backlight),layerAlpha,layerAlpha*backlight*(0.671+0.329*finger));
     }
     return result;
 }
@@ -431,4 +433,13 @@ vec4 draw(vec2 uv) {
     return vec4(clamp(expose(radiance)+vec3(grain),vec3(0.0),vec3(1.0)),1.0);
 }
 
-void main() { fragColor = draw(v_texCoord); }
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
+void main() { fragColor = nmCompositeAlpha(draw(v_texCoord)); }

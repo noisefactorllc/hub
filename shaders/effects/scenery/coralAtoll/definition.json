@@ -111,6 +111,19 @@
                 "label": "surface",
                 "control": "slider"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet reefSwim = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.35)\nlet surgeSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.0)\nlet diveDepth = osc(type: oscKind.sine, min: 0.38, max: 0.58, speed: 2, offset: 0.25)\nlet rayShimmer = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 1, offset: 0.16)\nlet causticWave = osc(type: oscKind.sine, min: 0.68, max: 0.88, speed: 1, offset: 0.42)\nlet waterClear = osc(type: oscKind.sine, min: 0.58, max: 0.78, speed: 1, offset: 0.28)\n\ncoralAtoll(\n  travel: reefSwim,\n  drift: surgeSway,\n  altitude: diveDepth,\n  sunbeams: rayShimmer,\n  caustics: causticWave,\n  coral: 0.76,\n  clarity: waterClear,\n  surface: 0.64\n)\n  .subchain(name: \"optics\", id: \"crat\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.76, softKnee: 0.18, radius: 16, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.18, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -419,7 +432,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

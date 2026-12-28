@@ -40,6 +40,8 @@ fn street(z: f32) -> f32 {
 
 @group(0) @binding(4) var<uniform> viewMatrix: mat4x4f;
 @group(0) @binding(5) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(6) var<uniform> alpha: f32;
+@group(0) @binding(7) var inputTex: texture_2d<f32>;
 
 fn rigDivide(d: f32) -> f32 {
     if (abs(d) > 0.00001) { return d; }
@@ -195,10 +197,10 @@ fn sprinkle(ray: vec3f, depth: f32, bg: vec3f) -> vec3f {
                     q2.y = mix(q2.y,petalPos.y,shape);
                 }
                 var softness: f32 = min(0.911,d*width/(size*uniforms.resolution.y));
-                var alpha: f32 = 1.0-smoothstep(0.93-softness,1.01+softness,r);
+                var layerAlpha: f32 = 1.0-smoothstep(0.93-softness,1.01+softness,r);
                 var hot: f32 = sat(0.17+tilt*0.611+0.291*sin((p.y+rise)*7.3)+0.217*q2.y);
                 var petal: vec3f = mix(vec3f(0.071,0.017,0.151),vec3f(1.741,0.911,2.031),hot);
-                light = mix(light,petal,p.a*alpha*uniforms.petals*smoothstep(0.0,0.27,depth-d));
+                light = mix(light,petal,p.a*layerAlpha*uniforms.petals*smoothstep(0.0,0.27,depth-d));
             }
         }
     }
@@ -249,7 +251,16 @@ fn draw(uv: vec2f) -> vec4f {
     return vec4f(clamp(expose(sprinkle(viewRay(uv),scene.a,scene.rgb)+rays(uv,scene.a,grit))+vec3f(0.013*grit),vec3f(0.0),vec3f(1.0)),1.0);
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
-fn main(@location(0) uv: vec2f) -> @location(0) vec4f {
-    return draw(vec2f(uv.x,1.0-uv.y));
+fn main(@location(0) uv: vec2f, @builtin(position) position: vec4f) -> @location(0) vec4f {
+    return nmCompositeAlpha(draw(vec2f(uv.x,1.0-uv.y)), position.xy);
 }

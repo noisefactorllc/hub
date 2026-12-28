@@ -13,6 +13,8 @@ uniform float sunbeams;
 uniform float clarity;
 
 in vec2 v_texCoord;
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 const bool nmExtendedColor = false;
@@ -49,6 +51,15 @@ vec3 resolveWorld(vec2 uv) {
     return mix(lo,hi,w.y);
 }
 
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
 void main() {
     vec2 uv = v_texCoord;
     vec2 px = 1.0 / max(resolution * 0.5, vec2(1.0));
@@ -70,5 +81,5 @@ void main() {
     vec3 tint = mix(vec3(0.92, 1.00, 1.06), vec3(1.02, 1.03, 0.98), smoothstep(0.20, 0.82, luma));
     col = clamp(col * mix(vec3(1.0), tint, 0.25 + 0.30 * clamp(clarity, 0.0, 1.0)), 0.0, 1.0);
     if (nmExtendedColor) { col = nmP3ToWorking(col); }
-    fragColor = vec4(col, 1.0);
+    fragColor = nmCompositeAlpha(vec4(col, 1.0));
 }

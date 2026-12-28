@@ -9,6 +9,8 @@ struct Uniforms {
 @group(0) @binding(0) var<uniform> u : Uniforms;
 @group(0) @binding(1) var worldTex : texture_2d<f32>;
 @group(0) @binding(2) var glowTex : texture_2d<f32>;
+@group(0) @binding(3) var<uniform> alpha: f32;
+@group(0) @binding(4) var inputTex: texture_2d<f32>;
 
 fn sampleBilinearWorld(uv : vec2f) -> vec3f {
   let dims = vec2f(textureDimensions(worldTex, 0));
@@ -43,8 +45,17 @@ fn toneMapACES(x : vec3f) -> vec3f {
   return clamp((x * (a * x + b)) / (x * (c * x + d) + e), vec3f(0.0), vec3f(1.0));
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
-fn main(@location(0) uvIn : vec2f) -> @location(0) vec4f {
+fn main(@location(0) uvIn : vec2f, @builtin(position) position: vec4f) -> @location(0) vec4f {
   let uv = vec2f(uvIn.x, 1.0 - uvIn.y);
   let res = max(u.slot0.xy, vec2f(1.0));
   let sunbeams = u.slot1.y;
@@ -70,5 +81,5 @@ fn main(@location(0) uvIn : vec2f) -> @location(0) vec4f {
   col *= clamp(vig, 0.80, 1.0);
 
   col = pow(clamp(col, vec3f(0.0), vec3f(1.0)), vec3f(1.0 / 2.2));
-  return vec4f(col, 1.0);
+  return nmCompositeAlpha(vec4f(col, 1.0), position.xy);
 }

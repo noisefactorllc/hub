@@ -149,6 +149,19 @@
                 "control": "slider",
                 "category": "lighting"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.18)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.07, max: 0.93, speed: 1, offset: 0.88)\nlet ringTilt = osc(type: oscKind.sine, min: 0.12, max: 0.87, speed: 1, offset: 0.42)\nlet horizonRoll = osc(type: oscKind.sine, min: 0.16, max: 0.83, speed: 1, offset: 0.8)\nlet solarTransit = osc(type: oscKind.sine, min: 0.15, max: 0.94, speed: 2, offset: 0.25)\nlet stormShear = osc(type: oscKind.sine, min: 0.18, max: 0.89, speed: 2, offset: 0.36)\nlet iceScatter = osc(type: oscKind.sine, min: 0.34, max: 0.74, speed: 2, offset: 0.65)\nlet rubbleDrift = osc(type: oscKind.sine, min: 0.36, max: 0.91, speed: 2, offset: 0.12)\nlet focalDepth = osc(type: oscKind.sine, min: 0.14, max: 0.85, speed: 3, offset: 0.65)\nlet coronalLight = osc(type: oscKind.sine, min: 0.36, max: 0.93, speed: 3, offset: 0.22)\nlet lensBloom = osc(type: oscKind.sine, min: 0.41, max: 0.91, speed: 2, offset: 0.14)\n\nperiapsis(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  inclination: ringTilt,\n  bank: horizonRoll,\n  eclipse: solarTransit,\n  shear: stormShear,\n  ice: iceScatter,\n  debris: rubbleDrift,\n  focus: focalDepth,\n  corona: coronalLight,\n  halo: lensBloom\n)\n  .subchain(name: \"orbital optics\", id: \"or8t\") {\n    .chromaticAberration(aberration: 1.65)\n    .grade(exposure: 0.02, vibrance: 0.12, curveMidtones: 0.08, highlights: -0.04, vignetteAmount: 0.14, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -592,7 +605,8 @@
             "inputs": {
                 "sceneTex": "_drift",
                 "glowTex": "_scatter",
-                "flareTex": "_diffraction"
+                "flareTex": "_diffraction",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

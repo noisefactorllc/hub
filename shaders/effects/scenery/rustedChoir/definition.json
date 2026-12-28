@@ -121,6 +121,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet railTravel = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet bogieSway = osc(type: oscKind.sine, min: 0.31, max: 0.66, speed: 1, offset: 0.38)\nlet railLift = osc(type: oscKind.sine, min: 0.31, max: 0.59, speed: 2, offset: 0.39)\nlet seaMist = osc(type: oscKind.sine, min: 0.37, max: 0.78, speed: 1, offset: 0.71)\nlet arcCurrent = osc(type: oscKind.sine, min: 0.67, max: 0.99, speed: 4, offset: 0.18)\nlet steamPressure = osc(type: oscKind.sine, min: 0.39, max: 0.82, speed: 3, offset: 0.83)\n\nrustedChoir(\n  travel: railTravel,\n  approach: bogieSway,\n  altitude: railLift,\n  corrosion: 0.74,\n  mistDepth: seaMist,\n  wetness: 0.79,\n  cutting: arcCurrent,\n  sprayMist: steamPressure,\n  focus: 0.73\n)\n  .subchain(name: \"optics\", id: \"rcho\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -183,10 +196,10 @@
         },
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         }
@@ -220,7 +233,8 @@
             "inputs": {
                 "worldTex": "_world",
                 "embersTex": "_embers",
-                "binsTex": "_bins"
+                "binsTex": "_bins",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

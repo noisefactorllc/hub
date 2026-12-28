@@ -26,6 +26,8 @@ fn nmP3ToWorking(c: vec3f) -> vec3f {
 @group(0) @binding(7) var<uniform> motion: f32;
 @group(0) @binding(8) var<uniform> hueRotation: f32;
 @group(0) @binding(9) var<uniform> tileOffset: vec2f;
+@group(0) @binding(10) var<uniform> alpha: f32;
+@group(0) @binding(11) var inputTex: texture_2d<f32>;
 
 const TAU: f32 = 6.28318530718;
 
@@ -142,6 +144,15 @@ fn pattern(p: vec2f, t: f32) -> vec3f {
     return mix(col, ink, aa(seam - 0.013, w));
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var p: vec2f = (2.0 * (position.xy + tileOffset) - fullResolution) / (fullResolution.y * zoom);
@@ -152,6 +163,6 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     var axis: vec3f = vec3f(0.57735026919);
     var a: f32 = TAU * (hueRotation / 360.0);
     var shifted: vec3f = color * cos(a) + cross(axis, color) * sin(a) + axis * dot(axis, color) * (1.0 - cos(a));
-    if (nmExtendedColor) { return vec4f(nmP3ToWorking(shifted), 1.0); }
-    return vec4f(clamp(shifted, vec3f(0.0), vec3f(1.0)), 1.0);
+    let outColor: vec4f = select(vec4f(clamp(shifted, vec3f(0.0), vec3f(1.0)), 1.0), vec4f(nmP3ToWorking(shifted), 1.0), nmExtendedColor);
+    return nmCompositeAlpha(outColor, position.xy);
 }

@@ -1,11 +1,14 @@
 #version 300 es
 precision highp float;
 precision highp int;
+precision highp sampler2D;
 
 uniform vec2 resolution;
 uniform float time;
 uniform vec3 color;
 
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 // Sky above, sky at the horizon, sun and land of four places.
@@ -21,6 +24,15 @@ float ridge(float x, float place) {
 }
 
 // A film of four shots. In each the sun moves over a sky, and three ridges pass by as from a train.
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
 void main() {
     vec2 p = gl_FragCoord.xy / resolution.y;
     float middle = 0.5 * resolution.x / resolution.y;
@@ -38,5 +50,5 @@ void main() {
         float top = 0.42 - 0.13 * float(i) + 0.075 * ridge(p.x / near * 0.7 + run * near * 1.2, float(shot * 3 + i));
         light = mix(light, mix(horizon, PLACES[shot * 4 + 3], 0.25 + 0.75 * near), 1.0 - smoothstep(-0.002, 0.002, p.y - top));
     }
-    fragColor = vec4(light * color, 1.0);
+    fragColor = nmCompositeAlpha(vec4(light * color, 1.0));
 }

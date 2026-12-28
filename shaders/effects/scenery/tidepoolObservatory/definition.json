@@ -133,6 +133,19 @@
                 "label": "storm",
                 "control": "slider"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet poolSway = osc(type: oscKind.sine, min: 0.13, max: 0.87, speed: 1, offset: 0.49)\nlet shoreDolly = osc(type: oscKind.sine, min: 0.17, max: 0.83, speed: 1, offset: 0.71)\nlet tideLift = osc(type: oscKind.sine, min: 0.21, max: 0.69, speed: 2, offset: 0.17)\nlet meridianSwing = osc(type: oscKind.sine, min: 0.41, max: 0.83, speed: 2, offset: 0.19)\nlet inshoreSurge = osc(type: oscKind.sine, min: 0.19, max: 0.77, speed: 3, offset: 0.47)\nlet amberHeart = osc(type: oscKind.sine, min: 0.59, max: 0.91, speed: 3, offset: 0.13)\nlet cloudVeil = osc(type: oscKind.sine, min: 0.37, max: 0.81, speed: 1, offset: 0.41)\n\ntidepoolObservatory(\n  travel: poolSway,\n  approach: shoreDolly,\n  altitude: tideLift,\n  revolve: meridianSwing,\n  tide: inshoreSurge,\n  basalt: 0.73,\n  rain: 0.67,\n  patina: 0.61,\n  ember: amberHeart,\n  storm: cloudVeil\n)\n  .subchain(name: \"optics\", id: \"tdat\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -204,10 +217,10 @@
         },
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -307,7 +320,8 @@
             "inputs": {
                 "worldTex": "_world",
                 "reefTex": "_reef",
-                "maskTex": "_mask"
+                "maskTex": "_mask",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

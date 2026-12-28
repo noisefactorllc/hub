@@ -123,6 +123,19 @@
                 "label": "ejecta",
                 "control": "slider"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet coastTravel = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet cliffLean = osc(type: oscKind.sine, min: 0.23, max: 0.77, speed: 2, offset: 0.041)\nlet breakerLift = osc(type: oscKind.sine, min: 0.21, max: 0.77, speed: 1, offset: 0.17)\nlet tideSurge = osc(type: oscKind.sine, min: 0.431, max: 0.771, speed: 2, offset: 0.13)\nlet lavaPulse = osc(type: oscKind.sine, min: 0.571, max: 0.811, speed: 3, offset: 0.08)\nlet plumeLift = osc(type: oscKind.sine, min: 0.39, max: 0.791, speed: 2, offset: 0.47)\n\nlavaDelta(\n  travel: coastTravel,\n  approach: cliffLean,\n  altitude: breakerLift,\n  surf: tideSurge,\n  sheen: 0.817,\n  twilight: 0.69,\n  incandescence: lavaPulse,\n  steam: plumeLift,\n  ejecta: 0.711\n)\n  .subchain(name: \"optics\", id: \"lvdl\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -372,7 +385,8 @@
             "inputs": {
                 "worldTex": "_world",
                 "sparksTex": "_sparks",
-                "binsTex": "_bins"
+                "binsTex": "_bins",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

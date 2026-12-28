@@ -1,10 +1,13 @@
 #version 300 es
 precision highp float;
 precision highp int;
+precision highp sampler2D;
 
 uniform vec2 resolution;
 uniform vec3 color;
 
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {
@@ -16,6 +19,15 @@ float hashCell(ivec2 p) {
 }
 
 // A golden sun in relief on brushed brass, over nine wings by three.
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
 void main() {
     vec2 p = gl_FragCoord.xy / resolution;
     // Halfway around a wing the place runs from one edge to the other like a cosine
@@ -32,5 +44,5 @@ void main() {
     float sun = max(rays, 1.0 - smoothstep(0.58, 0.6, r));
     float line = across * 32.0;
     float brush = mix(hashCell(ivec2(int(floor(line)), 0)), hashCell(ivec2(int(floor(line)) + 1, 0)), smoothstep(0.0, 1.0, fract(line)));
-    fragColor = vec4(mix(color * color * 0.6, color, sun) * (0.9 + 0.1 * brush), 1.0);
+    fragColor = nmCompositeAlpha(vec4(mix(color * color * 0.6, color, sun) * (0.9 + 0.1 * brush), 1.0));
 }

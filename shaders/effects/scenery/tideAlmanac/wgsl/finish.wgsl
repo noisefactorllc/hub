@@ -56,6 +56,8 @@ fn bell(a: f32) -> f32 { return exp(-a*a); }
 
 @group(0) @binding(4) var<uniform> viewMatrix: mat4x4f;
 @group(0) @binding(5) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(6) var<uniform> alpha: f32;
+@group(0) @binding(7) var inputTex: texture_2d<f32>;
 
 // Apply the program view relative to the animated shot. Leave its original
 // camera and lens arithmetic intact when the program view is at rest.
@@ -242,13 +244,13 @@ fn lace(eye: vec3f, ray: vec3f, depth: f32) -> vec3f {
         var finger: f32 = smoothstep(5.0,7.1,v.y);
         torn = mix(torn,0.811+0.189*jitter,finger*0.671);
         thread = mix(thread,1.0,smoothstep(0.31,0.91,body)*(1.0-smoothstep(0.21,1.13,p.y)));
-        var alpha: f32 = open*pow(body,0.731)*lip*torn*thread*1.391;
+        var layerAlpha: f32 = open*pow(body,0.731)*lip*torn*thread*1.391;
         if (motion>0.0) {
             var signedCover: f32 = smoothstep(0.0001,0.039,abs(rate))*smoothstep(0.0,0.091,d);
-            alpha*=mix(step(0.071,rate),signedCover,motion);
+            layerAlpha*=mix(step(0.071,rate),signedCover,motion);
         }
         var backlight: f32 = sat(0.291+0.51*jitter+0.37*p.x);
-        result += vec3f(alpha*(0.79+1.19*backlight),alpha,alpha*backlight*(0.671+0.329*finger));
+        result += vec3f(layerAlpha*(0.79+1.19*backlight),layerAlpha,layerAlpha*backlight*(0.671+0.329*finger));
     }
     return result;
 }
@@ -428,7 +430,16 @@ fn draw(uv: vec2f) -> vec4f {
     return vec4f(clamp(expose(radiance)+vec3f(grain),vec3f(0.0),vec3f(1.0)),1.0);
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
-fn main(@location(0) uv: vec2f) -> @location(0) vec4f {
-    return draw(vec2f(uv.x,1.0-uv.y));
+fn main(@location(0) uv: vec2f, @builtin(position) position: vec4f) -> @location(0) vec4f {
+    return nmCompositeAlpha(draw(vec2f(uv.x,1.0-uv.y)), position.xy);
 }

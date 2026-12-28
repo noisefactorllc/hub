@@ -99,6 +99,8 @@ fn sampleScene(pixel: vec2f) -> vec3f {
 // so the verticals converge as the eye moves down the aisle.
 @group(0) @binding(2) var<uniform> viewMatrix: mat4x4f;
 @group(0) @binding(3) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(4) var<uniform> alpha: f32;
+@group(0) @binding(5) var inputTex: texture_2d<f32>;
 
 // Apply the program view relative to the animated shot. Leave its original
 // camera and lens arithmetic intact when the program view is at rest.
@@ -667,10 +669,10 @@ fn lightInAir(eye: vec3f, ray: vec3f, endZ: f32, t: f32, footprint: f32) -> vec3
         var aa: f32 = field*footprint*(z-eye.z)*distanceScale;
         var size: f32 = 0.009+0.012*sq(seed)+0.47*aa;
         var point: f32 = glow(dist,size)*ink(dist-0.081,0.035);
-        var alpha: f32 = blend*smoothstep(0.0,0.032,(farZ-z)*distanceScale)*smoothstep(0.035,0.103,(z-eye.z)*distanceScale);
+        var layerAlpha: f32 = blend*smoothstep(0.0,0.032,(farZ-z)*distanceScale)*smoothstep(0.035,0.103,(z-eye.z)*distanceScale);
         var sun: f32 = beam(p,t);
         var flash: f32 = 0.28+sq(0.5+0.5*sin(t*3.0+80.0*r));
-        shafts += vec3f(0.87,0.56,0.253)*point*uniforms.dust*alpha*flash*(0.021+2.13*sun)*(0.57+uniforms.light);
+        shafts += vec3f(0.87,0.56,0.253)*point*uniforms.dust*layerAlpha*flash*(0.021+2.13*sun)*(0.57+uniforms.light);
     }
     return shafts;
 }
@@ -1027,5 +1029,14 @@ fn draw(pixel: vec2f) -> vec4f {
     return vec4f(film(c*1.12),1.0);
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
-fn main(@builtin(position) pos: vec4f) -> @location(0) vec4f { return draw(pos.xy); }
+fn main(@builtin(position) pos: vec4f) -> @location(0) vec4f { return nmCompositeAlpha(draw(pos.xy), pos.xy); }

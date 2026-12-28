@@ -32,6 +32,8 @@ uniform float rack;
 uniform float hueRotation;
 uniform int outputMode;
 uniform sampler2D exposureTex;
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 vec4 loadExposure(vec2 p) {
@@ -87,6 +89,15 @@ vec4 renderAt(vec2 coord) {
     return vec4(clamp(shifted * vignette, vec3(0.0), vec3(1.0)), 1.0);
 }
 
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
 void main() {
-    fragColor = renderAt(gl_FragCoord.xy);
+    fragColor = nmCompositeAlpha(renderAt(gl_FragCoord.xy));
 }

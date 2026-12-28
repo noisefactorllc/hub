@@ -110,6 +110,19 @@
                 "control": "slider",
                 "category": "color"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet gardenWalk = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet petalBreeze = osc(type: oscKind.sine, min: 0.42, max: 0.68, speed: 2, offset: 0.16)\nlet goldenRays = osc(type: oscKind.sine, min: 0.52, max: 0.74, speed: 1, offset: 0.41)\nlet pathSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.25)\n\nwisteriaPergola(\n  travel: gardenWalk,\n  blossom: 0.68,\n  sunbeams: goldenRays,\n  breeze: petalBreeze,\n  moss: 0.60,\n  petals: 0.58,\n  drift: pathSway,\n  warmth: 0.56\n)\n  .subchain(name: \"optics\", id: \"wstr\") {\n    .fxaa(strength: 0.56, sharpness: 1.04)\n    .bloom(threshold: 0.70, softKnee: 0.16, radius: 18, intensity: 0.16, taps: 13)\n    .grade(vibrance: 0.10, vignetteAmount: 0.20, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -158,10 +171,10 @@
     "textures": {
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -298,7 +311,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

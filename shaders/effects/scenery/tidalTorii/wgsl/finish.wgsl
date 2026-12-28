@@ -20,6 +20,8 @@ struct Uniforms {
 @group(0) @binding(2) var worldTex: texture_2d<f32>;
 @group(0) @binding(3) var glowSampler: sampler;
 @group(0) @binding(4) var glowTex: texture_2d<f32>;
+@group(0) @binding(5) var<uniform> alpha: f32;
+@group(0) @binding(6) var inputTex: texture_2d<f32>;
 
 fn acesFilm(x: vec3f) -> vec3f {
     let a = 2.51;
@@ -54,5 +56,14 @@ fn draw(pixel: vec2f) -> vec4f {
     return vec4f(col, 1.0);
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
-fn main(@builtin(position) pos: vec4f) -> @location(0) vec4f { return draw(pos.xy); }
+fn main(@builtin(position) pos: vec4f) -> @location(0) vec4f { return nmCompositeAlpha(draw(pos.xy), pos.xy); }

@@ -20,13 +20,24 @@ struct Uniforms {
 @group(0) @binding(2) var worldTex : texture_2d<f32>;
 @group(0) @binding(3) var glowSampler : sampler;
 @group(0) @binding(4) var glowTex : texture_2d<f32>;
+@group(0) @binding(5) var<uniform> alpha: f32;
+@group(0) @binding(6) var inputTex: texture_2d<f32>;
 
 fn acesTone(x : vec3f) -> vec3f {
     return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), vec3f(0.0), vec3f(1.0));
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
-fn main(@location(0) uvIn : vec2f) -> @location(0) vec4f {
+fn main(@location(0) uvIn : vec2f, @builtin(position) position: vec4f) -> @location(0) vec4f {
     let uv = vec2f(uvIn.x, 1.0 - uvIn.y);
     let px = vec2f(1.0) / max(uniforms.resolution, vec2f(1.0));
     var col = textureSample(worldTex, worldSampler, uv).rgb;
@@ -40,5 +51,5 @@ fn main(@location(0) uvIn : vec2f) -> @location(0) vec4f {
     col += glow * 0.22;
     col = acesTone(col * 1.08);
     col = pow(max(col, vec3f(0.0)), vec3f(1.0 / 2.2));
-    return vec4f(col, 1.0);
+    return nmCompositeAlpha(vec4f(col, 1.0), position.xy);
 }

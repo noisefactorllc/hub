@@ -110,6 +110,19 @@
                 "label": "plankton",
                 "control": "slider"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet reefDrift = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet oceanSwell = osc(type: oscKind.sine, min: 0.24, max: 0.76, speed: 1, offset: 0.0)\nlet diverFloat = osc(type: oscKind.sine, min: 0.38, max: 0.62, speed: 1, offset: 0.25)\nlet surfaceRays = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 2, offset: 0.12)\nlet bladeAmber = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 1, offset: 0.34)\nlet marineSnow = osc(type: oscKind.sine, min: 0.42, max: 0.68, speed: 2, offset: 0.50)\n\nkelpCathedral(\n  travel: reefDrift,\n  surge: oceanSwell,\n  altitude: diverFloat,\n  sunrays: surfaceRays,\n  kelpGlow: bladeAmber,\n  clarity: 0.66,\n  school: 0.68,\n  plankton: marineSnow\n)\n  .subchain(name: \"optics\", id: \"kelp\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.18, radius: 18, intensity: 0.20, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.22, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -158,10 +171,10 @@
     "textures": {
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -226,10 +239,10 @@
         },
         "_water": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba32f"
         },
@@ -265,10 +278,10 @@
         },
         "_weave": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba32f"
         }
@@ -472,7 +485,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

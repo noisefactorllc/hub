@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/rustBlossom",
-  "sourceHash": "e637ebd00413cc26e6d9d6d43e59e3d583be46339fa648748e7ab8496a1f9262",
+  "sourceHash": "424e873bbef797a1f396e5bd7b4cb93247e39385207e14995bce6ebc8c56a23e",
   "caseHash": "971c54dcc16cc07fe0bd30511319307647024685252a9a0a471b2fec0aa056df",
   "resolution": [
     64,
@@ -29,23 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "8ef8308bbe91a7d732b2023b47b67551cb344c0b95097f7c891c65b64114c9f8",
-    "differences": [
-      {
-        "x": 26,
-        "y": 60,
-        "channel": 1,
-        "webgl2": 120,
-        "webgpu": 121,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

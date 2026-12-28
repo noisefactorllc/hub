@@ -176,6 +176,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.045, max: 0.955, speed: 1, offset: 0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.06, max: 0.94, speed: 1, offset: 0.75)\nlet towerGap = osc(type: oscKind.sine, min: 0.19, max: 0.76, speed: 1, offset: 0.12)\nlet sunElevation = osc(type: oscKind.sine, min: 0.38, max: 0.64, speed: 1, offset: 0.4)\nlet dustDensity = osc(type: oscKind.sine, min: 0.22, max: 0.68, speed: 2, offset: 0.33)\nlet windDrift = osc(type: oscKind.sine, min: 0.1, max: 0.9, speed: 1, offset: 0.22)\nlet cameraLift = osc(type: oscKind.sine, min: 0.14, max: 0.74, speed: 2, offset: 0.27)\nlet monumentPulse = osc(type: oscKind.sine, min: 0.34, max: 0.94, speed: 2, offset: 0.15)\nlet groundSwell = osc(type: oscKind.sine, min: 0.28, max: 0.84, speed: 3, offset: 0.39)\nlet ashSwarm = osc(type: oscKind.sine, min: 0.48, max: 0.91, speed: 3, offset: 0.12)\nlet focalDepth = osc(type: oscKind.sine, min: 0.22, max: 0.87, speed: 2, offset: 0.38)\n\ndystopia(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  rift: towerGap,\n  sunHeight: sunElevation,\n  dust: dustDensity,\n  wind: windDrift,\n  altitude: cameraLift,\n  unfold: monumentPulse,\n  upheaval: groundSwell,\n  particles: ashSwarm,\n  focus: focalDepth\n).write(o0)\n\nrender(o0)\n",
@@ -249,10 +262,10 @@
         },
         "_scene": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -291,7 +304,7 @@
         },
         "_ranges": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": 15,
             "format": "rgba32f"
@@ -418,7 +431,8 @@
             "inputs": {
                 "sceneTex": "_scene",
                 "veilTex": "_veil",
-                "sunTex": "_sun"
+                "sunTex": "_sun",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

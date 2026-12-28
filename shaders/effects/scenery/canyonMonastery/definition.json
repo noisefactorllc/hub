@@ -123,6 +123,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet cliffView = osc(type: oscKind.sine, min: 0.194, max: 0.84, speed: 1, offset: 0.09)\nlet ascent = osc(type: oscKind.sine, min: 0.11, max: 0.891, speed: 1, offset: 0.73)\nlet eyeLift = osc(type: oscKind.sine, min: 0.317, max: 0.83, speed: 2, offset: 0.41)\nlet canyonMist = osc(type: oscKind.sine, min: 0.311, max: 0.714, speed: 2, offset: 0.717)\nlet sunbreak = osc(type: oscKind.sine, min: 0.617, max: 0.971, speed: 1, offset: 0.423)\n\ncanyonMonastery(\n  travel: cliffView,\n  approach: ascent,\n  altitude: eyeLift,\n  erosion: 0.741,\n  lamps: 0.971,\n  sunlight: sunbreak,\n  haze: canyonMist,\n  motes: 0.394,\n  focus: 0.61\n)\n  .subchain(name: \"optics\", id: \"cnmn\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -287,7 +300,8 @@
             "inputs": {
                 "worldTex": "_world",
                 "ledgeTex": "_ledge",
-                "tileTex": "_tiles"
+                "tileTex": "_tiles",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

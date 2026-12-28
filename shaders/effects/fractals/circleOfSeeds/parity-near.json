@@ -1,99 +1,93 @@
 {
-    "schemaVersion": 1,
-    "effect": "fractals/circleOfSeeds",
-    "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-    "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical.",
-    "cases": [
+  "schemaVersion": 2,
+  "effect": "fractals/circleOfSeeds",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded pairs come from Apple M2 and Apple M4 captures with Chromium 161.0.8219.4.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "fractals/circleOfSeeds"
+        ],
+        "dsl": "search fractals\n\ncircleOfSeeds().write(o0)\nrender(o0)"
+      },
+      "baselines": [
         {
-            "case": {
-                "schemaVersion": 1,
-                "surface": "o0",
-                "resolution": [
-                    64,
-                    64
-                ],
-                "epsilon": 0,
-                "requireColorVariation": true,
-                "effects": [
-                    "fractals/circleOfSeeds"
-                ],
-                "dsl": "search fractals\n\ncircleOfSeeds().write(o0)\nrender(o0)"
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+          "channels": [
+            {
+              "x": 49,
+              "y": 13,
+              "channel": 0,
+              "webgl2": 98,
+              "webgpu": 99,
+              "maxDiff": 1
             },
-            "channels": [
-                {
-                    "x": 58,
-                    "y": 2,
-                    "channel": 1,
-                    "webgl2": 125,
-                    "webgpu": 124,
-                    "maxDiff": 1
-                },
-                {
-                    "x": 49,
-                    "y": 38,
-                    "channel": 0,
-                    "webgl2": 187,
-                    "webgpu": 188,
-                    "maxDiff": 1
-                },
-                {
-                    "x": 11,
-                    "y": 40,
-                    "channel": 0,
-                    "webgl2": 161,
-                    "webgpu": 160,
-                    "maxDiff": 1
-                },
-                {
-                    "x": 30,
-                    "y": 46,
-                    "channel": 0,
-                    "webgl2": 111,
-                    "webgpu": 110,
-                    "maxDiff": 1
-                },
-                {
-                    "x": 3,
-                    "y": 47,
-                    "channel": 2,
-                    "webgl2": 44,
-                    "webgpu": 45,
-                    "maxDiff": 1
-                },
-                {
-                    "x": 27,
-                    "y": 52,
-                    "channel": 1,
-                    "webgl2": 106,
-                    "webgpu": 107,
-                    "maxDiff": 1
-                },
-                {
-                    "x": 37,
-                    "y": 53,
-                    "channel": 1,
-                    "webgl2": 175,
-                    "webgpu": 174,
-                    "maxDiff": 1
-                },
-                {
-                    "x": 63,
-                    "y": 55,
-                    "channel": 1,
-                    "webgl2": 90,
-                    "webgpu": 91,
-                    "maxDiff": 1
-                },
-                {
-                    "x": 27,
-                    "y": 61,
-                    "channel": 1,
-                    "webgl2": 70,
-                    "webgpu": 71,
-                    "maxDiff": 1
-                }
-            ]
+            {
+              "x": 52,
+              "y": 37,
+              "channel": 1,
+              "webgl2": 131,
+              "webgpu": 130,
+              "maxDiff": 1
+            },
+            {
+              "x": 47,
+              "y": 38,
+              "channel": 1,
+              "webgl2": 147,
+              "webgpu": 148,
+              "maxDiff": 1
+            },
+            {
+              "x": 30,
+              "y": 46,
+              "channel": 0,
+              "webgl2": 111,
+              "webgpu": 110,
+              "maxDiff": 1
+            },
+            {
+              "x": 62,
+              "y": 56,
+              "channel": 1,
+              "webgl2": 144,
+              "webgpu": 143,
+              "maxDiff": 1
+            }
+          ]
+        },
+        {
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+          "channels": [
+            {
+              "x": 24,
+              "y": 13,
+              "channel": 0,
+              "webgl2": 120,
+              "webgpu": 119,
+              "maxDiff": 1
+            },
+            {
+              "x": 3,
+              "y": 47,
+              "channel": 2,
+              "webgl2": 44,
+              "webgpu": 45,
+              "maxDiff": 1
+            }
+          ]
         }
-    ],
-    "review": "Side-by-side comparison of the captured frames showed no visible difference in composition, orientation or color."
+      ]
+    }
+  ],
+  "review": "Side-by-side comparison of the captured frames showed no visible difference in composition, orientation or color."
 }

@@ -111,6 +111,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet naveGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet escapement = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet pendulumArc = osc(type: oscKind.sine, min: 0.0, max: 1.0, speed: 2, offset: 0.0)\nlet sunShafts = osc(type: oscKind.sine, min: 0.56, max: 0.80, speed: 1, offset: 0.14)\nlet roseGlow = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 1, offset: 0.35)\nlet dustDrift = osc(type: oscKind.sine, min: 0.36, max: 0.60, speed: 2, offset: 0.22)\nlet cameraLift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.25)\n\namberClockwork(\n  travel: naveGlide,\n  gearTurn: escapement,\n  pendulum: pendulumArc,\n  sunbeams: sunShafts,\n  dialGlow: roseGlow,\n  brass: 0.65,\n  dust: dustDrift,\n  altitude: cameraLift\n)\n  .subchain(name: \"optics\", id: \"clk\") {\n    .fxaa(strength: 0.55, sharpness: 1.04)\n    .bloom(threshold: 0.70, softKnee: 0.18, radius: 18, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -228,7 +241,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

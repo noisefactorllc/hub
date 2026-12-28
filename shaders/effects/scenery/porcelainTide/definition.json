@@ -147,6 +147,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet duneRun = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet weave = osc(type: oscKind.sine, min: 0.29, max: 0.71, speed: 2, offset: 0.07)\nlet soar = osc(type: oscKind.sine, min: 0.28, max: 0.78, speed: 3, offset: 0.51)\nlet rimSplit = osc(type: oscKind.sine, min: 0.32, max: 0.81, speed: 2, offset: 0.243)\nlet driftLift = osc(type: oscKind.sine, min: 0.21, max: 0.84, speed: 2, offset: 0.182)\nlet goldFlash = osc(type: oscKind.sine, min: 0.54, max: 0.79, speed: 3, offset: 0.17)\n\nporcelainTide(\n  travel: duneRun,\n  approach: weave,\n  altitude: soar,\n  azure: 0.77,\n  dunes: 0.57,\n  breach: rimSplit,\n  lift: driftLift,\n  gilt: goldFlash,\n  sunburst: 0.581,\n  spindrift: 0.293,\n  focus: 0.467\n)\n  .subchain(name: \"optics\", id: \"tide\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -222,10 +235,10 @@
         },
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -298,7 +311,8 @@
         "finish": {
             "program": "finish",
             "inputs": {
-                "worldTex": "_world"
+                "worldTex": "_world",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

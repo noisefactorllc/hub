@@ -123,6 +123,19 @@
                 "control": "slider",
                 "category": "lighting"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet railGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet bendLean = osc(type: oscKind.sine, min: 0.19, max: 0.81, speed: 1, offset: 0.1)\nlet eyeLift = osc(type: oscKind.sine, min: 0.22, max: 0.73, speed: 2, offset: 0.21)\nlet branchSway = osc(type: oscKind.sine, min: 0.27, max: 0.89, speed: 3, offset: 0.08)\nlet sunBreak = osc(type: oscKind.sine, min: 0.59, max: 0.92, speed: 2, offset: 0.17)\nlet petalFall = osc(type: oscKind.sine, min: 0.41, max: 0.89, speed: 3, offset: 0.27)\n\njacarandaMile(\n  travel: railGlide,\n  approach: bendLean,\n  altitude: eyeLift,\n  flowers: 0.731,\n  breeze: branchSway,\n  sunlight: sunBreak,\n  petals: petalFall,\n  wetness: 0.79,\n  lamps: 0.71\n)\n  .subchain(name: \"optics\", id: \"jcml\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -194,10 +207,10 @@
         },
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -271,7 +284,8 @@
             "inputs": {
                 "worldTex": "_world",
                 "driftTex": "_drift",
-                "pollenTex": "_pollen"
+                "pollenTex": "_pollen",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

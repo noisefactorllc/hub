@@ -109,6 +109,19 @@
                 "label": "tannin",
                 "control": "slider"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet kayakGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet channelDrift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 1, offset: 0.0)\nlet bowBob = osc(type: oscKind.sine, min: 0.42, max: 0.58, speed: 2, offset: 0.25)\nlet morningRay = osc(type: oscKind.sine, min: 0.66, max: 0.88, speed: 1, offset: 0.14)\nlet wakePulse = osc(type: oscKind.sine, min: 0.40, max: 0.62, speed: 2, offset: 0.30)\nlet lagoonHaze = osc(type: oscKind.sine, min: 0.38, max: 0.60, speed: 1, offset: 0.46)\n\namberMangrove(\n  travel: kayakGlide,\n  drift: channelDrift,\n  altitude: bowBob,\n  sunbeams: morningRay,\n  canopy: 0.72,\n  ripples: wakePulse,\n  mist: lagoonHaze,\n  tannin: 0.66\n)\n  .subchain(name: \"optics\", id: \"mngv\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 16, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.22, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -288,7 +301,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

@@ -110,6 +110,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet pathDrift = osc(type: oscKind.sine, min: 0.24, max: 0.76, speed: 1, offset: 0.0)\nlet groveGlide = osc(type: oscKind.sine, min: 0.20, max: 0.80, speed: 1, offset: 0.75)\nlet stepLift = osc(type: oscKind.sine, min: 0.36, max: 0.68, speed: 2, offset: 0.16)\nlet showerPulse = osc(type: oscKind.sine, min: 0.44, max: 0.84, speed: 2, offset: 0.30)\nlet toroGlow = osc(type: oscKind.sine, min: 0.52, max: 0.88, speed: 3, offset: 0.44)\nlet valleyMist = osc(type: oscKind.sine, min: 0.36, max: 0.72, speed: 1, offset: 0.60)\n\nbambooMonsoon(\n  travel: pathDrift,\n  approach: groveGlide,\n  altitude: stepLift,\n  rain: showerPulse,\n  lanterns: toroGlow,\n  mist: valleyMist,\n  wind: 0.48,\n  focus: 0.54\n)\n  .subchain(name: \"optics\", id: \"bmbm\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.22, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -348,7 +361,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

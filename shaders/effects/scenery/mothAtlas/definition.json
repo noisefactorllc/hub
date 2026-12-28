@@ -149,6 +149,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet mothGlide = osc(type: oscKind.sine, min: 0.12, max: 0.91, speed: 1, offset: 0.73)\nlet wingLift = osc(type: oscKind.sine, min: 0.47, max: 0.87, speed: 2, offset: 0.24)\nlet honeyLight = osc(type: oscKind.sine, min: 0.34, max: 0.91, speed: 2, offset: 0.09)\nlet mistDrift = osc(type: oscKind.sine, min: 0.39, max: 0.62, speed: 1, offset: 0.29)\n\nmothAtlas(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  flight: mothGlide,\n  wingbeat: wingLift,\n  silkTint: 0.57,\n  lanterns: honeyLight,\n  mist: mistDrift,\n  ripples: 0.49,\n  motes: 0.43,\n  focus: 0.38\n)\n  .subchain(name: \"optics\", id: \"moth\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -219,19 +232,19 @@
         },
         "_valley": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -354,7 +367,8 @@
         "finish": {
             "program": "finish",
             "inputs": {
-                "worldTex": "_world"
+                "worldTex": "_world",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

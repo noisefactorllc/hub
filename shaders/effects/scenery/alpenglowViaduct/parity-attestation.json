@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/alpenglowViaduct",
-  "sourceHash": "075e2345c2dccb3c3b9e5050656578ee4be813cf5944850fedfd66a42d4f24e1",
+  "sourceHash": "9bdeee71042a8037fb1f333460c9ead3b9df63467492c65573df5d53f092c328",
   "caseHash": "5fd875685dba8a5f8aea4d392063634a8e105c0f6baf9479c90ae38beade3758",
   "resolution": [
     64,
@@ -30,76 +30,20 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 1,
-    "meanDiff": 0.00103759765625,
-    "mismatchCount": 17,
-    "mismatchPercent": 0.103759765625
+    "meanDiff": 0.000244140625,
+    "mismatchCount": 4,
+    "mismatchPercent": 0.0244140625
   },
   "near": {
     "status": "near",
     "policyHash": "533830c8a57804f3e93c0da7b7fa5cb3d0e8212bf9deccfecff82dbee1a8d078",
     "differences": [
       {
-        "x": 49,
-        "y": 20,
-        "channel": 1,
-        "webgl2": 85,
-        "webgpu": 84,
-        "difference": 1
-      },
-      {
-        "x": 52,
-        "y": 21,
-        "channel": 2,
-        "webgl2": 83,
-        "webgpu": 82,
-        "difference": 1
-      },
-      {
-        "x": 53,
-        "y": 21,
-        "channel": 2,
-        "webgl2": 78,
-        "webgpu": 77,
-        "difference": 1
-      },
-      {
-        "x": 52,
-        "y": 22,
-        "channel": 2,
-        "webgl2": 87,
-        "webgpu": 86,
-        "difference": 1
-      },
-      {
-        "x": 53,
-        "y": 22,
-        "channel": 1,
-        "webgl2": 68,
-        "webgpu": 67,
-        "difference": 1
-      },
-      {
-        "x": 53,
-        "y": 22,
-        "channel": 2,
-        "webgl2": 74,
-        "webgpu": 73,
-        "difference": 1
-      },
-      {
         "x": 31,
         "y": 27,
         "channel": 2,
         "webgl2": 106,
         "webgpu": 107,
-        "difference": 1
-      },
-      {
-        "x": 31,
-        "y": 37,
-        "channel": 2,
-        "webgl2": 48,
-        "webgpu": 49,
         "difference": 1
       },
       {
@@ -116,54 +60,6 @@
         "channel": 2,
         "webgl2": 32,
         "webgpu": 33,
-        "difference": 1
-      },
-      {
-        "x": 8,
-        "y": 40,
-        "channel": 2,
-        "webgl2": 61,
-        "webgpu": 62,
-        "difference": 1
-      },
-      {
-        "x": 57,
-        "y": 46,
-        "channel": 0,
-        "webgl2": 50,
-        "webgpu": 51,
-        "difference": 1
-      },
-      {
-        "x": 58,
-        "y": 46,
-        "channel": 0,
-        "webgl2": 49,
-        "webgpu": 50,
-        "difference": 1
-      },
-      {
-        "x": 58,
-        "y": 46,
-        "channel": 2,
-        "webgl2": 60,
-        "webgpu": 61,
-        "difference": 1
-      },
-      {
-        "x": 57,
-        "y": 47,
-        "channel": 2,
-        "webgl2": 72,
-        "webgpu": 73,
-        "difference": 1
-      },
-      {
-        "x": 58,
-        "y": 47,
-        "channel": 0,
-        "webgl2": 59,
-        "webgpu": 60,
         "difference": 1
       },
       {

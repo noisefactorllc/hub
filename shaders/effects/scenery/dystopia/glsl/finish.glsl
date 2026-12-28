@@ -23,6 +23,8 @@ uniform float aperture;
 uniform sampler2D sceneTex;
 uniform sampler2D veilTex;
 uniform sampler2D sunTex;
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 uniform mat4 viewMatrix;
@@ -258,14 +260,14 @@ vec3 motes(vec3 color, vec3 worldEye, vec3 worldRay, vec2 axis, float dist, floa
         float defocus = smoothstep(0.4,2.7,blur/max(0.0001,size+aa));
         float rim = exp(-46.0*(r-0.80)*(r-0.80));
         float profile = mix(1.0-smoothstep(0.52,1.24,r),(0.72+0.38*rim)*(1.0-smoothstep(0.84,1.02,r)),defocus);
-        float alpha = profile*size*size/(radius*radius);
+        float layerAlpha = profile*size*size/(radius*radius);
         if (moved) {
             float farFade = 1.0-smoothstep(23.0,30.0,depth);
             float air = (1.0-smoothstep(7.0,14.0,mote.y))*smoothstep(0.055,0.34,ray.z);
-            alpha *= mix(step(0.23,originalDepth),farFade*air,turn);
+            layerAlpha *= mix(step(0.23,originalDepth),farFade*air,turn);
         }
-        alpha *= smoothstep(0.23,0.95,depth)*smoothstep(0.0,0.35,dist-t);
-        alpha *= smoothstep(-0.02,0.02,coverage-seed)*smoothstep(0.12,0.7,mote.y);
+        layerAlpha *= smoothstep(0.23,0.95,depth)*smoothstep(0.0,0.35,dist-t);
+        layerAlpha *= smoothstep(-0.02,0.02,coverage-seed)*smoothstep(0.12,0.7,mote.y);
         float ember = smoothstep(0.53,0.71,hashCell(ivec2(id+vec2(11.0,61.0))));
         float flash = 0.27+pow(abs(sin(flutter+heading)),8.0);
         // Backlit flakes brighten as they leave the shadow of a monument.
@@ -278,7 +280,7 @@ vec3 motes(vec3 color, vec3 worldEye, vec3 worldRay, vec2 axis, float dist, floa
             scatter = mix(scatter,1.0/(1.0+16.0*max(0.0,1.0-dot(direction,normalize(vec3(solar,1.0))))),turn);
         }
         vec3 light = vec3(0.008,0.004,0.006)+ember*flash*vec3(16.0,3.2,0.34)*(0.19+sun*(0.81+1.1*scatter));
-        result = mix(result,light,min(0.94,alpha));
+        result = mix(result,light,min(0.94,layerAlpha));
     }
     return result;
 }
@@ -357,4 +359,13 @@ vec4 draw(vec2 pixel) {
     return vec4(clamp(display+vec3(grain*0.013),vec3(0.0),vec3(1.0)),1.0);
 }
 
-void main() { fragColor = draw(gl_FragCoord.xy); }
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
+void main() { fragColor = nmCompositeAlpha(draw(gl_FragCoord.xy)); }

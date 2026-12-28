@@ -17,8 +17,8 @@
         "travel": {
             "type": "float",
             "default": 0.25,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "uniform": "travel",
             "ui": {
                 "label": "travel",
@@ -29,8 +29,8 @@
         "drift": {
             "type": "float",
             "default": 0.5,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "uniform": "drift",
             "ui": {
                 "label": "drift",
@@ -41,8 +41,8 @@
         "altitude": {
             "type": "float",
             "default": 0.5,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "uniform": "altitude",
             "ui": {
                 "label": "altitude",
@@ -53,8 +53,8 @@
         "alpenglow": {
             "type": "float",
             "default": 0.65,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "uniform": "alpenglow",
             "ui": {
                 "label": "alpenglow",
@@ -65,8 +65,8 @@
         "snow": {
             "type": "float",
             "default": 0.6,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "uniform": "snow",
             "ui": {
                 "label": "snow",
@@ -76,8 +76,8 @@
         "clarity": {
             "type": "float",
             "default": 0.72,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "uniform": "clarity",
             "ui": {
                 "label": "clarity",
@@ -87,8 +87,8 @@
         "ripples": {
             "type": "float",
             "default": 0.3,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "uniform": "ripples",
             "ui": {
                 "label": "ripples",
@@ -98,12 +98,25 @@
         "mist": {
             "type": "float",
             "default": 0.45,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "uniform": "mist",
             "ui": {
                 "label": "mist",
                 "control": "slider"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
             }
         }
     },
@@ -261,7 +274,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "worldTex",
-                "glowTex": "glowTex"
+                "glowTex": "glowTex",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

@@ -98,6 +98,19 @@
                 "label": "motes",
                 "control": "slider"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet hearthTurn = osc(type: oscKind.sine, min: 0.19, max: 0.791, speed: 1, offset: 0.57)\nlet climb = osc(type: oscKind.sine, min: 0.21, max: 0.81, speed: 1, offset: 0.73)\nlet hillStep = osc(type: oscKind.sine, min: 0.31, max: 0.69, speed: 2, offset: 0.117)\nlet draught = osc(type: oscKind.sine, min: 0.41, max: 0.91, speed: 3, offset: 0.271)\n\nkilnAlley(\n  travel: hearthTurn,\n  approach: climb,\n  altitude: hillStep,\n  heat: draught,\n  glaze: 0.619,\n  focus: 0.419,\n  motes: 0.61\n)\n  .subchain(name: \"optics\", id: \"klna\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -162,10 +175,10 @@
         },
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -345,7 +358,8 @@
                 "sieveTex": "_sieve",
                 "woodTex": "_wood",
                 "binsTex": "_bins",
-                "flameTex": "_flame"
+                "flameTex": "_flame",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

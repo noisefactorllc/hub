@@ -148,6 +148,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet ridgeSweep = osc(type: oscKind.sine, min: 0.154, max: 0.846, speed: 1, offset: 0.25)\nlet pullback = osc(type: oscKind.sine, min: 0.06, max: 0.69, speed: 1, offset: 0.25)\nlet stemRise = osc(type: oscKind.sine, min: 0.03, max: 0.92, speed: 1, offset: 0.027)\nlet squall = osc(type: oscKind.sine, min: 0.43, max: 0.95, speed: 2, offset: 0.173)\nlet unfurl = osc(type: oscKind.sine, min: 0.43, max: 0.86, speed: 2, offset: 0.261)\nlet rackFocus = osc(type: oscKind.sine, min: 0.156, max: 0.86, speed: 1, offset: 0.153)\n\nsaguaroElectric(\n  travel: ridgeSweep,\n  approach: pullback,\n  altitude: stemRise,\n  sunset: 0.516,\n  lightning: 0.732,\n  rain: 0.832,\n  spines: 0.762,\n  wind: squall,\n  blossoms: unfurl,\n  petals: 0.595,\n  focus: rackFocus\n)\n  .subchain(name: \"optics\", id: \"sagu\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -233,10 +246,10 @@
         },
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -271,10 +284,10 @@
         },
         "_basin": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba32f"
         }
@@ -397,7 +410,8 @@
         "finish": {
             "program": "finish",
             "inputs": {
-                "worldTex": "_world"
+                "worldTex": "_world",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

@@ -25,6 +25,8 @@ struct Uniforms {
 
 @group(0) @binding(4) var<uniform> viewMatrix: mat4x4f;
 @group(0) @binding(5) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(6) var<uniform> alpha: f32;
+@group(0) @binding(7) var inputTex: texture_2d<f32>;
 
 // Apply the program view relative to the animated shot. Leave its original
 // camera and lens arithmetic intact when the program view is at rest.
@@ -256,14 +258,14 @@ fn motes(color: vec3f, worldEye: vec3f, worldRay: vec3f, axis: vec2f, dist: f32,
         var defocus: f32 = smoothstep(0.4,2.7,blur/max(0.0001,size+aa));
         var rim: f32 = exp(-46.0*(r-0.80)*(r-0.80));
         var profile: f32 = mix(1.0-smoothstep(0.52,1.24,r),(0.72+0.38*rim)*(1.0-smoothstep(0.84,1.02,r)),defocus);
-        var alpha: f32 = profile*size*size/(radius*radius);
+        var layerAlpha: f32 = profile*size*size/(radius*radius);
         if (moved) {
             var farFade: f32 = 1.0-smoothstep(23.0,30.0,depth);
             var air: f32 = (1.0-smoothstep(7.0,14.0,mote.y))*smoothstep(0.055,0.34,ray.z);
-            alpha *= mix(step(0.23,originalDepth),farFade*air,turn);
+            layerAlpha *= mix(step(0.23,originalDepth),farFade*air,turn);
         }
-        alpha *= smoothstep(0.23,0.95,depth)*smoothstep(0.0,0.35,dist-t);
-        alpha *= smoothstep(-0.02,0.02,coverage-seed)*smoothstep(0.12,0.7,mote.y);
+        layerAlpha *= smoothstep(0.23,0.95,depth)*smoothstep(0.0,0.35,dist-t);
+        layerAlpha *= smoothstep(-0.02,0.02,coverage-seed)*smoothstep(0.12,0.7,mote.y);
         var ember: f32 = smoothstep(0.53,0.71,hashCell(vec2i(id+vec2f(11.0,61.0))));
         var flash: f32 = 0.27+pow(abs(sin(flutter+heading)),8.0);
         // Backlit flakes brighten as they leave the shadow of a monument.
@@ -276,7 +278,7 @@ fn motes(color: vec3f, worldEye: vec3f, worldRay: vec3f, axis: vec2f, dist: f32,
             scatter = mix(scatter,1.0/(1.0+16.0*max(0.0,1.0-dot(direction,normalize(vec3f(solar,1.0))))),turn);
         }
         var light: vec3f = vec3f(0.008,0.004,0.006)+ember*flash*vec3f(16.0,3.2,0.34)*(0.19+sun*(0.81+1.1*scatter));
-        result = mix(result,light,min(0.94,alpha));
+        result = mix(result,light,min(0.94,layerAlpha));
     }
     return result;
 }
@@ -355,5 +357,14 @@ fn draw(pixel: vec2f) -> vec4f {
     return vec4f(clamp(display+vec3f(grain*0.013),vec3f(0.0),vec3f(1.0)),1.0);
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
-fn main(@builtin(position) pos: vec4f) -> @location(0) vec4f { return draw(pos.xy); }
+fn main(@builtin(position) pos: vec4f) -> @location(0) vec4f { return nmCompositeAlpha(draw(pos.xy), pos.xy); }

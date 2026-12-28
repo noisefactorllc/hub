@@ -29,10 +29,21 @@ uniform float glow;
 uniform float bgAlpha;
 uniform sampler2D sceneTex;
 uniform sampler2D veilTex;
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 vec4 fetchPixel(highp sampler2D tex, vec2 p, vec2 dims) {
     return texelFetch(tex, ivec2(clamp(p, vec2(0.0), dims - vec2(1.0))), 0);
+}
+
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
 }
 
 void main() {
@@ -60,11 +71,11 @@ void main() {
         float peak = max(energy.r, max(energy.g, energy.b));
         float white = 1.0 - exp(-0.82 * peak);
         float roll = 0.29 * smoothstep(1.3, 6.2, peak);
-        float alpha = mix(mix(1.0 - exp(-1.12 * peak), white, roll), 1.0, bgAlpha);
+        float coverage = mix(mix(1.0 - exp(-1.12 * peak), white, roll), 1.0, bgAlpha);
         vec3 mapped = sign(col) * (vec3(1.0) - exp(-1.12 * energy));
         vec3 rgb = mix(mapped, vec3(white), roll) + sign(col) * nmHighlight(1.12 * energy);
-        rgb = nmP3ToWorking(rgb / max(alpha, 0.000001)) * alpha;
-        fragColor = vec4(rgb, alpha) * surface.a;
+        rgb = nmP3ToWorking(rgb / max(coverage, 0.000001)) * coverage;
+        fragColor = nmCompositeAlpha(vec4(rgb, coverage) * surface.a);
         return;
     }
     // Keep shadow separation and reserve the white shoulder for the brightest emitters.
@@ -72,6 +83,6 @@ void main() {
     vec3 rgb = vec3(1.0) - exp(-1.12 * col);
     rgb = mix(rgb, vec3(1.0 - exp(-0.82 * level)), 0.29 * smoothstep(1.3, 6.2, level));
     float peak = max(rgb.r, max(rgb.g, rgb.b));
-    float alpha = mix(peak, 1.0, bgAlpha);
-    fragColor = vec4(rgb, alpha) * surface.a;
+    float coverage = mix(peak, 1.0, bgAlpha);
+    fragColor = nmCompositeAlpha(vec4(rgb, coverage) * surface.a);
 }

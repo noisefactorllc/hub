@@ -77,6 +77,8 @@ fn scaleView() -> f32 {
 
 @group(0) @binding(2) var<uniform> viewMatrix: mat4x4f;
 @group(0) @binding(3) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(4) var<uniform> alpha: f32;
+@group(0) @binding(5) var inputTex: texture_2d<f32>;
 
 fn rigDivide(d: f32) -> f32 {
     if (abs(d) > 0.00001) { return d; }
@@ -631,15 +633,15 @@ fn pollenCloud(base: vec3f, v: vec2f, t: f32, a: f32, origin: vec3f, ray: vec3f,
         var blur: f32 = 0.66*a+sq(defocus)*0.0081;
         var w: vec2f = spin(delta,wind+age*13.0);
         var d: f32 = length(w*vec2f(0.823,1.173));
-        var alpha: f32 = smoothstep(0.0,0.12,age)*(1.0-smoothstep(0.64,1.0,age));
-        alpha *= uniforms.pollen*breath*(1.0-smoothstep(0.02,0.032,length(delta)));
+        var layerAlpha: f32 = smoothstep(0.0,0.12,age)*(1.0-smoothstep(0.64,1.0,age));
+        layerAlpha *= uniforms.pollen*breath*(1.0-smoothstep(0.02,0.032,length(delta)));
         var fade: f32 = size/(size+0.86*blur);
         var glint: f32 = glow(length(delta-vec2f(0.33,0.39)*size),size*0.38+blur);
         var grain: vec3f = mix(vec3f(0.37,0.083,0.001),vec3f(1.8,0.579,0.018),sat(0.55+delta.y/size));
         grain += vec3f(3.48,2.52,0.91)*glint*(0.52+0.48*cos(23.0*age+wind));
         var coverage: f32 = ink(d-size-0.53*blur,blur);
-        c = mix(c,grain,sat(1.46*fade*alpha*coverage));
-        c += vec3f(0.39,0.175,0.025)*alpha*glow(d,size+blur)*fade;
+        c = mix(c,grain,sat(1.46*fade*layerAlpha*coverage));
+        c += vec3f(0.39,0.175,0.025)*layerAlpha*glow(d,size+blur)*fade;
     }
     return c;
 }
@@ -1172,5 +1174,14 @@ fn draw(pixel: vec2f) -> vec4f {
     return vec4f(c,1.0);
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
-fn main(@builtin(position) pos: vec4f) -> @location(0) vec4f { return draw(pos.xy); }
+fn main(@builtin(position) pos: vec4f) -> @location(0) vec4f { return nmCompositeAlpha(draw(pos.xy), pos.xy); }

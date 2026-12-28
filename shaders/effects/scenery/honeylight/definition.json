@@ -136,6 +136,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.04)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.09, max: 0.91, speed: 1, offset: 0.28)\nlet cameraLift = osc(type: oscKind.sine, min: 0.21, max: 0.79, speed: 2, offset: 0.42)\nlet stemSway = osc(type: oscKind.sine, min: 0.06, max: 0.91, speed: 3, offset: 0.63)\nlet petalReach = osc(type: oscKind.sine, min: 0.2, max: 0.96, speed: 2, offset: 0.32)\nlet sunVeil = osc(type: oscKind.sine, min: 0.31, max: 0.89, speed: 2, offset: 0.62)\nlet beeHover = osc(type: oscKind.sine, min: 0.012, max: 0.91, speed: 3, offset: 0.28)\nlet wingStroke = osc(type: oscKind.sine, min: 0.42, max: 0.96, speed: 4, offset: 0.7)\nlet pollenDust = osc(type: oscKind.sine, min: 0.32, max: 0.96, speed: 2, offset: 0.16)\nlet focalDepth = osc(type: oscKind.sine, min: 0.16, max: 0.72, speed: 2, offset: 0.31)\n\nhoneylight(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  breeze: stemSway,\n  opening: petalReach,\n  sunlight: sunVeil,\n  hover: beeHover,\n  flutter: wingStroke,\n  pollen: pollenDust,\n  focus: focalDepth\n)\n  .subchain(name: \"macro lens\", id: \"be3s\") {\n    .fxaa(strength: 0.46, sharpness: 1.2)\n    .bloom(threshold: 0.61, softKnee: 0.15, radius: 22, intensity: 0.145, taps: 15)\n    .grade(exposure: -0.02, vibrance: 0.09, curveMidtones: 0.04, vignetteAmount: 0.18, vigHiProtect: 0.83)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -159,7 +172,8 @@
         "forager": {
             "program": "forager",
             "inputs": {
-                "sceneTex": "_chamomile"
+                "sceneTex": "_chamomile",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"
@@ -228,10 +242,10 @@
         },
         "_chamomile": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         }

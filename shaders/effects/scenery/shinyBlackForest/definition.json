@@ -177,7 +177,7 @@
         },
         "trailIntensity": {
             "type": "float",
-            "default": 88.0,
+            "default": 88,
             "min": 0,
             "max": 100,
             "step": 0.1,
@@ -185,6 +185,19 @@
             "ui": {
                 "label": "trail intensity",
                 "control": "slider"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
             }
         }
     },
@@ -273,10 +286,10 @@
         },
         "_reef": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -408,7 +421,8 @@
             "inputs": {
                 "sceneTex": "_lit",
                 "glowTex": "_glow",
-                "flareTex": "_diffraction"
+                "flareTex": "_diffraction",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

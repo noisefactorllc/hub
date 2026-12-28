@@ -13,8 +13,8 @@
         "travel": {
             "type": "float",
             "default": 0.25,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "travel",
             "ui": {
@@ -26,8 +26,8 @@
         "drift": {
             "type": "float",
             "default": 0.5,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "drift",
             "ui": {
@@ -39,8 +39,8 @@
         "altitude": {
             "type": "float",
             "default": 0.5,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "altitude",
             "ui": {
@@ -52,8 +52,8 @@
         "sunlight": {
             "type": "float",
             "default": 0.8,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "sunlight",
             "ui": {
@@ -65,8 +65,8 @@
         "sunAngle": {
             "type": "float",
             "default": 0.54,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "sunAngle",
             "ui": {
@@ -78,8 +78,8 @@
         "cypress": {
             "type": "float",
             "default": 0.78,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "cypress",
             "ui": {
@@ -90,8 +90,8 @@
         "patina": {
             "type": "float",
             "default": 0.66,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "patina",
             "ui": {
@@ -102,12 +102,25 @@
         "warmth": {
             "type": "float",
             "default": 0.72,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "warmth",
             "ui": {
                 "label": "warmth",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
                 "control": "slider",
                 "category": "color"
             }
@@ -159,10 +172,10 @@
     "textures": {
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -308,7 +321,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

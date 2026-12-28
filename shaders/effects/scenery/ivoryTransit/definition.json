@@ -123,6 +123,19 @@
                 "control": "slider",
                 "category": "color"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet sunTrack = osc(type: oscKind.sine, min: 0.33, max: 0.69, speed: 1, offset: 0.12)\nlet lagoonTint = osc(type: oscKind.sine, min: 0.44, max: 0.93, speed: 2, offset: 0.71)\n\nivoryTransit(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  sundial: sunTrack,\n  moon: 0.56,\n  brine: lagoonTint,\n  polish: 0.81,\n  encounter: 0.5,\n  exposureLevel: 0.55\n)\n  .subchain(name: \"optics\", id: \"ivry\") {\n    .fxaa(strength: 0.71, sharpness: 1.025)\n    .bloom(threshold: 0.92, softKnee: 0.081, radius: 11, intensity: 0.091, taps: 15)\n    .grade(vibrance: 0.089, vignetteAmount: 0.151, vigHiProtect: 0.88)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -175,10 +188,10 @@
     "textures": {
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -264,7 +277,8 @@
         "finish": {
             "program": "finish",
             "inputs": {
-                "worldTex": "_world"
+                "worldTex": "_world",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "retro/cassiniNoon",
-  "sourceHash": "371aec085aa229e91ba822e206b5467222430c2147acfbaf6338ad618b375fee",
+  "sourceHash": "a87a6e68484c8875ce3f4040e357588c1a4dc8ae183f25caad7e83b07ae423f8",
   "caseHash": "1eef99ea001fbf56513c4819b155c5977313d5a14cb6ea93b746f51d2f3f09f4",
   "resolution": [
     64,
@@ -29,9 +29,23 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 0,
-    "meanDiff": 0,
-    "mismatchCount": 0,
-    "mismatchPercent": 0
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "d9e4c9f147b82851289c0cadf999aa5cdd1e43cf14cdc240fdd651fc99c98799",
+    "differences": [
+      {
+        "x": 56,
+        "y": 59,
+        "channel": 0,
+        "webgl2": 128,
+        "webgpu": 129,
+        "difference": 1
+      }
+    ]
   }
 }

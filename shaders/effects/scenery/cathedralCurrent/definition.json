@@ -136,6 +136,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet driftAcross = osc(type: oscKind.sine, min: 0.025, max: 0.975, speed: 1, offset: 0.02)\nlet diveIn = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.27)\nlet waterLift = osc(type: oscKind.sine, min: 0.14, max: 0.84, speed: 2, offset: 0.44)\nlet bellPulse = osc(type: oscKind.sine, min: 0.15, max: 0.96, speed: 5, offset: 0.25)\nlet tendrilSweep = osc(type: oscKind.sine, min: 0.14, max: 0.83, speed: 2, offset: 0.16)\nlet nerveLight = osc(type: oscKind.sine, min: 0.35, max: 0.96, speed: 3, offset: 0.26)\nlet surfaceLight = osc(type: oscKind.sine, min: 0.29, max: 0.89, speed: 2, offset: 0.88)\nlet reeflight = osc(type: oscKind.sine, min: 0.45, max: 0.88, speed: 3, offset: 0.11)\nlet plankton = osc(type: oscKind.sine, min: 0.48, max: 0.94, speed: 2, offset: 0.65)\nlet focalDepth = osc(type: oscKind.sine, min: 0.26, max: 0.79, speed: 2, offset: 0.13)\n\ncathedralCurrent(\n  travel: driftAcross,\n  approach: diveIn,\n  altitude: waterLift,\n  pulse: bellPulse,\n  tide: tendrilSweep,\n  radiance: nerveLight,\n  sunlight: surfaceLight,\n  coral: reeflight,\n  particles: plankton,\n  focus: focalDepth\n)\n  .subchain(name: \"underwater optics\", id: \"oc3n\") {\n    .chromaticAberration(aberration: 2.45)\n    .bloom(threshold: 0.47, softKnee: 0.14, radius: 26, intensity: 0.055, taps: 15)\n    .lens(displacement: 0.16, aspectLens: false)\n    .grade(exposure: -0.06, vibrance: 0.11, curveMidtones: 0.12, vignetteAmount: 0.16, vigHiProtect: 0.76)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -281,7 +294,8 @@
             "inputs": {
                 "sceneTex": "_shallows",
                 "glowTex": "_scatter",
-                "flareTex": "_diffraction"
+                "flareTex": "_diffraction",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"
@@ -350,19 +364,19 @@
         },
         "_procession": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
         "_shallows": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },

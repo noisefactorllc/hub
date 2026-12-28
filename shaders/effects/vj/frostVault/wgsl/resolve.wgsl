@@ -26,9 +26,20 @@ fn nmHighlight(light: vec3f) -> vec3f {
 @group(0) @binding(1) var<uniform> bgAlpha: f32;
 @group(0) @binding(2) var sceneTex: texture_2d<f32>;
 @group(0) @binding(3) var veilTex: texture_2d<f32>;
+@group(0) @binding(4) var<uniform> alpha: f32;
+@group(0) @binding(5) var inputTex: texture_2d<f32>;
 
 fn fetchPixel(tex: texture_2d<f32>, p: vec2f, dims: vec2f) -> vec4f {
     return textureLoad(tex, vec2i(clamp(p, vec2f(0.0), dims - vec2f(1.0))), 0);
+}
+
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
 }
 
 @fragment
@@ -57,17 +68,17 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         var peak: f32 = max(energy.r, max(energy.g, energy.b));
         var white: f32 = 1.0 - exp(-0.82 * peak);
         var roll: f32 = 0.29 * smoothstep(1.3, 6.2, peak);
-        var alpha: f32 = mix(mix(1.0 - exp(-1.12 * peak), white, roll), 1.0, bgAlpha);
+        var coverage: f32 = mix(mix(1.0 - exp(-1.12 * peak), white, roll), 1.0, bgAlpha);
         var mapped: vec3f = sign(col) * (vec3f(1.0) - exp(-1.12 * energy));
         var rgb: vec3f = mix(mapped, vec3f(white), roll) + sign(col) * nmHighlight(1.12 * energy);
-        rgb = nmP3ToWorking(rgb / max(alpha, 0.000001)) * alpha;
-        return vec4f(rgb, alpha) * surface.a;
+        rgb = nmP3ToWorking(rgb / max(coverage, 0.000001)) * coverage;
+        return nmCompositeAlpha(vec4f(rgb, coverage) * surface.a, position.xy);
     }
     // Keep shadow separation and reserve the white shoulder for the brightest emitters.
     var level: f32 = max(col.r, max(col.g, col.b));
     var rgb: vec3f = vec3f(1.0) - exp(-1.12 * col);
     rgb = mix(rgb, vec3f(1.0 - exp(-0.82 * level)), 0.29 * smoothstep(1.3, 6.2, level));
     var peak: f32 = max(rgb.r, max(rgb.g, rgb.b));
-    var alpha: f32 = mix(peak, 1.0, bgAlpha);
-    return vec4f(rgb, alpha) * surface.a;
+    var coverage: f32 = mix(peak, 1.0, bgAlpha);
+    return nmCompositeAlpha(vec4f(rgb, coverage) * surface.a, position.xy);
 }

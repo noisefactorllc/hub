@@ -110,6 +110,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet aisleSway = osc(type: oscKind.sine, min: 0.22, max: 0.78, speed: 1, offset: 0.0)\nlet paceDrift = osc(type: oscKind.sine, min: 0.28, max: 0.72, speed: 1, offset: 0.75)\nlet stepLift = osc(type: oscKind.sine, min: 0.34, max: 0.66, speed: 2, offset: 0.14)\nlet rainSquall = osc(type: oscKind.sine, min: 0.42, max: 0.88, speed: 2, offset: 0.31)\nlet lanternGlow = osc(type: oscKind.sine, min: 0.56, max: 0.92, speed: 2, offset: 0.18)\nlet glassMist = osc(type: oscKind.sine, min: 0.32, max: 0.68, speed: 1, offset: 0.52)\n\nglasshouseRain(\n  travel: aisleSway,\n  approach: paceDrift,\n  altitude: stepLift,\n  rain: rainSquall,\n  lanterns: lanternGlow,\n  humidity: glassMist,\n  motes: 0.50,\n  focus: 0.54\n)\n  .subchain(name: \"optics\", id: \"glhr\") {\n    .fxaa(strength: 0.56, sharpness: 1.04)\n    .bloom(threshold: 0.70, softKnee: 0.16, radius: 18, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.22, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -158,10 +171,10 @@
     "textures": {
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -196,19 +209,19 @@
         },
         "_house": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba32f"
         },
         "_leaves": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba32f"
         }
@@ -294,7 +307,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

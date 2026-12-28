@@ -96,12 +96,27 @@
                 "control": "slider",
                 "category": "color"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "passes": {
         "render": {
             "program": "tileTriadicRift",
-            "inputs": {},
+            "inputs": {
+                "inputTex": "inputTex"
+            },
             "outputs": {
                 "fragColor": "outputTex"
             },

@@ -1,6 +1,8 @@
 @group(0) @binding(0) var<uniform> resolution: vec2f;
 @group(0) @binding(1) var<uniform> time: f32;
 @group(0) @binding(2) var<uniform> color: vec3f;
+@group(0) @binding(3) var<uniform> alpha: f32;
+@group(0) @binding(4) var inputTex: texture_2d<f32>;
 
 // Sky above, sky at the horizon, sun and land of four places.
 const PLACES = array<vec3f, 16>(
@@ -15,6 +17,15 @@ fn ridge(x: f32, place: f32) -> f32 {
 }
 
 // A film of four shots. In each the sun moves over a sky, and three ridges pass by as from a train.
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     let p: vec2f = position.xy / resolution.y;
@@ -34,5 +45,5 @@ fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
         let top: f32 = 0.42 - 0.13 * f32(i) + 0.075 * ridge(p.x / near * 0.7 + run * near * 1.2, f32(shot * 3 + i));
         light = mix(light, mix(horizon, places[shot * 4 + 3], 0.25 + 0.75 * near), 1.0 - smoothstep(-0.002, 0.002, p.y - top));
     }
-    return vec4f(light * color, 1.0);
+    return nmCompositeAlpha(vec4f(light * color, 1.0), position.xy);
 }

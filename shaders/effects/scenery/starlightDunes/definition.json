@@ -13,8 +13,8 @@
         "travel": {
             "type": "float",
             "default": 0.25,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "travel",
             "ui": {
@@ -26,8 +26,8 @@
         "drift": {
             "type": "float",
             "default": 0.5,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "drift",
             "ui": {
@@ -39,8 +39,8 @@
         "altitude": {
             "type": "float",
             "default": 0.5,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "altitude",
             "ui": {
@@ -52,8 +52,8 @@
         "milkyway": {
             "type": "float",
             "default": 0.82,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "milkyway",
             "ui": {
@@ -64,8 +64,8 @@
         "stars": {
             "type": "float",
             "default": 0.84,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "stars",
             "ui": {
@@ -76,8 +76,8 @@
         "airglow": {
             "type": "float",
             "default": 0.72,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "airglow",
             "ui": {
@@ -89,8 +89,8 @@
         "ripples": {
             "type": "float",
             "default": 0.78,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "ripples",
             "ui": {
@@ -101,14 +101,27 @@
         "moonlight": {
             "type": "float",
             "default": 0.68,
-            "min": 0.0,
-            "max": 1.0,
+            "min": 0,
+            "max": 1,
             "step": 0.001,
             "uniform": "moonlight",
             "ui": {
                 "label": "moonlight",
                 "control": "slider",
                 "category": "lighting"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
             }
         }
     },
@@ -158,10 +171,10 @@
     "textures": {
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -225,7 +238,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

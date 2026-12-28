@@ -18,6 +18,8 @@ uniform float flutter;
 uniform float pollen;
 uniform float focus;
 uniform sampler2D sceneTex;
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {
@@ -633,15 +635,15 @@ vec3 pollenCloud(vec3 base, vec2 v, float t, float a, vec3 origin, vec3 ray, flo
         float blur = 0.66*a+sq(defocus)*0.0081;
         vec2 w = spin(delta,wind+age*13.0);
         float d = length(w*vec2(0.823,1.173));
-        float alpha = smoothstep(0.0,0.12,age)*(1.0-smoothstep(0.64,1.0,age));
-        alpha *= pollen*breath*(1.0-smoothstep(0.02,0.032,length(delta)));
+        float layerAlpha = smoothstep(0.0,0.12,age)*(1.0-smoothstep(0.64,1.0,age));
+        layerAlpha *= pollen*breath*(1.0-smoothstep(0.02,0.032,length(delta)));
         float fade = size/(size+0.86*blur);
         float glint = glow(length(delta-vec2(0.33,0.39)*size),size*0.38+blur);
         vec3 grain = mix(vec3(0.37,0.083,0.001),vec3(1.8,0.579,0.018),sat(0.55+delta.y/size));
         grain += vec3(3.48,2.52,0.91)*glint*(0.52+0.48*cos(23.0*age+wind));
         float coverage = ink(d-size-0.53*blur,blur);
-        c = mix(c,grain,sat(1.46*fade*alpha*coverage));
-        c += vec3(0.39,0.175,0.025)*alpha*glow(d,size+blur)*fade;
+        c = mix(c,grain,sat(1.46*fade*layerAlpha*coverage));
+        c += vec3(0.39,0.175,0.025)*layerAlpha*glow(d,size+blur)*fade;
     }
     return c;
 }
@@ -1174,4 +1176,13 @@ vec4 draw(vec2 pixel) {
     return vec4(c,1.0);
 }
 
-void main() { fragColor = draw(gl_FragCoord.xy); }
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
+void main() { fragColor = nmCompositeAlpha(draw(gl_FragCoord.xy)); }

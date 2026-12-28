@@ -1,6 +1,7 @@
 #version 300 es
 precision highp float;
 precision highp int;
+precision highp sampler2D;
 const bool nmExtendedColor = false;
 
 // Linear Display P3 to linear sRGB (D65).
@@ -36,6 +37,8 @@ uniform float shape;
 uniform float relief;
 uniform float motion;
 uniform float hueRotation;
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 uniform mat4 viewMatrix;
 uniform float viewTanHalfFov;
@@ -290,6 +293,15 @@ vec3 pattern(vec2 p, float t) {
     return sqrt(mapped) * (vec3(0.67) + 0.4 * smoothstep(vec3(0.014), vec3(0.63), mapped));
 }
 
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
 void main() {
     vec2 p = (2.0 * (gl_FragCoord.xy + tileOffset) - fullResolution) / (fullResolution.y * zoom);
     float t = TAU * fract(time + phase);
@@ -299,6 +311,6 @@ void main() {
     vec3 axis = vec3(0.57735026919);
     float a = TAU * (hueRotation / 360.0);
     vec3 shifted = color * cos(a) + cross(axis, color) * sin(a) + axis * dot(axis, color) * (1.0 - cos(a));
-    if (nmExtendedColor) { fragColor = vec4(nmP3ToWorking(shifted), 1.0); return; }
-    fragColor = vec4(clamp(shifted, vec3(0.0), vec3(1.0)), 1.0);
+    vec4 outColor = nmExtendedColor ? vec4(nmP3ToWorking(shifted), 1.0) : vec4(clamp(shifted, vec3(0.0), vec3(1.0)), 1.0);
+    fragColor = nmCompositeAlpha(outColor);
 }

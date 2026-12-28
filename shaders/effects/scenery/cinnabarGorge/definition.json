@@ -112,6 +112,19 @@
                 "control": "slider",
                 "category": "color"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet slotGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet pathWeave = osc(type: oscKind.sine, min: 0.32, max: 0.68, speed: 1, offset: 0.0)\nlet eyeBob = osc(type: oscKind.sine, min: 0.42, max: 0.60, speed: 2, offset: 0.25)\nlet noonShaft = osc(type: oscKind.sine, min: 0.68, max: 0.88, speed: 1, offset: 0.14)\nlet warmBounce = osc(type: oscKind.sine, min: 0.64, max: 0.82, speed: 1, offset: 0.35)\nlet moteDrift = osc(type: oscKind.sine, min: 0.50, max: 0.74, speed: 2, offset: 0.18)\n\ncinnabarGorge(\n  travel: slotGlide,\n  sway: pathWeave,\n  altitude: eyeBob,\n  sunbeam: noonShaft,\n  bounce: warmBounce,\n  strata: 0.68,\n  dust: moteDrift,\n  shadows: 0.58\n)\n  .subchain(name: \"optics\", id: \"cnbg\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.18, radius: 18, intensity: 0.20, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -240,7 +253,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

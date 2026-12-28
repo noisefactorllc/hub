@@ -13,9 +13,9 @@
         "zoom": {
             "type": "float",
             "min": 0.35,
-            "max": 3.0,
+            "max": 3,
             "step": 0.001,
-            "default": 1.0,
+            "default": 1,
             "uniform": "zoom",
             "ui": {
                 "label": "zoom",
@@ -40,7 +40,7 @@
             "min": 0,
             "max": 1,
             "step": 0.001,
-            "default": 0.0,
+            "default": 0,
             "uniform": "phase",
             "ui": {
                 "label": "loop phase",
@@ -200,6 +200,19 @@
                 "control": "slider",
                 "category": "color"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "textures": {
@@ -236,7 +249,8 @@
         "objective": {
             "program": "objective",
             "inputs": {
-                "exposureTex": "exposure"
+                "exposureTex": "exposure",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "fragColor": "outputTex"

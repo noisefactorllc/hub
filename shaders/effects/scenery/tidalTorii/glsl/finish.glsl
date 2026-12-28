@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 precision highp float;
+precision highp sampler2D;
 
 uniform sampler2D worldTex;
 uniform sampler2D glowTex;
@@ -10,6 +11,8 @@ uniform vec2 resolution;
 uniform float lanterns;
 uniform float dusk;
 
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 vec3 acesFilm(vec3 x) {
@@ -47,4 +50,13 @@ vec4 draw(vec2 pixel) {
     return vec4(col, 1.0);
 }
 
-void main() { fragColor = draw(gl_FragCoord.xy); }
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
+void main() { fragColor = nmCompositeAlpha(draw(gl_FragCoord.xy)); }

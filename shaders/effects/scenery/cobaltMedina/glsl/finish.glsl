@@ -11,6 +11,8 @@ uniform vec2 resolution;
 uniform float lanterns;
 uniform float cobalt;
 in vec2 v_texCoord;
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 vec3 acesFilm(vec3 x) {
@@ -41,6 +43,15 @@ float obscurance(vec2 uv, float depth) {
     return exp(-sum*0.094);
 }
 
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
 void main() {
     vec2 uv = v_texCoord;
     vec2 px = 1.0 / max(resolution * 0.5, vec2(1.0));
@@ -59,5 +70,5 @@ void main() {
     float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
     vec3 tint = mix(vec3(0.93, 0.96, 1.06), vec3(1.05, 0.99, 0.90), smoothstep(0.18, 0.80, luma));
     col = clamp(col * mix(vec3(1.0), tint, 0.42 + 0.32 * clamp(cobalt, 0.0, 1.0)), 0.0, 1.0);
-    fragColor = vec4(col, 1.0);
+    fragColor = nmCompositeAlpha(vec4(col, 1.0));
 }

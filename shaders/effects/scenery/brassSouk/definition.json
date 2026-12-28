@@ -110,6 +110,19 @@
                 "label": "glaze",
                 "control": "slider"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet soukWalk = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.35)\nlet soukSway = osc(type: oscKind.sine, min: 0.38, max: 0.62, speed: 1, offset: 0.0)\nlet eyeLift = osc(type: oscKind.sine, min: 0.38, max: 0.54, speed: 2, offset: 0.25)\nlet lampGlow = osc(type: oscKind.sine, min: 0.64, max: 0.84, speed: 1, offset: 0.12)\nlet sunShaft = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 1, offset: 0.38)\nlet hazeDrift = osc(type: oscKind.sine, min: 0.46, max: 0.68, speed: 1, offset: 0.20)\n\nbrassSouk(\n  travel: soukWalk,\n  sway: soukSway,\n  altitude: eyeLift,\n  lanterns: lampGlow,\n  sunbeams: sunShaft,\n  brass: 0.7,\n  incense: hazeDrift,\n  glaze: 0.68\n)\n  .subchain(name: \"optics\", id: \"brsk\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.72, softKnee: 0.16, radius: 16, intensity: 0.18, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.85)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -158,10 +171,10 @@
     "textures": {
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -268,7 +281,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

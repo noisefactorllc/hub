@@ -19,6 +19,8 @@ uniform float warmth;
 uniform sampler2D worldTex;
 uniform sampler2D glowTex;
 in vec2 v_texCoord;
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 vec3 sampleBilinear(sampler2D tex, vec2 uv) {
@@ -40,6 +42,15 @@ vec3 toneMapACES(vec3 x) {
   const float d = 0.59;
   const float e = 0.14;
   return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
 }
 
 void main() {
@@ -65,5 +76,5 @@ void main() {
   col *= clamp(vig, 0.80, 1.0);
 
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
-  fragColor = vec4(col, 1.0);
+  fragColor = nmCompositeAlpha(vec4(col, 1.0));
 }

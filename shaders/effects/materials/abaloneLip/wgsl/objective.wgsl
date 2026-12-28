@@ -28,6 +28,8 @@ fn nmP3ToWorking(c: vec3f) -> vec3f {
 @group(0) @binding(9) var exposureSampler: sampler;
 @group(0) @binding(10) var exposureTex: texture_2d<f32>;
 @group(0) @binding(11) var<uniform> outputMode: i32;
+@group(0) @binding(12) var<uniform> alpha: f32;
+@group(0) @binding(13) var inputTex: texture_2d<f32>;
 
 fn loadExposure(p: vec2f) -> vec4f {
     return textureSampleLevel(exposureTex, exposureSampler, clamp(p, vec2f(0.5), fullResolution - vec2f(0.5)) / fullResolution, 0.0);
@@ -82,7 +84,16 @@ fn renderAt(coord: vec2f) -> vec4f {
     return vec4f(clamp(shifted * vignette, vec3f(0.0), vec3f(1.0)), 1.0);
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
-    return renderAt(position.xy);
+    return nmCompositeAlpha(renderAt(position.xy), position.xy);
 }

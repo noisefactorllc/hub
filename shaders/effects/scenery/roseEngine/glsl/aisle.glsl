@@ -19,6 +19,8 @@ uniform float incense;
 uniform float polish;
 uniform float dust;
 uniform sampler2D sceneTex;
+uniform float alpha;
+uniform sampler2D inputTex;
 out vec4 fragColor;
 
 float hashCell(ivec2 p) {
@@ -669,10 +671,10 @@ vec3 lightInAir(vec3 eye, vec3 ray, float endZ, float t, float footprint) {
         float aa = field*footprint*(z-eye.z)*distanceScale;
         float size = 0.009+0.012*sq(seed)+0.47*aa;
         float point = glow(dist,size)*ink(dist-0.081,0.035);
-        float alpha = blend*smoothstep(0.0,0.032,(farZ-z)*distanceScale)*smoothstep(0.035,0.103,(z-eye.z)*distanceScale);
+        float layerAlpha = blend*smoothstep(0.0,0.032,(farZ-z)*distanceScale)*smoothstep(0.035,0.103,(z-eye.z)*distanceScale);
         float sun = beam(p,t);
         float flash = 0.28+sq(0.5+0.5*sin(t*3.0+80.0*r));
-        shafts += vec3(0.87,0.56,0.253)*point*dust*alpha*flash*(0.021+2.13*sun)*(0.57+light);
+        shafts += vec3(0.87,0.56,0.253)*point*dust*layerAlpha*flash*(0.021+2.13*sun)*(0.57+light);
     }
     return shafts;
 }
@@ -1029,4 +1031,13 @@ vec4 draw(vec2 pixel) {
     return vec4(film(c*1.12),1.0);
 }
 
-void main() { fragColor = draw(gl_FragCoord.xy); }
+vec4 nmCompositeAlpha(vec4 layer) {
+    float a = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    vec4 base = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), textureSize(inputTex, 0) - ivec2(1)), 0);
+    if (a <= 0.0) { return base; }
+    vec4 src = a >= 1.0 ? layer : layer * a;
+    return src + base * (1.0 - src.a);
+}
+
+void main() { fragColor = nmCompositeAlpha(draw(gl_FragCoord.xy)); }

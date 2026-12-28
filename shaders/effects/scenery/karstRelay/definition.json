@@ -122,6 +122,19 @@
                 "control": "slider",
                 "category": "motion"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet lineTravel = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet valleyPan = osc(type: oscKind.sine, min: 0.31, max: 0.67, speed: 1, offset: 0.491)\nlet cabinLift = osc(type: oscKind.sine, min: 0.27, max: 0.64, speed: 2, offset: 0.29)\nlet dawnGlow = osc(type: oscKind.sine, min: 0.31, max: 0.81, speed: 1, offset: 0.39)\nlet cloudSea = osc(type: oscKind.sine, min: 0.54, max: 0.84, speed: 2, offset: 0.31)\n\nkarstRelay(\n  travel: lineTravel,\n  approach: valleyPan,\n  altitude: cabinLift,\n  sag: 0.73,\n  sunrise: dawnGlow,\n  overgrowth: 0.71,\n  haze: cloudSea,\n  enamel: 0.831,\n  swing: 0.57\n)\n  .subchain(name: \"optics\", id: \"krst\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -194,10 +207,10 @@
         },
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -223,10 +236,10 @@
         },
         "_contact": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba32f"
         },
@@ -347,7 +360,8 @@
         "finish": {
             "program": "finish",
             "inputs": {
-                "worldTex": "_world"
+                "worldTex": "_world",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

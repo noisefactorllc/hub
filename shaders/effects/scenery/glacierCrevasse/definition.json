@@ -110,6 +110,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet canyonDrift = osc(type: oscKind.sine, min: 0.22, max: 0.78, speed: 1, offset: 0.0)\nlet archGlide = osc(type: oscKind.sine, min: 0.20, max: 0.80, speed: 1, offset: 0.75)\nlet iceHeave = osc(type: oscKind.sine, min: 0.34, max: 0.68, speed: 2, offset: 0.16)\nlet cyanGlow = osc(type: oscKind.sine, min: 0.48, max: 0.88, speed: 1, offset: 0.28)\nlet meltSheen = osc(type: oscKind.sine, min: 0.40, max: 0.78, speed: 2, offset: 0.44)\nlet alpineGust = osc(type: oscKind.sine, min: 0.32, max: 0.74, speed: 2, offset: 0.60)\n\nglacierCrevasse(\n  travel: canyonDrift,\n  approach: archGlide,\n  altitude: iceHeave,\n  subsurface: cyanGlow,\n  glaze: meltSheen,\n  spindrift: alpineGust,\n  motes: 0.54,\n  focus: 0.52\n)\n  .subchain(name: \"optics\", id: \"glcr\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.16, radius: 18, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.20, vigHiProtect: 0.84)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -158,10 +171,10 @@
     "textures": {
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -196,10 +209,10 @@
         },
         "_path": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba32f"
         }
@@ -276,7 +289,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

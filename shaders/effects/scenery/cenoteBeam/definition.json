@@ -110,6 +110,19 @@
                 "label": "mist",
                 "control": "slider"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet poolDrift = osc(type: oscKind.sine, min: 0.22, max: 0.78, speed: 1, offset: 0.0)\nlet floatLift = osc(type: oscKind.sine, min: 0.38, max: 0.62, speed: 1, offset: 0.25)\nlet shaftPulse = osc(type: oscKind.sine, min: 0.64, max: 0.86, speed: 1, offset: 0.12)\nlet causticWave = osc(type: oscKind.sine, min: 0.62, max: 0.84, speed: 2, offset: 0.30)\nlet dripBreeze = osc(type: oscKind.sine, min: 0.36, max: 0.62, speed: 2, offset: 0.18)\nlet caveMist = osc(type: oscKind.sine, min: 0.44, max: 0.66, speed: 1, offset: 0.46)\n\ncenoteBeam(\n  drift: poolDrift,\n  altitude: floatLift,\n  sunbeam: shaftPulse,\n  clarity: 0.76,\n  caustics: causticWave,\n  ripples: dripBreeze,\n  foliage: 0.68,\n  mist: caveMist\n)\n  .subchain(name: \"optics\", id: \"cen\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.74, softKnee: 0.18, radius: 16, intensity: 0.20, taps: 15)\n    .grade(vibrance: 0.10, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -476,7 +489,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

@@ -98,6 +98,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.04)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.09, max: 0.91, speed: 1, offset: 0.28)\nlet cameraLift = osc(type: oscKind.sine, min: 0.21, max: 0.79, speed: 2, offset: 0.42)\nlet signVoltage = osc(type: oscKind.sine, min: 0.36, max: 0.83, speed: 3, offset: 0.21)\nlet followGap = osc(type: oscKind.sine, min: 0.06, max: 0.92, speed: 2, offset: 0.41)\nlet cloudburst = osc(type: oscKind.sine, min: 0.33, max: 0.94, speed: 2, offset: 0.73)\nlet glassFocus = osc(type: oscKind.sine, min: 0.13, max: 0.89, speed: 3, offset: 0.39)\nlet chassisRoll = osc(type: oscKind.noise, min: 0.484, max: 0.516, seed: 4328)\n\nafterburnAvenue(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  neon: signVoltage,\n  traffic: followGap,\n  rain: cloudburst,\n  focus: glassFocus\n)\n  .subchain(name: \"dash camera\", id: \"ra9n\") {\n    .rotate(rotation: chassisRoll)\n    .wobble(speed: 4, range: 0.31)\n    .scale(x: 1.18, y: 1.18)\n    .chromaticAberration(aberration: 2.9)\n    .fxaa(strength: 0.66, sharpness: 1.04)\n    .bloom(threshold: 0.61, softKnee: 0.15, radius: 22, intensity: 0.145, taps: 15)\n    .grade(exposure: -0.02, vibrance: 0.09, curveMidtones: 0.04, vignetteAmount: 0.18, vigHiProtect: 0.83)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -142,19 +155,19 @@
     "textures": {
         "_avenue": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
         "_trafficLane": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         }
@@ -179,7 +192,8 @@
         "windscreen": {
             "program": "windscreen",
             "inputs": {
-                "sceneTex": "_trafficLane"
+                "sceneTex": "_trafficLane",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

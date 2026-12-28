@@ -110,6 +110,19 @@
                 "control": "slider",
                 "category": "color"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet coastGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet cliffDrift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.16)\nlet atlanticSurf = osc(type: oscKind.sine, min: 0.52, max: 0.78, speed: 2, offset: 0.28)\nlet goldenHour = osc(type: oscKind.sine, min: 0.58, max: 0.78, speed: 1, offset: 0.52)\n\nchalkCliffs(\n  travel: coastGlide,\n  drift: cliffDrift,\n  altitude: 0.52,\n  surf: atlanticSurf,\n  sunlight: goldenHour,\n  chalk: 0.62,\n  turf: 0.65,\n  warmth: 0.56\n)\n  .subchain(name: \"optics\", id: \"chcl\") {\n    .fxaa(strength: 0.55, sharpness: 1.04)\n    .bloom(threshold: 0.78, softKnee: 0.16, radius: 16, intensity: 0.11, taps: 13)\n    .grade(vibrance: 0.09, vignetteAmount: 0.16, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -298,7 +311,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

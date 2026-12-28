@@ -147,6 +147,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet cameraGlide = osc(type: oscKind.sine, min: 0.04, max: 0.96, speed: 1, offset: 0.05)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.94, speed: 1, offset: 0.28)\nlet cameraLift = osc(type: oscKind.sine, min: 0.14, max: 0.95, speed: 2, offset: 0.36)\nlet auroraRise = osc(type: oscKind.sine, min: 0.24, max: 0.94, speed: 2, offset: 0.15)\nlet ribbonTwist = osc(type: oscKind.sine, min: 0.1, max: 0.93, speed: 1, offset: 0.42)\nlet polarLight = osc(type: oscKind.sine, min: 0.55, max: 0.98, speed: 3, offset: 0.17)\nlet windowLight = osc(type: oscKind.sine, min: 0.5, max: 1, speed: 2, offset: 0.61)\nlet lakeChop = osc(type: oscKind.sine, min: 0.22, max: 0.84, speed: 2, offset: 0.24)\nlet windDrift = osc(type: oscKind.sine, min: 0.18, max: 0.87, speed: 2, offset: 0.19)\nlet flurry = osc(type: oscKind.sine, min: 0.38, max: 0.9, speed: 3, offset: 0.55)\nlet focalDepth = osc(type: oscKind.sine, min: 0.26, max: 0.93, speed: 2, offset: 0.82)\n\ncrownOfWinter(\n  travel: cameraGlide,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  curtain: auroraRise,\n  braid: ribbonTwist,\n  power: polarLight,\n  beacon: windowLight,\n  ripples: lakeChop,\n  wind: windDrift,\n  snow: flurry,\n  focus: focalDepth\n)\n  .subchain(name: \"polar optics\", id: \"pl4r\") {\n    .fxaa(strength: 0.36, sharpness: 1.1)\n    .bloom(threshold: 0.55, softKnee: 0.12, radius: 18, intensity: 0.045, taps: 15)\n    .grade(exposure: -0.12, vibrance: 0.08, curveMidtones: 0.08, vignetteAmount: 0.10, vigHiProtect: 0.8)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -260,7 +273,8 @@
             "inputs": {
                 "sceneTex": "_drift",
                 "glowTex": "_scatter",
-                "veilTex": "_diffraction"
+                "veilTex": "_diffraction",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

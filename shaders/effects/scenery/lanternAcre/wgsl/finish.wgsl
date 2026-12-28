@@ -56,6 +56,8 @@ fn clockPhase() -> f32 { return 6.28318530718*fract(uniforms.time); }
 
 @group(0) @binding(2) var<uniform> viewMatrix: mat4x4f;
 @group(0) @binding(3) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(4) var<uniform> alpha: f32;
+@group(0) @binding(5) var inputTex: texture_2d<f32>;
 
 // Apply the program view relative to the animated shot. Leave its original
 // camera and lens arithmetic intact when the program view is at rest.
@@ -224,7 +226,16 @@ fn draw(uv: vec2f) -> vec4f {
     return vec4f(clamp(expose(radiance)+vec3f(grain),vec3f(0.0),vec3f(1.0)),1.0);
 }
 
+fn nmCompositeAlpha(layer: vec4f, fragPos: vec2f) -> vec4f {
+    let a: f32 = clamp(alpha, 0.0, 1.0);
+    if (a >= 1.0 && layer.a >= 1.0) { return layer; }
+    let base: vec4f = textureLoad(inputTex, clamp(vec2i(fragPos), vec2i(0), vec2i(textureDimensions(inputTex, 0)) - vec2i(1)), 0);
+    if (a <= 0.0) { return base; }
+    let src: vec4f = select(layer * a, layer, a >= 1.0);
+    return src + base * (1.0 - src.a);
+}
+
 @fragment
-fn main(@location(0) uv: vec2f) -> @location(0) vec4f {
-    return draw((floor(vec2f(uv.x,1.0-uv.y)*uniforms.resolution)+vec2f(0.5))/uniforms.resolution);
+fn main(@location(0) uv: vec2f, @builtin(position) position: vec4f) -> @location(0) vec4f {
+    return nmCompositeAlpha(draw((floor(vec2f(uv.x,1.0-uv.y)*uniforms.resolution)+vec2f(0.5))/uniforms.resolution), position.xy);
 }

@@ -123,6 +123,19 @@
                 "control": "slider",
                 "category": "view"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet cameraDrift = osc(type: oscKind.sine, min: 0.05, max: 0.95, speed: 1, offset: 0.0)\nlet cameraDolly = osc(type: oscKind.sine, min: 0.08, max: 0.92, speed: 1, offset: 0.75)\nlet cameraLift = osc(type: oscKind.sine, min: 0.25, max: 0.75, speed: 2, offset: 0.17)\nlet dustVeil = osc(type: oscKind.sine, min: 0.21, max: 0.72, speed: 2, offset: 0.09)\nlet sunHeight = osc(type: oscKind.sine, min: 0.35, max: 0.69, speed: 1, offset: 0.28)\nlet poolSwell = osc(type: oscKind.sine, min: 0.41, max: 0.76, speed: 2, offset: 0.19)\nlet linenGust = osc(type: oscKind.sine, min: 0.27, max: 0.81, speed: 3, offset: 0.22)\n\nsiroccoSteps(\n  travel: cameraDrift,\n  approach: cameraDolly,\n  altitude: cameraLift,\n  veil: dustVeil,\n  sunlight: sunHeight,\n  ripples: poolSwell,\n  wind: linenGust,\n  motes: 0.41,\n  focus: 0.55\n)\n  .subchain(name: \"optics\", id: \"sirc\") {\n    .fxaa(strength: 0.58, sharpness: 1.04)\n    .bloom(threshold: 0.68, softKnee: 0.14, radius: 18, intensity: 0.15, taps: 15)\n    .grade(vibrance: 0.09, vignetteAmount: 0.21, vigHiProtect: 0.82)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -180,10 +193,10 @@
         },
         "_world": {
             "width": {
-                "scale": 1.0
+                "scale": 1
             },
             "height": {
-                "scale": 1.0
+                "scale": 1
             },
             "format": "rgba16f"
         },
@@ -320,7 +333,8 @@
         "finish": {
             "program": "finish",
             "inputs": {
-                "worldTex": "_world"
+                "worldTex": "_world",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

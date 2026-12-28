@@ -115,6 +115,19 @@
                 "control": "slider",
                 "category": "lighting"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet railGlide = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.35)\nlet valleyDrift = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.0)\nlet ridgeLift = osc(type: oscKind.sine, min: 0.42, max: 0.62, speed: 2, offset: 0.25)\nlet peakFlush = osc(type: oscKind.sine, min: 0.66, max: 0.88, speed: 1, offset: 0.14)\nlet gorgeFog = osc(type: oscKind.sine, min: 0.50, max: 0.74, speed: 1, offset: 0.36)\nlet duskTone = osc(type: oscKind.sine, min: 0.48, max: 0.70, speed: 1, offset: 0.22)\n\nalpenglowViaduct(\n  travel: railGlide,\n  drift: valleyDrift,\n  altitude: ridgeLift,\n  alpenglow: peakFlush,\n  lamps: 0.78,\n  mist: gorgeFog,\n  pines: 0.72,\n  dusk: duskTone\n)\n  .subchain(name: \"optics\", id: \"alpv\") {\n    .fxaa(strength: 0.54, sharpness: 1.04)\n    .bloom(threshold: 0.78, softKnee: 0.18, radius: 16, intensity: 0.16, taps: 15)\n    .grade(vibrance: 0.08, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -230,7 +243,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"

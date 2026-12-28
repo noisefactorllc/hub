@@ -110,6 +110,19 @@
                 "control": "slider",
                 "category": "color"
             }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
         }
     },
     "defaultProgram": "search scenery, filter, render\n\nlet trailWalk = osc(type: oscKind.saw, min: 0.0, max: 1.0, speed: 1, offset: 0.0)\nlet forestSway = osc(type: oscKind.sine, min: 0.36, max: 0.64, speed: 1, offset: 0.17)\nlet rayPulse = osc(type: oscKind.sine, min: 0.60, max: 0.84, speed: 2, offset: 0.32)\nlet leafDrift = osc(type: oscKind.sine, min: 0.54, max: 0.78, speed: 1, offset: 0.55)\n\nbirchAutumn(\n  travel: trailWalk,\n  drift: forestSway,\n  altitude: 0.48,\n  canopy: 0.68,\n  sunbeams: rayPulse,\n  leaves: leafDrift,\n  mist: 0.54,\n  warmth: 0.60\n)\n  .subchain(name: \"optics\", id: \"brau\") {\n    .fxaa(strength: 0.52, sharpness: 1.04)\n    .bloom(threshold: 0.76, softKnee: 0.16, radius: 16, intensity: 0.12, taps: 13)\n    .grade(vibrance: 0.09, vignetteAmount: 0.20, vigHiProtect: 0.86)\n  }\n  .write(o0)\n\nrender(o0)\n",
@@ -371,7 +384,8 @@
             "program": "finish",
             "inputs": {
                 "worldTex": "_world",
-                "glowTex": "_glow"
+                "glowTex": "_glow",
+                "inputTex": "inputTex"
             },
             "outputs": {
                 "color": "outputTex"
