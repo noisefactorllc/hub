@@ -228,6 +228,7 @@
       "filter/degauss",
       "filter/dither",
       "filter/feedback",
+      "filter/floral",
       "filter/grain",
       "filter/historicPalette",
       "filter/kaleido",
@@ -1142,6 +1143,7 @@
         "filter/feedback",
         "filter/fibers",
         "filter/flipMirror",
+        "filter/floral",
         "filter/glowingEdge",
         "filter/glyphMap",
         "filter/grade",
@@ -1846,6 +1848,14 @@
         {
           "effectId": "filter/flipMirror",
           "param": "mode"
+        },
+        {
+          "effectId": "filter/floral",
+          "param": "seed"
+        },
+        {
+          "effectId": "filter/floral",
+          "param": "speed"
         },
         {
           "effectId": "filter/glowingEdge",
@@ -4636,6 +4646,7 @@
       "filter/feedback",
       "filter/fibers",
       "filter/flipMirror",
+      "filter/floral",
       "filter/fxaa",
       "filter/glowingEdge",
       "filter/glyphMap",
@@ -8278,6 +8289,7 @@
       "filter/emboss",
       "filter/extrude",
       "filter/flipMirror",
+      "filter/floral",
       "filter/fxaa",
       "filter/glowingEdge",
       "filter/glyphMap",

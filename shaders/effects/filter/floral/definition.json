@@ -1,0 +1,235 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Floral",
+    "namespace": "filter",
+    "func": "floral",
+    "includes": [
+        "shared/hash.glsl",
+        "shared/hash.wgsl"
+    ],
+    "description": "Vines follow brightness contours in the input. As the light changes, branches join or separate and flowers grow from their tips.",
+    "tags": [
+        "pattern",
+        "artist"
+    ],
+    "globals": {
+        "scale": {
+            "type": "float",
+            "default": 12,
+            "uniform": "scale",
+            "min": 3,
+            "max": 28,
+            "step": 0.01,
+            "ui": {
+                "label": "scale",
+                "control": "slider"
+            }
+        },
+        "seed": {
+            "type": "int",
+            "default": 17,
+            "uniform": "seed",
+            "min": 1,
+            "max": 100,
+            "ui": {
+                "label": "seed",
+                "control": "slider"
+            }
+        },
+        "threshold": {
+            "type": "float",
+            "default": 0.35,
+            "uniform": "threshold",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "ui": {
+                "label": "threshold",
+                "control": "slider"
+            }
+        },
+        "warp": {
+            "type": "float",
+            "default": 0.75,
+            "uniform": "warp",
+            "min": 0,
+            "max": 1.5,
+            "step": 0.01,
+            "ui": {
+                "label": "warp",
+                "control": "slider"
+            }
+        },
+        "flowers": {
+            "type": "float",
+            "default": 0.16,
+            "uniform": "flowers",
+            "min": 0,
+            "max": 0.8,
+            "step": 0.01,
+            "ui": {
+                "label": "flower density",
+                "control": "slider"
+            }
+        },
+        "petalSpread": {
+            "type": "float",
+            "default": 1,
+            "uniform": "petalSpread",
+            "min": 0.3,
+            "max": 1.45,
+            "step": 0.01,
+            "ui": {
+                "label": "petal spread",
+                "control": "slider"
+            }
+        },
+        "leafWidth": {
+            "type": "float",
+            "default": 1,
+            "uniform": "leafWidth",
+            "min": 0.3,
+            "max": 1.6,
+            "step": 0.01,
+            "ui": {
+                "label": "leaf width",
+                "control": "slider"
+            }
+        },
+        "thickness": {
+            "type": "float",
+            "default": 1,
+            "uniform": "thickness",
+            "min": 0.25,
+            "max": 1.6,
+            "step": 0.01,
+            "ui": {
+                "label": "stem thickness",
+                "control": "slider"
+            }
+        },
+        "motion": {
+            "type": "float",
+            "default": 0.55,
+            "uniform": "motion",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "ui": {
+                "label": "motion",
+                "control": "slider",
+                "category": "animation"
+            }
+        },
+        "speed": {
+            "type": "int",
+            "default": 1,
+            "uniform": "speed",
+            "min": 0,
+            "max": 5,
+            "ui": {
+                "label": "speed",
+                "control": "slider",
+                "category": "animation"
+            }
+        },
+        "sourceColor": {
+            "type": "float",
+            "default": 0,
+            "uniform": "sourceColor",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "ui": {
+                "label": "source color",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "flowerColor": {
+            "type": "color",
+            "default": [
+                0.937,
+                0.529,
+                0.427
+            ],
+            "uniform": "flowerColor",
+            "ui": {
+                "label": "flowers",
+                "control": "color",
+                "category": "color"
+            }
+        },
+        "leafColor": {
+            "type": "color",
+            "default": [
+                0.741,
+                0.894,
+                0.804
+            ],
+            "uniform": "leafColor",
+            "ui": {
+                "label": "leaves",
+                "control": "color",
+                "category": "color"
+            }
+        },
+        "stemColor": {
+            "type": "color",
+            "default": [
+                0.882,
+                0.8,
+                0.624
+            ],
+            "uniform": "stemColor",
+            "ui": {
+                "label": "stems",
+                "control": "color",
+                "category": "color"
+            }
+        },
+        "bgColor": {
+            "type": "color",
+            "default": [
+                0,
+                0,
+                0
+            ],
+            "uniform": "bgColor",
+            "ui": {
+                "label": "background",
+                "control": "color",
+                "category": "color"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "default": 1,
+            "uniform": "alpha",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "randChance": 0,
+            "ui": {
+                "label": "alpha",
+                "control": "slider"
+            }
+        }
+    },
+    "passes": {
+        "render": {
+            "program": "floral",
+            "inputs": {
+                "inputTex": "inputTex"
+            },
+            "outputs": {
+                "fragColor": "outputTex"
+            }
+        }
+    },
+    "defaultProgram": "search synth, filter\n\nnoise(seed: 1, scaleX: 78, scaleY: 78, colorMode: mono).floral().write(o0)\nrender(o0)",
+    "tiling": "none",
+    "tilingReason": "samples ornament centers whose spacing scales with the full image resolution",
+    "loopLevel": "exact"
+}

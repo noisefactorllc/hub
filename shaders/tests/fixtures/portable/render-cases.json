@@ -11747,6 +11747,65 @@
         }
       }
     },
+    "filter/floral": {
+      "source": "authored",
+      "effects": [
+        "synth/noise",
+        "filter/floral"
+      ],
+      "dsl": "search synth, filter\n\nnoise(seed: 1, scaleX: 78, scaleY: 78, colorMode: mono).floral().write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": "search synth, filter\n\nnoise(seed: 1, scaleX: 78, scaleY: 78, colorMode: mono).write(o0)\nrender(o0)",
+      "seeds": [
+        [
+          "synth.noise",
+          1
+        ],
+        [
+          "filter.floral",
+          17
+        ]
+      ],
+      "parameters": [
+        {}
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 2
+        },
+        "webgpu": {
+          "budgetMs": 2
+        }
+      }
+    },
     "filter/fxaa": {
       "source": "parity-case",
       "effects": [
