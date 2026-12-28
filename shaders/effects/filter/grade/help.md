@@ -6,7 +6,7 @@ Professional multi-stage color grading pipeline
 
 | Parameter | Type | Default | Range | Description |
 |-----------|------|---------|-------|-------------|
-| preset | int | none | none/bleachBypass/cinematic/coolShadows/crossProcess/dayForNight/hardLight/infrared/matrix/monochrome/neon/noir/posterize/psychedelic/sepia/solarize/sunset/tealOrange/technicolor/underwater/vintage/warmFilm | Preset |
+| preset | int | none | none/aerochrome/bleachBypass/channelSwap/cinematic/coolShadows/crimsonInk/crossProcess/cyanotype/dayForNight/dichroic/filmicNeutral/filmPrint/hardLight/highKey/infrared/lowKey/matrix/matteFade/monochrome/neon/noir/nordicCool/orthochromatic/posterize/psychedelic/rgbSplitCurve/sCurve/sepia/slideChrome/solarize/sunset/tealOrange/technicolor/thermal/tungstenNight/underwater/velvetNocturne/verdigris/vintage/warmFilm/warmMist | Preset |
 | alpha | float | 1 | 0-1 | Alpha |
 | temperature | float | 0 | -1-1 | Temperature |
 | tint | float | 0 | -1-1 | Tint |
