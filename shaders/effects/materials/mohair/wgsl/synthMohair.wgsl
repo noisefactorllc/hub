@@ -8,6 +8,8 @@
 @group(0) @binding(7) var<uniform> lighting: f32;
 @group(0) @binding(8) var<uniform> roughness: f32;
 @group(0) @binding(9) var fieldTex: texture_2d<f32>;
+@group(0) @binding(10) var<uniform> viewMatrix: mat4x4f;
+@group(0) @binding(11) var<uniform> viewTanHalfFov: f32;
 
 const TAU: f32 = 6.28318530718;
 const PI: f32 = 3.14159265359;
@@ -65,6 +67,25 @@ fn renderAt(coord: vec2f) -> vec4f {
     var viewDir: vec3f = normalize(vec3f(-1.154700538 * pos, 1.0));
     var visibilityAtHorizon: f32 = 1.0;
     var focusOffset: f32 = 0.0;
+    var plane: vec2f = pos;
+    var offset: vec3f = -viewMatrix[3].xyz;
+    var eye: vec3f = vec3f(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    var localRay: vec3f = vec3f(2.0 * plane * viewTanHalfFov, -1.0);
+    var ray: vec3f = vec3f(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    var side: f32 = 2.0 * step(0.0, eye.z) - 1.0;
+    var facing: f32 = -side * ray.z;
+    var distanceToPlane: f32 = max(0.075, abs(eye.z)) / max(0.045, facing);
+    plane = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
+    // Transform screen-space height differences into the plane's UV basis.
+    var du: vec2f = dpdx(plane);
+    var dv: vec2f = dpdy(plane);
+    var det: f32 = du.x * dv.y - dv.x * du.y;
+    var weight: f32 = sign(det) / max(1e-14, abs(det) * fullResolution.y);
+    slope = weight * vec2f(dv.y * slope.x - du.y * slope.y, du.x * slope.y - dv.x * slope.x);
+    pos = plane;
+    viewDir = normalize(vec3f(-ray.xy, max(0.001, facing)));
+    visibilityAtHorizon = smoothstep(0.045, 0.18, facing);
+    focusOffset = 0.18 * (distanceToPlane - 5.0) / (1.0 + 0.25 * abs(distanceToPlane - 5.0));
     var normalV: vec3f = normalize(vec3f(slope, 1.0));
     var sourceDir: vec3f = normalize(vec3f(0.76 * sweep - 0.31 - pos.x, -0.41 - pos.y + 0.31 * motion * sin(2.0 * t), 0.74));
     var halfDir: vec3f = normalize(viewDir + sourceDir);

@@ -306,5 +306,12 @@
     "defaultProgram": "search materials\n\nmohair().write(o0)\nrender(o0)",
     "loopLevel": "exact",
     "tiling": "none",
-    "tilingReason": "The lens samples neighboring depths across the frame."
+    "tilingReason": "The lens samples neighboring depths across the frame.",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "feature": "effects.spatialCamera"
 }

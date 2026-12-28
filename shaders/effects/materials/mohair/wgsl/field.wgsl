@@ -5,6 +5,8 @@
 @group(0) @binding(4) var<uniform> foldDepth: f32;
 @group(0) @binding(5) var<uniform> fiberCurl: f32;
 @group(0) @binding(6) var<uniform> detail: f32;
+@group(0) @binding(7) var<uniform> viewMatrix: mat4x4f;
+@group(0) @binding(8) var<uniform> viewTanHalfFov: f32;
 
 const TAU: f32 = 6.28318530718;
 const PI: f32 = 3.14159265359;
@@ -71,6 +73,14 @@ fn renderAt(coord: vec2f) -> vec4f {
     var plane: vec2f = coord / fullResolution - vec2f(0.5);
     if (outputMode == 0) {
         plane = (coord - 0.5 * fullResolution) / fullResolution.y;
+        var offset: vec3f = -viewMatrix[3].xyz;
+        var eye: vec3f = vec3f(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+        var localRay: vec3f = vec3f(2.0 * plane * viewTanHalfFov, -1.0);
+        var ray: vec3f = vec3f(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+        var side: f32 = 2.0 * step(0.0, eye.z) - 1.0;
+        var facing: f32 = -side * ray.z;
+        var distanceToPlane: f32 = max(0.075, abs(eye.z)) / max(0.045, facing);
+        plane = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
     }
     var a: f32 = rotation * (PI / 180.0);
     var p: vec2f = vec2f(0.5) + (cos(a) * plane + sin(a) * vec2f(-plane.y, plane.x)) / zoom;

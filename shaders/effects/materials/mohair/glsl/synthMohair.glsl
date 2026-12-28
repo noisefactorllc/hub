@@ -12,6 +12,8 @@ uniform float motion;
 uniform float lighting;
 uniform float roughness;
 uniform sampler2D fieldTex;
+uniform mat4 viewMatrix;
+uniform float viewTanHalfFov;
 out vec4 fragColor;
 
 const float TAU = 6.28318530718;
@@ -70,6 +72,25 @@ vec4 renderAt(vec2 coord) {
     vec3 viewDir = normalize(vec3(-1.154700538 * pos, 1.0));
     float visibilityAtHorizon = 1.0;
     float focusOffset = 0.0;
+    vec2 plane = pos;
+    vec3 offset = -viewMatrix[3].xyz;
+    vec3 eye = vec3(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    vec3 localRay = vec3(2.0 * plane * viewTanHalfFov, -1.0);
+    vec3 ray = vec3(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    float side = 2.0 * step(0.0, eye.z) - 1.0;
+    float facing = -side * ray.z;
+    float distanceToPlane = max(0.075, abs(eye.z)) / max(0.045, facing);
+    plane = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
+    // Transform screen-space height differences into the plane's UV basis.
+    vec2 du = dFdx(plane);
+    vec2 dv = dFdy(plane);
+    float det = du.x * dv.y - dv.x * du.y;
+    float weight = sign(det) / max(1e-14, abs(det) * fullResolution.y);
+    slope = weight * vec2(dv.y * slope.x - du.y * slope.y, du.x * slope.y - dv.x * slope.x);
+    pos = plane;
+    viewDir = normalize(vec3(-ray.xy, max(0.001, facing)));
+    visibilityAtHorizon = smoothstep(0.045, 0.18, facing);
+    focusOffset = 0.18 * (distanceToPlane - 5.0) / (1.0 + 0.25 * abs(distanceToPlane - 5.0));
     vec3 normalV = normalize(vec3(slope, 1.0));
     vec3 sourceDir = normalize(vec3(0.76 * sweep - 0.31 - pos.x, -0.41 - pos.y + 0.31 * motion * sin(2.0 * t), 0.74));
     vec3 halfDir = normalize(viewDir + sourceDir);

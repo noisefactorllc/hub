@@ -207473,7 +207473,8 @@
         "defaultProgram": "search materials\n\nmohair().write(o0)\nrender(o0)",
         "tiling": "none",
         "tilingReason": "The lens samples neighboring depths across the frame.",
-        "loopLevel": "exact"
+        "loopLevel": "exact",
+        "feature": "effects.spatialCamera"
       }
     },
     "materials/moonCabochon": {

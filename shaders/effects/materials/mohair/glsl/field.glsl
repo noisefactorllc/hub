@@ -9,6 +9,8 @@ uniform float rotation;
 uniform float foldDepth;
 uniform float fiberCurl;
 uniform float detail;
+uniform mat4 viewMatrix;
+uniform float viewTanHalfFov;
 out vec4 fragColor;
 
 const float TAU = 6.28318530718;
@@ -76,6 +78,14 @@ vec4 renderAt(vec2 coord) {
     vec2 plane = coord / fullResolution - vec2(0.5);
     if (outputMode == 0) {
         plane = (coord - 0.5 * fullResolution) / fullResolution.y;
+        vec3 offset = -viewMatrix[3].xyz;
+        vec3 eye = vec3(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+        vec3 localRay = vec3(2.0 * plane * viewTanHalfFov, -1.0);
+        vec3 ray = vec3(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+        float side = 2.0 * step(0.0, eye.z) - 1.0;
+        float facing = -side * ray.z;
+        float distanceToPlane = max(0.075, abs(eye.z)) / max(0.045, facing);
+        plane = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
     }
     float a = rotation * (PI / 180.0);
     vec2 p = vec2(0.5) + (cos(a) * plane + sin(a) * vec2(-plane.y, plane.x)) / zoom;
