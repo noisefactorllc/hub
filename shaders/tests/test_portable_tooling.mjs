@@ -437,7 +437,7 @@ test('generated capability shims preserve pre-registered providers and the engin
     }
 })
 
-for (const [id, starter] of [['mixer/channelCombine', true], ['vj/endlessPrint', false]]) {
+for (const [id, starter] of [['mixer/channelCombine', true], ['flows/apertureInk', false]]) {
     test(`${id} preserves starter: ${starter} in both forms and --convert`, async () => {
         const { root, effectsRoot } = engineTree('portable-starter-')
         try {
@@ -467,6 +467,41 @@ for (const [id, starter] of [['mixer/channelCombine', true], ['vj/endlessPrint',
         }
     })
 }
+
+test('vj/endlessPrint keeps starter: false in both forms and --convert refuses to discard its camera hook', async () => {
+    const id = 'vj/endlessPrint'
+    const { root, effectsRoot } = engineTree('portable-starter-')
+    try {
+        const dir = conversionInput(effectsRoot, id)
+        const { shapes } = baselineExportShapes()
+        const moduleFile = path.join(dir, 'definition.js')
+        const jsonFile = path.join(dir, 'definition.json')
+        const wrapper = fs.readFileSync(moduleFile, 'utf8')
+        const generated = (await import(pathToFileURL(moduleFile).href)).default
+        assert.deepEqual(definedMethods(generated), ['onUpdate'])
+        await assert.rejects(() => convertEffects([id], { effectsRoot, shapes }), /its class defines onUpdate/)
+        assert.equal(fs.existsSync(jsonFile), false)
+        assert.equal(fs.readFileSync(moduleFile, 'utf8'), wrapper)
+        for (const form of ['module', 'native']) {
+            let instance = generated
+            if (form === 'native') {
+                fs.copyFileSync(path.join(EFFECTS_ROOT, id, 'definition.json'), jsonFile)
+                const read = readDefinitionJson(dir, { catalog: true })
+                assert.deepEqual(read.diagnostics, [])
+                assert.equal(read.definition.starter, false)
+                instance = instantiateCatalogDefinition({ definition: read.definition, ...shapes.get(id) })
+            }
+            assert.equal(instance.starter, false, form)
+            assert.ok(!Object.keys(instance).includes('starter'), form)
+            assert.equal(structuredClone(instance).starter, undefined, form)
+            assert.deepEqual(definitionSchema(instance), BASELINE.metadata[id].definition, form)
+            assert.equal((await readCatalogMetadata(dir, { exportShapes: shapes })).starter, false, form)
+            assert.equal((await buildManifest(effectsRoot, { exportShapes: shapes }))[id].starter, false, form)
+        }
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true })
+    }
+})
 
 test('--convert refuses an effect whose Effect config holds a key that the effect does not keep, and names it', async () => {
     const { root, effectsRoot } = engineTree('portable-dropped-')
