@@ -27,7 +27,7 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     let texSize = vec2<f32>(textureDimensions(inputTex));
     let uv = position.xy / texSize;
 
-    let st = fract2(uv * repeat);
+    let st = fract2((uv - 0.5) * repeat + 0.5);
 
     let wx = edgeWeight(st.x, blend, curve);
     let wy = edgeWeight(st.y, blend, curve);

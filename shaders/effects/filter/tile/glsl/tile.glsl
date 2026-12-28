@@ -79,25 +79,23 @@ void main() {
     vec2 globalUV = globalCoord / fullResolution;
     float aspect = fullResolution.x / fullResolution.y;
 
-    // Rotate in aspect-corrected space to avoid shearing on non-square canvases
+    // Rotate in aspect-corrected space around canvas center
     vec2 st = globalUV - 0.5;
     if (aspectLens) { st.x *= aspect; }
     st = rot(st, angle * PI / 180.0);
     if (aspectLens) { st.x /= aspect; }
-    st += 0.5;
 
     // Aspect-corrected repeat count: more tiles along the longer axis
     vec2 rep = aspectLens ? vec2(repeat * aspect, repeat) : vec2(repeat);
 
     if (symmetry == 3) {
-        // Hex tiling with 6-fold rotational symmetry
-        // Offset pans the entire texture (applied before hex grid computation)
-        vec2 local = hexCoord((st + vec2(offsetX, offsetY)) * rep);
+        // Hex tiling with 6-fold rotational symmetry anchored at canvas center
+        vec2 local = hexCoord(st * rep + vec2(offsetX, offsetY));
         local = local / scale;
         st = rotationalFold(local + 0.5, 6);
     } else {
-        // Square tiling
-        st = st * rep;
+        // Square tiling anchored at canvas center
+        st = st * rep + 0.5;
         st = fract(st);
 
         // Apply source region transforms (before fold — fold handles any input range)

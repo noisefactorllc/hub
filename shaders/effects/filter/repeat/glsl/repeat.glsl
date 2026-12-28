@@ -21,11 +21,12 @@ void main(){
   // Compute global UV
   vec2 globalUV = globalCoord / fullResolution;
   
-  // Apply repeat transformation in global space
-  vec2 st = globalUV;
+  // Apply repeat transformation around canvas center in global space
+  vec2 st = globalUV - 0.5;
   st.x *= aspect;
   st = st * vec2(x, y) + vec2(offsetX * aspect, offsetY);
   st.x /= aspect;
+  st += 0.5;
   
   // Apply wrap mode
   if (wrap == 0) {

@@ -371,14 +371,7 @@ vec4 getImage(vec2 st) {
     if (scale == 0.0) {
         scale = 1.0;
     }
-    st *= scale;
-    
-    // center
-    st.x -= (scale * 0.5) - (0.5 - (1.0 / resolution.x * scale));
-    st.y += (scale * 0.5) + (0.5 - (1.0 / resolution.y * scale)) - (scale);
-
-    // nudge by one pixel to avoid drift
-    st += 1.0 / resolution;
+    st = (st - 0.5) * scale + 0.5;
 
     // tile
     st = fract(st);

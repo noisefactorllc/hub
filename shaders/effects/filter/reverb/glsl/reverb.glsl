@@ -44,7 +44,7 @@ void main() {
 
     int iters = clamp(iterations, 1, 8);
     for (int i = 0; i < iters; i++) {
-        vec2 warpedGlobalUV = globalUV * scale;
+        vec2 warpedGlobalUV = (globalUV - 0.5) * scale + 0.5;
         vec2 wrappedGlobalUV = applyWrap(warpedGlobalUV);
         vec2 sampledLocalUV = fract((wrappedGlobalUV * fullResolution - tileOffset) / vec2(dims));
         vec4 scaled = texture(inputTex, sampledLocalUV);

@@ -72,25 +72,23 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     let asp = fullResolution.x / fullResolution.y;
     let doAspect = aspectLens != 0;
 
-    // Rotate in aspect-corrected space to avoid shearing on non-square canvases
+    // Rotate in aspect-corrected space around canvas center
     var st = globalUV - 0.5;
     if (doAspect) { st.x *= asp; }
     st = rot(st, angle * PI / 180.0);
     if (doAspect) { st.x /= asp; }
-    st += 0.5;
 
     // Aspect-corrected repeat count: more tiles along the longer axis
     let rep = select(vec2<f32>(repeat), vec2<f32>(repeat * asp, repeat), doAspect);
 
     if (symmetry == 3) {
-        // Hex tiling with 6-fold rotational symmetry
-        // Offset pans the entire texture (applied before hex grid computation)
-        let local_hex = hexCoord((st + vec2<f32>(offsetX, offsetY)) * rep);
+        // Hex tiling with 6-fold rotational symmetry anchored at canvas center
+        let local_hex = hexCoord(st * rep + vec2<f32>(offsetX, offsetY));
         let local_scaled = local_hex / scale;
         st = rotationalFold(local_scaled + 0.5, 6);
     } else {
-        // Square tiling
-        st = fract(st * rep);
+        // Square tiling anchored at canvas center
+        st = fract(st * rep + 0.5);
 
         // Apply source region transforms (before fold — fold handles any input range)
         // mirrorXY needs half the range so edges match at default scale

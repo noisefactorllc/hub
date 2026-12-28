@@ -49,8 +49,8 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     // Apply rotation before distortion
     uv = rotate2D(uv, uniforms.rotation / 180.0, aspectRatio);
 
-    // Sine wave distortion
-    var displacement = sin(uv.x * scale * 10.0 + t * TAU * f32(speed)) * (strength * 0.01);
+    // Sine wave distortion anchored at canvas center
+    var displacement = sin((uv.x - 0.5) * scale * 10.0 + t * TAU * f32(speed)) * (strength * 0.01);
 
     // Bound displacement to overlap in tile mode to prevent seams
     if (any(uniforms.tileOffset != vec2<f32>(0.0))) {

@@ -51,8 +51,7 @@ fn grid(st: vec2<f32>, cell: vec2<i32>, t: f32) -> f32 {
     return dot(gradient, dist);
 }
 
-fn perlinNoise(st_in: vec2<f32>, noiseScale: vec2<f32>, t: f32) -> f32 {
-    let st = st_in * noiseScale;
+fn perlinNoise(st: vec2<f32>, t: f32) -> f32 {
     let cell = vec2<i32>(floor(st));
     let tl = grid(st, cell, t);
     let tr = grid(st, cell + vec2<i32>(1, 0), t);
@@ -75,11 +74,12 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let seed = uniforms.seed;
     let t = time;
 
-    // Perlin warp — sample both axes before applying either
-    let noiseCoord = uv * vec2<f32>(aspectRatio, 1.0);
+    // Perlin warp — center-anchored scale, apply seed/axis offsets after scaling
+    let noiseCoord = (uv - 0.5) * vec2<f32>(aspectRatio, 1.0);
     let noiseScale = vec2<f32>(abs(scale * 3.0));
-    let dx = (perlinNoise(noiseCoord + f32(seed), noiseScale, t) - 0.5) * strength * 0.01;
-    let dy = (perlinNoise(noiseCoord + f32(seed) + 10.0, noiseScale, t) - 0.5) * strength * 0.01;
+    let scaledCoord = noiseCoord * noiseScale;
+    let dx = (perlinNoise(scaledCoord + f32(seed), t) - 0.5) * strength * 0.01;
+    let dy = (perlinNoise(scaledCoord + f32(seed) + 10.0, t) - 0.5) * strength * 0.01;
     uv.x = uv.x + dx;
     uv.y = uv.y + dy;
 

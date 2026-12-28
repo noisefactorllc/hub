@@ -44,7 +44,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
 
     let iters: i32 = clamp(iterations, 1, 8);
     for (var i: i32 = 0; i < iters; i = i + 1) {
-        let warpedGlobalUV: vec2<f32> = globalUV * scale;
+        let warpedGlobalUV: vec2<f32> = (globalUV - 0.5) * scale + 0.5;
         let wrappedGlobalUV: vec2<f32> = applyWrap(warpedGlobalUV);
         let sampledLocalUV: vec2<f32> = fract((wrappedGlobalUV * fullResolution - tileOffset) / dims);
         let scaled: vec4<f32> = textureSample(inputTex, inputSampler, sampledLocalUV);

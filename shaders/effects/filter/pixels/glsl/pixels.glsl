@@ -33,7 +33,7 @@ void main() {
     // Use global UV so pixel grid aligns across tiles
     vec2 globalUV = (gl_FragCoord.xy + tileOffset) / resolution;
     vec2 centered = globalUV - 0.5;
-    vec2 globalCoord = vec2(dx * floor(centered.x / dx), dy * floor(centered.y / dy));
+    vec2 globalCoord = vec2(dx * (floor(centered.x / dx) + 0.5), dy * (floor(centered.y / dy) + 0.5));
     globalCoord += 0.5;
 
     // Convert back to tile-local UV for sampling

@@ -34,7 +34,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     // Use global UV so pixel grid aligns across tiles
     let globalUV = (pos.xy + uniforms.tileOffset) / resolution;
     let centered = globalUV - 0.5;
-    var globalCoord = vec2<f32>(dx * floor(centered.x / dx), dy * floor(centered.y / dy));
+    var globalCoord = vec2<f32>(dx * (floor(centered.x / dx) + 0.5), dy * (floor(centered.y / dy) + 0.5));
     globalCoord = globalCoord + 0.5;
 
     // Convert back to tile-local UV for sampling

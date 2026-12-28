@@ -97,7 +97,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let animPhase = uniforms.time * TAU * f32(uniforms.speed);
     let animSpeed = f32(uniforms.speed);
 
-    let cloudUV = globalUV * vec2<f32>(aspect, 1.0) / uniforms.scale + seedOffset;
+    let cloudUV = (globalUV - 0.5) * vec2<f32>(aspect, 1.0) / uniforms.scale + seedOffset;
 
     let cloud = cloudNoise(cloudUV, 1.0, 7, animPhase, animSpeed);
     let cloudMask = smoothstep(0.45, 0.65, cloud);
@@ -109,7 +109,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     // Shadow: sample cloud at offset (light from upper-right)
     let shadowDist = min(resolution.x, resolution.y) * 0.008;
     let shadowOffset = vec2<f32>(-shadowDist, shadowDist) / resolution;
-    let shadowUV = (globalUV + shadowOffset) * vec2<f32>(aspect, 1.0) / uniforms.scale + seedOffset;
+    let shadowUV = (globalUV - 0.5 + shadowOffset) * vec2<f32>(aspect, 1.0) / uniforms.scale + seedOffset;
     let shadowCloud = cloudNoise(shadowUV, 1.0, 7, animPhase, animSpeed);
     let shadowMask = smoothstep(0.45, 0.65, shadowCloud);
 

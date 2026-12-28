@@ -342,14 +342,7 @@ fn getImage(st_in: vec2<f32>) -> vec4<f32> {
     if (scale == 0.0) {
         scale = 1.0;
     }
-    st *= scale;
-    
-    // center
-    st.x -= (scale * 0.5) - (0.5 - (1.0 / uniforms.resolution.x * scale));
-    st.y += (scale * 0.5) + (0.5 - (1.0 / uniforms.resolution.y * scale)) - (scale);
-
-    // nudge
-    st += 1.0 / uniforms.resolution;
+    st = (st - 0.5) * scale + 0.5;
 
     // tile
     st = fract(st);

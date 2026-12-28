@@ -122,7 +122,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         let radius = 0.5 / sqrt(multiplier);
 
         // Compute reference angles from noise
-        let noiseCoord = (sampleCoord / dims) * freqScaled;
+        let noiseCoord = (sampleCoord / dims - 0.5) * freqScaled;
         let refX = simplexNoise(noiseCoord + vec2<f32>(17.0, 29.0), time * uniforms.speed, phase, radius) * 2.0 - 1.0;
         let refY = simplexNoise(noiseCoord + vec2<f32>(23.0, 31.0), time * uniforms.speed, phase, radius) * 2.0 - 1.0;
 

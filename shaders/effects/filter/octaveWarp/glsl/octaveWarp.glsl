@@ -120,7 +120,7 @@ void main() {
         float radius = 0.5 / sqrt(multiplier);
 
         // Compute reference angles from noise
-        vec2 noiseCoord = (sampleCoord / dims) * freqScaled;
+        vec2 noiseCoord = (sampleCoord / dims - 0.5) * freqScaled;
         float refX = simplexNoise(noiseCoord + vec2(17.0, 29.0), time * speed, phase, radius);
         float refY = simplexNoise(noiseCoord + vec2(23.0, 31.0), time * speed, phase, radius);
 

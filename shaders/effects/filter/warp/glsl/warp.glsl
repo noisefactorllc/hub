@@ -54,8 +54,7 @@ float grid(vec2 st, ivec2 cell) {
     return dot(gradient, dist);
 }
 
-float perlinNoise(vec2 st, vec2 noiseScale) {
-    st *= noiseScale;
+float perlinNoise(vec2 st) {
     ivec2 cell = ivec2(floor(st));
     float tl = grid(st, cell);
     float tr = grid(st, cell + ivec2(1, 0));
@@ -72,11 +71,12 @@ void main() {
     float aspectRatio = fullRes.x / fullRes.y;
     vec2 uv = (gl_FragCoord.xy + tileOffset) / fullRes;
 
-    // Perlin warp — sample both axes before applying either
-    vec2 noiseCoord = uv * vec2(aspectRatio, 1.0);
+    // Perlin warp — center-anchored scale, apply seed/axis offsets after scaling
+    vec2 noiseCoord = (uv - 0.5) * vec2(aspectRatio, 1.0);
     vec2 noiseScale = vec2(abs(scale * 3.0));
-    float dx = (perlinNoise(noiseCoord + float(seed), noiseScale) - 0.5) * strength * 0.01;
-    float dy = (perlinNoise(noiseCoord + float(seed) + 10.0, noiseScale) - 0.5) * strength * 0.01;
+    vec2 scaledCoord = noiseCoord * noiseScale;
+    float dx = (perlinNoise(scaledCoord + float(seed)) - 0.5) * strength * 0.01;
+    float dy = (perlinNoise(scaledCoord + float(seed) + 10.0) - 0.5) * strength * 0.01;
     uv.x += dx;
     uv.y += dy;
 

@@ -31,8 +31,8 @@ void main() {
     ivec2 texSize = textureSize(inputTex, 0);
     vec2 uv = gl_FragCoord.xy / vec2(texSize);
 
-    // Apply tiling repetition
-    vec2 st = uv * repeat;
+    // Apply center-anchored tiling repetition
+    vec2 st = (uv - 0.5) * repeat + 0.5;
     st = fract(st);
 
     // Compute blend weights for x and y edges

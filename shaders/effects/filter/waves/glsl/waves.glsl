@@ -41,8 +41,8 @@ void main() {
     // Apply rotation before distortion
     uv = rotate2D(uv, rotation / 180.0, aspectRatio);
 
-    // Sine wave distortion
-    float displacement = sin(uv.x * scale * 10.0 + time * TAU * float(speed)) * (strength * 0.01);
+    // Sine wave distortion anchored at canvas center
+    float displacement = sin((uv.x - 0.5) * scale * 10.0 + time * TAU * float(speed)) * (strength * 0.01);
     
     // Bound displacement to overlap in tile mode to prevent seams
     if (any(notEqual(tileOffset, vec2(0.0)))) {
