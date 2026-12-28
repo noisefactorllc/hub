@@ -4,6 +4,7 @@ struct Uniforms {
     resolution: vec2<f32>,
     decay: f32,
     resetState: u32,
+    particleReset: i32,
 };
 
 @group(0) @binding(0) var<uniform> u: Uniforms;
@@ -12,15 +13,15 @@ struct Uniforms {
 
 @fragment
 fn main(@builtin(position) fragCoord: vec4<f32>) -> @location(0) vec4<f32> {
-    // If resetState is true, clear the trail
-    if (u.resetState != 0u) {
-        return vec4<f32>(0.0);
-    }
-    
     let uv = fragCoord.xy / u.resolution;
     
     // Sample the trail texture directly (no blur)
     let trailColor = textureSample(trailTex, trailSampler, uv);
+    
+    // If resetState or particleReset is true, clear the trail
+    if (u.resetState != 0u || u.particleReset != 0) {
+        return vec4<f32>(0.0);
+    }
     
     // Apply decay
     // decay=0 means no decay (persistence 1.0)

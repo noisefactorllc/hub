@@ -130,7 +130,8 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     // An upstream integrator has already displaced the particle. Apply
     // only the difference so a force-free modifier preserves its path.
     let consumed = select(vec3f(0.0), vel.xyz / 60.0, u.particleAdvanced != 0);
-    let nextPos = xyz.xyz + (stepVelocity - consumed);
+    var nextPos = xyz.xyz + (stepVelocity - consumed);
+    if (u.particleDepth <= 0.0) { nextPos.z = 0.0; }
     let outside = nextPos.x < 0.0 || nextPos.x > 1.0 || nextPos.y < 0.0 || nextPos.y > 1.0
         || (u.particleDepth > 0.0 && abs(nextPos.z) > u.particleDepth * 0.5);
     return Outputs(vec4f(nextPos, select(xyz.w, 0.0, outside)), vec4f(stepVelocity * 60.0, vel.w),

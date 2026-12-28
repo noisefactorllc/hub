@@ -8,12 +8,13 @@ uniform sampler2D trailTex;
 uniform vec2 resolution;
 uniform float decay;
 uniform bool resetState;
+uniform int particleReset;
 
 out vec4 fragColor;
 
 void main() {
     // If resetState is true, clear the trail
-    if (resetState) {
+    if (resetState || particleReset != 0) {
         fragColor = vec4(0.0);
         return;
     }

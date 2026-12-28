@@ -173,7 +173,7 @@ fn main(@builtin(position) fragCoord: vec4<f32>) -> Outputs {
     let dt = u.speed * 0.01;
     var restart = pos.w > 1.5;
     var nextPos: vec3f;
-    if (volume) {
+    if (volume || u.attractor != 0) {
         var center: vec3f;
         var span: f32;
         var origin: vec3f;
@@ -214,11 +214,18 @@ fn main(@builtin(position) fragCoord: vec4<f32>) -> Outputs {
             origin = center;
             extent = vec3f(7.0, 7.0, 7.0);
         }
-        let offset = vec3f(0.5, 0.5, 0.0);
-        let unit = vec3f(1.0, 1.0, u.particleDepth);
+        let offset = select(vec3f(0.0), vec3f(0.5, 0.5, 0.0), volume);
+        let unit = select(vec3f(80.0), vec3f(1.0, 1.0, u.particleDepth), volume);
         let local = (pos.xyz - offset) / unit;
-        var p = origin + local * extent;
-        if (!restart) {
+        var p: vec3f;
+        if (restart) {
+            if (volume) {
+                p = origin + local * extent;
+            } else {
+                let key = agentSeed + u32(fract(u.time) * 1000.0);
+                p = origin + (vec3f(hash(key), hash(key + 1u), hash(key + 2u)) - vec3f(0.5)) * extent;
+            }
+        } else {
             // Midpoint integration keeps the fast attractors stable.
             let previous = center + local * span;
             let mid = previous + derivative(previous, u.attractor) * (dt * 0.5);

@@ -2,6 +2,7 @@
 precision highp float;
 
 uniform float particleDepth;
+uniform int particleCoordMode;
 precision highp sampler2D;
 precision highp int;
 
@@ -24,9 +25,12 @@ void main() {
     ivec2 dims = textureSize(xyzTex, 0);
     vec4 pos = texelFetch(xyzTex, coord, 0);
     vec3 p = pos.xyz;
-    if (particleDepth > 0.0) {
+    bool is2DSystem = particleDepth <= 0.0 && viewMode == 1 && particleCoordMode != 2
+        && (particleCoordMode == 1 || (abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0));
+    bool isNormalizedPlane = particleDepth <= 0.0 && viewMode == 2 && particleCoordMode == 1;
+    if (particleDepth > 0.0 || isNormalizedPlane) {
         p = (p - vec3(0.5, 0.5, 0.0)) * 80.0;
-    } else if (viewMode == 1 && abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0) {
+    } else if (is2DSystem) {
         p.xy -= 0.5;
         p.z = 0.0;
     }

@@ -2,6 +2,7 @@
 precision highp float;
 
 uniform float particleDepth;
+uniform int particleCoordMode;
 precision highp sampler2D;
 
 // Billboard Deposit Vertex Shader - Scatter agents as billboard quads
@@ -142,10 +143,13 @@ void main() {
     } else {
         vec3 p = pos.xyz;
 
-        bool is2DSystem = particleDepth <= 0.0 && viewMode == 1 && abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0;
+        // particleCoordMode: 0 = legacy/bare emitter, 1 = normalized [0,1] behavior, 2 = agent-unit writer
+        bool is2DSystem = particleDepth <= 0.0 && viewMode == 1 && particleCoordMode != 2
+            && (particleCoordMode == 1 || (abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0));
+        bool isNormalizedPlane = particleDepth <= 0.0 && viewMode == 2 && particleCoordMode == 1;
 
-        // A volume occupies two world units across. Keep legacy planar framing.
-        if (particleDepth > 0.0) {
+        // A volume or normalized planar behavior in perspective occupies two world units across.
+        if (particleDepth > 0.0 || isNormalizedPlane) {
             p = (p - vec3(0.5, 0.5, 0.0)) * 80.0;
         } else if (is2DSystem) {
             p.xy = p.xy - 0.5;

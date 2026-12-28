@@ -146,6 +146,7 @@ void main() {
     // only the difference so a force-free modifier preserves its path.
     vec3 consumed = particleAdvanced != 0 ? vel.xyz / 60.0 : vec3(0.0);
     vec3 nextPos = xyz.xyz + (stepVelocity - consumed);
+    if (particleDepth <= 0.0) { nextPos.z = 0.0; }
     bool outside = nextPos.x < 0.0 || nextPos.x > 1.0 || nextPos.y < 0.0 || nextPos.y > 1.0
         || (particleDepth > 0.0 && abs(nextPos.z) > particleDepth * 0.5);
     outXYZ = vec4(nextPos, outside ? 0.0 : xyz.w);

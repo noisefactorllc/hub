@@ -167,6 +167,8 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
         let startZ = xyz.z - consumed.z;
         dz = clamp(dz, -u.particleDepth * 0.5 - startZ, u.particleDepth * 0.5 - startZ);
         nextZ = startZ + dz;
+    } else {
+        nextZ = 0.0;
     }
     let nextPos = vec3f(fract(xyz.xy + (travel - consumed.xy)), nextZ);
     return Outputs(vec4f(nextPos, xyz.w), vec4f(vec3f(travel, dz) * 60.0, vel.w),

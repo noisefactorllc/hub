@@ -182,7 +182,7 @@ void main() {
     float dt = speed * 0.01;
     bool restart = pos.w > 1.5;
     vec3 nextPos;
-    if (volume) {
+    if (volume || attractor != 0) {
         vec3 center;
         float span;
         vec3 origin;
@@ -223,11 +223,18 @@ void main() {
             origin = center;
             extent = vec3(7.0, 7.0, 7.0);
         }
-        vec3 offset = vec3(0.5, 0.5, 0.0);
-        vec3 unit = vec3(1.0, 1.0, particleDepth);
+        vec3 offset = volume ? vec3(0.5, 0.5, 0.0) : vec3(0.0);
+        vec3 unit = volume ? vec3(1.0, 1.0, particleDepth) : vec3(80.0);
         vec3 local = (pos.xyz - offset) / unit;
-        vec3 p = origin + local * extent;
-        if (!restart) {
+        vec3 p;
+        if (restart) {
+            if (volume) {
+                p = origin + local * extent;
+            } else {
+                uint key = agentSeed + uint(fract(time) * 1000.0);
+                p = origin + (vec3(hash(key), hash(key + 1u), hash(key + 2u)) - vec3(0.5)) * extent;
+            }
+        } else {
             // Midpoint integration keeps the fast attractors stable.
             vec3 previous = center + local * span;
             vec3 mid = previous + derivative(previous, attractor) * (dt * 0.5);

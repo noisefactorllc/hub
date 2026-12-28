@@ -2,6 +2,7 @@
 
 struct Uniforms {
     particleDepth: f32,
+    particleCoordMode: i32,
     density: f32,
     // 3D view: the content's own transform, read through the program camera
     rotation: vec3<f32>,     // radians (the host converts the parameter's degrees), about the content's centre, X then Y then Z
@@ -91,11 +92,13 @@ fn vertexMain(@builtin(vertex_index) vertexIndex: u32) -> VertexOutput {
     } else {
         var p = pos.xyz;
 
-        // 2D systems have Z near 0 and XY in 0-1 range
-        let is2DSystem = u.particleDepth <= 0.0 && VIEW_MODE == 1 && abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0;
+        // particleCoordMode: 0 = legacy/bare emitter, 1 = normalized [0,1] behavior, 2 = agent-unit writer
+        let is2DSystem = u.particleDepth <= 0.0 && VIEW_MODE == 1 && u.particleCoordMode != 2
+            && (u.particleCoordMode == 1 || (abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0));
+        let isNormalizedPlane = u.particleDepth <= 0.0 && VIEW_MODE == 2 && u.particleCoordMode == 1;
 
-        // A volume occupies two world units across. Keep legacy planar framing.
-        if (u.particleDepth > 0.0) {
+        // A volume or normalized planar behavior in perspective occupies two world units across.
+        if (u.particleDepth > 0.0 || isNormalizedPlane) {
             p = (p - vec3f(0.5, 0.5, 0.0)) * 80.0;
         } else if (is2DSystem) {
             // Center 2D coords around origin: 0-1 -> -0.5 to 0.5

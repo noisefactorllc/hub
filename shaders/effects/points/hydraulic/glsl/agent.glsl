@@ -178,6 +178,8 @@ void main() {
         float startZ = xyz.z - consumed.z;
         dz = clamp(dz, -particleDepth * 0.5 - startZ, particleDepth * 0.5 - startZ);
         nextZ = startZ + dz;
+    } else {
+        nextZ = 0.0;
     }
     vec3 nextPos = vec3(fract(xyz.xy + (travel - consumed.xy)), nextZ);
     outXYZ = vec4(nextPos, xyz.w);
