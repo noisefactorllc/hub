@@ -88,19 +88,18 @@ void loadKernels() {
 	edge2[6] = -1.0; edge2[7] = 0.0; edge2[8] = -1.0;
 }
 
-float circles(vec2 st, float freq) {
-    float dist = length(st - vec2(0.5 * aspectRatio, 0.5));
+float circles(vec2 centered, float freq) {
+    float dist = length(centered);
     return dist * freq;
 }
 
-float rings(vec2 st, float freq) {
-    float dist = length(st - vec2(0.5 * aspectRatio, 0.5));
+float rings(vec2 centered, float freq) {
+    float dist = length(centered);
     return cos(dist * PI * freq);
 }
 
-float diamonds(vec2 st, float freq) {
-    st -= vec2(0.5 * aspectRatio, 0.5);
-    st *= freq;
+float diamonds(vec2 centered, float freq) {
+    vec2 st = centered * freq;
     return (sin(st.x * PI) + sin(st.y * PI));
 }
 
@@ -123,14 +122,20 @@ int positiveModulo(int value, int modulus) {
     return (r < 0) ? r + modulus : r;
 }
 
-vec3 randomFromLatticeCell(ivec2 cell, int freqInt) {
+ivec2 wrapLatticeCell(ivec2 cell, int freqInt) {
+    if (wrap && freqInt > 0) {
+        int radius = freqInt / 2;
+        return ivec2(
+            positiveModulo(cell.x + radius, freqInt) - radius,
+            positiveModulo(cell.y + radius, freqInt) - radius
+        );
+    }
+    return cell;
+}
+
+vec3 randomFromLatticeCell(ivec2 cell) {
     int xi = cell.x + seed;
     int yi = cell.y;
-
-    if (wrap && freqInt > 0) {
-        xi = positiveModulo(xi, freqInt);
-        yi = positiveModulo(yi, freqInt);
-    }
 
     uvec3 jitter = uvec3(0x9E3779B9u, 0x7F4A7C15u, 0x94D049B4u);
     uvec3 state = uvec3(uint(xi), uint(yi), nm_seed_u32(seed)) ^ jitter;
@@ -143,13 +148,12 @@ vec3 randomFromLatticeCell(ivec2 cell, int freqInt) {
     );
 }
 
-float constant(vec2 st, float freq) {
-    ivec2 base = nm_lattice_ivec2(st * freq);
-    int freqInt = int(freq + 0.5);
-    vec3 randTime = randomFromLatticeCell(base + ivec2(40, 0), freqInt);
+float constantCell(ivec2 cell, int freqInt) {
+    ivec2 base = wrapLatticeCell(cell, freqInt);
+    vec3 randTime = randomFromLatticeCell(base + ivec2(40, 0));
     float scaledTime = periodicFunction(randTime.x - fract(time)) * map(abs(speed), 0.0, 100.0, 0.0, 0.333);
 
-    vec3 rand = randomFromLatticeCell(base, freqInt);
+    vec3 rand = randomFromLatticeCell(base);
     return periodicFunction(rand.y - scaledTime);
 }
 
@@ -184,61 +188,59 @@ float catmullRom3(float p0, float p1, float p2, float t) {
 }
 
 float quadratic3x3Value(vec2 st, float freq) {
-    vec2 lattice = st * freq;
-    vec2 f = fract(lattice);
-    
-    float nd = 1.0 / freq;
-    
+    int freqInt = int(freq + 0.5);
+    ivec2 base = nm_lattice_ivec2(st);
+    vec2 f = st - vec2(base);
+
     // Sample 3×3 grid (9 taps)
     // Row -1 (y-1)
-    float v00 = constant(st + vec2(-nd, -nd), freq);
-    float v10 = constant(st + vec2(0.0, -nd), freq);
-    float v20 = constant(st + vec2(nd, -nd), freq);
-    
+    float v00 = constantCell(base + ivec2(-1, -1), freqInt);
+    float v10 = constantCell(base + ivec2(0, -1), freqInt);
+    float v20 = constantCell(base + ivec2(1, -1), freqInt);
+
     // Row 0 (y)
-    float v01 = constant(st + vec2(-nd, 0.0), freq);
-    float v11 = constant(st, freq);
-    float v21 = constant(st + vec2(nd, 0.0), freq);
-    
+    float v01 = constantCell(base + ivec2(-1, 0), freqInt);
+    float v11 = constantCell(base, freqInt);
+    float v21 = constantCell(base + ivec2(1, 0), freqInt);
+
     // Row 1 (y+1)
-    float v02 = constant(st + vec2(-nd, nd), freq);
-    float v12 = constant(st + vec2(0.0, nd), freq);
-    float v22 = constant(st + vec2(nd, nd), freq);
-    
+    float v02 = constantCell(base + ivec2(-1, 1), freqInt);
+    float v12 = constantCell(base + ivec2(0, 1), freqInt);
+    float v22 = constantCell(base + ivec2(1, 1), freqInt);
+
     // Quadratic B-spline interpolation along x for each row
     float y0 = quadratic3(v00, v10, v20, f.x);
     float y1 = quadratic3(v01, v11, v21, f.x);
     float y2 = quadratic3(v02, v12, v22, f.x);
-    
+
     // Quadratic B-spline interpolation along y
     return quadratic3(y0, y1, y2, f.y);
 }
 
 // ---- 3×3 Catmull-Rom interpolation ----
 float catmullRom3x3Value(vec2 st, float freq) {
-    vec2 lattice = st * freq;
-    vec2 f = fract(lattice);
-    
-    float nd = 1.0 / freq;
-    
+    int freqInt = int(freq + 0.5);
+    ivec2 base = nm_lattice_ivec2(st);
+    vec2 f = st - vec2(base);
+
     // Sample 3×3 grid (9 taps)
-    float v00 = constant(st + vec2(-nd, -nd), freq);
-    float v10 = constant(st + vec2(0.0, -nd), freq);
-    float v20 = constant(st + vec2(nd, -nd), freq);
-    
-    float v01 = constant(st + vec2(-nd, 0.0), freq);
-    float v11 = constant(st, freq);
-    float v21 = constant(st + vec2(nd, 0.0), freq);
-    
-    float v02 = constant(st + vec2(-nd, nd), freq);
-    float v12 = constant(st + vec2(0.0, nd), freq);
-    float v22 = constant(st + vec2(nd, nd), freq);
-    
+    float v00 = constantCell(base + ivec2(-1, -1), freqInt);
+    float v10 = constantCell(base + ivec2(0, -1), freqInt);
+    float v20 = constantCell(base + ivec2(1, -1), freqInt);
+
+    float v01 = constantCell(base + ivec2(-1, 0), freqInt);
+    float v11 = constantCell(base, freqInt);
+    float v21 = constantCell(base + ivec2(1, 0), freqInt);
+
+    float v02 = constantCell(base + ivec2(-1, 1), freqInt);
+    float v12 = constantCell(base + ivec2(0, 1), freqInt);
+    float v22 = constantCell(base + ivec2(1, 1), freqInt);
+
     // Catmull-Rom interpolation along x for each row
     float y0 = catmullRom3(v00, v10, v20, f.x);
     float y1 = catmullRom3(v01, v11, v21, f.x);
     float y2 = catmullRom3(v02, v12, v22, f.x);
-    
+
     // Catmull-Rom interpolation along y
     return catmullRom3(y0, y1, y2, f.y);
 }
@@ -312,13 +314,13 @@ float simplexValue(vec2 v) {
 }
 
 float sineNoise(vec2 st, float freq) {
-    ivec2 base = nm_lattice_ivec2(st * freq);
     int freqInt = int(freq + 0.5);
-    vec3 rand = randomFromLatticeCell(base + ivec2(20, 0), freqInt);
+    ivec2 base = wrapLatticeCell(nm_lattice_ivec2(st * freq), freqInt);
+    vec3 rand = randomFromLatticeCell(base + ivec2(20, 0));
     float waveFreq = rand.x * 50.0;
     float waveAmp = rand.y;
     float wavePhase = rand.z * TAU;
-    vec3 randTime = randomFromLatticeCell(base + ivec2(40, 0), freqInt);
+    vec3 randTime = randomFromLatticeCell(base + ivec2(40, 0));
     float phaseOffset = periodicFunction(randTime.x - fract(time)) * map(abs(speed), 0.0, 100.0, 0.0, 0.333);
     float dist = length(st);
     float sineWave = sin(dist * waveFreq + wavePhase - phaseOffset) * waveAmp;
@@ -326,138 +328,128 @@ float sineNoise(vec2 st, float freq) {
 }
 
 float bicubicValue(vec2 st, float freq) {
-    // Neighbor Distance
-    float ndX = 1.0 / freq;
-    float ndY = 1.0 / freq;
+    int freqInt = int(freq + 0.5);
+    ivec2 base = nm_lattice_ivec2(st);
+    vec2 f = st - vec2(base);
 
-    float u0 = st.x - ndX;
-    float u1 = st.x;
-    float u2 = st.x + ndX;
-    float u3 = st.x + ndX + ndX;
+    float x0y0 = constantCell(base + ivec2(-1, -1), freqInt);
+    float x0y1 = constantCell(base + ivec2(-1, 0), freqInt);
+    float x0y2 = constantCell(base + ivec2(-1, 1), freqInt);
+    float x0y3 = constantCell(base + ivec2(-1, 2), freqInt);
 
-    float v0 = st.y - ndY;
-    float v1 = st.y;
-    float v2 = st.y + ndY;
-    float v3 = st.y + ndY + ndY;
+    float x1y0 = constantCell(base + ivec2(0, -1), freqInt);
+    float x1y1 = constantCell(base, freqInt);
+    float x1y2 = constantCell(base + ivec2(0, 1), freqInt);
+    float x1y3 = constantCell(base + ivec2(0, 2), freqInt);
 
-    float x0y0 = constant(vec2(u0, v0), freq);
-    float x0y1 = constant(vec2(u0, v1), freq);
-    float x0y2 = constant(vec2(u0, v2), freq);
-    float x0y3 = constant(vec2(u0, v3), freq);
+    float x2y0 = constantCell(base + ivec2(1, -1), freqInt);
+    float x2y1 = constantCell(base + ivec2(1, 0), freqInt);
+    float x2y2 = constantCell(base + ivec2(1, 1), freqInt);
+    float x2y3 = constantCell(base + ivec2(1, 2), freqInt);
 
-    float x1y0 = constant(vec2(u1, v0), freq);
-    float x1y1 = constant(st, freq);
-    float x1y2 = constant(vec2(u1, v2), freq);
-    float x1y3 = constant(vec2(u1, v3), freq);
+    float x3y0 = constantCell(base + ivec2(2, -1), freqInt);
+    float x3y1 = constantCell(base + ivec2(2, 0), freqInt);
+    float x3y2 = constantCell(base + ivec2(2, 1), freqInt);
+    float x3y3 = constantCell(base + ivec2(2, 2), freqInt);
 
-    float x2y0 = constant(vec2(u2, v0), freq);
-    float x2y1 = constant(vec2(u2, v1), freq);
-    float x2y2 = constant(vec2(u2, v2), freq);
-    float x2y3 = constant(vec2(u2, v3), freq);
+    float y0 = blendBicubic(x0y0, x1y0, x2y0, x3y0, f.x);
+    float y1 = blendBicubic(x0y1, x1y1, x2y1, x3y1, f.x);
+    float y2 = blendBicubic(x0y2, x1y2, x2y2, x3y2, f.x);
+    float y3 = blendBicubic(x0y3, x1y3, x2y3, x3y3, f.x);
 
-    float x3y0 = constant(vec2(u3, v0), freq);
-    float x3y1 = constant(vec2(u3, v1), freq);
-    float x3y2 = constant(vec2(u3, v2), freq);
-    float x3y3 = constant(vec2(u3, v3), freq);
-
-    vec2 uv = st * freq;
-
-    float y0 = blendBicubic(x0y0, x1y0, x2y0, x3y0, fract(uv.x));
-    float y1 = blendBicubic(x0y1, x1y1, x2y1, x3y1, fract(uv.x));
-    float y2 = blendBicubic(x0y2, x1y2, x2y2, x3y2, fract(uv.x));
-    float y3 = blendBicubic(x0y3, x1y3, x2y3, x3y3, fract(uv.x));
-
-    return blendBicubic(y0, y1, y2, y3, fract(uv.y));
+    return blendBicubic(y0, y1, y2, y3, f.y);
 }
 
 float catmullRom4x4Value(vec2 st, float freq) {
-    // Neighbor Distance
-    float ndX = 1.0 / freq;
-    float ndY = 1.0 / freq;
+    int freqInt = int(freq + 0.5);
+    ivec2 base = nm_lattice_ivec2(st);
+    vec2 f = st - vec2(base);
 
-    float u0 = st.x - ndX;
-    float u1 = st.x;
-    float u2 = st.x + ndX;
-    float u3 = st.x + ndX + ndX;
+    float x0y0 = constantCell(base + ivec2(-1, -1), freqInt);
+    float x0y1 = constantCell(base + ivec2(-1, 0), freqInt);
+    float x0y2 = constantCell(base + ivec2(-1, 1), freqInt);
+    float x0y3 = constantCell(base + ivec2(-1, 2), freqInt);
 
-    float v0 = st.y - ndY;
-    float v1 = st.y;
-    float v2 = st.y + ndY;
-    float v3 = st.y + ndY + ndY;
+    float x1y0 = constantCell(base + ivec2(0, -1), freqInt);
+    float x1y1 = constantCell(base, freqInt);
+    float x1y2 = constantCell(base + ivec2(0, 1), freqInt);
+    float x1y3 = constantCell(base + ivec2(0, 2), freqInt);
 
-    float x0y0 = constant(vec2(u0, v0), freq);
-    float x0y1 = constant(vec2(u0, v1), freq);
-    float x0y2 = constant(vec2(u0, v2), freq);
-    float x0y3 = constant(vec2(u0, v3), freq);
+    float x2y0 = constantCell(base + ivec2(1, -1), freqInt);
+    float x2y1 = constantCell(base + ivec2(1, 0), freqInt);
+    float x2y2 = constantCell(base + ivec2(1, 1), freqInt);
+    float x2y3 = constantCell(base + ivec2(1, 2), freqInt);
 
-    float x1y0 = constant(vec2(u1, v0), freq);
-    float x1y1 = constant(st, freq);
-    float x1y2 = constant(vec2(u1, v2), freq);
-    float x1y3 = constant(vec2(u1, v3), freq);
+    float x3y0 = constantCell(base + ivec2(2, -1), freqInt);
+    float x3y1 = constantCell(base + ivec2(2, 0), freqInt);
+    float x3y2 = constantCell(base + ivec2(2, 1), freqInt);
+    float x3y3 = constantCell(base + ivec2(2, 2), freqInt);
 
-    float x2y0 = constant(vec2(u2, v0), freq);
-    float x2y1 = constant(vec2(u2, v1), freq);
-    float x2y2 = constant(vec2(u2, v2), freq);
-    float x2y3 = constant(vec2(u2, v3), freq);
+    float y0 = catmullRom4(x0y0, x1y0, x2y0, x3y0, f.x);
+    float y1 = catmullRom4(x0y1, x1y1, x2y1, x3y1, f.x);
+    float y2 = catmullRom4(x0y2, x1y2, x2y2, x3y2, f.x);
+    float y3 = catmullRom4(x0y3, x1y3, x2y3, x3y3, f.x);
 
-    float x3y0 = constant(vec2(u3, v0), freq);
-    float x3y1 = constant(vec2(u3, v1), freq);
-    float x3y2 = constant(vec2(u3, v2), freq);
-    float x3y3 = constant(vec2(u3, v3), freq);
-
-    vec2 uv = st * freq;
-
-    float y0 = catmullRom4(x0y0, x1y0, x2y0, x3y0, fract(uv.x));
-    float y1 = catmullRom4(x0y1, x1y1, x2y1, x3y1, fract(uv.x));
-    float y2 = catmullRom4(x0y2, x1y2, x2y2, x3y2, fract(uv.x));
-    float y3 = catmullRom4(x0y3, x1y3, x2y3, x3y3, fract(uv.x));
-
-    return catmullRom4(y0, y1, y2, y3, fract(uv.y));
+    return catmullRom4(y0, y1, y2, y3, f.y);
 }
 
-float value(vec2 st, float freq, int interp) {
-    st -= vec2(0.5 * aspectRatio, 0.5);
+float value(vec2 centered, float freq, int interp) {
+    vec2 point = centered * freq;
     if (interp == 3) {
         // 3×3 Catmull-Rom (9 taps)
-        return catmullRom3x3Value(st, freq);
+        return catmullRom3x3Value(point, freq);
     } else if (interp == 4) {
         // 4×4 Catmull-Rom (16 taps)
-        return catmullRom4x4Value(st, freq);
+        return catmullRom4x4Value(point, freq);
     } else if (interp == 5) {
         // 3×3 quadratic B-spline (9 taps)
-        return quadratic3x3Value(st, freq);
+        int freqInt = int(freq + 0.5);
+        if (wrap && freqInt > 0 && freqInt < 3) {
+            float pivot = quadratic3x3Value(vec2(0.0), 3.0);
+            if (freqInt <= 1) {
+                return pivot;
+            }
+            return pivot + (quadratic3x3Value(point, freq) - quadratic3x3Value(vec2(0.0), freq));
+        }
+        return quadratic3x3Value(point, freq);
     } else if (interp == 6) {
         // 4×4 cubic B-spline (16 taps)
-        return bicubicValue(st, freq);
+        int freqInt = int(freq + 0.5);
+        if (wrap && freqInt > 0 && freqInt < 3) {
+            float pivot = bicubicValue(vec2(0.0), 3.0);
+            if (freqInt <= 1) {
+                return pivot;
+            }
+            return pivot + (bicubicValue(point, freq) - bicubicValue(vec2(0.0), freq));
+        }
+        return bicubicValue(point, freq);
     } else if (interp == 10) {
         // simplex
-        float simplexVal = simplexValue(st * freq + vec2(float(seed)));
+        float simplexVal = simplexValue(point + vec2(float(seed)));
         return periodicFunction(simplexVal);
     } else if (interp == 11) {
         // sine
-        return sineNoise(st, freq);
+        return sineNoise(centered, freq);
     }
 
-    float x1y1 = constant(st, freq);
+    int freqInt = int(freq + 0.5);
+    ivec2 base = nm_lattice_ivec2(point);
+    float x1y1 = constantCell(base, freqInt);
 
     if (interp == 0) {
         return x1y1;
     }
 
-    // Neighbor Distance
-    float ndX = 1.0 / freq;
-    float ndY = 1.0 / freq;
+    float x1y2 = constantCell(base + ivec2(0, 1), freqInt);
+    float x2y1 = constantCell(base + ivec2(1, 0), freqInt);
+    float x2y2 = constantCell(base + ivec2(1, 1), freqInt);
 
-    float x1y2 = constant(vec2(st.x, st.y + ndY), freq);
-    float x2y1 = constant(vec2(st.x + ndX, st.y), freq);
-    float x2y2 = constant(vec2(st.x + ndX, st.y + ndY), freq);
+    vec2 f = point - vec2(base);
 
-    vec2 uv = st * freq;
+    float a = blendLinearOrCosine(x1y1, x2y1, f.x, interp);
+    float b = blendLinearOrCosine(x1y2, x2y2, f.x, interp);
 
-    float a = blendLinearOrCosine(x1y1, x2y1, fract(uv.x), interp);
-    float b = blendLinearOrCosine(x1y2, x2y2, fract(uv.x), interp);
-
-    return blendLinearOrCosine(a, b, fract(uv.y), interp);
+    return blendLinearOrCosine(a, b, f.y, interp);
 }
 
 vec3 hsv2rgb(vec3 hsv) {
@@ -671,11 +663,11 @@ vec3 convolutionKernel(vec3 color, vec2 uv) {
 #endif
 }
 
-float shape(vec2 st, int sides, float blend) {
+float shape(vec2 centered, int sides, float blend) {
     if (sides < 2) {
-		return distance(st, vec2(0.5));
-	}
-    st = vec2(st.x, 1.0 - st.y) * 2.0 - vec2(aspectRatio, 1.0);
+        return length(centered);
+    }
+    vec2 st = vec2(centered.x, -centered.y) * 2.0;
     float a = atan(st.x, st.y) + PI;
     float r = TAU / float(sides);
     return cos(floor(0.5 + a / r) * r - a) * length(st) * blend;
@@ -700,12 +692,12 @@ vec2 pixellateCoord(vec2 globalCoord, float size) {
     return floor((globalCoord - halfRes) / size + 0.5) * size + halfRes;
 }
 
-float getMetric(vec2 st) {
-    vec2 diff = vec2(0.5 * aspectRatio, 0.5) - st;
+float getMetric(vec2 centered) {
+    vec2 diff = -centered;
 
 #if METRIC == 0
     // euclidean
-    return length(st - vec2(0.5 * aspectRatio, 0.5));
+    return length(centered);
 #elif METRIC == 1
     // manhattan
     return abs(diff.x) + abs(diff.y);
@@ -735,7 +727,7 @@ float offset(vec2 st, float freq) {
         return shape(st, 3, freq * 0.5);
     } else if (LOOP_OFFSET == 30) {
         // diamond
-        return (abs(st.x - 0.5 * aspectRatio) + abs(st.y - 0.5)) * freq * 0.5;
+        return (abs(st.x) + abs(st.y)) * freq * 0.5;
     } else if (LOOP_OFFSET == 40) {
         // square
         return shape(st, 4, freq * 0.5);
@@ -765,10 +757,10 @@ float offset(vec2 st, float freq) {
         return shape(st, 12, freq * 0.5);
     } else if (LOOP_OFFSET == 200) {
         // horizontal scan
-        return (st.x - 0.5 * aspectRatio) * freq * 0.5;
+        return st.x * freq * 0.5;
     } else if (LOOP_OFFSET == 210) {
         // vertical scan
-        return (st.y - 0.5) * freq * 0.5;
+        return st.y * freq * 0.5;
     } else if (LOOP_OFFSET == 300) {
         // constant
         return 1.0 - value(st, freq, 0);
@@ -805,12 +797,12 @@ float offset(vec2 st, float freq) {
     }
 }
 
-vec2 kaleidoscope(vec2 st, float sides, float blendy) {
+vec2 kaleidoscope(vec2 centered, float sides, float blendy) {
 	// distance metric
-	float r = getMetric(st) + blendy;
+	float r = getMetric(centered) + blendy;
 
     // cartesian to polar coordinates
-    st = st - vec2(0.5 * aspectRatio, 0.5);
+    vec2 st = centered;
 	float a = atan(st.y, st.x);
 
 #if DIRECTION == 1
@@ -832,7 +824,8 @@ vec2 kaleidoscope(vec2 st, float sides, float blendy) {
 
 void main() {
     vec2 globalCoord = gl_FragCoord.xy + tileOffset;
-    vec2 uv = globalCoord / fullResolution.y;
+    vec2 halfRes = fullResolution * 0.5;
+    vec2 uv = (globalCoord - halfRes) / fullResolution.y;
 
 	vec4 color = vec4(0.0);
     loadKernels();
@@ -853,7 +846,7 @@ void main() {
 #if KERNEL == 10
         float pxSize = effectWidth * 4.0;
         if (pxSize > 1.0) {
-            vec2 cellUV = pixellateCoord(globalCoord, pxSize) / fullResolution.y;
+            vec2 cellUV = (pixellateCoord(globalCoord, pxSize) - halfRes) / fullResolution.y;
             float cellT = fract(time) + offset(cellUV, lf) * speed * 0.01;
             float cellBlendy = periodicFunction(cellT) * map(abs(speed), 0.0, 100.0, 0.0, 2.0);
             color.rgb = texture(inputTex, kaleidoscope(cellUV, kaleido, cellBlendy)).rgb;

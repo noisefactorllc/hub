@@ -244,25 +244,23 @@ float map(float value, float inMin, float inMax, float outMin, float outMax) {
     return outMin + (outMax - outMin) * (value - inMin) / (inMax - inMin);
 }
 
-float rings(vec2 st, float freq) {
-    float dist = length(st - vec2(0.5 * aspectRatio, 0.5));
+float rings(vec2 centered, float freq) {
+    float dist = length(centered);
     return cos(dist * PI * freq);
 }
 
-float circles(vec2 st, float freq) {
-    float dist = length(st - vec2(0.5 * aspectRatio, 0.5));
+float circles(vec2 centered, float freq) {
+    float dist = length(centered);
     return dist * freq;
 }
 
-float diamonds(vec2 st, float freq) {
-    st = (gl_FragCoord.xy + tileOffset) / fullResolution.y;
-    st -= vec2(0.5 * aspectRatio, 0.5);
-    st *= freq;
+float diamonds(vec2 centered, float freq) {
+    vec2 st = centered * freq;
     return (cos(st.x * PI) + cos(st.y * PI));
 }
 
-float shape(vec2 st, int sides, float blend) {
-    st = st * 2.0 - vec2(aspectRatio, 1.0);
+float shape(vec2 centered, int sides, float blend) {
+    vec2 st = centered * 2.0;
     float a = atan(st.x, st.y) + PI;
     float r = TAU / float(sides);
     return cos(floor(0.5 + a / r) * r - a) * length(st) * blend;
@@ -392,38 +390,23 @@ int positiveModulo(int value, int modulus) {
     return (r < 0) ? r + modulus : r;
 }
 
-vec3 randomFromLatticeWithOffset(vec2 st, float freq, ivec2 offset) {
-    vec2 lattice = st * freq;
-    vec2 baseFloor = floor(lattice);
-    ivec2 base = ivec2(baseFloor) + offset;
-    vec2 frac = lattice - baseFloor;
-
-    int seedInt = seed;
-    float seedFrac = 0.0;
-
-    float xCombined = frac.x + seedFrac;
-    int xi = base.x + seedInt + int(floor(xCombined));
-    int yi = base.y;
-
-    if (wrap) {
-        int freqInt = int(freq + 0.5);
-
-        if (freqInt > 0) {
-            xi = positiveModulo(xi, freqInt);
-            yi = positiveModulo(yi, freqInt);
-        }
+vec3 randomFromLatticeCell(ivec2 base, int freqInt, ivec2 offset) {
+    if (wrap && freqInt > 0) {
+        int radius = freqInt / 2;
+        base = ivec2(
+            positiveModulo(base.x + radius, freqInt) - radius,
+            positiveModulo(base.y + radius, freqInt) - radius
+        );
     }
+
+    int xi = base.x + offset.x + seed;
+    int yi = base.y + offset.y;
 
     uint xBits = uint(xi);
     uint yBits = uint(yi);
     uint seedBits = uint(seed);
-    uint fracBits = floatBitsToUint(seedFrac);
 
-    uvec3 jitter = uvec3(
-        (fracBits * 374761393u) ^ 0x9E3779B9u,
-        (fracBits * 668265263u) ^ 0x7F4A7C15u,
-        (fracBits * 2246822519u) ^ 0x94D049B4u
-    );
+    uvec3 jitter = uvec3(0x9E3779B9u, 0x7F4A7C15u, 0x94D049B4u);
 
     uvec3 state = uvec3(xBits, yBits, seedBits) ^ jitter;
     uvec3 prngState = pcg(state);
@@ -435,8 +418,8 @@ vec3 randomFromLatticeWithOffset(vec2 st, float freq, ivec2 offset) {
     );
 }
 
-float constant(vec2 st, float freq) {
-    vec3 randTime = randomFromLatticeWithOffset(st, freq, ivec2(40, 0));
+float constantCell(ivec2 cell, int freqInt) {
+    vec3 randTime = randomFromLatticeCell(cell, freqInt, ivec2(40, 0));
 
     float scaledTime = 1.0;
     if (animate == -1) {
@@ -445,7 +428,7 @@ float constant(vec2 st, float freq) {
         scaledTime = periodicFunction(randTime.x + time);
     }
 
-    vec3 rand = randomFromLatticeWithOffset(st, freq, ivec2(0, 0));
+    vec3 rand = randomFromLatticeCell(cell, freqInt, ivec2(0, 0));
     return periodicFunction(rand.x - scaledTime);
 }
 
@@ -468,32 +451,31 @@ float quadratic3(float p0, float p1, float p2, float t) {
 }
 
 float quadratic3x3Value(vec2 st, float freq) {
-    vec2 lattice = st * freq;
-    vec2 f = fract(lattice);
-    
-    float nd = 1.0 / freq;
-    
+    int freqInt = int(freq + 0.5);
+    ivec2 base = ivec2(floor(st));
+    vec2 f = st - vec2(base);
+
     // Sample 3×3 grid (9 taps)
     // Row -1 (y-1)
-    float v00 = constant(st + vec2(-nd, -nd), freq);
-    float v10 = constant(st + vec2(0.0, -nd), freq);
-    float v20 = constant(st + vec2(nd, -nd), freq);
-    
+    float v00 = constantCell(base + ivec2(-1, -1), freqInt);
+    float v10 = constantCell(base + ivec2(0, -1), freqInt);
+    float v20 = constantCell(base + ivec2(1, -1), freqInt);
+
     // Row 0 (y)
-    float v01 = constant(st + vec2(-nd, 0.0), freq);
-    float v11 = constant(st, freq);
-    float v21 = constant(st + vec2(nd, 0.0), freq);
-    
+    float v01 = constantCell(base + ivec2(-1, 0), freqInt);
+    float v11 = constantCell(base, freqInt);
+    float v21 = constantCell(base + ivec2(1, 0), freqInt);
+
     // Row 1 (y+1)
-    float v02 = constant(st + vec2(-nd, nd), freq);
-    float v12 = constant(st + vec2(0.0, nd), freq);
-    float v22 = constant(st + vec2(nd, nd), freq);
-    
+    float v02 = constantCell(base + ivec2(-1, 1), freqInt);
+    float v12 = constantCell(base + ivec2(0, 1), freqInt);
+    float v22 = constantCell(base + ivec2(1, 1), freqInt);
+
     // Quadratic B-spline interpolation along x for each row
     float y0 = quadratic3(v00, v10, v20, f.x);
     float y1 = quadratic3(v01, v11, v21, f.x);
     float y2 = quadratic3(v02, v12, v22, f.x);
-    
+
     // Quadratic B-spline interpolation along y
     return quadratic3(y0, y1, y2, f.y);
 }
@@ -506,51 +488,57 @@ float blendLinearOrCosine(float a, float b, float amount, int interp) {
     return mix(a, b, smoothstep(0.0, 1.0, amount));
 }
 
-float value(vec2 st, float freq, int interp) {
-    st -= vec2(0.5 * aspectRatio, 0.5);
+float value(vec2 centered, float freq, int interp) {
     float scaledTime = 1.0;
     float d = 0.0;
 
     if (interp == 5) {
         // 3×3 quadratic B-spline (9 taps)
-        d = quadratic3x3Value(st, freq);
+        vec2 point = centered * freq;
+        int freqInt = int(freq + 0.5);
+        if (wrap && freqInt > 0 && freqInt < 3) {
+            float pivot = quadratic3x3Value(vec2(0.0), 3.0);
+            if (freqInt <= 1) {
+                d = pivot;
+            } else {
+                d = pivot + (quadratic3x3Value(point, freq) - quadratic3x3Value(vec2(0.0), freq));
+            }
+        } else {
+            d = quadratic3x3Value(point, freq);
+        }
     } else if (interp == 10) {
         if (animate == -1) {
-            scaledTime = simplexValue(st, freq, float(seed) + 40.0, time);
+            scaledTime = simplexValue(centered, freq, float(seed) + 40.0, time);
         } else if (animate == 1) {
-            scaledTime = simplexValue(st, freq, float(seed) + 40.0, -time);
+            scaledTime = simplexValue(centered, freq, float(seed) + 40.0, -time);
         }
-        d = simplexValue(st, freq, float(seed), scaledTime);
+        d = simplexValue(centered, freq, float(seed), scaledTime);
     } else {
-        float x1y1 = constant(st, freq);
+        vec2 point = centered * freq;
+        int freqInt = int(freq + 0.5);
+        ivec2 base = ivec2(floor(point));
+        float x1y1 = constantCell(base, freqInt);
 
         if (interp == 0) {
             d = x1y1;
         } else {
+            float x1y2 = constantCell(base + ivec2(0, 1), freqInt);
+            float x2y1 = constantCell(base + ivec2(1, 0), freqInt);
+            float x2y2 = constantCell(base + ivec2(1, 1), freqInt);
 
-            // Neighbor Distance
-            float ndX = 1.0 / freq;
-            float ndY = 1.0 / freq;
+            vec2 f = point - vec2(base);
 
-            float x1y2 = constant(vec2(st.x, st.y + ndY), freq);
-            float x2y1 = constant(vec2(st.x + ndX, st.y), freq);
-            float x2y2 = constant(vec2(st.x + ndX, st.y + ndY), freq);
+            float a = blendLinearOrCosine(x1y1, x2y1, f.x, interp);
+            float b = blendLinearOrCosine(x1y2, x2y2, f.x, interp);
 
-            vec2 uv = st * freq;
-
-            float a = blendLinearOrCosine(x1y1, x2y1, fract(uv.x), interp);
-            float b = blendLinearOrCosine(x1y2, x2y2, fract(uv.x), interp);
-
-            d = blendLinearOrCosine(a, b, fract(uv.y), interp);
+            d = blendLinearOrCosine(a, b, f.y, interp);
         }
     }
     return d;
 }
 
-float sineNoise(vec2 st, float freq) {
-    st -= vec2(aspectRatio * 0.5, 0.5);
-    st *= freq;
-    st += vec2(aspectRatio * 0.5, 0.5);
+float sineNoise(vec2 centered, float freq) {
+    vec2 st = centered * freq + vec2(aspectRatio * 0.5, 0.5);
 
     vec3 r1 = prng(vec3(float(seed)));
     vec3 r2 = prng(vec3(float(seed) + 10.0));
@@ -567,8 +555,6 @@ float sineNoise(vec2 st, float freq) {
 
 
 float offset(vec2 st, float freq) {
-    st.x *= aspectRatio;
-
     float d = 0.0;
     if (LOOP_OFFSET == 10) {
         // circle
@@ -576,14 +562,14 @@ float offset(vec2 st, float freq) {
     } else if (LOOP_OFFSET == 20) {
         d = shape(st, 3, freq * 0.5);
     } else if (LOOP_OFFSET == 30) {
-        d = (abs(st.x - 0.5 * aspectRatio) + abs(st.y - 0.5)) * freq * 0.5;
+        d = (abs(st.x) + abs(st.y)) * freq * 0.5;
     } else if (LOOP_OFFSET >= 40 && LOOP_OFFSET <= 80) {
         int sides = LOOP_OFFSET / 10;
         d = shape(st, sides, freq * 0.5);
     } else if (LOOP_OFFSET == 200) {
-        d = (st.x - 0.5 * aspectRatio) * freq * 0.5;
+        d = st.x * freq * 0.5;
     } else if (LOOP_OFFSET == 210) {
-        d = (st.y - 0.5) * freq * 0.5;
+        d = st.y * freq * 0.5;
     } else if (LOOP_OFFSET == 380) {
         return 1.0 - sineNoise(st, freq);
     } else if (LOOP_OFFSET >= 300 && LOOP_OFFSET <= 370) {
@@ -696,7 +682,7 @@ float blend(float color1, float color2, int mode, float factor) {
 void main() {
     vec2 globalCoord = gl_FragCoord.xy + tileOffset;
     vec4 color = vec4(0.0, 0.0, 1.0, 1.0);
-    vec2 st = globalCoord / fullResolution;
+    vec2 st = (globalCoord - fullResolution * 0.5) / fullResolution.y;
 
     vec4 color1 = texture(inputTex, gl_FragCoord.xy / vec2(textureSize(inputTex, 0)));
     vec4 color2 = texture(tex, gl_FragCoord.xy / vec2(textureSize(tex, 0)));

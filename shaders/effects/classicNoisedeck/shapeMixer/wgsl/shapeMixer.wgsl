@@ -39,9 +39,6 @@ struct Uniforms {
     fullResolution: vec2f,
 }
 
-// Fragment position, so diamonds() can read it like GLSL's gl_FragCoord.
-var<private> fragCoordXY: vec2f;
-
 const PI: f32 = 3.14159265359;
 const TAU: f32 = 6.28318530718;
 
@@ -201,25 +198,23 @@ fn posterize2_vec3(c: vec3f, lev: f32) -> vec3f {
 }
 
 // Shapes
-fn rings(st: vec2f, freq: f32) -> f32 {
-    let dist = length(st - vec2f(0.5 * aspectRatio(), 0.5));
+fn rings(centered: vec2f, freq: f32) -> f32 {
+    let dist = length(centered);
     return cos(dist * PI * freq);
 }
 
-fn circles(st: vec2f, freq: f32) -> f32 {
-    let dist = length(st - vec2f(0.5 * aspectRatio(), 0.5));
+fn circles(centered: vec2f, freq: f32) -> f32 {
+    let dist = length(centered);
     return dist * freq;
 }
 
-fn diamonds(st_in: vec2f, freq: f32) -> f32 {
-    var st = (fragCoordXY + u.tileOffset) / u.fullResolution.y;
-    st -= vec2f(0.5 * aspectRatio(), 0.5);
-    st *= freq;
+fn diamonds(centered: vec2f, freq: f32) -> f32 {
+    let st = centered * freq;
     return cos(st.x * PI) + cos(st.y * PI);
 }
 
-fn shape(st_in: vec2f, sides: i32, blend: f32) -> f32 {
-    let st = st_in * 2.0 - vec2f(aspectRatio(), 1.0);
+fn shape(centered: vec2f, sides: i32, blend: f32) -> f32 {
+    let st = centered * 2.0;
     let a = atan2(st.x, st.y) + PI;
     let r = TAU / f32(sides);
     return cos(floor(0.5 + a / r) * r - a) * length(st) * blend;
@@ -233,44 +228,33 @@ fn positiveModulo(value: i32, modulus: i32) -> i32 {
     return r;
 }
 
-fn randomFromLatticeWithOffset(st: vec2f, freq: f32, offset: vec2i) -> vec3f {
-    let lattice = st * freq;
-    let baseFloor = floor(lattice);
-    var base = vec2i(baseFloor) + offset;
-    let frac = lattice - baseFloor;
-    let seedInt = u.seed;
-    let seedFrac = 0.0;
-    let xCombined = frac.x + seedFrac;
-    var xi = base.x + seedInt + i32(floor(xCombined));
-    var yi = base.y;
-    if (u.wrap != 0) {
-        let freqInt = i32(freq + 0.5);
-        if (freqInt > 0) {
-            xi = positiveModulo(xi, freqInt);
-            yi = positiveModulo(yi, freqInt);
-        }
+fn randomFromLatticeCell(cell: vec2i, freqInt: i32, offset: vec2i) -> vec3f {
+    var base = cell;
+    if (u.wrap != 0 && freqInt > 0) {
+        let radius = freqInt / 2;
+        base = vec2i(
+            positiveModulo(base.x + radius, freqInt) - radius,
+            positiveModulo(base.y + radius, freqInt) - radius
+        );
     }
+    let xi = base.x + offset.x + u.seed;
+    let yi = base.y + offset.y;
     let xBits = bitcast<u32>(xi);
     let yBits = bitcast<u32>(yi);
     let seedBits = bitcast<u32>(u.seed);
-    let fracBits = bitcast<u32>(seedFrac);
-    let jitter = vec3u(
-        (fracBits * 374761393u) ^ 0x9E3779B9u,
-        (fracBits * 668265263u) ^ 0x7F4A7C15u,
-        (fracBits * 2246822519u) ^ 0x94D049B4u
-    );
+    let jitter = vec3u(0x9E3779B9u, 0x7F4A7C15u, 0x94D049B4u);
     let state = vec3u(xBits, yBits, seedBits) ^ jitter;
     let prngState = pcg(state);
     let denom = f32(0xffffffffu);
     return vec3f(f32(prngState.x) / denom, f32(prngState.y) / denom, f32(prngState.z) / denom);
 }
 
-fn constant(st: vec2f, freq: f32) -> f32 {
-    let randTime = randomFromLatticeWithOffset(st, freq, vec2i(40, 0));
+fn constantCell(cell: vec2i, freqInt: i32) -> f32 {
+    let randTime = randomFromLatticeCell(cell, freqInt, vec2i(40, 0));
     var scaledTime = 1.0;
     if (u.animate == -1) { scaledTime = periodicFunction(randTime.x - u.time); }
     else if (u.animate == 1) { scaledTime = periodicFunction(randTime.x + u.time); }
-    let rand = randomFromLatticeWithOffset(st, freq, vec2i(0, 0));
+    let rand = randomFromLatticeCell(cell, freqInt, vec2i(0, 0));
     return periodicFunction(rand.x - scaledTime);
 }
 
@@ -283,17 +267,18 @@ fn quadratic3(p0: f32, p1: f32, p2: f32, t: f32) -> f32 {
 }
 
 fn quadratic3x3Value(st: vec2f, freq: f32) -> f32 {
-    let f = fract(st * freq);
-    let nd = 1.0 / freq;
-    let v00 = constant(st + vec2f(-nd, -nd), freq);
-    let v10 = constant(st + vec2f(0.0, -nd), freq);
-    let v20 = constant(st + vec2f(nd, -nd), freq);
-    let v01 = constant(st + vec2f(-nd, 0.0), freq);
-    let v11 = constant(st, freq);
-    let v21 = constant(st + vec2f(nd, 0.0), freq);
-    let v02 = constant(st + vec2f(-nd, nd), freq);
-    let v12 = constant(st + vec2f(0.0, nd), freq);
-    let v22 = constant(st + vec2f(nd, nd), freq);
+    let freqInt = i32(freq + 0.5);
+    let base = vec2i(floor(st));
+    let f = st - vec2f(base);
+    let v00 = constantCell(base + vec2i(-1, -1), freqInt);
+    let v10 = constantCell(base + vec2i(0, -1), freqInt);
+    let v20 = constantCell(base + vec2i(1, -1), freqInt);
+    let v01 = constantCell(base + vec2i(-1, 0), freqInt);
+    let v11 = constantCell(base, freqInt);
+    let v21 = constantCell(base + vec2i(1, 0), freqInt);
+    let v02 = constantCell(base + vec2i(-1, 1), freqInt);
+    let v12 = constantCell(base + vec2i(0, 1), freqInt);
+    let v22 = constantCell(base + vec2i(1, 1), freqInt);
     let y0 = quadratic3(v00, v10, v20, f.x);
     let y1 = quadratic3(v01, v11, v21, f.x);
     let y2 = quadratic3(v02, v12, v22, f.x);
@@ -337,11 +322,8 @@ fn simplexValue(st_in: vec2f, freq: f32, s: f32, blend: f32) -> f32 {
     return periodicFunction(mapRange(v, -1.0, 1.0, 0.0, 1.0) - blend);
 }
 
-fn sineNoise(st_in: vec2f, freq: f32) -> f32 {
-    var st = st_in;
-    st -= vec2f(aspectRatio() * 0.5, 0.5);
-    st *= freq;
-    st += vec2f(aspectRatio() * 0.5, 0.5);
+fn sineNoise(centered: vec2f, freq: f32) -> f32 {
+    let st = centered * freq + vec2f(aspectRatio() * 0.5, 0.5);
     let r1 = prng(vec3f(f32(u.seed)));
     let r2 = prng(vec3f(f32(u.seed) + 10.0));
     let scaleA = r1.x * TAU;
@@ -353,39 +335,47 @@ fn sineNoise(st_in: vec2f, freq: f32) -> f32 {
     return sin(scaleA * st.x + sin(scaleB * st.y + offA)) + sin(scaleC * st.y + sin(scaleD * st.x + offB)) * 0.5 + 0.5;
 }
 
-fn value(st_in: vec2f, freq: f32, interp: i32) -> f32 {
-    let st = st_in - vec2f(0.5 * aspectRatio(), 0.5);
-    if (interp == 5) { return quadratic3x3Value(st, freq); }
+fn value(centered: vec2f, freq: f32, interp: i32) -> f32 {
+    if (interp == 5) {
+        let point = centered * freq;
+        let freqInt = i32(freq + 0.5);
+        if (u.wrap != 0 && freqInt > 0 && freqInt < 3) {
+            let pivot = quadratic3x3Value(vec2f(0.0), 3.0);
+            if (freqInt <= 1) { return pivot; }
+            return pivot + (quadratic3x3Value(point, freq) - quadratic3x3Value(vec2f(0.0), freq));
+        }
+        return quadratic3x3Value(point, freq);
+    }
     else if (interp == 10) {
         var scaledTime = 1.0;
-        if (u.animate == -1) { scaledTime = simplexValue(st, freq, f32(u.seed) + 40.0, u.time); }
-        else if (u.animate == 1) { scaledTime = simplexValue(st, freq, f32(u.seed) + 40.0, -u.time); }
-        return simplexValue(st, freq, f32(u.seed), scaledTime);
+        if (u.animate == -1) { scaledTime = simplexValue(centered, freq, f32(u.seed) + 40.0, u.time); }
+        else if (u.animate == 1) { scaledTime = simplexValue(centered, freq, f32(u.seed) + 40.0, -u.time); }
+        return simplexValue(centered, freq, f32(u.seed), scaledTime);
     }
-    let x1y1 = constant(st, freq);
+    let point = centered * freq;
+    let freqInt = i32(freq + 0.5);
+    let base = vec2i(floor(point));
+    let x1y1 = constantCell(base, freqInt);
     if (interp == 0) { return x1y1; }
-    let ndX = 1.0 / freq; let ndY = 1.0 / freq;
-    let x1y2 = constant(vec2f(st.x, st.y + ndY), freq);
-    let x2y1 = constant(vec2f(st.x + ndX, st.y), freq);
-    let x2y2 = constant(vec2f(st.x + ndX, st.y + ndY), freq);
-    let uv = st * freq;
-    let a = blendLinearOrCosine(x1y1, x2y1, fract(uv.x), interp);
-    let b = blendLinearOrCosine(x1y2, x2y2, fract(uv.x), interp);
-    return blendLinearOrCosine(a, b, fract(uv.y), interp);
+    let x1y2 = constantCell(base + vec2i(0, 1), freqInt);
+    let x2y1 = constantCell(base + vec2i(1, 0), freqInt);
+    let x2y2 = constantCell(base + vec2i(1, 1), freqInt);
+    let f = point - vec2f(base);
+    let a = blendLinearOrCosine(x1y1, x2y1, f.x, interp);
+    let b = blendLinearOrCosine(x1y2, x2y2, f.x, interp);
+    return blendLinearOrCosine(a, b, f.y, interp);
 }
 
-fn offset(st_in: vec2f, freq: f32) -> f32 {
-    var st = st_in;
-    st.x *= aspectRatio();
+fn offset(st: vec2f, freq: f32) -> f32 {
     if (LOOP_OFFSET == 10) { return circles(st, freq); }
     else if (LOOP_OFFSET == 20) { return shape(st, 3, freq * 0.5); }
-    else if (LOOP_OFFSET == 30) { return (abs(st.x - 0.5 * aspectRatio()) + abs(st.y - 0.5)) * freq * 0.5; }
+    else if (LOOP_OFFSET == 30) { return (abs(st.x) + abs(st.y)) * freq * 0.5; }
     else if (LOOP_OFFSET >= 40 && LOOP_OFFSET <= 80) {
         let sides = LOOP_OFFSET / 10;
         return shape(st, sides, freq * 0.5);
     }
-    else if (LOOP_OFFSET == 200) { return (st.x - 0.5 * aspectRatio()) * freq * 0.5; }
-    else if (LOOP_OFFSET == 210) { return (st.y - 0.5) * freq * 0.5; }
+    else if (LOOP_OFFSET == 200) { return st.x * freq * 0.5; }
+    else if (LOOP_OFFSET == 210) { return st.y * freq * 0.5; }
     else if (LOOP_OFFSET == 380) { return 1.0 - sineNoise(st, freq); }
     else if (LOOP_OFFSET >= 300 && LOOP_OFFSET <= 370) {
         let idx = (LOOP_OFFSET - 300) / 10;
@@ -439,9 +429,8 @@ fn blendVec3(color1: vec3f, color2: vec3f, mode: i32, factorIn: f32) -> vec3f {
 
 @fragment
 fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
-    fragCoordXY = fragCoord.xy;
     let globalCoord = fragCoord.xy + u.tileOffset;
-    var st = globalCoord / u.fullResolution;
+    let st = (globalCoord - u.fullResolution * 0.5) / u.fullResolution.y;
 
     let color1 = textureSample(inputTex, samp, fragCoord.xy / vec2f(textureDimensions(inputTex, 0)));
     let color2 = textureSample(tex, samp, fragCoord.xy / vec2f(textureDimensions(tex, 0)));

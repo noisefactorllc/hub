@@ -61,13 +61,20 @@ fn positiveModulo(value: i32, modulus: i32) -> i32 {
     return r;
 }
 
-fn randomFromLatticeCell(cell: vec2i, freqInt: i32) -> vec3f {
-    var xi = cell.x + u.seed;
-    var yi = cell.y;
+fn wrapLatticeCell(cell: vec2i, freqInt: i32) -> vec2i {
     if (u.wrap != 0 && freqInt > 0) {
-        xi = positiveModulo(xi, freqInt);
-        yi = positiveModulo(yi, freqInt);
+        let radius = freqInt / 2;
+        return vec2i(
+            positiveModulo(cell.x + radius, freqInt) - radius,
+            positiveModulo(cell.y + radius, freqInt) - radius
+        );
     }
+    return cell;
+}
+
+fn randomFromLatticeCell(cell: vec2i) -> vec3f {
+    let xi = cell.x + u.seed;
+    let yi = cell.y;
     let jitter = vec3u(0x9E3779B9u, 0x7F4A7C15u, 0x94D049B4u);
     let state = vec3u(bitcast<u32>(xi), bitcast<u32>(yi), nm_seed_u32(u.seed)) ^ jitter;
     let prngState = nm_pcg3d(state);
@@ -75,12 +82,11 @@ fn randomFromLatticeCell(cell: vec2i, freqInt: i32) -> vec3f {
     return vec3f(f32(prngState.x) / denom, f32(prngState.y) / denom, f32(prngState.z) / denom);
 }
 
-fn constant(st: vec2f, freq: f32) -> f32 {
-    let base = nm_lattice_ivec2(st * freq);
-    let freqInt = i32(freq + 0.5);
-    let randTime = randomFromLatticeCell(base + vec2i(40, 0), freqInt);
+fn constantCell(cell: vec2i, freqInt: i32) -> f32 {
+    let base = wrapLatticeCell(cell, freqInt);
+    let randTime = randomFromLatticeCell(base + vec2i(40, 0));
     let scaledTime = periodicFunction(randTime.x - fract(u.time)) * mapRange(abs(u.speed), 0.0, 100.0, 0.0, 0.333);
-    let rand = randomFromLatticeCell(base, freqInt);
+    let rand = randomFromLatticeCell(base);
     return periodicFunction(rand.y - scaledTime);
 }
 
@@ -99,17 +105,18 @@ fn catmullRom3(p0: f32, p1: f32, p2: f32, t: f32) -> f32 {
 }
 
 fn quadratic3x3Value(st: vec2f, freq: f32) -> f32 {
-    let f = fract(st * freq);
-    let nd = 1.0 / freq;
-    let v00 = constant(st + vec2f(-nd, -nd), freq);
-    let v10 = constant(st + vec2f(0.0, -nd), freq);
-    let v20 = constant(st + vec2f(nd, -nd), freq);
-    let v01 = constant(st + vec2f(-nd, 0.0), freq);
-    let v11 = constant(st, freq);
-    let v21 = constant(st + vec2f(nd, 0.0), freq);
-    let v02 = constant(st + vec2f(-nd, nd), freq);
-    let v12 = constant(st + vec2f(0.0, nd), freq);
-    let v22 = constant(st + vec2f(nd, nd), freq);
+    let freqInt = i32(freq + 0.5);
+    let base = nm_lattice_ivec2(st);
+    let f = st - vec2f(base);
+    let v00 = constantCell(base + vec2i(-1, -1), freqInt);
+    let v10 = constantCell(base + vec2i(0, -1), freqInt);
+    let v20 = constantCell(base + vec2i(1, -1), freqInt);
+    let v01 = constantCell(base + vec2i(-1, 0), freqInt);
+    let v11 = constantCell(base, freqInt);
+    let v21 = constantCell(base + vec2i(1, 0), freqInt);
+    let v02 = constantCell(base + vec2i(-1, 1), freqInt);
+    let v12 = constantCell(base + vec2i(0, 1), freqInt);
+    let v22 = constantCell(base + vec2i(1, 1), freqInt);
     let y0 = quadratic3(v00, v10, v20, f.x);
     let y1 = quadratic3(v01, v11, v21, f.x);
     let y2 = quadratic3(v02, v12, v22, f.x);
@@ -117,17 +124,18 @@ fn quadratic3x3Value(st: vec2f, freq: f32) -> f32 {
 }
 
 fn catmullRom3x3Value(st: vec2f, freq: f32) -> f32 {
-    let f = fract(st * freq);
-    let nd = 1.0 / freq;
-    let v00 = constant(st + vec2f(-nd, -nd), freq);
-    let v10 = constant(st + vec2f(0.0, -nd), freq);
-    let v20 = constant(st + vec2f(nd, -nd), freq);
-    let v01 = constant(st + vec2f(-nd, 0.0), freq);
-    let v11 = constant(st, freq);
-    let v21 = constant(st + vec2f(nd, 0.0), freq);
-    let v02 = constant(st + vec2f(-nd, nd), freq);
-    let v12 = constant(st + vec2f(0.0, nd), freq);
-    let v22 = constant(st + vec2f(nd, nd), freq);
+    let freqInt = i32(freq + 0.5);
+    let base = nm_lattice_ivec2(st);
+    let f = st - vec2f(base);
+    let v00 = constantCell(base + vec2i(-1, -1), freqInt);
+    let v10 = constantCell(base + vec2i(0, -1), freqInt);
+    let v20 = constantCell(base + vec2i(1, -1), freqInt);
+    let v01 = constantCell(base + vec2i(-1, 0), freqInt);
+    let v11 = constantCell(base, freqInt);
+    let v21 = constantCell(base + vec2i(1, 0), freqInt);
+    let v02 = constantCell(base + vec2i(-1, 1), freqInt);
+    let v12 = constantCell(base + vec2i(0, 1), freqInt);
+    let v22 = constantCell(base + vec2i(1, 1), freqInt);
     let y0 = catmullRom3(v00, v10, v20, f.x);
     let y1 = catmullRom3(v01, v11, v21, f.x);
     let y2 = catmullRom3(v02, v12, v22, f.x);
@@ -183,13 +191,13 @@ fn simplexValue(v: vec2f) -> f32 {
 }
 
 fn sineNoise(st: vec2f, freq: f32) -> f32 {
-    let base = nm_lattice_ivec2(st * freq);
     let freqInt = i32(freq + 0.5);
-    let rand = randomFromLatticeCell(base + vec2i(20, 0), freqInt);
+    let base = wrapLatticeCell(nm_lattice_ivec2(st * freq), freqInt);
+    let rand = randomFromLatticeCell(base + vec2i(20, 0));
     let waveFreq = rand.x * 50.0;
     let waveAmp = rand.y;
     let wavePhase = rand.z * TAU;
-    let randTime = randomFromLatticeCell(base + vec2i(40, 0), freqInt);
+    let randTime = randomFromLatticeCell(base + vec2i(40, 0));
     let phaseOffset = periodicFunction(randTime.x - fract(u.time)) * mapRange(abs(u.speed), 0.0, 100.0, 0.0, 0.333);
     let dist = length(st);
     let sineWave = sin(dist * waveFreq + wavePhase - phaseOffset) * waveAmp;
@@ -197,64 +205,78 @@ fn sineNoise(st: vec2f, freq: f32) -> f32 {
 }
 
 fn bicubicValue(st: vec2f, freq: f32) -> f32 {
-    let ndX = 1.0 / freq;
-    let ndY = 1.0 / freq;
-    let u0 = st.x - ndX; let u1 = st.x; let u2 = st.x + ndX; let u3 = st.x + ndX + ndX;
-    let v0 = st.y - ndY; let v1 = st.y; let v2 = st.y + ndY; let v3 = st.y + ndY + ndY;
-    let x0y0 = constant(vec2f(u0, v0), freq); let x0y1 = constant(vec2f(u0, v1), freq);
-    let x0y2 = constant(vec2f(u0, v2), freq); let x0y3 = constant(vec2f(u0, v3), freq);
-    let x1y0 = constant(vec2f(u1, v0), freq); let x1y1 = constant(st, freq);
-    let x1y2 = constant(vec2f(u1, v2), freq); let x1y3 = constant(vec2f(u1, v3), freq);
-    let x2y0 = constant(vec2f(u2, v0), freq); let x2y1 = constant(vec2f(u2, v1), freq);
-    let x2y2 = constant(vec2f(u2, v2), freq); let x2y3 = constant(vec2f(u2, v3), freq);
-    let x3y0 = constant(vec2f(u3, v0), freq); let x3y1 = constant(vec2f(u3, v1), freq);
-    let x3y2 = constant(vec2f(u3, v2), freq); let x3y3 = constant(vec2f(u3, v3), freq);
-    let uv = st * freq;
-    let y0 = blendBicubic(x0y0, x1y0, x2y0, x3y0, fract(uv.x));
-    let y1 = blendBicubic(x0y1, x1y1, x2y1, x3y1, fract(uv.x));
-    let y2 = blendBicubic(x0y2, x1y2, x2y2, x3y2, fract(uv.x));
-    let y3 = blendBicubic(x0y3, x1y3, x2y3, x3y3, fract(uv.x));
-    return blendBicubic(y0, y1, y2, y3, fract(uv.y));
+    let freqInt = i32(freq + 0.5);
+    let base = nm_lattice_ivec2(st);
+    let f = st - vec2f(base);
+    let x0y0 = constantCell(base + vec2i(-1, -1), freqInt); let x0y1 = constantCell(base + vec2i(-1, 0), freqInt);
+    let x0y2 = constantCell(base + vec2i(-1, 1), freqInt); let x0y3 = constantCell(base + vec2i(-1, 2), freqInt);
+    let x1y0 = constantCell(base + vec2i(0, -1), freqInt); let x1y1 = constantCell(base, freqInt);
+    let x1y2 = constantCell(base + vec2i(0, 1), freqInt); let x1y3 = constantCell(base + vec2i(0, 2), freqInt);
+    let x2y0 = constantCell(base + vec2i(1, -1), freqInt); let x2y1 = constantCell(base + vec2i(1, 0), freqInt);
+    let x2y2 = constantCell(base + vec2i(1, 1), freqInt); let x2y3 = constantCell(base + vec2i(1, 2), freqInt);
+    let x3y0 = constantCell(base + vec2i(2, -1), freqInt); let x3y1 = constantCell(base + vec2i(2, 0), freqInt);
+    let x3y2 = constantCell(base + vec2i(2, 1), freqInt); let x3y3 = constantCell(base + vec2i(2, 2), freqInt);
+    let y0 = blendBicubic(x0y0, x1y0, x2y0, x3y0, f.x);
+    let y1 = blendBicubic(x0y1, x1y1, x2y1, x3y1, f.x);
+    let y2 = blendBicubic(x0y2, x1y2, x2y2, x3y2, f.x);
+    let y3 = blendBicubic(x0y3, x1y3, x2y3, x3y3, f.x);
+    return blendBicubic(y0, y1, y2, y3, f.y);
 }
 
 fn catmullRom4x4Value(st: vec2f, freq: f32) -> f32 {
-    let ndX = 1.0 / freq; let ndY = 1.0 / freq;
-    let u0 = st.x - ndX; let u1 = st.x; let u2 = st.x + ndX; let u3 = st.x + ndX + ndX;
-    let v0 = st.y - ndY; let v1 = st.y; let v2 = st.y + ndY; let v3 = st.y + ndY + ndY;
-    let x0y0 = constant(vec2f(u0, v0), freq); let x0y1 = constant(vec2f(u0, v1), freq);
-    let x0y2 = constant(vec2f(u0, v2), freq); let x0y3 = constant(vec2f(u0, v3), freq);
-    let x1y0 = constant(vec2f(u1, v0), freq); let x1y1 = constant(st, freq);
-    let x1y2 = constant(vec2f(u1, v2), freq); let x1y3 = constant(vec2f(u1, v3), freq);
-    let x2y0 = constant(vec2f(u2, v0), freq); let x2y1 = constant(vec2f(u2, v1), freq);
-    let x2y2 = constant(vec2f(u2, v2), freq); let x2y3 = constant(vec2f(u2, v3), freq);
-    let x3y0 = constant(vec2f(u3, v0), freq); let x3y1 = constant(vec2f(u3, v1), freq);
-    let x3y2 = constant(vec2f(u3, v2), freq); let x3y3 = constant(vec2f(u3, v3), freq);
-    let uv = st * freq;
-    let y0 = catmullRom4(x0y0, x1y0, x2y0, x3y0, fract(uv.x));
-    let y1 = catmullRom4(x0y1, x1y1, x2y1, x3y1, fract(uv.x));
-    let y2 = catmullRom4(x0y2, x1y2, x2y2, x3y2, fract(uv.x));
-    let y3 = catmullRom4(x0y3, x1y3, x2y3, x3y3, fract(uv.x));
-    return catmullRom4(y0, y1, y2, y3, fract(uv.y));
+    let freqInt = i32(freq + 0.5);
+    let base = nm_lattice_ivec2(st);
+    let f = st - vec2f(base);
+    let x0y0 = constantCell(base + vec2i(-1, -1), freqInt); let x0y1 = constantCell(base + vec2i(-1, 0), freqInt);
+    let x0y2 = constantCell(base + vec2i(-1, 1), freqInt); let x0y3 = constantCell(base + vec2i(-1, 2), freqInt);
+    let x1y0 = constantCell(base + vec2i(0, -1), freqInt); let x1y1 = constantCell(base, freqInt);
+    let x1y2 = constantCell(base + vec2i(0, 1), freqInt); let x1y3 = constantCell(base + vec2i(0, 2), freqInt);
+    let x2y0 = constantCell(base + vec2i(1, -1), freqInt); let x2y1 = constantCell(base + vec2i(1, 0), freqInt);
+    let x2y2 = constantCell(base + vec2i(1, 1), freqInt); let x2y3 = constantCell(base + vec2i(1, 2), freqInt);
+    let x3y0 = constantCell(base + vec2i(2, -1), freqInt); let x3y1 = constantCell(base + vec2i(2, 0), freqInt);
+    let x3y2 = constantCell(base + vec2i(2, 1), freqInt); let x3y3 = constantCell(base + vec2i(2, 2), freqInt);
+    let y0 = catmullRom4(x0y0, x1y0, x2y0, x3y0, f.x);
+    let y1 = catmullRom4(x0y1, x1y1, x2y1, x3y1, f.x);
+    let y2 = catmullRom4(x0y2, x1y2, x2y2, x3y2, f.x);
+    let y3 = catmullRom4(x0y3, x1y3, x2y3, x3y3, f.x);
+    return catmullRom4(y0, y1, y2, y3, f.y);
 }
 
-fn value(st_in: vec2f, freq: f32, interp: i32) -> f32 {
-    let st = st_in - vec2f(0.5 * aspectRatio(), 0.5);
-    if (interp == 3) { return catmullRom3x3Value(st, freq); }
-    else if (interp == 4) { return catmullRom4x4Value(st, freq); }
-    else if (interp == 5) { return quadratic3x3Value(st, freq); }
-    else if (interp == 6) { return bicubicValue(st, freq); }
-    else if (interp == 10) { return periodicFunction(simplexValue(st * freq + vec2f(f32(u.seed)))); }
-    else if (interp == 11) { return sineNoise(st, freq); }
-    let x1y1 = constant(st, freq);
+fn value(centered: vec2f, freq: f32, interp: i32) -> f32 {
+    let point = centered * freq;
+    if (interp == 3) { return catmullRom3x3Value(point, freq); }
+    else if (interp == 4) { return catmullRom4x4Value(point, freq); }
+    else if (interp == 5) {
+        let freqInt = i32(freq + 0.5);
+        if (u.wrap != 0 && freqInt > 0 && freqInt < 3) {
+            let pivot = quadratic3x3Value(vec2f(0.0), 3.0);
+            if (freqInt <= 1) { return pivot; }
+            return pivot + (quadratic3x3Value(point, freq) - quadratic3x3Value(vec2f(0.0), freq));
+        }
+        return quadratic3x3Value(point, freq);
+    }
+    else if (interp == 6) {
+        let freqInt = i32(freq + 0.5);
+        if (u.wrap != 0 && freqInt > 0 && freqInt < 3) {
+            let pivot = bicubicValue(vec2f(0.0), 3.0);
+            if (freqInt <= 1) { return pivot; }
+            return pivot + (bicubicValue(point, freq) - bicubicValue(vec2f(0.0), freq));
+        }
+        return bicubicValue(point, freq);
+    }
+    else if (interp == 10) { return periodicFunction(simplexValue(point + vec2f(f32(u.seed)))); }
+    else if (interp == 11) { return sineNoise(centered, freq); }
+    let freqInt = i32(freq + 0.5);
+    let base = nm_lattice_ivec2(point);
+    let x1y1 = constantCell(base, freqInt);
     if (interp == 0) { return x1y1; }
-    let ndX = 1.0 / freq; let ndY = 1.0 / freq;
-    let x1y2 = constant(vec2f(st.x, st.y + ndY), freq);
-    let x2y1 = constant(vec2f(st.x + ndX, st.y), freq);
-    let x2y2 = constant(vec2f(st.x + ndX, st.y + ndY), freq);
-    let uv = st * freq;
-    let a = blendLinearOrCosine(x1y1, x2y1, fract(uv.x), interp);
-    let b = blendLinearOrCosine(x1y2, x2y2, fract(uv.x), interp);
-    return blendLinearOrCosine(a, b, fract(uv.y), interp);
+    let x1y2 = constantCell(base + vec2i(0, 1), freqInt);
+    let x2y1 = constantCell(base + vec2i(1, 0), freqInt);
+    let x2y2 = constantCell(base + vec2i(1, 1), freqInt);
+    let f = point - vec2f(base);
+    let a = blendLinearOrCosine(x1y1, x2y1, f.x, interp);
+    let b = blendLinearOrCosine(x1y2, x2y2, f.x, interp);
+    return blendLinearOrCosine(a, b, f.y, interp);
 }
 
 fn hsv2rgb(hsv: vec3f) -> vec3f {
@@ -359,9 +381,9 @@ fn convolutionKernel(color: vec3f, uv: vec2f) -> vec3f {
     return color;
 }
 
-fn shape(st_in: vec2f, sides: i32, blend: f32) -> f32 {
-    if (sides < 2) { return distance(st_in, vec2f(0.5)); }
-    let st = vec2f(st_in.x, 1.0 - st_in.y) * 2.0 - vec2f(aspectRatio(), 1.0);
+fn shape(centered: vec2f, sides: i32, blend: f32) -> f32 {
+    if (sides < 2) { return length(centered); }
+    let st = vec2f(centered.x, -centered.y) * 2.0;
     let a = atan2(st.x, st.y) + PI;
     let r = TAU / f32(sides);
     return cos(floor(0.5 + a / r) * r - a) * length(st) * blend;
@@ -380,22 +402,22 @@ fn pixellateCoord(globalCoord: vec2f, size: f32) -> vec2f {
     return floor((globalCoord - halfRes) / size + 0.5) * size + halfRes;
 }
 
-fn circles(st: vec2f, freq: f32) -> f32 {
-    return length(st - vec2f(0.5 * aspectRatio(), 0.5)) * freq;
+fn circles(centered: vec2f, freq: f32) -> f32 {
+    return length(centered) * freq;
 }
 
-fn rings(st: vec2f, freq: f32) -> f32 {
-    return cos(length(st - vec2f(0.5 * aspectRatio(), 0.5)) * PI * freq);
+fn rings(centered: vec2f, freq: f32) -> f32 {
+    return cos(length(centered) * PI * freq);
 }
 
-fn diamonds(st: vec2f, freq: f32) -> f32 {
-    var s = st - vec2f(0.5 * aspectRatio(), 0.5); s *= freq;
+fn diamonds(centered: vec2f, freq: f32) -> f32 {
+    let s = centered * freq;
     return sin(s.x * PI) + sin(s.y * PI);
 }
 
-fn getMetric(st: vec2f) -> f32 {
-    let diff = vec2f(0.5 * aspectRatio(), 0.5) - st;
-    if (METRIC == 0) { return length(st - vec2f(0.5 * aspectRatio(), 0.5)); }
+fn getMetric(centered: vec2f) -> f32 {
+    let diff = -centered;
+    if (METRIC == 0) { return length(centered); }
     else if (METRIC == 1) { return abs(diff.x) + abs(diff.y); }
     else if (METRIC == 2) { return max(max(abs(diff.x) - diff.y * -0.5, -1.0 * diff.y), max(abs(diff.x) - diff.y * 0.5, 1.0 * diff.y)); }
     else if (METRIC == 3) { return max((abs(diff.x) + abs(diff.y)) / sqrt(2.0), max(abs(diff.x), abs(diff.y))); }
@@ -407,7 +429,7 @@ fn getMetric(st: vec2f) -> f32 {
 fn offset(st: vec2f, freq: f32) -> f32 {
     if (LOOP_OFFSET == 10) { return circles(st, freq); }
     else if (LOOP_OFFSET == 20) { return shape(st, 3, freq * 0.5); }
-    else if (LOOP_OFFSET == 30) { return (abs(st.x - 0.5 * aspectRatio()) + abs(st.y - 0.5)) * freq * 0.5; }
+    else if (LOOP_OFFSET == 30) { return (abs(st.x) + abs(st.y)) * freq * 0.5; }
     else if (LOOP_OFFSET == 40) { return shape(st, 4, freq * 0.5); }
     else if (LOOP_OFFSET == 50) { return shape(st, 5, freq * 0.5); }
     else if (LOOP_OFFSET == 60) { return shape(st, 6, freq * 0.5); }
@@ -417,8 +439,8 @@ fn offset(st: vec2f, freq: f32) -> f32 {
     else if (LOOP_OFFSET == 100) { return shape(st, 10, freq * 0.5); }
     else if (LOOP_OFFSET == 110) { return shape(st, 11, freq * 0.5); }
     else if (LOOP_OFFSET == 120) { return shape(st, 12, freq * 0.5); }
-    else if (LOOP_OFFSET == 200) { return (st.x - 0.5 * aspectRatio()) * freq * 0.5; }
-    else if (LOOP_OFFSET == 210) { return (st.y - 0.5) * freq * 0.5; }
+    else if (LOOP_OFFSET == 200) { return st.x * freq * 0.5; }
+    else if (LOOP_OFFSET == 210) { return st.y * freq * 0.5; }
     else if (LOOP_OFFSET == 300) { return 1.0 - value(st, freq, 0); }
     else if (LOOP_OFFSET == 310) { return 1.0 - value(st, freq, 1); }
     else if (LOOP_OFFSET == 320) { return 1.0 - value(st, freq, 2); }
@@ -433,9 +455,9 @@ fn offset(st: vec2f, freq: f32) -> f32 {
     return 0.0;
 }
 
-fn kaleidoscope(st_in: vec2f, sides: f32, blendy: f32) -> vec2f {
-    let r = getMetric(st_in) + blendy;
-    var st = st_in - vec2f(0.5 * aspectRatio(), 0.5);
+fn kaleidoscope(centered: vec2f, sides: f32, blendy: f32) -> vec2f {
+    let r = getMetric(centered) + blendy;
+    var st = centered;
     var a = atan2(st.y, st.x);
     var dir = fract(u.time);
     if (DIRECTION == 1) { dir *= -1.0; }
@@ -451,7 +473,8 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
     // Aspect-preserving global UV (uv.x in [0, aspect], uv.y in [0, 1]),
     // matching glsl/kaleido.glsl `(gl_FragCoord.xy + tileOffset) / fullResolution.y`.
     let globalCoord = fragCoord.xy + u.tileOffset;
-    var uv = globalCoord / u.fullResolution.y;
+    let halfRes = u.fullResolution * 0.5;
+    var uv = (globalCoord - halfRes) / u.fullResolution.y;
 
     var lf = mapRange(u.loopScale, 1.0, 100.0, 6.0, 1.0);
     if (u.wrap != 0) { lf = floor(lf); }
@@ -466,7 +489,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
         if (KERNEL == 10) {
             let pxSize = u.effectWidth * 4.0;
             if (pxSize > 1.0) {
-                let cellUV = pixellateCoord(globalCoord, pxSize) / u.fullResolution.y;
+                let cellUV = (pixellateCoord(globalCoord, pxSize) - halfRes) / u.fullResolution.y;
                 let cellT = fract(u.time) + offset(cellUV, lf) * u.speed * 0.01;
                 let cellBlendy = periodicFunction(cellT) * mapRange(abs(u.speed), 0.0, 100.0, 0.0, 2.0);
                 color = vec4f(textureSample(inputTex, samp, kaleidoscope(cellUV, u.kaleido, cellBlendy)).rgb, color.a);
