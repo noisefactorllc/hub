@@ -57,12 +57,6 @@ fn planeHorizon(plane: vec2f) -> f32 {
 }
 
 fn renderAt(coord: vec2f) -> vec4f {
-    var horizon: f32 = 1.0;
-    if (rigChanged()) {
-        let projUV = (2.0 * coord - fullResolution) / fullResolution.y;
-        let projQ = projUV + projUV * (0.012 * dot(projUV, projUV));
-        horizon = planeHorizon(0.5 * projQ);
-    }
     var mat: vec4f = loadSurface(coord);
     var h: f32 = mat.x;
     var leftZ: f32 = heightAt(coord - vec2f(1.0, 0.0));
@@ -113,11 +107,17 @@ fn renderAt(coord: vec2f) -> vec4f {
     var white: f32 = smoothstep(0.71, 1.35, y);
     var c: vec3f = vec3f(1.0) - exp(-y * 1.78 * mix(tint, vec3f(1.1), 0.48 * white));
     c += vec3f(0.11 * detector * edge * dark);
-    if (nmExtendedColor) { return vec4f((c + nmHighlight(y * 1.78 * mix(tint, vec3f(1.1), 0.48 * white))) * horizon, h); }
-    return vec4f(clamp(c, vec3f(0.0), vec3f(1.6)) * horizon, h);
+    if (nmExtendedColor) { return vec4f(c + nmHighlight(y * 1.78 * mix(tint, vec3f(1.1), 0.48 * white)), h); }
+    return vec4f(clamp(c, vec3f(0.0), vec3f(1.6)), h);
 }
 
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
-    return renderAt(position.xy);
+    var outColor: vec4f = renderAt(position.xy);
+    if (rigChanged()) {
+        let projUV = (2.0 * position.xy - fullResolution) / fullResolution.y;
+        let projQ = projUV + projUV * (0.012 * dot(projUV, projUV));
+        outColor = vec4f(outColor.rgb * planeHorizon(0.5 * projQ), outColor.a);
+    }
+    return outColor;
 }

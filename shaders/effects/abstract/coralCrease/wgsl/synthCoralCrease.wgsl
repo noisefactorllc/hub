@@ -172,22 +172,22 @@ fn projectPlane(plane: vec2f) -> vec3f {
 }
 
 fn renderAt(coord: vec2f) -> vec4f {
-    let theta = rotation * PI / 180.0;
-    let t = TAU * fract(select(time + phase, phase, motion == 0.0));
     var delta: vec2f = coord - 0.5 * fullResolution;
     if (rigChanged()) {
         delta = projectPlane(delta / fullResolution.y).xy * fullResolution.y;
     }
     let uv = delta / (fullResolution.y * zoom);
+    let theta = rotation * PI / 180.0;
     let p = cos(theta) * uv + sin(theta) * vec2f(-uv.y, uv.x);
-    var outColor: vec4f = scene(p, t);
-    if (rigChanged()) {
-        outColor = vec4f(outColor.rgb * projectPlane((coord - 0.5 * fullResolution) / fullResolution.y).z, outColor.a);
-    }
-    return outColor;
+    let t = TAU * fract(select(time + phase, phase, motion == 0.0));
+    return scene(p, t);
 }
 
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
-    return renderAt(position.xy);
+    var outColor: vec4f = renderAt(position.xy);
+    if (rigChanged()) {
+        outColor = vec4f(outColor.rgb * projectPlane((position.xy - 0.5 * fullResolution) / fullResolution.y).z, outColor.a);
+    }
+    return outColor;
 }

@@ -119,16 +119,13 @@ fn projectPlane(plane: vec2f) -> vec3f {
     return vec3f(hit, smoothstep(0.045, 0.18, facing));
 }
 
-fn renderAt(coord: vec2f) -> vec4f {
+fn renderAt(coord: vec2f, lensK: f32) -> vec4f {
     var t: f32 = cycle();
     // At rest the phase slider selects an exact frame of the default loop.
     var drive: f32 = motion;
     if (motion == 0.0) { drive = 0.75; }
     var uv: vec2f = (2.0 * coord - fullResolution) / fullResolution.y;
-    var q: vec2f = uv + uv * (0.012 * dot(uv, uv));
-    if (rigChanged()) {
-        q = 2.0 * projectPlane(0.5 * q).xy;
-    }
+    var q: vec2f = uv + uv * (lensK * dot(uv, uv));
     var p: vec2f = rot(q, -rotation * PI / 180.0) / zoom;
     var arrival: f32 = 3.1 * p.x + 1.7 * p.y;
     var localPhase: f32 = t - arrival;
@@ -143,5 +140,13 @@ fn renderAt(coord: vec2f) -> vec4f {
 
 @fragment
 fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
-    return renderAt(position.xy);
+    var coord: vec2f = position.xy;
+    var lensK: f32 = 0.012;
+    if (rigChanged()) {
+        let uv = (2.0 * coord - fullResolution) / fullResolution.y;
+        let lens = uv + uv * (0.012 * dot(uv, uv));
+        coord = projectPlane(0.5 * lens).xy * fullResolution.y + 0.5 * fullResolution;
+        lensK = 0.0;
+    }
+    return renderAt(coord, lensK);
 }

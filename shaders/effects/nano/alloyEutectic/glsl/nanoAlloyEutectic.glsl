@@ -110,16 +110,13 @@ vec3 projectPlane(vec2 plane) {
     return vec3(hit, smoothstep(0.045, 0.18, facing));
 }
 
-vec4 renderAt(vec2 coord) {
+vec4 renderAt(vec2 coord, float lensK) {
     float t = cycle();
     // At rest the phase slider selects an exact frame of the default loop.
     float drive = motion;
     if (motion == 0.0) { drive = 0.75; }
     vec2 uv = (2.0 * coord - fullResolution) / fullResolution.y;
-    vec2 q = uv + uv * (0.012 * dot(uv, uv));
-    if (rigChanged()) {
-        q = 2.0 * projectPlane(0.5 * q).xy;
-    }
+    vec2 q = uv + uv * (lensK * dot(uv, uv));
     vec2 p = rot(q, -rotation * PI / 180.0) / zoom;
     float arrival = 3.4 * p.y + 1.6 * noise2(p * 2.0);
     float localPhase = t - arrival;
@@ -133,5 +130,13 @@ vec4 renderAt(vec2 coord) {
 }
 
 void main() {
-    fragColor = renderAt(gl_FragCoord.xy);
+    vec2 coord = gl_FragCoord.xy;
+    float lensK = 0.012;
+    if (rigChanged()) {
+        vec2 uv = (2.0 * coord - fullResolution) / fullResolution.y;
+        vec2 lens = uv + uv * (0.012 * dot(uv, uv));
+        coord = projectPlane(0.5 * lens).xy * fullResolution.y + 0.5 * fullResolution;
+        lensK = 0.0;
+    }
+    fragColor = renderAt(coord, lensK);
 }

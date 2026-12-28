@@ -63,12 +63,6 @@ float planeHorizon(vec2 plane) {
 }
 
 vec4 renderAt(vec2 coord) {
-    float horizon = 1.0;
-    if (rigChanged()) {
-        vec2 projUV = (2.0 * coord - fullResolution) / fullResolution.y;
-        vec2 projQ = projUV + projUV * (0.012 * dot(projUV, projUV));
-        horizon = planeHorizon(0.5 * projQ);
-    }
     vec4 mat = loadSurface(coord);
     float h = mat.x;
     float leftZ = heightAt(coord - vec2(1.0, 0.0));
@@ -119,10 +113,16 @@ vec4 renderAt(vec2 coord) {
     float white = smoothstep(0.71, 1.35, y);
     vec3 c = vec3(1.0) - exp(-y * 1.78 * mix(tint, vec3(1.1), 0.48 * white));
     c += vec3(0.11 * detector * edge * dark);
-    if (nmExtendedColor) { return vec4((c + nmHighlight(y * 1.78 * mix(tint, vec3(1.1), 0.48 * white))) * horizon, h); }
-    return vec4(clamp(c, vec3(0.0), vec3(1.6)) * horizon, h);
+    if (nmExtendedColor) { return vec4(c + nmHighlight(y * 1.78 * mix(tint, vec3(1.1), 0.48 * white)), h); }
+    return vec4(clamp(c, vec3(0.0), vec3(1.6)), h);
 }
 
 void main() {
-    fragColor = renderAt(gl_FragCoord.xy);
+    vec4 outColor = renderAt(gl_FragCoord.xy);
+    if (rigChanged()) {
+        vec2 projUV = (2.0 * gl_FragCoord.xy - fullResolution) / fullResolution.y;
+        vec2 projQ = projUV + projUV * (0.012 * dot(projUV, projUV));
+        outColor.rgb *= planeHorizon(0.5 * projQ);
+    }
+    fragColor = outColor;
 }
