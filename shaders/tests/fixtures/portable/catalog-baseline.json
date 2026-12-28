@@ -207115,9 +207115,17 @@
         }
       },
       "classes": [
+        "",
         "Effect"
       ],
-      "customMethods": [],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
       "passOrder": [
         [
           "field",
