@@ -23,21 +23,18 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let resolution = select(texSize, uniforms.fullResolution, uniforms.fullResolution.x > 0.0);
     let uv = pos.xy / texSize;
 
-    if (uniforms.size < 1.0) {
+    if (uniforms.size <= 1.0) {
         return textureSample(inputTex, inputSampler, uv);
     }
 
     let pixelSize = uniforms.size;
-    let dx = pixelSize / resolution.x;
-    let dy = pixelSize / resolution.y;
 
-    // Use global UV so pixel grid aligns across tiles
-    let globalUV = (pos.xy + uniforms.tileOffset) / resolution;
-    let centered = globalUV - 0.5;
-    var globalCoord = vec2<f32>(dx * (floor(centered.x / dx) + 0.5), dy * (floor(centered.y / dy) + 0.5));
-    globalCoord = globalCoord + 0.5;
+    // Center the nearest cell on the full-image center so pixel grid aligns across tiles
+    let halfRes = resolution * 0.5;
+    let globalPx = pos.xy + uniforms.tileOffset;
+    let cellCenterPx = floor((globalPx - halfRes) / pixelSize + 0.5) * pixelSize + halfRes;
 
     // Convert back to tile-local UV for sampling
-    let coord = (globalCoord * resolution - uniforms.tileOffset) / texSize;
+    let coord = (cellCenterPx - uniforms.tileOffset) / texSize;
     return textureSample(inputTex, inputSampler, coord);
 }

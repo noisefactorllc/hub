@@ -20,24 +20,20 @@ void main() {
     vec2 resolution = fullResolution.x > 0.0 ? fullResolution : tileDims;
     vec2 uv = gl_FragCoord.xy / tileDims;
 
-    if (size < 1.0) {
+    if (size <= 1.0) {
         fragColor = texture(inputTex, uv);
         return;
     }
 
     float pixelSize = size;
 
-    float dx = pixelSize / resolution.x;
-    float dy = pixelSize / resolution.y;
-
-    // Use global UV so pixel grid aligns across tiles
-    vec2 globalUV = (gl_FragCoord.xy + tileOffset) / resolution;
-    vec2 centered = globalUV - 0.5;
-    vec2 globalCoord = vec2(dx * (floor(centered.x / dx) + 0.5), dy * (floor(centered.y / dy) + 0.5));
-    globalCoord += 0.5;
+    // Center the nearest cell on the full-image center so pixel grid aligns across tiles
+    vec2 halfRes = resolution * 0.5;
+    vec2 globalPx = gl_FragCoord.xy + tileOffset;
+    vec2 cellCenterPx = floor((globalPx - halfRes) / pixelSize + 0.5) * pixelSize + halfRes;
 
     // Convert back to tile-local UV for sampling
-    vec2 coord = (globalCoord * resolution - tileOffset) / tileDims;
+    vec2 coord = (cellCenterPx - tileOffset) / tileDims;
 
     fragColor = texture(inputTex, coord);
 }
