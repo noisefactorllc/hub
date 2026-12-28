@@ -166,7 +166,7 @@ vec4 glitch(vec2 st) {
         float sparseness = map(glitchiness, 0.0, 100.0, 8.0, 2.0);
 
         // clamp for sparseness
-    	float rand = prngCell(cell).x;
+        float rand = prngCell(cell).x;
         float xOffset = clamp((periodicFunction(rand + xDrift - time)
             - periodicFunction(xDrift - time) * sparseness) * 4.0, 0.0, 1.0);
 
