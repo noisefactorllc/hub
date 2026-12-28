@@ -34,6 +34,7 @@ struct Uniforms {
     glint: f32,
     resetState: i32,
     seed: i32,
+    rotation: f32,
 }
 struct AgentOutputs {
     @location(0) xyz: vec4f,
@@ -154,11 +155,22 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     var newborn: bool =xyz.w>1.5;
     var clear: bool =u.particleReset!=0 || u.resetState!=0;
     // Keep birth pigment through diffuse overrides. The sign marks an active map.
+    // The sign marks a diffuse override. Keep the view angle in the magnitude
+    // so edits turn existing particles without rotating the simulation grid.
+    let marker=1.0+u.rotation/360.0;
+    let angle=(marker-1.0)*TAU;
+    let previous=abs(prev.w);
+    var priorAngle=(previous-1.0)*TAU;
     var frozen: bool =!clear && !newborn && u.motion<=0.0 && abs(prev.w)>0.0;
-    if(frozen && u.diffuseActive>0.5){
-        return AgentOutputs(xyz,vel,textureColor(xyz.xy),vec4f(prev.rgb,-1.0));
+    if(frozen && previous!=marker){
+        xyz=vec4f(spin(xyz.xy-0.5,angle-priorAngle)+0.5,xyz.zw);
+        vel=vec4f(spin(vel.xy,angle-priorAngle),vel.zw);
+        priorAngle=angle;
     }
-    if(frozen && prev.w>0.0){return AgentOutputs(xyz,vel,rgba,prev);}
+    if(frozen && u.diffuseActive>0.5){
+        return AgentOutputs(xyz,vel,textureColor(xyz.xy),vec4f(prev.rgb,-marker));
+    }
+    if(frozen && prev.w>0.0){return AgentOutputs(xyz,vel,rgba,vec4f(prev.rgb,marker));}
     var slot: u32 =u32(addr.x+addr.y*vec2i(textureDimensions(xyzTex, 0)).x);
     var h: u32 =permuteBits(slot+u32((vel.w+0.5)*16777215.0));
     var r: vec3f =vec3f(unitHash(h+1u),unitHash(h+79u),unitHash(h+133u));
@@ -169,6 +181,10 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     var origin: vec3f =vec3f(0.5,0.5,0.0);
     var p: vec3f =xyz.xyz-origin;
     var oldV: vec3f =vel.xyz;
+    if(!newborn && !clear && previous>0.0 && priorAngle!=0.0){
+        p=vec3f(spin(p.xy,-priorAngle),p.z);
+        oldV=vec3f(spin(oldV.xy,-priorAngle),oldV.z);
+    }
     var birth: vec3f =prev.rgb;
     var zScale: f32 =max(0.001,u.particleDepth);
     if(newborn || clear || prev.w==0.0){
@@ -226,10 +242,14 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     var opacity: f32 =1.0-smoothstep(0.449,0.498,box);
     opacity*=clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
     var pigment: vec4f =vec4f(color*opacity,opacity);
-    if(frozen){return AgentOutputs(xyz,vel,pigment,vec4f(birth,1.0));}
+    if(frozen){return AgentOutputs(xyz,vel,pigment,vec4f(birth,marker));}
+    if(angle!=0.0){
+        moved=vec3f(spin(moved.xy,angle),moved.z);
+        stepVec=vec3f(spin(stepVec.xy,angle),stepVec.z);
+    }
     if(u.diffuseActive>0.5){
         pigment=textureColor(moved.xy+origin.xy);
     }
-    return AgentOutputs(vec4f(moved+origin,alive),vec4f(stepVec*60.0,vel.w),pigment,vec4f(birth,select(1.0,-1.0,u.diffuseActive>0.5)));
+    return AgentOutputs(vec4f(moved+origin,alive),vec4f(stepVec*60.0,vel.w),pigment,vec4f(birth,select(marker,-marker,u.diffuseActive>0.5)));
 
 }

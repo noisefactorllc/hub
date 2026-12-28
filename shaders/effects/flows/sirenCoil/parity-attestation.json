@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "flows/sirenCoil",
-  "sourceHash": "9b4f3cdb736f4f5a8503ed12e0fdd8caf6605bbebf772490f123ac6c1aa2f8a1",
+  "sourceHash": "b8e1b835d1b9f88736b76bb940d32d4c9154f74e7dcaf284fce8a114e073805f",
   "caseHash": "01df5873d652d0857dcea07057938978d19765261311fae62a64ff6e227f9683",
   "resolution": [
     64,
@@ -11,16 +11,16 @@
     "webgl2": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4082,
+      "nonzeroRgbPixels": 4084,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3267
+      "uniqueColors": 3258
     },
     "webgpu": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4082,
+      "nonzeroRgbPixels": 4084,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3267
+      "uniqueColors": 3258
     }
   },
   "execution": {

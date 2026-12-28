@@ -80,7 +80,8 @@ for (const id of ids) {
     if (typeof definition === 'function') definition = new definition()
     const dsl = agreementProgram({ namespace: id.split('/')[0], instance: definition })
     const surface = [...dsl.matchAll(/\brender\(\s*(o\d+)\s*\)/g)].at(-1)?.[1] ?? 'o0'
-    programs.push({ id, dsl, surface })
+    const volumeRotation = id.startsWith('flows/') && !!definition.globals?.buoyancy && !!definition.globals.rotation
+    programs.push({ id, dsl, surface, volumeRotation })
 }
 
 const { acquireServer, releaseServer } = await import('../../vendor/shade-mcp/harness/index.js')
@@ -119,6 +120,44 @@ async function run(page, { dsl, surface }, fps) {
         }
         return samples
     }, { dsl, surface, fps, sixths: SIXTHS })
+}
+
+// A view edit must also turn particles born before motion stopped.
+async function checkVolumeRotation(page, id) {
+    const result = await page.evaluate(async ({ baseUrl, name }) => {
+        const { readRawRgbaTexture } = await import(`${baseUrl}/shaders/src/runtime/point-resource.js`)
+        const r = window.renderer
+        await r.compile(`search synth, render, flows
+noise(seed: 1).pointsEmit(stateSize: x64, depth: 1, attrition: 0)
+  .${name}(rotation: 0, motion: 0).pointsRender().write(o0)
+render(o0)`)
+        r.stop()
+        await r.pipeline.whenAsyncInitsSettled()
+        r.pipeline.resetSimulation(0)
+        const pass = r.pipeline.graph.passes.find(p => p.effectFunc === name && p.outputs.outXYZ)
+        const positions = async (tick, rotation) => {
+            r.applyStepParameterValues({ [`step_${pass.stepIndex}`]: { rotation } })
+            await r.render(tick / 60)
+            const texture = r.pipeline.surfaces.get(pass.outputs.outXYZ.slice(7)).read
+            return (await readRawRgbaTexture(r.pipeline.backend, texture)).data.slice()
+        }
+        const before = await positions(0, 0)
+        const turned = await positions(1, 90)
+        const held = await positions(2, 90)
+        const restored = await positions(3, 0)
+        let offAxis = 0, error = 0
+        for (let i = 0; i < before.length; i += 4) {
+            if (before[i + 3] < 0.5) continue
+            if (Math.abs(before[i] - 0.5) > 0.05) offAxis++
+            error = Math.max(error, Math.abs(turned[i] - (1 - before[i + 1])),
+                Math.abs(turned[i + 1] - before[i]), Math.abs(turned[i + 2] - before[i + 2]))
+            for (let j = i; j < i + 3; j++) {
+                error = Math.max(error, Math.abs(held[j] - turned[j]), Math.abs(restored[j] - before[j]))
+            }
+        }
+        return { offAxis, error }
+    }, { baseUrl, name: id.split('/')[1] })
+    assert.ok(result.offAxis > 0 && result.error < 1e-5, `${id} live rotation: ${JSON.stringify(result)}`)
 }
 
 let failures = 0
@@ -164,6 +203,7 @@ try {
             assert.deepEqual(stateful, STATEFUL.filter(id => ids.includes(id)), `${backend}: the stateful effects`)
             console.log(`PASS ${backend}: ${stateful.length} of ${ids.length} effects have simulation state, as STATEFUL lists`)
             for (const program of programs.filter(p => stateful.includes(p.id))) {
+                if (program.volumeRotation) await checkVolumeRotation(page, program.id)
                 const at60 = await run(page, program, 60)
                 const again = await run(page, program, 60)
                 const at30 = await run(page, program, 30)
