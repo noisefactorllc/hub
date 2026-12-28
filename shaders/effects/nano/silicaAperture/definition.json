@@ -261,5 +261,12 @@
     "defaultProgram": "search nano\n\nsilicaAperture().write(o0)\nrender(o0)",
     "loopLevel": "exact",
     "tiling": "none",
-    "tilingReason": "Shadows and lens blur sample the surrounding surface over distances that depend on the full frame."
+    "tilingReason": "Shadows and lens blur sample the surrounding surface over distances that depend on the full frame.",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "feature": "effects.spatialCamera"
 }

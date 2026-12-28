@@ -9,6 +9,8 @@ uniform float rotation;
 uniform float phase;
 uniform float shape;
 uniform float motion;
+uniform mat4 viewMatrix;
+uniform float viewTanHalfFov;
 out vec4 fragColor;
 
 const float PI = 3.14159265359;
@@ -90,6 +92,26 @@ vec4 specimen(vec2 p, float t, float drive) {
     return vec4(z, 0.62 + 0.16 * tag + 0.105 * edge - 0.34 * channel, 0.16 + 0.28 * stepHeight + 0.36 * key + 0.13 * sand, 0.41 + 0.51 * edge);
 }
 
+bool rigChanged() {
+    return any(notEqual(viewMatrix[3].xyz, vec3(0.0, 0.0, -5.0))) ||
+        any(notEqual(viewMatrix[0].xyz, vec3(1.0, 0.0, 0.0))) ||
+        any(notEqual(viewMatrix[1].xyz, vec3(0.0, 1.0, 0.0))) ||
+        any(notEqual(viewMatrix[2].xyz, vec3(0.0, 0.0, 1.0))) ||
+        viewTanHalfFov != 0.5773502691896258;
+}
+
+vec3 projectPlane(vec2 plane) {
+    vec3 offset = -viewMatrix[3].xyz;
+    vec3 eye = vec3(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    vec3 localRay = vec3(2.0 * plane * viewTanHalfFov, -1.0);
+    vec3 ray = vec3(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    float side = 2.0 * step(0.0, eye.z) - 1.0;
+    float facing = -side * ray.z;
+    float distanceToPlane = max(0.075, abs(eye.z)) / max(0.045, facing);
+    vec2 hit = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
+    return vec3(hit, smoothstep(0.045, 0.18, facing));
+}
+
 vec4 renderAt(vec2 coord) {
     float t = cycle();
     // At rest the phase slider selects an exact frame of the default loop.
@@ -97,6 +119,9 @@ vec4 renderAt(vec2 coord) {
     if (motion == 0.0) { drive = 0.75; }
     vec2 uv = (2.0 * coord - fullResolution) / fullResolution.y;
     vec2 q = uv + uv * (0.012 * dot(uv, uv));
+    if (rigChanged()) {
+        q = 2.0 * projectPlane(0.5 * q).xy;
+    }
     vec2 p = rot(q, -rotation * PI / 180.0) / zoom;
     float arrival = 3.61 * p.y + 0.82 * p.x;
     float localPhase = t - arrival - 0.58 * cos(t - arrival) + 0.19 * sin(2.0 * (t - arrival));

@@ -5,6 +5,8 @@
 @group(0) @binding(4) var<uniform> phase: f32;
 @group(0) @binding(5) var<uniform> shape: f32;
 @group(0) @binding(6) var<uniform> motion: f32;
+@group(0) @binding(7) var<uniform> viewMatrix: mat4x4f;
+@group(0) @binding(8) var<uniform> viewTanHalfFov: f32;
 
 const PI: f32 = 3.14159265359;
 const TAU: f32 = 6.28318530718;
@@ -104,6 +106,26 @@ fn specimen(p: vec2f, t: f32, drive: f32) -> vec4f {
     return vec4f(high, albedo, dye, 0.28 + 0.33 * bed);
 }
 
+fn rigChanged() -> bool {
+    return any(viewMatrix[3].xyz != vec3f(0.0, 0.0, -5.0)) ||
+        any(viewMatrix[0].xyz != vec3f(1.0, 0.0, 0.0)) ||
+        any(viewMatrix[1].xyz != vec3f(0.0, 1.0, 0.0)) ||
+        any(viewMatrix[2].xyz != vec3f(0.0, 0.0, 1.0)) ||
+        viewTanHalfFov != 0.5773502691896258;
+}
+
+fn projectPlane(plane: vec2f) -> vec3f {
+    let offset = -viewMatrix[3].xyz;
+    let eye = vec3f(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    let localRay = vec3f(2.0 * plane * viewTanHalfFov, -1.0);
+    let ray = vec3f(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    let side = 2.0 * step(0.0, eye.z) - 1.0;
+    let facing = -side * ray.z;
+    let distanceToPlane = max(0.075, abs(eye.z)) / max(0.045, facing);
+    let hit = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
+    return vec3f(hit, smoothstep(0.045, 0.18, facing));
+}
+
 fn renderAt(coord: vec2f) -> vec4f {
     var t: f32 = cycle();
     // At rest the phase slider selects an exact frame of the default loop.
@@ -111,6 +133,9 @@ fn renderAt(coord: vec2f) -> vec4f {
     if (motion == 0.0) { drive = 0.75; }
     var uv: vec2f = (2.0 * coord - fullResolution) / fullResolution.y;
     var q: vec2f = uv + uv * (0.012 * dot(uv, uv));
+    if (rigChanged()) {
+        q = 2.0 * projectPlane(0.5 * q).xy;
+    }
     var p: vec2f = rot(q, -rotation * PI / 180.0) / zoom;
     var arrival: f32 = 3.28 * length(p - vec2f(0.41, -0.35));
     var localPhase: f32 = t - arrival + 0.63 * sin(t - arrival + 0.9);

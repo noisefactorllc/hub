@@ -16,6 +16,8 @@ fn nmHighlight(light: vec3f) -> vec3f {
 @group(0) @binding(7) var<uniform> spread: f32;
 @group(0) @binding(8) var<uniform> detail: f32;
 @group(0) @binding(9) var<uniform> lighting: f32;
+@group(0) @binding(10) var<uniform> viewMatrix: mat4x4f;
+@group(0) @binding(11) var<uniform> viewTanHalfFov: f32;
 
 const PI: f32 = 3.14159265359;
 const TAU: f32 = 6.28318530718;
@@ -142,12 +144,40 @@ fn scene(p: vec2f, cyclePhase: f32) -> vec4f {
     return vec4f(clamp(col+vec3f(grain),vec3f(0.0),vec3f(1.0)),clamp(ink.w,0.06,0.98));
 }
 
+fn rigChanged() -> bool {
+    return any(viewMatrix[3].xyz != vec3f(0.0, 0.0, -5.0)) ||
+        any(viewMatrix[0].xyz != vec3f(1.0, 0.0, 0.0)) ||
+        any(viewMatrix[1].xyz != vec3f(0.0, 1.0, 0.0)) ||
+        any(viewMatrix[2].xyz != vec3f(0.0, 0.0, 1.0)) ||
+        viewTanHalfFov != 0.5773502691896258;
+}
+
+fn projectPlane(plane: vec2f) -> vec3f {
+    let offset = -viewMatrix[3].xyz;
+    let eye = vec3f(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    let localRay = vec3f(2.0 * plane * viewTanHalfFov, -1.0);
+    let ray = vec3f(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    let side = 2.0 * step(0.0, eye.z) - 1.0;
+    let facing = -side * ray.z;
+    let distanceToPlane = max(0.075, abs(eye.z)) / max(0.045, facing);
+    let hit = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
+    return vec3f(hit, smoothstep(0.045, 0.18, facing));
+}
+
 fn renderAt(coord: vec2f) -> vec4f {
-    let uv = (coord - 0.5 * fullResolution) / (fullResolution.y * zoom);
     let theta = rotation * PI / 180.0;
-    let p = cos(theta) * uv + sin(theta) * vec2f(-uv.y, uv.x);
     let t = TAU * fract(select(time + phase, phase, motion == 0.0));
-    return scene(p, t);
+    var delta: vec2f = coord - 0.5 * fullResolution;
+    if (rigChanged()) {
+        delta = projectPlane(delta / fullResolution.y).xy * fullResolution.y;
+    }
+    let uv = delta / (fullResolution.y * zoom);
+    let p = cos(theta) * uv + sin(theta) * vec2f(-uv.y, uv.x);
+    var outColor: vec4f = scene(p, t);
+    if (rigChanged()) {
+        outColor = vec4f(outColor.rgb * projectPlane((coord - 0.5 * fullResolution) / fullResolution.y).z, outColor.a);
+    }
+    return outColor;
 }
 
 @fragment

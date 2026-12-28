@@ -16,6 +16,8 @@ fn nmHighlight(light: vec3f) -> vec3f {
 @group(0) @binding(7) var<uniform> azimuth: f32;
 @group(0) @binding(8) var<uniform> stain: f32;
 @group(0) @binding(9) var surfaceTex: texture_2d<f32>;
+@group(0) @binding(10) var<uniform> viewMatrix: mat4x4f;
+@group(0) @binding(11) var<uniform> viewTanHalfFov: f32;
 
 fn loadSurface(p: vec2f) -> vec4f {
     return textureLoad(surfaceTex, vec2i(clamp(p, vec2f(0.0), fullResolution - vec2f(1.0))), 0);
@@ -36,7 +38,31 @@ fn heightAt(p: vec2f) -> f32 {
     return loadSurface(p).x;
 }
 
+fn rigChanged() -> bool {
+    return any(viewMatrix[3].xyz != vec3f(0.0, 0.0, -5.0)) ||
+        any(viewMatrix[0].xyz != vec3f(1.0, 0.0, 0.0)) ||
+        any(viewMatrix[1].xyz != vec3f(0.0, 1.0, 0.0)) ||
+        any(viewMatrix[2].xyz != vec3f(0.0, 0.0, 1.0)) ||
+        viewTanHalfFov != 0.5773502691896258;
+}
+
+fn planeHorizon(plane: vec2f) -> f32 {
+    let offset = -viewMatrix[3].xyz;
+    let eye = vec3f(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    let localRay = vec3f(2.0 * plane * viewTanHalfFov, -1.0);
+    let ray = vec3f(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    let side = 2.0 * step(0.0, eye.z) - 1.0;
+    let facing = -side * ray.z;
+    return smoothstep(0.045, 0.18, facing);
+}
+
 fn renderAt(coord: vec2f) -> vec4f {
+    var horizon: f32 = 1.0;
+    if (rigChanged()) {
+        let projUV = (2.0 * coord - fullResolution) / fullResolution.y;
+        let projQ = projUV + projUV * (0.012 * dot(projUV, projUV));
+        horizon = planeHorizon(0.5 * projQ);
+    }
     var mat: vec4f = loadSurface(coord);
     var h: f32 = mat.x;
     var leftZ: f32 = heightAt(coord - vec2f(1.0, 0.0));
@@ -87,8 +113,8 @@ fn renderAt(coord: vec2f) -> vec4f {
     var white: f32 = smoothstep(0.71, 1.35, y);
     var c: vec3f = vec3f(1.0) - exp(-y * 1.78 * mix(tint, vec3f(1.1), 0.48 * white));
     c += vec3f(0.11 * detector * edge * dark);
-    if (nmExtendedColor) { return vec4f(c + nmHighlight(y * 1.78 * mix(tint, vec3f(1.1), 0.48 * white)), h); }
-    return vec4f(clamp(c, vec3f(0.0), vec3f(1.6)), h);
+    if (nmExtendedColor) { return vec4f((c + nmHighlight(y * 1.78 * mix(tint, vec3f(1.1), 0.48 * white))) * horizon, h); }
+    return vec4f(clamp(c, vec3f(0.0), vec3f(1.6)) * horizon, h);
 }
 
 @fragment

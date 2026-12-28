@@ -21,6 +21,8 @@ uniform float detector;
 uniform float azimuth;
 uniform float stain;
 uniform sampler2D surfaceTex;
+uniform mat4 viewMatrix;
+uniform float viewTanHalfFov;
 out vec4 fragColor;
 
 vec4 loadSurface(vec2 p) {
@@ -42,7 +44,31 @@ float heightAt(vec2 p) {
     return loadSurface(p).x;
 }
 
+bool rigChanged() {
+    return any(notEqual(viewMatrix[3].xyz, vec3(0.0, 0.0, -5.0))) ||
+        any(notEqual(viewMatrix[0].xyz, vec3(1.0, 0.0, 0.0))) ||
+        any(notEqual(viewMatrix[1].xyz, vec3(0.0, 1.0, 0.0))) ||
+        any(notEqual(viewMatrix[2].xyz, vec3(0.0, 0.0, 1.0))) ||
+        viewTanHalfFov != 0.5773502691896258;
+}
+
+float planeHorizon(vec2 plane) {
+    vec3 offset = -viewMatrix[3].xyz;
+    vec3 eye = vec3(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    vec3 localRay = vec3(2.0 * plane * viewTanHalfFov, -1.0);
+    vec3 ray = vec3(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    float side = 2.0 * step(0.0, eye.z) - 1.0;
+    float facing = -side * ray.z;
+    return smoothstep(0.045, 0.18, facing);
+}
+
 vec4 renderAt(vec2 coord) {
+    float horizon = 1.0;
+    if (rigChanged()) {
+        vec2 projUV = (2.0 * coord - fullResolution) / fullResolution.y;
+        vec2 projQ = projUV + projUV * (0.012 * dot(projUV, projUV));
+        horizon = planeHorizon(0.5 * projQ);
+    }
     vec4 mat = loadSurface(coord);
     float h = mat.x;
     float leftZ = heightAt(coord - vec2(1.0, 0.0));
@@ -93,8 +119,8 @@ vec4 renderAt(vec2 coord) {
     float white = smoothstep(0.71, 1.35, y);
     vec3 c = vec3(1.0) - exp(-y * 1.78 * mix(tint, vec3(1.1), 0.48 * white));
     c += vec3(0.11 * detector * edge * dark);
-    if (nmExtendedColor) { return vec4(c + nmHighlight(y * 1.78 * mix(tint, vec3(1.1), 0.48 * white)), h); }
-    return vec4(clamp(c, vec3(0.0), vec3(1.6)), h);
+    if (nmExtendedColor) { return vec4((c + nmHighlight(y * 1.78 * mix(tint, vec3(1.1), 0.48 * white))) * horizon, h); }
+    return vec4(clamp(c, vec3(0.0), vec3(1.6)) * horizon, h);
 }
 
 void main() {

@@ -20,6 +20,8 @@ uniform float form;
 uniform float spread;
 uniform float detail;
 uniform float lighting;
+uniform mat4 viewMatrix;
+uniform float viewTanHalfFov;
 out vec4 fragColor;
 
 const float PI = 3.14159265359;
@@ -154,12 +156,40 @@ vec4 scene(vec2 p,float cyclePhase){
     return vec4(clamp(col+vec3(grain),vec3(0.0),vec3(1.0)),clamp(ink.w,0.06,0.98));
 }
 
+bool rigChanged() {
+    return any(notEqual(viewMatrix[3].xyz, vec3(0.0, 0.0, -5.0))) ||
+        any(notEqual(viewMatrix[0].xyz, vec3(1.0, 0.0, 0.0))) ||
+        any(notEqual(viewMatrix[1].xyz, vec3(0.0, 1.0, 0.0))) ||
+        any(notEqual(viewMatrix[2].xyz, vec3(0.0, 0.0, 1.0))) ||
+        viewTanHalfFov != 0.5773502691896258;
+}
+
+vec3 projectPlane(vec2 plane) {
+    vec3 offset = -viewMatrix[3].xyz;
+    vec3 eye = vec3(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    vec3 localRay = vec3(2.0 * plane * viewTanHalfFov, -1.0);
+    vec3 ray = vec3(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    float side = 2.0 * step(0.0, eye.z) - 1.0;
+    float facing = -side * ray.z;
+    float distanceToPlane = max(0.075, abs(eye.z)) / max(0.045, facing);
+    vec2 hit = (eye.xy + ray.xy * distanceToPlane) * 0.173205080757;
+    return vec3(hit, smoothstep(0.045, 0.18, facing));
+}
+
 vec4 renderAt(vec2 coord) {
-    vec2 uv = (coord - 0.5 * fullResolution) / (fullResolution.y * zoom);
     float theta = rotation * PI / 180.0;
-    vec2 p = cos(theta) * uv + sin(theta) * vec2(-uv.y, uv.x);
     float t = TAU * fract(motion == 0.0 ? phase : time + phase);
-    return scene(p, t);
+    vec2 delta = coord - 0.5 * fullResolution;
+    if (rigChanged()) {
+        delta = projectPlane(delta / fullResolution.y).xy * fullResolution.y;
+    }
+    vec2 uv = delta / (fullResolution.y * zoom);
+    vec2 p = cos(theta) * uv + sin(theta) * vec2(-uv.y, uv.x);
+    vec4 outColor = scene(p, t);
+    if (rigChanged()) {
+        outColor.rgb *= projectPlane((coord - 0.5 * fullResolution) / fullResolution.y).z;
+    }
+    return outColor;
 }
 
 void main() {
