@@ -47,7 +47,7 @@ void main() {
     }
 
     float s = scale / 100.0;
-    vec2 remappedUV = rawUV * s + offset;
+    vec2 remappedUV = (s == 1.0 ? rawUV : (rawUV - 0.5) * s + 0.5) + offset;
     remappedUV = applyWrap(remappedUV, wrap);
 
     vec2 sampleUV = (remappedUV * fullResolution - tileOffset) / resolution;

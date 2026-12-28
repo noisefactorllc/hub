@@ -111,8 +111,14 @@ float constantFromLatticeWithOffset(vec2 lattice, vec2 freq, float s, float blen
     if (wrap) {
         int freqX = int(freq.x + 0.5);
         int freqY = int(freq.y + 0.5);
+#if NOISE_TYPE == 5 || NOISE_TYPE == 6
+        // The spline at the pivot samples both sides of the origin.
+        if (freqX > 0) xi = positiveModulo(xi + freqX / 2, freqX) - freqX / 2;
+        if (freqY > 0) yi = positiveModulo(yi + freqY / 2, freqY) - freqY / 2;
+#else
         if (freqX > 0) xi = positiveModulo(xi, freqX);
         if (freqY > 0) yi = positiveModulo(yi, freqY);
+#endif
     }
 
     uint xBits = uint(xi);
@@ -402,7 +408,7 @@ float shape(vec2 st, int sides, float blend) {
     return cos(floor(0.5 + a / r) * r - a) * length(st) * blend;
 }
 
-float offset(vec2 st, vec2 freq) {
+float offset(vec2 st, vec2 freq, vec2 centered) {
 #if LOOP_OFFSET == 10
     return circles(st, freq.x);
 #elif LOOP_OFFSET == 20
@@ -428,11 +434,21 @@ float offset(vec2 st, vec2 freq) {
 #elif LOOP_OFFSET == 120
     return shape(st, 12, freq.x * 0.5);
 #elif LOOP_OFFSET == 200
-    return st.x * freq.x * 0.5;
+    return centered.x * freq.x * 0.5;
 #elif LOOP_OFFSET == 210
-    return st.y * freq.x * 0.5;
+    return centered.y * freq.x * 0.5;
 #elif LOOP_OFFSET == 300
-    st -= vec2(aspectRatio * 0.5, 0.5);
+    st = centered;
+#if NOISE_TYPE == 5 || NOISE_TYPE == 6
+    // Short loop periods can fold spline neighbors onto one another.
+    // Keep the phase at the pivot equal to that of a full neighborhood.
+    if (wrap && min(freq.x, freq.y) < 3.0) {
+        float s = float(seed) + 50.0;
+        float pivot = value(vec2(0.0), vec2(3.0), s, 0.0);
+        float delta = value(st, freq, s, 0.0) - value(vec2(0.0), freq, s, 0.0);
+        return pivot + delta;
+    }
+#endif
     return value(st, freq, float(seed) + 50.0, 0.0);
 #elif LOOP_OFFSET == 400
     return 1.0 - rings(st, freq.x);
@@ -641,7 +657,7 @@ void main() {
     globalCoord = gl_FragCoord.xy + tileOffset;
     vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
     vec2 st = globalCoord / fullResolution.y;
-    vec2 centered = st - vec2(aspectRatio * 0.5, 0.5);
+    vec2 centered = (globalCoord - fullResolution * 0.5) / fullResolution.y;
 
     vec2 freq = vec2(1.0);
     vec2 lf = vec2(1.0);
@@ -685,9 +701,9 @@ void main() {
 
     float t = 1.0;
     if (speed < 0.0) {
-        t = fract(time) + offset(st, lf);
+        t = fract(time) + offset(st, lf, centered);
     } else {
-        t = fract(time) - offset(st, lf);
+        t = fract(time) - offset(st, lf, centered);
     }
     float blend = periodicFunction(t) * abs(speed) * 0.01;
 

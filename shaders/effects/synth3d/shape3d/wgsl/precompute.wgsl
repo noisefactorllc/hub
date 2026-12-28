@@ -146,10 +146,10 @@ fn offset3D(p: vec3<f32>, freq: f32, loopOffset: i32) -> f32 {
     // Center at origin: [0,1] -> [-0.5, 0.5]
     let cp = p - vec3<f32>(0.5);
 
-    // SDF is negative inside, positive outside
-    // Convert to offset: invert and scale by freq for periodic shells
+    // Scale distance relative to the center, preserving its unit-frequency phase.
     let sdf = shapeSDF(cp, loopOffset);
-    return (0.5 - sdf) * freq;
+    let centerSdf = shapeSDF(vec3<f32>(0.0), loopOffset);
+    return (0.5 - centerSdf) + (centerSdf - sdf) * freq;
 }
 
 // Compute full output value for a position (for gradient computation)

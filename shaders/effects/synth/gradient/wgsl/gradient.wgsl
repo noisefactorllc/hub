@@ -186,8 +186,8 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         }
         case 3: {
             // Linear gradient along rotated y-axis
-            t = rotatedSt.y;
-            t = fract(t * f32(repeat) + timeOffset);
+            t = select((rotatedSt.y - 0.5) * f32(repeat) + 0.5, rotatedSt.y, repeat == 1);
+            t = fract(t + timeOffset);
             color = blendColors(t);
         }
         case 4: {

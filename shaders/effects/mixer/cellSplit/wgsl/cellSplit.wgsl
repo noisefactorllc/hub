@@ -38,7 +38,7 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     // so Voronoi cells are consistent across tiles
     let aspect = fullResolution.x / fullResolution.y;
     let globalUV = (position.xy + tileOffset) / fullResolution;
-    var p = globalUV * (31.0 - scale);
+    var p = (globalUV - 0.5) * (31.0 - scale);
     p.x = p.x * aspect;
 
     let spd = floor(speed);

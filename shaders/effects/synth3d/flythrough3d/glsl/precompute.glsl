@@ -342,7 +342,7 @@ void main() {
     
     // VOI centered on camera, looking forward
     float halfExtent = voiSize * 0.5;
-    vec3 voiOffset = camDir * halfExtent;  // Center VOI ahead of camera
+    vec3 voiOffset = camDir * 0.25;  // Fixed lookahead as the volume grows.
     
     vec3 worldPos = camPos + voiOffset
                   + camRight * normalizedCoord.x * halfExtent

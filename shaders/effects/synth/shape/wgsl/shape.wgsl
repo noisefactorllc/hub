@@ -23,6 +23,7 @@ var<private> loopBScale : f32;
 var<private> speedA : f32;
 var<private> speedB : f32;
 var<private> aspectRatio : f32;
+var<private> latticePhase : i32;
 var<private> tileOffset : vec2<f32>;
 var<private> fullResolution : vec2<f32>;
 var<private> globalCoord : vec2<f32>;
@@ -63,18 +64,10 @@ fn positiveModulo(a: i32, b: i32) -> i32 {
     return result;
 }
 
-// The GLSL lattice hash: pcg over the integer lattice cell (offset by xyOffset),
-// the seed and fixed jitter words, wrapped on an integer period.
-fn randomFromLatticeCell(cell: vec2<i32>, freqInt: i32) -> vec3<f32> {
-    var xi = cell.x + i32(seed);
-    var yi = cell.y;
-
-    if (wrap) {
-        if (freqInt > 0) {
-            xi = positiveModulo(xi, freqInt);
-            yi = positiveModulo(yi, freqInt);
-        }
-    }
+// Hash the phase-adjusted lattice cell, seed and fixed jitter words.
+fn randomFromLatticeCell(cell: vec2<i32>) -> vec3<f32> {
+    let xi = cell.x + i32(seed);
+    let yi = cell.y;
 
     let xBits = bitcast<u32>(xi);
     let yBits = bitcast<u32>(yi);
@@ -97,13 +90,21 @@ fn randomFromLatticeCell(cell: vec2<i32>, freqInt: i32) -> vec3<f32> {
     );
 }
 
+// The caller supplies lattice coordinates. Frequency sets the wrap period.
 fn constant(st: vec2<f32>, freq: f32, speed: f32) -> f32 {
-    let base = vec2<i32>(floor(st * freq));
+    var base = vec2<i32>(floor(st));
     let freqInt = i32(freq + 0.5);
-    let randTime = randomFromLatticeCell(base + vec2<i32>(40, 0), freqInt);
+    // Wrap around the origin before adding either seed or time offsets.
+    if (wrap && freqInt > 0) {
+        let radius = freqInt / 2;
+        base = vec2<i32>(positiveModulo(base.x + radius, freqInt) - radius,
+                       positiveModulo(base.y + radius, freqInt) - radius);
+    }
+    base = base + vec2<i32>(latticePhase);
+    let randTime = randomFromLatticeCell(base + vec2<i32>(40, 0));
     let scaledTime = periodicFunction(randTime.x - time) * map(abs(speed), 0.0, 100.0, 0.0, 0.33);
 
-    let rand = randomFromLatticeCell(base, freqInt);
+    let rand = randomFromLatticeCell(base);
     return periodicFunction(rand.y - scaledTime);
 }
 
@@ -124,9 +125,9 @@ fn catmullRom3(p0: f32, p1: f32, p2: f32, t: f32) -> f32 {
 }
 
 fn quadratic3x3Value(st: vec2<f32>, freq: f32, speed: f32) -> f32 {
-    let lattice = st * freq;
+    let lattice = st;
     let f = fract(lattice);
-    let nd = 1.0 / freq;
+    let nd = 1.0;
     
     let v00 = constant(st + vec2<f32>(-nd, -nd), freq, speed);
     let v10 = constant(st + vec2<f32>(0.0, -nd), freq, speed);
@@ -148,9 +149,9 @@ fn quadratic3x3Value(st: vec2<f32>, freq: f32, speed: f32) -> f32 {
 }
 
 fn catmullRom3x3Value(st: vec2<f32>, freq: f32, speed: f32) -> f32 {
-    let lattice = st * freq;
+    let lattice = st;
     let f = fract(lattice);
-    let nd = 1.0 / freq;
+    let nd = 1.0;
     
     let v00 = constant(st + vec2<f32>(-nd, -nd), freq, speed);
     let v10 = constant(st + vec2<f32>(0.0, -nd), freq, speed);
@@ -272,8 +273,8 @@ fn sineNoise(st_in: vec2<f32>, freq: f32, s: f32, blend: f32) -> f32 {
 }
 
 fn bicubicValue(st: vec2<f32>, freq: f32, speed: f32) -> f32 {
-    let ndX = 1.0 / freq;
-    let ndY = 1.0 / freq;
+    let ndX = 1.0;
+    let ndY = 1.0;
 
     let u0 = st.x - ndX;
     let u1 = st.x;
@@ -305,7 +306,7 @@ fn bicubicValue(st: vec2<f32>, freq: f32, speed: f32) -> f32 {
     let x3y2 = constant(vec2<f32>(u3, v2), freq, speed);
     let x3y3 = constant(vec2<f32>(u3, v3), freq, speed);
 
-    let uv = st * freq;
+    let uv = st;
 
     let y0 = blendBicubic(x0y0, x1y0, x2y0, x3y0, fract(uv.x));
     let y1 = blendBicubic(x0y1, x1y1, x2y1, x3y1, fract(uv.x));
@@ -316,8 +317,8 @@ fn bicubicValue(st: vec2<f32>, freq: f32, speed: f32) -> f32 {
 }
 
 fn catmullRom4x4Value(st: vec2<f32>, freq: f32, speed: f32) -> f32 {
-    let ndX = 1.0 / freq;
-    let ndY = 1.0 / freq;
+    let ndX = 1.0;
+    let ndY = 1.0;
 
     let u0 = st.x - ndX;
     let u1 = st.x;
@@ -349,7 +350,7 @@ fn catmullRom4x4Value(st: vec2<f32>, freq: f32, speed: f32) -> f32 {
     let x3y2 = constant(vec2<f32>(u3, v2), freq, speed);
     let x3y3 = constant(vec2<f32>(u3, v3), freq, speed);
 
-    let uv = st * freq;
+    let uv = st;
 
     let y0 = catmullRom4(x0y0, x1y0, x2y0, x3y0, fract(uv.x));
     let y1 = catmullRom4(x0y1, x1y1, x2y1, x3y1, fract(uv.x));
@@ -370,10 +371,10 @@ fn value(st: vec2<f32>, freq: f32, interp: i32, speed: f32) -> f32 {
         return bicubicValue(st, freq, speed);
     } else if (interp == 10) {
         let scaledTime = periodicFunction(time) * map(abs(speed), 0.0, 100.0, 0.0, 0.333);
-        return simplexValue(st, freq, seed, scaledTime);
+        return simplexValue(st, 1.0, seed, scaledTime);
     } else if (interp == 11) {
         let scaledTime = periodicFunction(time) * map(abs(speed), 0.0, 100.0, 0.0, 0.333);
-        return sineNoise(st, freq, seed, scaledTime);
+        return sineNoise(st, 1.0, seed, scaledTime);
     }
 
     let x1y1 = constant(st, freq, speed);
@@ -382,14 +383,14 @@ fn value(st: vec2<f32>, freq: f32, interp: i32, speed: f32) -> f32 {
         return x1y1;
     }
 
-    let ndX = 1.0 / freq;
-    let ndY = 1.0 / freq;
+    let ndX = 1.0;
+    let ndY = 1.0;
 
     let x1y2 = constant(vec2<f32>(st.x, st.y + ndY), freq, speed);
     let x2y1 = constant(vec2<f32>(st.x + ndX, st.y), freq, speed);
     let x2y2 = constant(vec2<f32>(st.x + ndX, st.y + ndY), freq, speed);
 
-    let uv = st * freq;
+    let uv = st;
 
     let a = blendLinearOrCosine(x1y1, x2y1, fract(uv.x), interp);
     let b = blendLinearOrCosine(x1y2, x2y2, fract(uv.x), interp);
@@ -433,14 +434,25 @@ fn offset(st: vec2<f32>, freq: f32, loopOffset: i32, speed: f32, seedVal: f32, p
         let sides = loopOffset / 10;
         return shape(st, sides, freq * 0.5);
     } else if (loopOffset == 200) {
-        return st.x * freq * 0.5;
+        return ((globalCoord.x - fullResolution.x * 0.5) / fullResolution.y) * freq * 0.5;
     } else if (loopOffset == 210) {
-        return st.y * freq * 0.5;
+        return ((globalCoord.y - fullResolution.y * 0.5) / fullResolution.y) * freq * 0.5;
     } else if (loopOffset >= 300 && loopOffset <= 380) {
         let idx = (loopOffset - 300) / 10;
         let interp = select(idx + 3, idx, idx <= 6);
         let f = select(freq, map(freq, 1.0, 6.0, 1.0, 20.0), loopOffset == 300);
-        return 1.0 - value(st + seedVal, f, interp, speed);
+        let centered = (globalCoord - fullResolution * 0.5) / fullResolution.y;
+        latticePhase = i32(seedVal);
+        let point = centered * f;
+        // A wrapped spline with fewer cells than its support reuses neighbors
+        // at the pivot. Preserve the phase of the full center neighborhood.
+        if (wrap && (interp == 5 || interp == 6) && f < 3.0) {
+            let pivot = value(vec2<f32>(0.0), 3.0, interp, speed);
+            if (f == 1.0) { return 1.0 - pivot; }
+            let delta = value(point, f, interp, speed) - value(vec2<f32>(0.0), f, interp, speed);
+            return 1.0 - (pivot + delta);
+        }
+        return 1.0 - value(select(point, point + seedVal, interp >= 10), f, interp, speed);
     } else if (loopOffset == 400) {
         return 1.0 - rings(st, freq);
     } else if (loopOffset == 410) {

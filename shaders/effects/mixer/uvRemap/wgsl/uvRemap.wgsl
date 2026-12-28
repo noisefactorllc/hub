@@ -58,7 +58,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
 
     // Apply scale (percentage: 100 = identity) and offset
     let s = scale / 100.0;
-    var remappedUV = rawUV * s + offset;
+    var remappedUV = select((rawUV - 0.5) * s + 0.5, rawUV, s == 1.0) + offset;
 
     // Apply wrap mode
     remappedUV = applyWrap(remappedUV, wrap);

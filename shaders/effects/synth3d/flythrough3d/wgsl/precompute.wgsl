@@ -323,7 +323,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> FragmentOutput {
     
     // VOI centered on camera
     let halfExtent = voiSize * 0.5;
-    let voiOffset = cam.dir * halfExtent;
+    let voiOffset = cam.dir * 0.25;  // Fixed lookahead as the volume grows.
     
     let worldPos = camPos + voiOffset
                  + camRight * normalizedCoord.x * halfExtent

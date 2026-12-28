@@ -204,29 +204,33 @@ fn warpNoise3D(p: vec2<f32>, z: f32) -> f32 {
 fn domainWarp2D(st: vec2<f32>, timeAngle: f32, iterations: i32, wScale: f32, wIntensity: f32) -> vec2<f32> {
     let wFreq = max(0.1, 100.0 / max(wScale, 0.01));
     let disp = wIntensity * 0.02;
-    var p = st;
+    let origin = st * wFreq + 1000.0;
+    var displacement = vec2<f32>(0.0);
     for (var i: i32 = 0; i < 4; i = i + 1) {
         if (i >= iterations) { break; }
         let fi = f32(i);
-        let nx = warpNoise2D(p * wFreq + vec2<f32>(fi * 5.2 + 1.7, fi * 1.3 + 13.7), timeAngle);
-        let ny = warpNoise2D(p * wFreq + vec2<f32>(fi * 2.8 + 7.3, fi * 4.1 + 3.9), timeAngle);
-        p = p + vec2<f32>(nx, ny) * disp;
+        let p = origin + displacement;
+        let nx = warpNoise2D(p + vec2<f32>(fi * 5.2 + 1.7, fi * 1.3 + 13.7), timeAngle);
+        let ny = warpNoise2D(p + vec2<f32>(fi * 2.8 + 7.3, fi * 4.1 + 3.9), timeAngle);
+        displacement = displacement + vec2<f32>(nx, ny) * disp;
     }
-    return p;
+    return st + displacement;
 }
 
 fn domainWarp3D(st: vec2<f32>, z: f32, iterations: i32, wScale: f32, wIntensity: f32) -> vec2<f32> {
     let wFreq = max(0.1, 100.0 / max(wScale, 0.01));
     let disp = wIntensity * 0.02;
-    var p = st;
+    let origin = st * wFreq + 1000.0;
+    var displacement = vec2<f32>(0.0);
     for (var i: i32 = 0; i < 4; i = i + 1) {
         if (i >= iterations) { break; }
         let fi = f32(i);
-        let nx = warpNoise3D(p * wFreq + vec2<f32>(fi * 5.2 + 1.7, fi * 1.3 + 13.7), z);
-        let ny = warpNoise3D(p * wFreq + vec2<f32>(fi * 2.8 + 7.3, fi * 4.1 + 3.9), z);
-        p = p + vec2<f32>(nx, ny) * disp;
+        let p = origin + displacement;
+        let nx = warpNoise3D(p + vec2<f32>(fi * 5.2 + 1.7, fi * 1.3 + 13.7), z);
+        let ny = warpNoise3D(p + vec2<f32>(fi * 2.8 + 7.3, fi * 4.1 + 3.9), z);
+        displacement = displacement + vec2<f32>(nx, ny) * disp;
     }
-    return p;
+    return st + displacement;
 }
 
 @fragment
@@ -240,8 +244,6 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     // Invert scale to match vnoise convention: higher scale = fewer cells (zoomed in)
     let freq = max(0.1, 100.0 / max(params.scale, 0.01));
     st = st * freq;
-    // Offset to keep noise coords positive (avoids hash artifacts at boundaries)
-    st = st + 1000.0;
 
     // time is 0-1 representing position around circle for seamless looping
     // speed multiplies the time to control animation speed
@@ -256,6 +258,9 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
             st = domainWarp3D(st, z, params.warpIterations, params.warpScale, params.warpIntensity);
         }
     }
+
+    // Keep the noise phase independent of the warp frequency.
+    st = st + 1000.0;
 
     var col = vec3<f32>(0.0);
     if (DIMENSIONS == 2) {

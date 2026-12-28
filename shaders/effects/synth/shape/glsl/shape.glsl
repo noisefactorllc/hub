@@ -42,6 +42,7 @@ const float PI = 3.14159265359;
 const float TAU = 6.28318530718;
 
 float aspectRatio;
+int latticePhase;
 vec2 globalCoord;
 
 float map(float value, float inMin, float inMax, float outMin, float outMax) {
@@ -71,16 +72,9 @@ float periodicFunction(float p) {
     return map(sin(x), -1.0, 1.0, 0.0, 1.0);
 }
 
-vec3 randomFromLatticeCell(ivec2 cell, int freqInt) {
+vec3 randomFromLatticeCell(ivec2 cell) {
     int xi = cell.x + seed;
     int yi = cell.y;
-
-    if (wrap) {
-        if (freqInt > 0) {
-            xi = positiveModulo(xi, freqInt);
-            yi = positiveModulo(yi, freqInt);
-        }
-    }
 
     uint xBits = uint(xi);
     uint yBits = uint(yi);
@@ -103,13 +97,21 @@ vec3 randomFromLatticeCell(ivec2 cell, int freqInt) {
     );
 }
 
+// The caller supplies lattice coordinates. Frequency sets the wrap period.
 float constant(vec2 st, float freq, float speed) {
-    ivec2 base = ivec2(floor(st * freq));
+    ivec2 base = ivec2(floor(st));
     int freqInt = int(freq + 0.5);
-    vec3 randTime = randomFromLatticeCell(base + ivec2(40, 0), freqInt);
+    // Wrap around the origin before adding either seed or time offsets.
+    if (wrap && freqInt > 0) {
+        int radius = freqInt / 2;
+        base = ivec2(positiveModulo(base.x + radius, freqInt) - radius,
+                       positiveModulo(base.y + radius, freqInt) - radius);
+    }
+    base = base + ivec2(latticePhase);
+    vec3 randTime = randomFromLatticeCell(base + ivec2(40, 0));
     float scaledTime = periodicFunction(randTime.x - time) * map(abs(speed), 0.0, 100.0, 0.0, 0.33);
 
-    vec3 rand = randomFromLatticeCell(base, freqInt);
+    vec3 rand = randomFromLatticeCell(base);
     return periodicFunction(rand.y - scaledTime);
 }
 
@@ -130,9 +132,9 @@ float catmullRom3(float p0, float p1, float p2, float t) {
 }
 
 float quadratic3x3Value(vec2 st, float freq, float speed) {
-    vec2 lattice = st * freq;
+    vec2 lattice = st;
     vec2 f = fract(lattice);
-    float nd = 1.0 / freq;
+    float nd = 1.0;
     
     float v00 = constant(st + vec2(-nd, -nd), freq, speed);
     float v10 = constant(st + vec2(0.0, -nd), freq, speed);
@@ -154,9 +156,9 @@ float quadratic3x3Value(vec2 st, float freq, float speed) {
 }
 
 float catmullRom3x3Value(vec2 st, float freq, float speed) {
-    vec2 lattice = st * freq;
+    vec2 lattice = st;
     vec2 f = fract(lattice);
-    float nd = 1.0 / freq;
+    float nd = 1.0;
     
     float v00 = constant(st + vec2(-nd, -nd), freq, speed);
     float v10 = constant(st + vec2(0.0, -nd), freq, speed);
@@ -273,8 +275,8 @@ float sineNoise(vec2 st, float freq, float s, float blend) {
 }
 
 float bicubicValue(vec2 st, float freq, float speed) {
-    float ndX = 1.0 / freq;
-    float ndY = 1.0 / freq;
+    float ndX = 1.0;
+    float ndY = 1.0;
 
     float u0 = st.x - ndX;
     float u1 = st.x;
@@ -306,7 +308,7 @@ float bicubicValue(vec2 st, float freq, float speed) {
     float x3y2 = constant(vec2(u3, v2), freq, speed);
     float x3y3 = constant(vec2(u3, v3), freq, speed);
 
-    vec2 uv = st * freq;
+    vec2 uv = st;
 
     float y0 = blendBicubic(x0y0, x1y0, x2y0, x3y0, fract(uv.x));
     float y1 = blendBicubic(x0y1, x1y1, x2y1, x3y1, fract(uv.x));
@@ -317,8 +319,8 @@ float bicubicValue(vec2 st, float freq, float speed) {
 }
 
 float catmullRom4x4Value(vec2 st, float freq, float speed) {
-    float ndX = 1.0 / freq;
-    float ndY = 1.0 / freq;
+    float ndX = 1.0;
+    float ndY = 1.0;
 
     float u0 = st.x - ndX;
     float u1 = st.x;
@@ -350,7 +352,7 @@ float catmullRom4x4Value(vec2 st, float freq, float speed) {
     float x3y2 = constant(vec2(u3, v2), freq, speed);
     float x3y3 = constant(vec2(u3, v3), freq, speed);
 
-    vec2 uv = st * freq;
+    vec2 uv = st;
 
     float y0 = catmullRom4(x0y0, x1y0, x2y0, x3y0, fract(uv.x));
     float y1 = catmullRom4(x0y1, x1y1, x2y1, x3y1, fract(uv.x));
@@ -371,10 +373,10 @@ float value(vec2 st, float freq, int interp, float speed) {
         return bicubicValue(st, freq, speed);
     } else if (interp == 10) {
         float scaledTime = periodicFunction(time) * map(abs(speed), 0.0, 100.0, 0.0, 0.333);
-        return simplexValue(st, freq, float(seed), scaledTime);
+        return simplexValue(st, 1.0, float(seed), scaledTime);
     } else if (interp == 11) {
         float scaledTime = periodicFunction(time) * map(abs(speed), 0.0, 100.0, 0.0, 0.333);
-        return sineNoise(st, freq, float(seed), scaledTime);
+        return sineNoise(st, 1.0, float(seed), scaledTime);
     }
 
     float x1y1 = constant(st, freq, speed);
@@ -383,14 +385,14 @@ float value(vec2 st, float freq, int interp, float speed) {
         return x1y1;
     }
 
-    float ndX = 1.0 / freq;
-    float ndY = 1.0 / freq;
+    float ndX = 1.0;
+    float ndY = 1.0;
 
     float x1y2 = constant(vec2(st.x, st.y + ndY), freq, speed);
     float x2y1 = constant(vec2(st.x + ndX, st.y), freq, speed);
     float x2y2 = constant(vec2(st.x + ndX, st.y + ndY), freq, speed);
 
-    vec2 uv = st * freq;
+    vec2 uv = st;
 
     float a = blendLinearOrCosine(x1y1, x2y1, fract(uv.x), interp);
     float b = blendLinearOrCosine(x1y2, x2y2, fract(uv.x), interp);
@@ -434,14 +436,25 @@ float offset(vec2 st, float freq, int loopOffset, float speed, float seedVal) {
     } else if (loopOffset == 30) {
         return (abs(st.x - 0.5 * aspectRatio) + abs(st.y - 0.5)) * freq * 0.5;
     } else if (loopOffset == 200) {
-        return st.x * freq * 0.5;
+        return ((globalCoord.x - fullResolution.x * 0.5) / fullResolution.y) * freq * 0.5;
     } else if (loopOffset == 210) {
-        return st.y * freq * 0.5;
+        return ((globalCoord.y - fullResolution.y * 0.5) / fullResolution.y) * freq * 0.5;
     } else if (loopOffset >= 300 && loopOffset <= 380) {
         int idx = (loopOffset - 300) / 10;
         int interp = idx <= 6 ? idx : idx + 3;
         float f = loopOffset == 300 ? map(freq, 1.0, 6.0, 1.0, 20.0) : freq;
-        return 1.0 - value(st + seedVal, f, interp, speed);
+        vec2 centered = (globalCoord - fullResolution * 0.5) / fullResolution.y;
+        latticePhase = int(seedVal);
+        vec2 point = centered * f;
+        // A wrapped spline with fewer cells than its support reuses neighbors
+        // at the pivot. Preserve the phase of the full center neighborhood.
+        if (wrap && (interp == 5 || interp == 6) && f < 3.0) {
+            float pivot = value(vec2(0.0), 3.0, interp, speed);
+            if (f == 1.0) { return 1.0 - pivot; }
+            float delta = value(point, f, interp, speed) - value(vec2(0.0), f, interp, speed);
+            return 1.0 - (pivot + delta);
+        }
+        return 1.0 - value((interp >= 10 ? point + seedVal : point), f, interp, speed);
     } else if (loopOffset == 400) {
         return 1.0 - rings(st, freq);
     } else if (loopOffset == 410) {

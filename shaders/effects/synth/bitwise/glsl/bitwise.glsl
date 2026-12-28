@@ -74,14 +74,13 @@ void main() {
     vec2 globalCoord = gl_FragCoord.xy + tileOffset;
     vec2 centered = globalCoord - fullResolution * 0.5;
     vec2 rotated = vec2(centered.x * c - centered.y * s, centered.x * s + centered.y * c);
-    vec2 coord = rotated + fullResolution * 0.5;
 
     // Time offset — uses 256 (pattern period) so it loops seamlessly at any speed
     int animOffset = int(floor(time * float(int(-speed)) * 256.0));
 
     // Compute integer coordinates
-    int x = int(floor(coord.x / pixelScale)) + offsetX + animOffset;
-    int y = int(floor(coord.y / pixelScale)) + offsetY;
+    int x = int(floor(rotated.x / pixelScale)) + offsetX + animOffset;
+    int y = int(floor(rotated.y / pixelScale)) + offsetY;
 
     // Seed XORs into coordinates (dramatic pattern shifts)
     x = x ^ seed;

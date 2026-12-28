@@ -41,10 +41,12 @@ void main() {
     if (alpha <= 0.0 || particleDepth > 0.0) { fragColor = source; return; }
 
     ivec2 size = lattice().xy;
+    // Split unused pixels evenly around the first and last lattice samples.
+    ivec2 margin = (canvas - ivec2(1) - (size - ivec2(1)) * cellSpacing) / 2;
     float sum = 0.0;
     for (int y = -2; y <= 2; y++) {
         for (int x = -2; x <= 2; x++) {
-            ivec2 q = (pixel + ivec2(x, y) + canvas * 2) % canvas;
+            ivec2 q = (pixel - margin + ivec2(x, y) + canvas * 2) % canvas;
             ivec2 cell = q / cellSpacing;
             if (any(greaterThanEqual(cell, size)) || !all(equal(cell * cellSpacing, q))) { continue; }
             vec4 hit = texelFetch(gridTex, cell, 0);

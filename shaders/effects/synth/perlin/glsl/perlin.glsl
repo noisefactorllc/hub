@@ -222,15 +222,17 @@ float warpNoise2D(vec2 p, float timeAngle) {
 vec2 domainWarp2D(vec2 st, float timeAngle, int iterations, float wScale, float wIntensity) {
     float wFreq = max(0.1, 100.0 / max(wScale, 0.01));
     float disp = wIntensity * 0.02;
-    vec2 p = st;
+    vec2 origin = st * wFreq + 1000.0;
+    vec2 displacement = vec2(0.0);
     for (int i = 0; i < 4; i++) {
         if (i >= iterations) break;
         float fi = float(i);
-        float nx = warpNoise2D(p * wFreq + vec2(fi * 5.2 + 1.7, fi * 1.3 + 13.7), timeAngle);
-        float ny = warpNoise2D(p * wFreq + vec2(fi * 2.8 + 7.3, fi * 4.1 + 3.9), timeAngle);
-        p += vec2(nx, ny) * disp;
+        vec2 p = origin + displacement;
+        float nx = warpNoise2D(p + vec2(fi * 5.2 + 1.7, fi * 1.3 + 13.7), timeAngle);
+        float ny = warpNoise2D(p + vec2(fi * 2.8 + 7.3, fi * 4.1 + 3.9), timeAngle);
+        displacement += vec2(nx, ny) * disp;
     }
-    return p;
+    return st + displacement;
 }
 #endif
 
@@ -242,15 +244,17 @@ float warpNoise3D(vec2 p, float z) {
 vec2 domainWarp3D(vec2 st, float z, int iterations, float wScale, float wIntensity) {
     float wFreq = max(0.1, 100.0 / max(wScale, 0.01));
     float disp = wIntensity * 0.02;
-    vec2 p = st;
+    vec2 origin = st * wFreq + 1000.0;
+    vec2 displacement = vec2(0.0);
     for (int i = 0; i < 4; i++) {
         if (i >= iterations) break;
         float fi = float(i);
-        float nx = warpNoise3D(p * wFreq + vec2(fi * 5.2 + 1.7, fi * 1.3 + 13.7), z);
-        float ny = warpNoise3D(p * wFreq + vec2(fi * 2.8 + 7.3, fi * 4.1 + 3.9), z);
-        p += vec2(nx, ny) * disp;
+        vec2 p = origin + displacement;
+        float nx = warpNoise3D(p + vec2(fi * 5.2 + 1.7, fi * 1.3 + 13.7), z);
+        float ny = warpNoise3D(p + vec2(fi * 2.8 + 7.3, fi * 4.1 + 3.9), z);
+        displacement += vec2(nx, ny) * disp;
     }
-    return p;
+    return st + displacement;
 }
 #endif
 
@@ -265,8 +269,6 @@ void main() {
     // Invert scale to match vnoise convention: higher scale = fewer cells (zoomed in)
     float freq = max(0.1, 100.0 / max(scale, 0.01));
     st *= freq;
-    // Offset to keep noise coords positive (avoids hash artifacts at boundaries)
-    st += 1000.0;
     
     // time is 0-1 representing position around circle for seamless looping
     // speed multiplies the time to control animation speed
@@ -283,6 +285,8 @@ void main() {
         st = domainWarp3D(st, zWarp, warpIterations, warpScale, warpIntensity);
     }
 #endif
+    // Keep the noise phase independent of the warp frequency.
+    st += 1000.0;
 
 #if DIMENSIONS == 2
     // 2D periodic noise (faster)

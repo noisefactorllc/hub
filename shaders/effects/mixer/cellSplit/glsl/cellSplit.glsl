@@ -44,7 +44,7 @@ void main() {
     vec2 fullRes = fullResolution.x > 0.0 ? fullResolution : resolution;
     float aspect = fullRes.x / fullRes.y;
     vec2 globalUV = (gl_FragCoord.xy + tileOffset) / fullRes;
-    vec2 p = globalUV * (31.0 - scale);
+    vec2 p = (globalUV - 0.5) * (31.0 - scale);
     p.x *= aspect;
 
     float spd = floor(speed);

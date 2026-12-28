@@ -95,8 +95,8 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     let rotRad = rotation * PI / 180.0;
     st = rotate2D(st, rotRad);
     
-    // Spatial position in [0, 1] for noise sampling
-    let spatialPos = st.y + 0.5;
+    // Keep the noise phase fixed at the rotation center
+    let spatialPos = st.y;
     let freq = f32(frequency);
     
     // The oscillator value is based on position along y-axis

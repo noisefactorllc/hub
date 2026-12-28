@@ -40,10 +40,12 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
     if (u.alpha <= 0.0 || u.particleDepth > 0.0) { return source; }
 
     let size = lattice().xy;
+    // Split unused pixels evenly around the first and last lattice samples.
+    let margin = (canvas - vec2i(1) - (size - vec2i(1)) * u.cellSpacing) / 2;
     var sum: f32 = 0.0;
     for (var y: i32 = -2; y <= 2; y++) {
         for (var x: i32 = -2; x <= 2; x++) {
-            let q = (pixel + vec2i(x, y) + canvas * 2) % canvas;
+            let q = (pixel - margin + vec2i(x, y) + canvas * 2) % canvas;
             let cell = q / u.cellSpacing;
             if (any(cell >= size) || !all(cell * u.cellSpacing == q)) { continue; }
             let hit = textureLoad(gridTex, cell, 0);

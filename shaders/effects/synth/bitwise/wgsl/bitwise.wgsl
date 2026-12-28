@@ -80,14 +80,13 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     let s = sin(angle);
     let centered = (position.xy + tileOffset) - fullResolution * 0.5;
     let rotated = vec2<f32>(centered.x * c - centered.y * s, centered.x * s + centered.y * c);
-    let coord = rotated + fullResolution * 0.5;
 
     // Time offset — uses 256 (pattern period) so it loops seamlessly at any speed
     let animOffset = i32(floor(time * f32(-speed) * 256.0));
 
     // Compute integer coordinates
-    var x = i32(floor(coord.x / pixelScale)) + offsetX + animOffset;
-    var y = i32(floor(coord.y / pixelScale)) + offsetY;
+    var x = i32(floor(rotated.x / pixelScale)) + offsetX + animOffset;
+    var y = i32(floor(rotated.y / pixelScale)) + offsetY;
 
     // Seed XORs into coordinates (dramatic pattern shifts)
     x = x ^ seed;

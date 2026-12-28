@@ -99,8 +99,8 @@ void main() {
     float rotRad = rotation * PI / 180.0;
     st = rotate2D(st, rotRad);
     
-    // Spatial position in [0, 1] for noise sampling
-    float spatialPos = st.y + 0.5;
+    // Keep the noise phase fixed at the rotation center
+    float spatialPos = st.y;
     float freq = float(frequency);
     
     // The oscillator value is based on position along y-axis

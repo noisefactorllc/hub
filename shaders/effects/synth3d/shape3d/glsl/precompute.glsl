@@ -169,10 +169,10 @@ float offset3D(vec3 p, float freq, int loopOffset) {
     // Center at origin: [0,1] -> [-0.5, 0.5]
     vec3 cp = p - 0.5;
 
-    // SDF is negative inside, positive outside
-    // Convert to offset: invert and scale by freq for periodic shells
+    // Scale distance relative to the center, preserving its unit-frequency phase.
     float sdf = shapeSDF(cp, loopOffset);
-    return (0.5 - sdf) * freq;
+    float centerSdf = shapeSDF(vec3(0.0), loopOffset);
+    return (0.5 - centerSdf) + (centerSdf - sdf) * freq;
 }
 
 // Compute full output value for a position (for gradient computation)

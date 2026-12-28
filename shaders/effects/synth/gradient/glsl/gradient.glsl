@@ -152,8 +152,8 @@ void main() {
         color = mix(bottom, top, cornerSt.y);
     } else if (gradientType == 3) {
         // Linear gradient along rotated y-axis
-        t = rotatedSt.y;
-        t = fract(t * float(repeat) + timeOffset);
+        t = repeat == 1 ? rotatedSt.y : (rotatedSt.y - 0.5) * float(repeat) + 0.5;
+        t = fract(t + timeOffset);
         color = blendColors(t);
     } else if (gradientType == 4) {
         // Noise gradient with rotation

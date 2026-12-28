@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "synth/gabor",
-  "sourceHash": "bbd8bd61e577255c791a1d49aa5e3b1589c5367b3e248df53eaa6276acc96bec",
+  "sourceHash": "ae68f1141e2f7fac92785eed6243ded87fba342cfaae73574a1e5efe62211ba4",
   "caseHash": "146440ed3e1fe21ac3346ab90858c3d404b48150f735a738a0f53d569f2d9d71",
   "resolution": [
     64,
@@ -13,14 +13,14 @@
       "height": 64,
       "nonzeroRgbPixels": 4081,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 255
+      "uniqueColors": 256
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4081,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 255
+      "uniqueColors": 256
     }
   },
   "execution": {

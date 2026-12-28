@@ -128,8 +128,14 @@ fn constantFromLatticeWithOffset(lattice: vec2<f32>, freq: vec2<f32>, s: f32, bl
     if (wrap) {
         let freqX = i32(freq.x + 0.5);
         let freqY = i32(freq.y + 0.5);
-        if (freqX > 0) { xi = positiveModulo(xi, freqX); }
-        if (freqY > 0) { yi = positiveModulo(yi, freqY); }
+        // The spline at the pivot samples both sides of the origin.
+        if (NOISE_TYPE == 5 || NOISE_TYPE == 6) {
+            if (freqX > 0) { xi = positiveModulo(xi + freqX / 2, freqX) - freqX / 2; }
+            if (freqY > 0) { yi = positiveModulo(yi + freqY / 2, freqY) - freqY / 2; }
+        } else {
+            if (freqX > 0) { xi = positiveModulo(xi, freqX); }
+            if (freqY > 0) { yi = positiveModulo(yi, freqY); }
+        }
     }
 
     let xBits = u32(xi);
@@ -343,7 +349,7 @@ fn shape(st: vec2<f32>, sides: i32, blend: f32) -> f32 {
     return cos(floor(0.5 + a / r) * r - a) * length(stt) * blend;
 }
 
-fn offset(st: vec2<f32>, freq: vec2<f32>, pos: vec2<f32>, fullResY: f32) -> f32 {
+fn offset(st: vec2<f32>, freq: vec2<f32>, centered: vec2<f32>, pos: vec2<f32>, fullResY: f32) -> f32 {
     if (LOOP_OFFSET == 10) { return circles(st, freq.x); }
     if (LOOP_OFFSET == 20) { return shape(st, 3, freq.x * 0.5); }
     if (LOOP_OFFSET == 30) { return (abs(st.x - 0.5 * aspectRatio) + abs(st.y - 0.5)) * freq.x * 0.5; }
@@ -356,10 +362,17 @@ fn offset(st: vec2<f32>, freq: vec2<f32>, pos: vec2<f32>, fullResY: f32) -> f32 
     if (LOOP_OFFSET == 100) { return shape(st, 10, freq.x * 0.5); }
     if (LOOP_OFFSET == 110) { return shape(st, 11, freq.x * 0.5); }
     if (LOOP_OFFSET == 120) { return shape(st, 12, freq.x * 0.5); }
-    if (LOOP_OFFSET == 200) { return st.x * freq.x * 0.5; }
-    if (LOOP_OFFSET == 210) { return st.y * freq.x * 0.5; }
+    if (LOOP_OFFSET == 200) { return centered.x * freq.x * 0.5; }
+    if (LOOP_OFFSET == 210) { return centered.y * freq.x * 0.5; }
     if (LOOP_OFFSET == 300) {
-        let stt = st - vec2<f32>(aspectRatio * 0.5, 0.5);
+        let stt = centered;
+        // Match the full spline neighborhood when the loop period folds neighbors.
+        if ((NOISE_TYPE == 5 || NOISE_TYPE == 6) && wrap && min(freq.x, freq.y) < 3.0) {
+            let s = seed + 50.0;
+            let pivot = value(vec2f(0.0), vec2f(3.0), s, 0.0);
+            let delta = value(stt, freq, s, 0.0) - value(vec2f(0.0), freq, s, 0.0);
+            return pivot + delta;
+        }
         return value(stt, freq, seed + 50.0, 0.0);
     }
     if (LOOP_OFFSET == 400) { return 1.0 - rings(st, freq.x); }
@@ -583,8 +596,9 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     // rather than reading CPU-rounded uniforms.data[0].w, keeping non-power-of-two sizes
     // bit-identical with WebGL2.
     aspectRatio = fullResolution.x / fullResolution.y;
-    var st = (position.xy + tileOffset) / fullResolution.y;
-    let centered = st - vec2<f32>(aspectRatio * 0.5, 0.5);
+    let globalPos = position.xy + tileOffset;
+    let st = globalPos / fullResolution.y;
+    let centered = (globalPos - fullResolution * 0.5) / fullResolution.y;
 
     var freq = vec2<f32>(1.0);
     var lf = vec2<f32>(1.0);
@@ -625,12 +639,11 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
         }
     }
 
-    let globalPos = position.xy + tileOffset;
     var t = 1.0;
     if (speed < 0.0) {
-        t = fract(time) + offset(st, lf, globalPos, fullResolution.y);
+        t = fract(time) + offset(st, lf, centered, globalPos, fullResolution.y);
     } else {
-        t = fract(time) - offset(st, lf, globalPos, fullResolution.y);
+        t = fract(time) - offset(st, lf, centered, globalPos, fullResolution.y);
     }
     let blend = periodicFunction(t) * abs(speed) * 0.01;
 
