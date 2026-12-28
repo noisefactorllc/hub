@@ -26,6 +26,7 @@ struct Uniforms {
     balance: f32,
     intensity: f32,
     tileOffset: vec2<f32>,
+    fullResolution: vec2<f32>,
 }
 
 @group(0) @binding(0) var inputSampler: sampler;
@@ -299,7 +300,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let texSize = vec2<f32>(textureDimensions(inputTex));
     let uv = pos.xy / texSize;
     let src = textureSample(inputTex, inputSampler, uv);
-    let gc = pos.xy + uniforms.tileOffset;
+    let gc = pos.xy + uniforms.tileOffset - uniforms.fullResolution * 0.5;
 
     let runBase = mix(3.0, 50.0, uniforms.strokeLength / 100.0);
     let outc = smearColor(uv, gc, src, runBase);

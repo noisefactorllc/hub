@@ -75,7 +75,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
 
     // Aspect-corrected coordinates for square Voronoi cells
     let aspect = uniforms.fullResolution.x / uniforms.fullResolution.y;
-    let auv = vec2<f32>(globalUV.x * aspect, globalUV.y);
+    let auv = (globalUV - 0.5) * vec2<f32>(aspect, 1.0);
 
     // Scale to grid in corrected space
     let scaled = auv * n;
@@ -121,7 +121,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     }
 
     // Convert nearest point back to UV space for texture sampling
-    let cellColor = textureSample(inputTex, inputSampler, (vec2<f32>(nearestPoint.x / aspect, nearestPoint.y) * uniforms.fullResolution - uniforms.tileOffset) / texSize);
+    let cellColor = textureSample(inputTex, inputSampler, ((vec2<f32>(nearestPoint.x / aspect, nearestPoint.y) + 0.5) * uniforms.fullResolution - uniforms.tileOffset) / texSize);
 
     var result: vec3<f32>;
     if (uniforms.mode == 0) {

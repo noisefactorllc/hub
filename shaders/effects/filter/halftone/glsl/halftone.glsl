@@ -116,8 +116,8 @@ vec3 boxBlur3(vec2 fullUV, vec2 fullSize, vec2 fullTexel, ivec2 maxCoord) {
 // current fragment gives every dot in the cell one flat size - see file
 // header.
 vec3 cellSampleFromRuv(vec2 ruv, float angleDeg, vec2 fullSize, vec2 fullTexel, ivec2 maxCoord) {
-    vec2 cellId = floor(ruv) + 0.5;
-    vec2 cellCenterGc = rotate2D(cellId * frequency, -angleDeg);
+    vec2 cellId = floor(ruv);
+    vec2 cellCenterGc = fullSize * 0.5 + rotate2D(cellId * frequency, -angleDeg);
     vec2 cellUV = clamp(cellCenterGc / fullSize, 0.0, 1.0);
     return boxBlur3(cellUV, fullSize, fullTexel, maxCoord);
 }
@@ -165,14 +165,15 @@ void main() {
     vec2 fullSize = fullResolution.x > 0.0 ? fullResolution : vec2(texDims);
     vec2 fullTexel = 1.0 / fullSize;
     vec2 globalCoord = gl_FragCoord.xy + tileOffset;
+    vec2 centered = globalCoord - fullSize * 0.5;
     float alpha = texelFetch(inputTex, clamp(ivec2(gl_FragCoord.xy), ivec2(0), maxCoord), 0).a;
 
 #if MODE == 0
     // Subtractive color halftone.
-    vec2 ruvC = rotate2D(globalCoord, cyanAngle) / frequency;
-    vec2 ruvM = rotate2D(globalCoord, magentaAngle) / frequency;
-    vec2 ruvY = rotate2D(globalCoord, yellowAngle) / frequency;
-    vec2 ruvK = rotate2D(globalCoord, blackAngle) / frequency;
+    vec2 ruvC = rotate2D(centered, cyanAngle) / frequency + 0.5;
+    vec2 ruvM = rotate2D(centered, magentaAngle) / frequency + 0.5;
+    vec2 ruvY = rotate2D(centered, yellowAngle) / frequency + 0.5;
+    vec2 ruvK = rotate2D(centered, blackAngle) / frequency + 0.5;
     float valC = rgbToCmyk(cellSampleFromRuv(ruvC, cyanAngle, fullSize, fullTexel, maxCoord)).r;
     float valM = rgbToCmyk(cellSampleFromRuv(ruvM, magentaAngle, fullSize, fullTexel, maxCoord)).g;
     float valY = rgbToCmyk(cellSampleFromRuv(ruvY, yellowAngle, fullSize, fullTexel, maxCoord)).b;
@@ -191,12 +192,11 @@ void main() {
     vec2 dotOffset = vec2(0.0);
 #if PATTERN == 2
     // circle: concentric rings from the fixed image center, unrotated.
-    vec2 center = fullSize * 0.5;
     value = 1.0 - lum(boxBlur3(globalCoord / fullSize, fullSize, fullTexel, maxCoord));
-    float rd = length(globalCoord - center) / frequency;
+    float rd = length(centered) / frequency;
     d = abs(fract(rd) - 0.5);
 #else
-    vec2 ruv = rotate2D(globalCoord, monoAngle) / frequency;
+    vec2 ruv = rotate2D(centered, monoAngle) / frequency + 0.5;
     value = 1.0 - lum(cellSampleFromRuv(ruv, monoAngle, fullSize, fullTexel, maxCoord));
     vec2 off = fract(ruv) - 0.5;
     dotOffset = off;

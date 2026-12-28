@@ -298,7 +298,7 @@ vec4 sampleInputAt(vec2 globalPx, ivec2 texSize) {
 void main() {
     ivec2 texSize = textureSize(inputTex, 0);
     vec2 resolution = vec2(texSize);
-    vec2 pixelCoord = gl_FragCoord.xy + tileOffset;
+    vec2 pixelCoord = gl_FragCoord.xy + tileOffset - fullResolution * 0.5;
 
     int cs = max(int(float(cellSize) * renderScale), 1);
     // Cell-size cap applies only when tiling, so normal-size output matches
@@ -309,15 +309,16 @@ void main() {
     if (isTileRendering) { cs = min(cs, 512); }
     float csf = float(cs);
 
-    vec2 cellIndex = floor(pixelCoord / csf);
+    vec2 cellSpace = pixelCoord / csf + 0.5;
+    vec2 cellIndex = floor(cellSpace);
 
-    vec2 localPos = fract(pixelCoord / csf);
+    vec2 localPos = fract(cellSpace);
     int gx = int(floor(localPos.x * 5.0));
     // Glyph row 0 is the top row, while localPos.y runs up the cell.
     int gy = 6 - clamp(int(floor(localPos.y * 7.0)), 0, 6);
     gx = clamp(gx, 0, 4);
 
-    vec2 cellCenter = (cellIndex + 0.5) * csf;
+    vec2 cellCenter = cellIndex * csf + fullResolution * 0.5;
     vec4 srcColor = sampleInputAt(cellCenter, texSize);
 
     float luma = dot(srcColor.rgb, vec3(0.299, 0.587, 0.114));

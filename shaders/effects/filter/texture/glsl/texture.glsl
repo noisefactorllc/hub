@@ -229,8 +229,7 @@ float material_gradient_layer(vec2 p, uint salt, uint layer) {
     return mix(mix(n00, n10, blend.x), mix(n01, n11, blend.x), blend.y);
 }
 
-float material_noise(vec2 globalPixel, vec2 cellSize, float motion, uint salt) {
-    vec2 p = globalPixel / max(cellSize, vec2(0.5));
+float material_layered_noise(vec2 p, float motion, uint salt) {
     float zFloor = floor(motion);
     int z0 = int(zFloor) % Z_LOOP;
     int z1 = (z0 + 1) % Z_LOOP;
@@ -240,13 +239,18 @@ float material_noise(vec2 globalPixel, vec2 cellSize, float motion, uint salt) {
     return clamp01(0.5 + n * 0.72);
 }
 
+float material_noise(vec2 globalPixel, vec2 cellSize, float motion, uint salt) {
+    return material_layered_noise(globalPixel / max(cellSize, vec2(0.5)), motion, salt);
+}
+
 float material_soft(vec2 globalPixel, float motion, uint salt, float size) {
     // Two incommensurate gradient fields make a smooth isotropic surface.
     // Quintic interpolation keeps enlarged cells continuous without exposing
     // the square lattice that value noise reveals at high scale.
+    // Place the pivot inside a cell and keep the layer phase at unit scale.
     vec2 primaryCell = vec2(max(size * 3.25, 1.5));
-    float primary = material_noise(globalPixel, primaryCell, motion, salt);
-    float secondary = material_noise(globalPixel + vec2(17.31, 29.17), primaryCell * 1.87,
+    float primary = material_layered_noise(globalPixel / primaryCell + 1.5, motion, salt);
+    float secondary = material_layered_noise(globalPixel / (primaryCell * 1.87) + 1.5 + vec2(17.31, 29.17) / (3.25 * 1.87),
         motion + 0.41, salt ^ 0x68bc21ebu);
     return primary * 0.68 + secondary * 0.32;
 }
@@ -257,7 +261,7 @@ float material_directional(vec2 globalPixel, float motion, uint salt, float size
     vec2 primaryCell = vec2(max(size * 22.0, 8.0), max(size * 2.0, 1.25));
     vec2 secondaryCell = vec2(max(size * 37.0, 13.0), max(size * 3.7, 2.3));
     float primary = material_noise(globalPixel, primaryCell, motion, salt);
-    float secondary = material_noise(globalPixel + vec2(19.37, 11.83), secondaryCell,
+    float secondary = material_layered_noise(globalPixel / secondaryCell + vec2(19.37, 11.83) / vec2(37.0, 3.7),
         motion + 0.41, salt ^ 0x68bc21ebu);
     return primary * 0.72 + secondary * 0.28;
 }
@@ -329,7 +333,7 @@ void main() {
     vec4 base_color = texture(inputTex, v_texCoord);
     vec2 dims = vec2(textureSize(inputTex, 0));
     vec2 globalDims = fullResolution.x > 0.0 ? fullResolution : dims;
-    vec2 globalPixel = gl_FragCoord.xy + tileOffset;
+    vec2 globalPixel = gl_FragCoord.xy + tileOffset - globalDims * 0.5;
 
     float a = clamp(alpha, 0.0, 1.0);
     if (a <= 0.0) {
@@ -358,9 +362,7 @@ void main() {
     vec2 base_freq = freq_for_shape(freq_scale * (10.01 - scale), globalDims);
     // Wrap paper grain before adding the octave offsets so the loop endpoints round alike.
     float motion = (MODE == 3 ? fract(time) : time) * float(Z_LOOP);
-    vec2 globalUV = (tileOffset == vec2(0.0) && globalDims == dims)
-        ? v_texCoord
-        : globalPixel / globalDims;
+    vec2 globalUV = globalPixel / globalDims;
     vec2 pixel_step = 1.0 / globalDims;
 
     // Sample height field at center and 4 neighbors for gradient

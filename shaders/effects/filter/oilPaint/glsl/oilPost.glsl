@@ -31,6 +31,7 @@ uniform sampler2D inputTex;
 uniform sampler2D flatTex;
 uniform vec2 resolution;
 uniform vec2 tileOffset;
+uniform vec2 fullResolution;
 uniform float size;
 uniform float detail;
 uniform float textureAmount;
@@ -136,7 +137,7 @@ vec3 modeColor(vec2 uv, vec3 c, vec2 globalCoord) {
     return mix(c, blurred, detail / 100.0);
 #else
     // sponge (5, default/fallback)
-    float band = fbm((globalCoord + float(seed) * 37.0) / (4.0 + size));
+    float band = fbm((globalCoord + 0.5 - fullResolution * 0.5) / (4.0 + size) + float(seed) * 37.0);
     float shift = (band * 2.0 - 1.0) * (detail / 100.0) * 0.25;
     if (nmExtendedColor) { return c + vec3(shift); }
     return clamp(c + vec3(shift), 0.0, 1.0);

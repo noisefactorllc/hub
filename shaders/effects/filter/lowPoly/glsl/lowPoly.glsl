@@ -80,7 +80,7 @@ void main() {
 
     // Aspect-corrected coordinates for square Voronoi cells
     float aspect = fullResolution.x / fullResolution.y;
-    vec2 auv = vec2(globalUV.x * aspect, globalUV.y);
+    vec2 auv = (globalUV - 0.5) * vec2(aspect, 1.0);
 
     // Scale to grid in corrected space
     vec2 scaled = auv * n;
@@ -130,7 +130,7 @@ void main() {
     }
 
     // Convert nearest point from aspect-corrected global UV to tile-local UV for sampling
-    vec2 globalUV_sample = vec2(nearestPoint.x / aspect, nearestPoint.y);
+    vec2 globalUV_sample = vec2(nearestPoint.x / aspect, nearestPoint.y) + 0.5;
     vec2 localUV_sample = (globalUV_sample * resolution - tileOffset) / tileDims;
     vec4 cellColor = texture(inputTex, localUV_sample);
 

@@ -65,6 +65,7 @@ const bool nmExtendedColor = false;
 uniform sampler2D inputTex;
 uniform vec2 resolution;
 uniform vec2 tileOffset;
+uniform vec2 fullResolution;
 uniform float strokeLength;
 uniform float balance;
 uniform float intensity;
@@ -260,7 +261,7 @@ vec4 smear(vec2 uv, vec2 gc, vec2 dirUnit, float L, float jitterPx) {
 void main() {
     vec2 uv = gl_FragCoord.xy / resolution;
     vec4 src = texture(inputTex, uv);
-    vec2 gc = gl_FragCoord.xy + tileOffset;
+    vec2 gc = gl_FragCoord.xy + tileOffset - fullResolution * 0.5;
 
     float runBase = mix(3.0, 50.0, strokeLength / 100.0);
 

@@ -4,10 +4,9 @@
  * compile-time define injected by the runtime (globals.mode.define), same
  * mechanism as filter/oilPaint and filter/texture.
  *
- * Every mode reads the same stroke field, strokeField(gc, angleDeg,
- * stretch) = vnoise(rotate2D(gc, angleDeg) * vec2(1/stretch, 0.9)), on the
- * tile-aware integer GLOBAL pixel coordinate gc (floor(gl_FragCoord) +
- * tileOffset) so the pattern is seamless across CLI render tiles.
+ * Every mode rotates pixel positions relative to the full image center.
+ * Apply the phase in noise space so changing the stretch keeps that
+ * center fixed across render tiles.
  *
  * rotate2D rotates gc, a fragment-position-derived vector, with the
  * mat2(c,-s,s,c) form shared by filter/stipple - no manual Y
@@ -32,6 +31,7 @@ const bool nmExtendedColor = false;
 uniform sampler2D inputTex;
 uniform vec2 resolution;
 uniform vec2 tileOffset;
+uniform vec2 fullResolution;
 uniform float strokeLength;
 uniform int direction;
 uniform float balance;
@@ -129,22 +129,22 @@ float hatchBand(float lo, float hi, float x) {
     return g * g * w;
 }
 
-float strokeField(vec2 gc, float angleDeg, float stretchAmt) {
+float strokeField(vec2 gc, float angleDeg, float stretchAmt, float phase) {
     vec2 p = rotate2D(gc, angleDeg) * vec2(1.0 / stretchAmt, 0.9);
-    return vnoise(p);
+    return vnoise(p + phase);
 }
 
 void main() {
     vec2 uv = gl_FragCoord.xy / resolution;
     vec4 src = texture(inputTex, uv);
-    vec2 gc = floor(gl_FragCoord.xy) + tileOffset;
+    vec2 gc = gl_FragCoord.xy + tileOffset - fullResolution * 0.5;
 
     float theta = dirAngle(direction);
     float stretchAmt = mix(4.0, 40.0, strokeLength / 100.0);
     float t = lum(src.rgb) + (balance - 50.0) / 100.0;
     // pressure bias, shared by every mode's pressure role below.
     float pb = (pressure - 50.0) / 100.0;
-    float s = strokeField(gc, theta, stretchAmt);
+    float s = strokeField(gc, theta, stretchAmt, 0.0);
 
     vec3 outColor;
 
@@ -165,7 +165,7 @@ void main() {
     // (t < 0.55, softly gated), paper elsewhere. pressure scales both how
     // much of the shadow region fills with ink (coverage) and how dark
     // that ink reads (darkness).
-    float s2 = strokeField(gc * 2.0 + 91.7, theta, stretchAmt * 0.5);
+    float s2 = strokeField(gc * 2.0, theta, stretchAmt * 0.5, 91.7);
     float rough = s * 0.6 + s2 * 0.4;
     float shadow = 1.0 - smoothstep(0.15, 0.55, t);
     float coverage = clamp(shadow + pb * 0.5, 0.0, 1.0);
@@ -180,7 +180,7 @@ void main() {
     // sharpens (narrows) the smoothstep gate on both stroke layers, so low
     // pressure reads as soft/smudgy and high pressure as crisp.
     vec3 midGray = mix(inkColor, paperColor, 0.5);
-    float sBg = strokeField(gc, theta + 90.0, stretchAmt);
+    float sBg = strokeField(gc, theta + 90.0, stretchAmt, 0.0);
     float aa = mix(0.4, 0.04, pressure / 100.0);
     float fgGate = 1.0 - smoothstep(0.4 - aa, 0.4 + aa, t);
     float fgMask = step(1.0 - fgGate, s);
@@ -208,8 +208,8 @@ void main() {
     // crossing layers than midtones - real crosshatch technique. pressure
     // = darkness of hatching (the gain on every layer's multiplicative
     // darkening).
-    float s45a = strokeField(gc, theta + 45.0, stretchAmt);
-    float s45b = strokeField(gc, theta - 45.0, stretchAmt);
+    float s45a = strokeField(gc, theta + 45.0, stretchAmt, 0.0);
+    float s45b = strokeField(gc, theta - 45.0, stretchAmt, 0.0);
     float band1 = 1.0 - hatchBand(0.65, 0.85, t);
     float band2 = 1.0 - hatchBand(0.35, 0.55, t);
     float band3 = 1.0 - hatchBand(0.05, 0.25, t);
@@ -230,7 +230,7 @@ void main() {
     vec2 grad = lumGradient(uv);
     float gradMag = length(grad);
     float edgeAngle = degrees(atan(grad.y, grad.x)) + 90.0;
-    float sEdge = strokeField(gc, edgeAngle, stretchAmt);
+    float sEdge = strokeField(gc, edgeAngle, stretchAmt, 0.0);
     float edgeBoost = clamp(gradMag * 3.0, 0.0, 1.0);
     float sCombined = mix(s, sEdge, edgeBoost);
     float coverage = clamp((1.0 - t) + pb * 0.4, 0.0, 1.0);

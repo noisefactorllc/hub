@@ -162,7 +162,7 @@ void main() {
     float angleT = loopT * TAU * float(spdI);
 
     // Scanline grouping — scale band height so rows stay visually consistent
-    float rawRow = globalCoord.y / rs;
+    float rawRow = (globalCoord.y - resolution.y * 0.5) / rs;
     float bh = max(1.0, floor(bandHeight * 0.32));
     int row = int(floor(rawRow / bh));
 

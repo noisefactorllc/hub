@@ -166,7 +166,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     // render size. tileOffset alone cannot detect tiling: the origin tile's
     // offset is (0, 0), the same value the runtime writes when not tiling.
     let isTile = any(uniforms.fullResolution != texSize);
-    let pixelCoord = pos.xy + tileOffset;
+    let pixelCoord = pos.xy + tileOffset - uniforms.fullResolution * 0.5;
     var cs = max(i32(f32(uniforms.cellSize) * uniforms.renderScale), 1);
     if (isTile) {
         cs = min(cs, 512);
@@ -174,17 +174,18 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let csf = f32(cs);
 
     // Which cell are we in?
-    let cellIndex = floor(pixelCoord / csf);
+    let cellSpace = pixelCoord / csf + 0.5;
+    let cellIndex = floor(cellSpace);
 
     // Local position within the cell, mapped to 5x7 glyph grid
-    let localPos = fract(pixelCoord / csf);
+    let localPos = fract(cellSpace);
     var gx = i32(floor(localPos.x * 5.0));
     // Glyph row 0 is the top row, while localPos.y runs up the cell.
     let gy = 6 - clamp(i32(floor(localPos.y * 7.0)), 0, 6);
     gx = clamp(gx, 0, 4);
 
     // Sample the center of the cell for brightness
-    let cellCenter = (cellIndex + 0.5) * csf;
+    let cellCenter = cellIndex * csf + uniforms.fullResolution * 0.5;
     let srcColor = sampleInputAt(cellCenter, texDims);
 
     // Compute luminance

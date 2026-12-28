@@ -7,7 +7,7 @@
  * coordinates and converts each global pointillize seed back into the local
  * input texture. It is zero for ordinary full-frame renders.
  *
- * Every hash, noise, distance and blend runs in unsigned integer fixed
+ * Every hash, noise, distance and blend runs in integer fixed
  * point from the integer pixel coordinate, with the same PCG3D hash and
  * texel reads as stipple.glsl, so both backends produce the same bytes.
  * mezzoStrokes's 45-degree rotation is the integer form of GLSL's
@@ -29,6 +29,7 @@ struct Uniforms {
     paperColor: vec3<f32>,
     seed: i32,
     tileOffset: vec2<f32>,
+    fullResolution: vec2<f32>,
 }
 
 // binding(0) is unused: every read is a textureLoad.
@@ -68,10 +69,18 @@ fn smooth12(t: u32) -> u32 {
     return (((t * t) >> 12u) * (12288u - 2u * t)) >> 12u;
 }
 
+// Integer division truncates toward zero. Keep the fraction positive
+// on the negative side of the image center.
+fn floorDiv(n: vec2<i32>, d: vec2<i32>) -> vec2<i32> {
+    let bias = clamp(-n, vec2<i32>(0), vec2<i32>(1)) * (d - 1);
+    return (n - bias) / d;
+}
+
 // value noise - value noise at position n / d in lattice cells, 16-bit.
-fn vnoise(n: vec2<u32>, d: vec2<u32>, s: u32) -> u32 {
-    let i = n / d;
-    let f = ((n - i * d) << vec2<u32>(12u)) / d;
+fn vnoise(n: vec2<i32>, d: vec2<u32>, s: u32) -> u32 {
+    let cell = floorDiv(n, vec2<i32>(d));
+    let i = vec2<u32>(cell);
+    let f = (vec2<u32>(n - cell * vec2<i32>(d)) << vec2<u32>(12u)) / d;
     let ux = smooth12(f.x);
     let uy = smooth12(f.y);
     let ab = (hash16(i, s) * (4096u - ux) + hash16(i + vec2<u32>(1u, 0u), s) * ux) >> 12u;
@@ -82,7 +91,7 @@ fn vnoise(n: vec2<u32>, d: vec2<u32>, s: u32) -> u32 {
 // fBm - 5 octaves of value noise on a lattice of 4 * grain, each at 2.03x
 // the frequency and half the amplitude: octave k's lattice is
 // 4 * grain * M[k] / 65536, with M[k] = 65536 / 2.03^k.
-fn fbm(n: vec2<u32>, grain: u32, s: u32) -> u32 {
+fn fbm(n: vec2<i32>, grain: u32, s: u32) -> u32 {
     var M = array<u32, 5>(65536u, 32284u, 15903u, 7834u, 3859u);
     var v = 0u;
     for (var k = 0u; k < 5u; k++) {
@@ -112,10 +121,9 @@ fn inkStep(edge: u32, value: u32, d256: i32) -> f32 {
 fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let texel = vec2<i32>(pos.xy);
     let texSize = vec2<i32>(textureDimensions(inputTex));
-    // Global (tile-aware) pixel. Positions are pixel centers in 1/256 px,
-    // (2 * px + 1) * 128, over sizes in 1/256 px.
-    let px = vec2<u32>(texel + vec2<i32>(uniforms.tileOffset));
-    let center = (2u * px + 1u) * 128u;
+    // Signed pixel centers in 1/256 px relative to the full image center.
+    let origin = vec2<i32>(uniforms.fullResolution) * 128;
+    let center = (2 * (texel + vec2<i32>(uniforms.tileOffset)) + 1) * 128 - origin;
     let src = textureLoad(inputTex, texel, 0);
     let s = u32(uniforms.seed);
     let d256 = i32(floor(uniforms.density * 256.0));
@@ -125,8 +133,8 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     if (MODE == 0) {
         // Pointillize. The dot edge blends over 2 px on each side.
         let c256 = clamp(u32(max(uniforms.cellSize, 0.0) * 256.0), 1u, 65535u);
-        let g = center / c256;
-        let f = vec2<i32>(((center - g * c256) << vec2<u32>(12u)) / c256);
+        let g = floorDiv(center, vec2<i32>(i32(c256)));
+        let f = vec2<i32>((vec2<u32>(center - g * i32(c256)) << vec2<u32>(12u)) / c256);
         // Jittered-grid Voronoi in 12-bit cell units: seed point = cell +
         // 0.5 + (hash - 0.5) * 0.9.
         var best = 2147483647;
@@ -134,7 +142,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         for (var y = -1; y <= 1; y++) {
             for (var x = -1; x <= 1; x++) {
                 let cell = vec2<i32>(x, y);
-                let h = pcg3d(vec3<u32>(vec2<u32>(vec2<i32>(g) + cell), s)).xy >> vec2<u32>(16u);
+                let h = pcg3d(vec3<u32>(vec2<u32>(g + cell), s)).xy >> vec2<u32>(16u);
                 let pt = cell * 4096 + 205 + vec2<i32>(((h * 9u) / 10u) >> vec2<u32>(4u));
                 let dv = pt - f;
                 let dd = dv.x * dv.x + dv.y * dv.y;
@@ -146,7 +154,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         }
         // Seed point in 1/256 px, measured from the cell to the lower left
         // so the offset stays positive; the dot's color is the texel under it.
-        let seed256 = (vec2<i32>(g) - 1) * i32(c256) + vec2<i32>((vec2<u32>(bestPt + 4096) * c256) >> vec2<u32>(12u));
+        let seed256 = origin + (g - 1) * i32(c256) + vec2<i32>((vec2<u32>(bestPt + 4096) * c256) >> vec2<u32>(12u));
         let seedTexel = clamp((max(seed256, vec2<i32>(0)) >> vec2<u32>(8u)) - vec2<i32>(uniforms.tileOffset), vec2<i32>(0), texSize - 1);
         let seedColor = textureLoad(inputTex, seedTexel, 0).rgb;
         let radius = 1434 + i32((1638u * (65535u - lum16(seedColor))) >> 16u);
@@ -169,7 +177,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         if (MODE == 3) {
             // Rotate 45 degrees: x' = (x + y) / sqrt2, y' = (y - x) / sqrt2,
             // with the 1 / sqrt2 in the grain size; see stipple.glsl.
-            p = vec2<u32>((px.x + px.y + 1u) * 256u, (px.y + 1048576u - px.x) * 256u);
+            p = vec2<i32>(center.x + center.y, center.y - center.x);
             grain = (g256 * 92682u + 32768u) >> 16u;
         }
         var lattice = vec2<u32>(grain);

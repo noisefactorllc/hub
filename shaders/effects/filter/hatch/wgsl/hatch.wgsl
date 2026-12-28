@@ -8,7 +8,7 @@ const nmExtendedColor: bool = false;
  * and filter/texture.
  *
  * tileOffset converts tile-local positions into the global procedural
- * coordinate gc (floor(pos.xy) + tileOffset) so the hatch pattern is
+ * coordinate gc relative to the full image center so the hatch pattern is
  * seamless across CLI render tiles, matching glsl/hatch.glsl's gc and
  * filter/stipple's WGSL tileOffset handling. It is zero for ordinary
  * full-frame renders. textureDimensions(inputTex) still stands in for
@@ -34,6 +34,7 @@ struct Uniforms {
     inkColor: vec3<f32>,
     paperColor: vec3<f32>,
     tileOffset: vec2<f32>,
+    fullResolution: vec2<f32>,
 }
 
 @group(0) @binding(0) var inputSampler: sampler;
@@ -127,9 +128,9 @@ fn hatchBand(lo: f32, hi: f32, x: f32) -> f32 {
     return g * g * w;
 }
 
-fn strokeField(gc: vec2<f32>, angleDeg: f32, stretchAmt: f32) -> f32 {
+fn strokeField(gc: vec2<f32>, angleDeg: f32, stretchAmt: f32, phase: f32) -> f32 {
     let p = rotate2D(gc, angleDeg) * vec2<f32>(1.0 / stretchAmt, 0.9);
-    return vnoise(p);
+    return vnoise(p + phase);
 }
 
 // Per-mode dispatch -- MODE is a compile-time const (Dawn constant-folds),
@@ -145,7 +146,7 @@ fn hatchColor(gc: vec2<f32>, uv: vec2<f32>, src: vec3<f32>, theta: f32, stretchA
     }
     if (MODE == 1) {
         // Charcoal.
-        let s2 = strokeField(gc * 2.0 + 91.7, theta, stretchAmt * 0.5);
+        let s2 = strokeField(gc * 2.0, theta, stretchAmt * 0.5, 91.7);
         let rough = s * 0.6 + s2 * 0.4;
         let shadow = 1.0 - smoothstep(0.15, 0.55, t);
         let coverage = clamp(shadow + pb * 0.5, 0.0, 1.0);
@@ -157,7 +158,7 @@ fn hatchColor(gc: vec2<f32>, uv: vec2<f32>, src: vec3<f32>, theta: f32, stretchA
     if (MODE == 2) {
         // Chalk & Charcoal.
         let midGray = mix(uniforms.inkColor, uniforms.paperColor, 0.5);
-        let sBg = strokeField(gc, theta + 90.0, stretchAmt);
+        let sBg = strokeField(gc, theta + 90.0, stretchAmt, 0.0);
         let aa = mix(0.4, 0.04, uniforms.pressure / 100.0);
         let fgGate = 1.0 - smoothstep(0.4 - aa, 0.4 + aa, t);
         let fgMask = step(1.0 - fgGate, s);
@@ -178,8 +179,8 @@ fn hatchColor(gc: vec2<f32>, uv: vec2<f32>, src: vec3<f32>, theta: f32, stretchA
     }
     if (MODE == 4) {
         // Crosshatch (color-preserving).
-        let s45a = strokeField(gc, theta + 45.0, stretchAmt);
-        let s45b = strokeField(gc, theta - 45.0, stretchAmt);
+        let s45a = strokeField(gc, theta + 45.0, stretchAmt, 0.0);
+        let s45b = strokeField(gc, theta - 45.0, stretchAmt, 0.0);
         let band1 = 1.0 - hatchBand(0.65, 0.85, t);
         let band2 = 1.0 - hatchBand(0.35, 0.55, t);
         let band3 = 1.0 - hatchBand(0.05, 0.25, t);
@@ -195,7 +196,7 @@ fn hatchColor(gc: vec2<f32>, uv: vec2<f32>, src: vec3<f32>, theta: f32, stretchA
     let grad = lumGradient(uv);
     let gradMag = length(grad);
     let edgeAngle = degrees(atan2(grad.y, grad.x)) + 90.0;
-    let sEdge = strokeField(gc, edgeAngle, stretchAmt);
+    let sEdge = strokeField(gc, edgeAngle, stretchAmt, 0.0);
     let edgeBoost = clamp(gradMag * 3.0, 0.0, 1.0);
     let sCombined = mix(s, sEdge, edgeBoost);
     let coverage = clamp((1.0 - t) + pb * 0.4, 0.0, 1.0);
@@ -208,13 +209,13 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let texSize = vec2<f32>(textureDimensions(inputTex));
     let uv = pos.xy / texSize;
     let src = textureSample(inputTex, inputSampler, uv);
-    let gc = floor(pos.xy) + uniforms.tileOffset;
+    let gc = pos.xy + uniforms.tileOffset - uniforms.fullResolution * 0.5;
 
     let theta = dirAngle(uniforms.direction);
     let stretchAmt = mix(4.0, 40.0, uniforms.strokeLength / 100.0);
     let t = lum(src.rgb) + (uniforms.balance - 50.0) / 100.0;
     let pb = (uniforms.pressure - 50.0) / 100.0;
-    let s = strokeField(gc, theta, stretchAmt);
+    let s = strokeField(gc, theta, stretchAmt, 0.0);
 
     let outColor = hatchColor(gc, uv, src.rgb, theta, stretchAmt, t, pb, s);
 

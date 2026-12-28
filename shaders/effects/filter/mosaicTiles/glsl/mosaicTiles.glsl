@@ -63,6 +63,7 @@ const bool nmExtendedColor = false;
 uniform sampler2D inputTex;
 uniform vec2 resolution;
 uniform vec2 tileOffset;
+uniform vec2 fullResolution;
 uniform float tileSize;
 uniform float groutWidth;
 uniform float relief;
@@ -123,7 +124,8 @@ float reliefShade(float hC, float hR, float hT, float strength, float lightAngle
 // its crack path, there applied identically to both axes for the same
 // reason - see craquelure.glsl's header).
 float mosaicWarp(vec2 gc, float tileSizePx, float seedVal) {
-    return vnoise(gc / tileSizePx + seedVal * 101.7) * 0.25 * tileSizePx;
+    vec2 phase = vec2(seedVal * 101.7);
+    return (vnoise(gc / tileSizePx + phase) - vnoise(phase)) * 0.25 * tileSizePx;
 }
 
 // Mosaic mode's grout mask (1 = on grout, 0 = tile interior) at global
@@ -132,7 +134,7 @@ float mosaicWarp(vec2 gc, float tileSizePx, float seedVal) {
 // an antialiased band of half-width `groutWidthPct% of tileSizePx/2`.
 float mosaicGroutMask(vec2 gc, float tileSizePx, float groutWidthPct, float seedVal) {
     float warp = mosaicWarp(gc, tileSizePx, seedVal);
-    vec2 cellFrac = fract((gc + vec2(warp)) / tileSizePx);
+    vec2 cellFrac = fract((gc + vec2(warp)) / tileSizePx + 0.5);
     float edgeDistPx = min(min(cellFrac.x, 1.0 - cellFrac.x), min(cellFrac.y, 1.0 - cellFrac.y)) * tileSizePx;
     float groutHalfWidthPx = groutWidthPct / 100.0 * (tileSizePx * 0.5);
     float groutAA = 1.25;
@@ -140,7 +142,8 @@ float mosaicGroutMask(vec2 gc, float tileSizePx, float groutWidthPct, float seed
 }
 
 void main() {
-    vec2 globalCoord = gl_FragCoord.xy + tileOffset;
+    vec2 imageCenter = fullResolution * 0.5;
+    vec2 centered = gl_FragCoord.xy + tileOffset - imageCenter;
     vec2 uv = gl_FragCoord.xy / resolution;
     vec4 srcHome = texture(inputTex, uv);
     float seedF = float(seed);
@@ -149,28 +152,28 @@ void main() {
 
 #if MODE==0
     // Mosaic: wavy tiles with beveled grout.
-    float warp = mosaicWarp(globalCoord, tileSize, seedF);
-    vec2 warpedCoord = globalCoord + vec2(warp);
-    vec2 cellSpace = warpedCoord / tileSize;
+    float warp = mosaicWarp(centered, tileSize, seedF);
+    vec2 warpedCoord = centered + vec2(warp);
+    vec2 cellSpace = warpedCoord / tileSize + 0.5;
     vec2 cellId = floor(cellSpace);
     // Pixelize the source: every fragment assigned to this warped tile
     // samples one representative coordinate. Evaluate the inverse-warp
     // approximation at the cell center (not at the current fragment), so
     // the sample stays constant across the entire tile interior.
-    vec2 warpedCenter = (cellId + vec2(0.5)) * tileSize;
+    vec2 warpedCenter = cellId * tileSize;
     float centerWarp = mosaicWarp(warpedCenter, tileSize, seedF);
-    vec2 sampleGc = warpedCenter - vec2(centerWarp);
+    vec2 sampleGc = imageCenter + warpedCenter - vec2(centerWarp);
     vec2 sampleUV = clamp((sampleGc - tileOffset) / resolution, 0.0, 1.0);
     vec3 tileColor = texture(inputTex, sampleUV).rgb;
 
     // True central-difference gradient of the grout mask (5 bounded
     // evaluations total), fed into filter/relief's reliefShade exactly like
     // filter/craquelure's crack wall shading.
-    float kC = mosaicGroutMask(globalCoord, tileSize, groutWidth, seedF);
-    float kR = mosaicGroutMask(globalCoord + vec2(1.0, 0.0), tileSize, groutWidth, seedF);
-    float kL = mosaicGroutMask(globalCoord - vec2(1.0, 0.0), tileSize, groutWidth, seedF);
-    float kT = mosaicGroutMask(globalCoord + vec2(0.0, 1.0), tileSize, groutWidth, seedF);
-    float kB = mosaicGroutMask(globalCoord - vec2(0.0, 1.0), tileSize, groutWidth, seedF);
+    float kC = mosaicGroutMask(centered, tileSize, groutWidth, seedF);
+    float kR = mosaicGroutMask(centered + vec2(1.0, 0.0), tileSize, groutWidth, seedF);
+    float kL = mosaicGroutMask(centered - vec2(1.0, 0.0), tileSize, groutWidth, seedF);
+    float kT = mosaicGroutMask(centered + vec2(0.0, 1.0), tileSize, groutWidth, seedF);
+    float kB = mosaicGroutMask(centered - vec2(0.0, 1.0), tileSize, groutWidth, seedF);
 
     // Central-difference gradient of the grout mask k; feeds
     // reliefShade's synthetic height samples below.
@@ -212,7 +215,7 @@ void main() {
     // Shifted: regular pixelized tiles, each assigned one representative
     // color from a randomly shifted source position, with a small fixed
     // gap between tiles filled per gapFill.
-    vec2 cellSpace = globalCoord / tileSize;
+    vec2 cellSpace = centered / tileSize + 0.5;
     vec2 cellId = floor(cellSpace);
     vec2 cellFrac = fract(cellSpace);
     float edgeDistPx = min(min(cellFrac.x, 1.0 - cellFrac.x), min(cellFrac.y, 1.0 - cellFrac.y)) * tileSize;
@@ -224,8 +227,8 @@ void main() {
     // x2.0 expands the hash's +/-0.5 span to +/-1.0 so offsetPx spans
     // the full +/-maxOffset% of tileSize.
     vec2 offsetPx = (hash22(ivec2(cellId) + ivec2(seed * 101, seed * 137)) - 0.5) * 2.0 * (maxOffset / 100.0) * tileSize;
-    vec2 cellCenterGc = (cellId + vec2(0.5)) * tileSize;
-    vec2 shiftedGc = cellCenterGc + offsetPx;
+    vec2 cellCenterGc = cellId * tileSize;
+    vec2 shiftedGc = imageCenter + cellCenterGc + offsetPx;
     vec2 shiftedUV = clamp((shiftedGc - tileOffset) / resolution, 0.0, 1.0);
     vec3 tileColor = texture(inputTex, shiftedUV).rgb;
 

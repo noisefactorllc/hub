@@ -162,7 +162,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let angleT = loopT * TAU * f32(spdI);
 
     // Scanline grouping - scale band height so rows stay visually consistent
-    let rawRow = globalCoord.y / rs;
+    let rawRow = (globalCoord.y - resolution.y * 0.5) / rs;
     let bh = max(1.0, floor(bandHeight * 0.32));
     let row = i32(floor(rawRow / bh));
 

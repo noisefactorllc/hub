@@ -17,6 +17,7 @@ struct Uniforms {
     renderScale: f32,
     _pad1: f32,
     tileOffset: vec2<f32>,
+    fullResolution: vec2<f32>,
 }
 
 @group(0) @binding(0) var inputSampler: sampler;
@@ -409,7 +410,7 @@ fn fsSeedNoise(blockOrigin: vec2<i32>, lane: i32) -> vec3<f32> {
 
 // Source color for a diffusion cell: its center pixel, clamped to the tile.
 fn fsFetchCell(cell: vec2<i32>, cellSize: f32, texSize: vec2<i32>) -> vec3<f32> {
-    let pGlobal = (vec2<f32>(cell) + 0.5) * cellSize;
+    let pGlobal = uniforms.fullResolution * 0.5 + vec2<f32>(cell) * cellSize;
     var pLocal = vec2<i32>(floor(pGlobal)) - vec2<i32>(uniforms.tileOffset);
     pLocal = clamp(pLocal, vec2<i32>(0), texSize - 1);
     return textureLoad(inputTex, pLocal, 0).rgb;
@@ -418,8 +419,8 @@ fn fsFetchCell(cell: vec2<i32>, cellSize: f32, texSize: vec2<i32>) -> vec3<f32> 
 fn errorDiffusion(pixelCoord: vec2<f32>, fragCoord: vec2<f32>, cellSize: f32, paletteType: i32, levelsInt: i32, thresh: f32) -> vec3<f32> {
     let texSize = vec2<i32>(textureDimensions(inputTex));
     let levels = f32(levelsInt);
-    let cell = vec2<i32>(floor(pixelCoord / cellSize));
-    let blockOrigin = (cell / FS_BLOCK) * FS_BLOCK;
+    let cell = vec2<i32>(ceil(pixelCoord / cellSize - 0.5));
+    let blockOrigin = cell - (cell & vec2<i32>(FS_BLOCK - 1));
     let lx = cell.x - blockOrigin.x;
     let ly = cell.y - blockOrigin.y;
 
@@ -486,15 +487,15 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     var color = textureSample(inputTex, inputSampler, uv);
     
     // Use global pixel coordinate for dither pattern so it aligns across tiles
-    let globalCoord = pos.xy + uniforms.tileOffset;
+    let centered = pos.xy + uniforms.tileOffset - uniforms.fullResolution * 0.5;
 
     var result: vec3<f32>;
 
     if (uniforms.ditherType == DITHER_ERROR_DIFFUSION) {
-        result = errorDiffusion(globalCoord, pos.xy, uniforms.matrixScale * uniforms.renderScale, uniforms.palette, uniforms.levels, uniforms.threshold);
+        result = errorDiffusion(centered, pos.xy, uniforms.matrixScale * uniforms.renderScale, uniforms.palette, uniforms.levels, uniforms.threshold);
     } else {
         // Get dither threshold for current pixel
-        let ditherValue = getDitherThreshold(globalCoord, uniforms.ditherType, uniforms.matrixScale * uniforms.renderScale, uniforms.time);
+        let ditherValue = getDitherThreshold(centered, uniforms.ditherType, uniforms.matrixScale * uniforms.renderScale, uniforms.time);
 
         if (uniforms.palette == PALETTE_INPUT) {
             // Per-channel quantization to the chosen number of levels

@@ -7,16 +7,8 @@ const nmExtendedColor: bool = false;
  * reliefShade, fixed 135-degree light, brightness/depth composition);
  * this is a 1:1 port.
  *
- * tileOffset converts tile-local positions into global procedural
- * coordinates, matching GLSL's `gl_FragCoord.xy + tileOffset`: globalCoord
- * seeds the crack mask's Voronoi hash (via crackMask's wobble/Voronoi
- * chain) so the crack network is continuous across CLI render tiles. It
- * is zero for ordinary full-frame renders (see filter/stipple's WGSL
- * port for the same pattern). The input-texture UV stays tile-local
- * (`pos.xy / texSize`, matching GLSL's `gl_FragCoord.xy / resolution`).
- * The crack pattern is seeded by global pixel position (tileOffset + local
- * coord), never normalized by the full image size, so neither backend
- * declares a fullResolution uniform.
+ * Center the crack field on the full image after adding tileOffset.
+ * The input texture UV stays local to the tile.
  *
  * Every vector built in this shader (the wobble offset, the Voronoi
  * search cell/seed geometry, the k-gradient sample taps) comes from
@@ -33,6 +25,7 @@ struct Uniforms {
     brightness: f32,
     seed: i32,
     tileOffset: vec2<f32>,
+    fullResolution: vec2<f32>,
 }
 
 @group(0) @binding(0) var inputSampler: sampler;
@@ -112,7 +105,8 @@ fn reliefShade(hC: f32, hR: f32, hT: f32, strength: f32, lightAngleDeg: f32) -> 
 // to 0 within `edge` px (see craquelure.glsl's file header).
 fn crackMask(gc: vec2<f32>, spacingPx: f32, depthPct: f32, seedVal: i32) -> f32 {
     let wob = vec2<f32>(vnoise(gc / 6.0), vnoise(gc / 6.0 + vec2<f32>(37.7, 91.3))) * 2.0;
-    let p = (gc + wob) / spacingPx;
+    let centerWob = vec2<f32>(vnoise(vec2<f32>(0.0)), vnoise(vec2<f32>(37.7, 91.3))) * 2.0;
+    let p = (gc + (wob - centerWob)) / spacingPx;
     let f1f2 = voronoiF1F2(p, 1.0, seedVal);
     let d = (f1f2.y - f1f2.x) * spacingPx;
     let edge = 1.5 + depthPct / 100.0 * 2.0;
@@ -122,16 +116,16 @@ fn crackMask(gc: vec2<f32>, spacingPx: f32, depthPct: f32, seedVal: i32) -> f32 
 @fragment
 fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let texSize = vec2<f32>(textureDimensions(inputTex));
-    let globalCoord = pos.xy + uniforms.tileOffset;
+    let centered = pos.xy + uniforms.tileOffset - uniforms.fullResolution * 0.5;
     let uv = pos.xy / texSize;
     let src = textureSample(inputTex, inputSampler, uv);
     let seed = uniforms.seed;
 
-    let kC = crackMask(globalCoord, uniforms.spacing, uniforms.depth, seed);
-    let kR = crackMask(globalCoord + vec2<f32>(1.0, 0.0), uniforms.spacing, uniforms.depth, seed);
-    let kL = crackMask(globalCoord - vec2<f32>(1.0, 0.0), uniforms.spacing, uniforms.depth, seed);
-    let kT = crackMask(globalCoord + vec2<f32>(0.0, 1.0), uniforms.spacing, uniforms.depth, seed);
-    let kB = crackMask(globalCoord - vec2<f32>(0.0, 1.0), uniforms.spacing, uniforms.depth, seed);
+    let kC = crackMask(centered, uniforms.spacing, uniforms.depth, seed);
+    let kR = crackMask(centered + vec2<f32>(1.0, 0.0), uniforms.spacing, uniforms.depth, seed);
+    let kL = crackMask(centered - vec2<f32>(1.0, 0.0), uniforms.spacing, uniforms.depth, seed);
+    let kT = crackMask(centered + vec2<f32>(0.0, 1.0), uniforms.spacing, uniforms.depth, seed);
+    let kB = crackMask(centered - vec2<f32>(0.0, 1.0), uniforms.spacing, uniforms.depth, seed);
 
     // Central-difference gradient of k; feeds both reliefShade's synthetic
     // height samples below and wallMask's locality gate.

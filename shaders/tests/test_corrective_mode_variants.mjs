@@ -541,9 +541,9 @@ render(o0)`
     const stippleHashes = Object.fromEntries(['WebGL2', 'WebGPU'].map(backend => [backend,
         crypto.createHash('sha256').update(rendered[backend].stipple.data).digest('hex')]))
     assert.deepEqual(stippleHashes, {
-        WebGL2: '5a1d2217c2729263646fe42261a0e93504c3ae754d92f57e6c5f502284662f67',
-        WebGPU: '5a1d2217c2729263646fe42261a0e93504c3ae754d92f57e6c5f502284662f67',
-    }, 'Pointillize pixels must retain their existing contract')
+        WebGL2: '32ce86c519b9836fdbf812c3ccd70e7acedcc48f3a8a01a8ebb17830caef1906',
+        WebGPU: '32ce86c519b9836fdbf812c3ccd70e7acedcc48f3a8a01a8ebb17830caef1906',
+    }, 'Pointillize must match the centered lattice')
     const mosaicPlateau = equalNeighborRatio(rendered.WebGL2.mosaic)
     assert.ok(mosaicPlateau > 0.6,
         `Mosaic Tiles must pixelize each tile to a representative source sample; equal-neighbor ratio=${mosaicPlateau.toFixed(4)}`)
@@ -553,13 +553,13 @@ render(o0)`
     assert.deepEqual(mosaicHashes, {
         WebGL2: baselines.mosaic,
         WebGPU: baselines.mosaic,
-    }, 'Mosaic mode pixels must remain byte-identical while Shifted is corrected')
+    }, 'Mosaic must match the centered tile grid')
     const shiftedHashes = Object.fromEntries(['WebGL2', 'WebGPU'].map(backend => [backend,
         crypto.createHash('sha256').update(rendered[backend].shifted.data).digest('hex')]))
     assert.deepEqual(shiftedHashes, {
-        WebGL2: 'fa8276e82ef2c20d442a37a2c231e2ad0c3ca33befbbf35e55fb7a1bded5b8b2',
-        WebGPU: 'fa8276e82ef2c20d442a37a2c231e2ad0c3ca33befbbf35e55fb7a1bded5b8b2',
-    }, 'corrected Shifted Mosaic pixels must remain byte-identical across backends')
+        WebGL2: '14313daebeeddb502cedac44b6d9f1abf031772201c47110f6c55dfa669a19b4',
+        WebGPU: '14313daebeeddb502cedac44b6d9f1abf031772201c47110f6c55dfa669a19b4',
+    }, 'Shifted Mosaic must match the centered grid on both backends')
     for (const backend of ['WebGL2', 'WebGPU']) {
         for (const variant of ['shifted', 'shiftedNoOffset', 'shiftedAltSeed']) {
             const shiftedPlateau = equalNeighborRatio(rendered[backend][variant])
@@ -578,9 +578,9 @@ render(o0)`
     const paperHashes = Object.fromEntries(['WebGL2', 'WebGPU'].map(backend => [backend,
         crypto.createHash('sha256').update(rendered[backend].paper.data).digest('hex')]))
     assert.deepEqual(paperHashes, {
-        WebGL2: '26624775e320302ac79ff2151bcb66a24308fc8580c4a73a3966a72fc67328e9',
+        WebGL2: '1f6509f7670feec141e058ce8aea51b977df26793875c7a1df3f7cd35aa15318',
         WebGPU: baselines.paperWebGPU,
-    }, 'original Paper Texture pixels must retain their backend-specific contracts')
+    }, 'Paper Texture must match the centered grain on each backend')
     const softStats = softTextureStats(rendered.WebGL2.soft)
     assert.ok(softStats.unique > 100, `Soft Texture needs continuous tonal variation: ${JSON.stringify(softStats)}`)
     assert.ok(softStats.anisotropy > 0.8 && softStats.anisotropy < 1.25,

@@ -43,6 +43,7 @@ struct Uniforms {
     backgroundColor: vec3<f32>,
     seed: i32,
     tileOffset: vec2<f32>,
+    fullResolution: vec2<f32>,
 }
 
 @group(0) @binding(0) var inputSampler: sampler;
@@ -89,13 +90,14 @@ fn reliefShade(hC: f32, hR: f32, hT: f32, strength: f32, lightAngleDeg: f32) -> 
 
 // See mosaicTiles.glsl's mosaicWarp for the full derivation.
 fn mosaicWarp(gc: vec2<f32>, tileSizePx: f32, seedVal: f32) -> f32 {
-    return vnoise(gc / tileSizePx + seedVal * 101.7) * 0.25 * tileSizePx;
+    let phase = vec2<f32>(seedVal * 101.7);
+    return (vnoise(gc / tileSizePx + phase) - vnoise(phase)) * 0.25 * tileSizePx;
 }
 
 // See mosaicTiles.glsl's mosaicGroutMask for the full derivation.
 fn mosaicGroutMask(gc: vec2<f32>, tileSizePx: f32, groutWidthPct: f32, seedVal: f32) -> f32 {
     let warp = mosaicWarp(gc, tileSizePx, seedVal);
-    let cellFrac = fract((gc + vec2<f32>(warp)) / tileSizePx);
+    let cellFrac = fract((gc + vec2<f32>(warp)) / tileSizePx + 0.5);
     let edgeDistPx = min(min(cellFrac.x, 1.0 - cellFrac.x), min(cellFrac.y, 1.0 - cellFrac.y)) * tileSizePx;
     let groutHalfWidthPx = groutWidthPct / 100.0 * (tileSizePx * 0.5);
     let groutAA = 1.25;
@@ -105,7 +107,8 @@ fn mosaicGroutMask(gc: vec2<f32>, tileSizePx: f32, groutWidthPct: f32, seedVal: 
 @fragment
 fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let texSize = vec2<f32>(textureDimensions(inputTex));
-    let globalCoord = pos.xy + uniforms.tileOffset;
+    let imageCenter = uniforms.fullResolution * 0.5;
+    let centered = pos.xy + uniforms.tileOffset - imageCenter;
     let uv = pos.xy / texSize;
     let srcHome = textureSample(inputTex, inputSampler, uv);
     let seedF = f32(uniforms.seed);
@@ -114,13 +117,13 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
 
     if (MODE == 0) {
         // Mosaic: wavy tiles with beveled grout.
-        let warp = mosaicWarp(globalCoord, uniforms.tileSize, seedF);
-        let warpedCoord = globalCoord + vec2<f32>(warp);
-        let cellSpace = warpedCoord / uniforms.tileSize;
+        let warp = mosaicWarp(centered, uniforms.tileSize, seedF);
+        let warpedCoord = centered + vec2<f32>(warp);
+        let cellSpace = warpedCoord / uniforms.tileSize + 0.5;
         let cellId = floor(cellSpace);
-        let warpedCenter = (cellId + vec2<f32>(0.5)) * uniforms.tileSize;
+        let warpedCenter = cellId * uniforms.tileSize;
         let centerWarp = mosaicWarp(warpedCenter, uniforms.tileSize, seedF);
-        let sampleGc = warpedCenter - vec2<f32>(centerWarp);
+        let sampleGc = imageCenter + warpedCenter - vec2<f32>(centerWarp);
         let sampleUV = clamp((sampleGc - uniforms.tileOffset) / texSize,
             vec2<f32>(0.0), vec2<f32>(1.0));
         let tileColor = textureSample(inputTex, inputSampler, sampleUV).rgb;
@@ -128,11 +131,11 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         // True central-difference gradient of the grout mask (5 bounded
         // evaluations total), fed into filter/relief's reliefShade exactly like
         // filter/craquelure's crack wall shading.
-        let kC = mosaicGroutMask(globalCoord, uniforms.tileSize, uniforms.groutWidth, seedF);
-        let kR = mosaicGroutMask(globalCoord + vec2<f32>(1.0, 0.0), uniforms.tileSize, uniforms.groutWidth, seedF);
-        let kL = mosaicGroutMask(globalCoord - vec2<f32>(1.0, 0.0), uniforms.tileSize, uniforms.groutWidth, seedF);
-        let kT = mosaicGroutMask(globalCoord + vec2<f32>(0.0, 1.0), uniforms.tileSize, uniforms.groutWidth, seedF);
-        let kB = mosaicGroutMask(globalCoord - vec2<f32>(0.0, 1.0), uniforms.tileSize, uniforms.groutWidth, seedF);
+        let kC = mosaicGroutMask(centered, uniforms.tileSize, uniforms.groutWidth, seedF);
+        let kR = mosaicGroutMask(centered + vec2<f32>(1.0, 0.0), uniforms.tileSize, uniforms.groutWidth, seedF);
+        let kL = mosaicGroutMask(centered - vec2<f32>(1.0, 0.0), uniforms.tileSize, uniforms.groutWidth, seedF);
+        let kT = mosaicGroutMask(centered + vec2<f32>(0.0, 1.0), uniforms.tileSize, uniforms.groutWidth, seedF);
+        let kB = mosaicGroutMask(centered - vec2<f32>(0.0, 1.0), uniforms.tileSize, uniforms.groutWidth, seedF);
 
         // Central-difference gradient of the grout mask k; feeds
         // reliefShade's synthetic height samples below.
@@ -161,7 +164,7 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         // Shifted: regular pixelized tiles, each assigned one representative
         // color from a randomly shifted source position, with a small fixed
         // gap between tiles filled per gapFill.
-        let cellSpace = globalCoord / uniforms.tileSize;
+        let cellSpace = centered / uniforms.tileSize + 0.5;
         let cellId = floor(cellSpace);
         let cellFrac = fract(cellSpace);
         let edgeDistPx = min(min(cellFrac.x, 1.0 - cellFrac.x), min(cellFrac.y, 1.0 - cellFrac.y)) * uniforms.tileSize;
@@ -173,8 +176,8 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         // x2.0 expands the hash's +/-0.5 span to +/-1.0 so offsetPx spans
         // the full +/-maxOffset% of tileSize.
         let offsetPx = (hash22(vec2<i32>(cellId) + vec2<i32>(uniforms.seed * 101, uniforms.seed * 137)) - 0.5) * 2.0 * (uniforms.maxOffset / 100.0) * uniforms.tileSize;
-        let cellCenterGc = (cellId + vec2<f32>(0.5)) * uniforms.tileSize;
-        let shiftedGc = cellCenterGc + offsetPx;
+        let cellCenterGc = cellId * uniforms.tileSize;
+        let shiftedGc = imageCenter + cellCenterGc + offsetPx;
         let shiftedUV = clamp((shiftedGc - uniforms.tileOffset) / texSize,
             vec2<f32>(0.0), vec2<f32>(1.0));
         let tileColor = textureSample(inputTex, inputSampler, shiftedUV).rgb;

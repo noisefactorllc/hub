@@ -86,6 +86,7 @@ const bool nmExtendedColor = false;
 uniform sampler2D inputTex;
 uniform vec2 resolution;
 uniform vec2 tileOffset;
+uniform vec2 fullResolution;
 uniform float spacing;
 uniform float depth;
 uniform float brightness;
@@ -177,7 +178,9 @@ float reliefShade(float hC, float hR, float hT, float strength, float lightAngle
 // to 0 within `edge` px (see file header for the F2-F1 derivation).
 float crackMask(vec2 gc, float spacingPx, float depthPct, int seedVal) {
     vec2 wob = vec2(vnoise(gc / 6.0), vnoise(gc / 6.0 + vec2(37.7, 91.3))) * 2.0;
-    vec2 p = (gc + wob) / spacingPx;
+    // Remove the constant displacement before changing the spacing.
+    vec2 centerWob = vec2(vnoise(vec2(0.0)), vnoise(vec2(37.7, 91.3))) * 2.0;
+    vec2 p = (gc + (wob - centerWob)) / spacingPx;
     vec2 f1f2 = voronoiF1F2(p, 1.0, seedVal);
     float d = (f1f2.y - f1f2.x) * spacingPx;
     float edge = 1.5 + depthPct / 100.0 * 2.0;
@@ -185,15 +188,15 @@ float crackMask(vec2 gc, float spacingPx, float depthPct, int seedVal) {
 }
 
 void main() {
-    vec2 globalCoord = gl_FragCoord.xy + tileOffset;
+    vec2 centered = gl_FragCoord.xy + tileOffset - fullResolution * 0.5;
     vec2 uv = gl_FragCoord.xy / resolution;
     vec4 src = texture(inputTex, uv);
 
-    float kC = crackMask(globalCoord, spacing, depth, seed);
-    float kR = crackMask(globalCoord + vec2(1.0, 0.0), spacing, depth, seed);
-    float kL = crackMask(globalCoord - vec2(1.0, 0.0), spacing, depth, seed);
-    float kT = crackMask(globalCoord + vec2(0.0, 1.0), spacing, depth, seed);
-    float kB = crackMask(globalCoord - vec2(0.0, 1.0), spacing, depth, seed);
+    float kC = crackMask(centered, spacing, depth, seed);
+    float kR = crackMask(centered + vec2(1.0, 0.0), spacing, depth, seed);
+    float kL = crackMask(centered - vec2(1.0, 0.0), spacing, depth, seed);
+    float kT = crackMask(centered + vec2(0.0, 1.0), spacing, depth, seed);
+    float kB = crackMask(centered - vec2(0.0, 1.0), spacing, depth, seed);
 
     // Central-difference gradient of k; feeds both reliefShade's synthetic
     // height samples below and wallMask's locality gate.

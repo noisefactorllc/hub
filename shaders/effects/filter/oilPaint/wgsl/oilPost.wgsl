@@ -24,6 +24,7 @@ struct Uniforms {
     textureAmount: f32,
     seed: i32,
     tileOffset: vec2<f32>,
+    fullResolution: vec2<f32>,
 }
 
 @group(0) @binding(0) var inputSampler: sampler;
@@ -140,7 +141,7 @@ fn modeColor(uv: vec2<f32>, c: vec3<f32>, globalCoord: vec2<f32>) -> vec3<f32> {
         return mix(c, blurred, uniforms.detail / 100.0);
     }
     // sponge (5, default/fallback)
-    let band = fbm((globalCoord + f32(uniforms.seed) * 37.0) / (4.0 + uniforms.size));
+    let band = fbm((globalCoord + 0.5 - uniforms.fullResolution * 0.5) / (4.0 + uniforms.size) + f32(uniforms.seed) * 37.0);
     let shift = (band * 2.0 - 1.0) * (uniforms.detail / 100.0) * 0.25;
     if (nmExtendedColor) { return c + vec3<f32>(shift); }
     return clamp(c + vec3<f32>(shift), vec3<f32>(0.0), vec3<f32>(1.0));

@@ -491,15 +491,15 @@ vec3 fsSeedNoise(ivec2 blockOrigin, int lane) {
 
 // Source color for a diffusion cell: its center pixel, clamped to the tile.
 vec3 fsFetchCell(ivec2 cell, float cellSize, ivec2 texSize) {
-    vec2 pGlobal = (vec2(cell) + 0.5) * cellSize;
+    vec2 pGlobal = fullResolution * 0.5 + vec2(cell) * cellSize;
     ivec2 pLocal = ivec2(floor(pGlobal)) - ivec2(tileOffset);
     pLocal = clamp(pLocal, ivec2(0), texSize - 1);
     return texelFetch(inputTex, pLocal, 0).rgb;
 }
 
 vec3 errorDiffusion(vec2 globalCoord, float cellSize, ivec2 texSize) {
-    ivec2 cell = ivec2(floor(globalCoord / cellSize));
-    ivec2 blockOrigin = (cell / FS_BLOCK) * FS_BLOCK;
+    ivec2 cell = ivec2(ceil(globalCoord / cellSize - 0.5));
+    ivec2 blockOrigin = cell - (cell & ivec2(FS_BLOCK - 1));
     int lx = cell.x - blockOrigin.x;
     int ly = cell.y - blockOrigin.y;
 
@@ -564,15 +564,15 @@ void main() {
     vec4 color = texture(inputTex, uv);
 
     // Use global pixel coordinate for dither pattern so it aligns across tiles
-    vec2 globalCoord = gl_FragCoord.xy + tileOffset;
+    vec2 centered = gl_FragCoord.xy + tileOffset - fullResolution * 0.5;
 
     vec3 result;
 
     if (ditherType == DITHER_ERROR_DIFFUSION) {
-        result = errorDiffusion(globalCoord, matrixScale * renderScale, texSize);
+        result = errorDiffusion(centered, matrixScale * renderScale, texSize);
     } else {
         // Get dither threshold for current pixel
-        float ditherValue = getDitherThreshold(globalCoord, ditherType, matrixScale * renderScale);
+        float ditherValue = getDitherThreshold(centered, ditherType, matrixScale * renderScale);
 
         if (palette == PALETTE_INPUT) {
             // Per-channel quantization to the chosen number of levels
