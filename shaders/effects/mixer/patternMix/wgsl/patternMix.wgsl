@@ -93,7 +93,7 @@ fn concentricRings(p: vec2<f32>, t: f32, sm: f32) -> f32 {
 // Radial lines pattern
 fn radialLines(p: vec2<f32>, t: f32, sm: f32) -> f32 {
     let lineCount = max(1.0, floor(20.0 * t));
-    let angle = atan2(p.y, p.x);
+    let angle = atan2(p.y, select(p.x, 1.0, dot(p, p) == 0.0));
     let d = fract(angle / TAU * lineCount);
     let edge1 = smoothstep(0.5 - 0.25 - sm, 0.5 - 0.25 + sm, d);
     let edge2 = smoothstep(0.5 + 0.25 - sm, 0.5 + 0.25 + sm, d);
@@ -120,7 +120,7 @@ fn triangularGrid(p: vec2<f32>, t: f32, sm: f32) -> f32 {
 // Spiral pattern
 fn spiralPattern(p: vec2<f32>, t: f32, sm: f32) -> f32 {
     let dist = length(p);
-    let angle = atan2(p.y, p.x);
+    let angle = atan2(p.y, select(p.x, 1.0, dot(p, p) == 0.0));
     let d = fract(angle / TAU + dist);
     let edge1 = smoothstep(0.5 - t * 0.5 - sm, 0.5 - t * 0.5 + sm, d);
     let edge2 = smoothstep(0.5 + t * 0.5 - sm, 0.5 + t * 0.5 + sm, d);
@@ -150,6 +150,7 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     p = p * (21.0 - scale);
 
     // Compute pattern mask
+    if ((patternType == RADIAL_LINES || patternType == SPIRAL_PATTERN) && all(position.xy + tileOffset == 0.5 * fullRes)) { p = vec2<f32>(0.0); }
     var m: f32 = 0.0;
     if (patternType == CHECKERBOARD) {
         m = checkerboard(p, smoothness);

@@ -130,7 +130,8 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let aspectRatio = fullRes.x / fullRes.y;
 
     // Convert rotation from degrees to radians
-    let angle = -rotation * PI / 180.0;
+    let atPivot = all(pos.xy + tileOffset == 0.5 * fullRes);
+    let angle = select(-rotation * PI / 180.0, 0.0, atPivot);
 
     // Apply rotation for linear and conic gradients
     let rotatedSt = rotate2D(st, angle);
@@ -151,7 +152,8 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     switch gradientType {
         case 0: {
             // Conic/angular gradient
-            let a = atan2(rotatedCentered.y, rotatedCentered.x);
+            var a = 0.0;
+            if (!atPivot) { a = atan2(rotatedCentered.y, rotatedCentered.x); }
             t = (a + PI) / TAU;
             t = fract(t * f32(repeat) + timeOffset);
             color = blendColors(t);
@@ -207,7 +209,8 @@ fn main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
         }
         case 6: {
             // Spiral gradient - angle + distance
-            let a = atan2(rotatedCentered.y, rotatedCentered.x);
+            var a = 0.0;
+            if (!atPivot) { a = atan2(rotatedCentered.y, rotatedCentered.x); }
             let dist = length(centered);
             t = fract(a / TAU + dist * 2.0);
             t = fract(t * f32(repeat) + timeOffset);

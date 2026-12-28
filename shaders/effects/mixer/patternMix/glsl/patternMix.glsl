@@ -93,7 +93,7 @@ float concentricRings(vec2 p, float t) {
 // Radial lines pattern
 float radialLines(vec2 p, float t) {
     float lineCount = max(1.0, floor(20.0 * t));
-    float angle = atan(p.y, p.x);
+    float angle = atan(p.y, dot(p, p) == 0.0 ? 1.0 : p.x);
     float d = fract(angle / TAU * lineCount);
     float edge1 = smoothstep(0.5 - 0.25 - smoothness, 0.5 - 0.25 + smoothness, d);
     float edge2 = smoothstep(0.5 + 0.25 - smoothness, 0.5 + 0.25 + smoothness, d);
@@ -122,7 +122,7 @@ float triangularGrid(vec2 p, float t) {
 // Spiral pattern
 float spiralPattern(vec2 p, float t) {
     float dist = length(p);
-    float angle = atan(p.y, p.x);
+    float angle = atan(p.y, dot(p, p) == 0.0 ? 1.0 : p.x);
     float d = fract(angle / TAU + dist);
     float edge1 = smoothstep(0.5 - t * 0.5 - smoothness, 0.5 - t * 0.5 + smoothness, d);
     float edge2 = smoothstep(0.5 + t * 0.5 - smoothness, 0.5 + t * 0.5 + smoothness, d);
@@ -149,6 +149,8 @@ void main() {
 
     // Apply scale (lower scale = higher frequency, matching synth/pattern)
     p *= (21.0 - scale);
+
+    if ((patternType == RADIAL_LINES || patternType == SPIRAL) && globalCoord == 0.5 * fullRes) { p = vec2(0.0); }
 
     // Compute pattern mask
     float m = 0.0;

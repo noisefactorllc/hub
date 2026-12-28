@@ -123,7 +123,7 @@ fn concentricRings(p: vec2<f32>, t: f32, sm: f32, timeOffset: f32) -> f32 {
 // Radial lines pattern (timeOffset rotates around center)
 fn radialLines(p: vec2<f32>, t: f32, sm: f32, timeOffset: f32) -> f32 {
     let lineCount = floor(u.scale);
-    let angle = atan2(p.y, p.x) + timeOffset * TAU;
+    let angle = atan2(p.y, select(p.x, 1.0, dot(p, p) == 0.0)) + timeOffset * TAU;
     let d = fract(angle / TAU * lineCount);
     let edge1 = smoothstep(0.5 - t * 0.5 - sm, 0.5 - t * 0.5 + sm, d);
     let edge2 = smoothstep(0.5 + t * 0.5 - sm, 0.5 + t * 0.5 + sm, d);
@@ -150,7 +150,7 @@ fn triangularGrid(p: vec2<f32>, t: f32, sm: f32) -> f32 {
 // Spiral pattern (timeOffset rotates arms)
 fn spiralPattern(p: vec2<f32>, t: f32, sm: f32, timeOffset: f32) -> f32 {
     let dist = length(p);
-    let angle = atan2(p.y, p.x) + timeOffset * TAU;
+    let angle = atan2(p.y, select(p.x, 1.0, dot(p, p) == 0.0)) + timeOffset * TAU;
     let d = fract(angle / TAU + dist);
     let edge1 = smoothstep(0.5 - t * 0.5 - sm, 0.5 - t * 0.5 + sm, d);
     let edge2 = smoothstep(0.5 + t * 0.5 - sm, 0.5 + t * 0.5 + sm, d);
@@ -234,6 +234,7 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     }
 
     // Compute pattern value
+    if (centered && all(globalCoord == 0.5 * u.fullResolution)) { p = vec2<f32>(0.0); }
     var m: f32 = 0.0;
 
     if (u.patternType == CHECKERBOARD) {

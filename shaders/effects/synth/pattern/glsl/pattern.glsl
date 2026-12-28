@@ -117,7 +117,7 @@ float concentricRings(vec2 p, float t, float timeOffset) {
 // Radial lines pattern (timeOffset rotates around center)
 float radialLines(vec2 p, float t, float timeOffset) {
     float lineCount = floor(scale);
-    float angle = atan(p.y, p.x) + timeOffset * TAU;
+    float angle = atan(p.y, dot(p, p) == 0.0 ? 1.0 : p.x) + timeOffset * TAU;
     float d = fract(angle / TAU * lineCount);
     float edge1 = smoothstep(0.5 - t * 0.5 - smoothness, 0.5 - t * 0.5 + smoothness, d);
     float edge2 = smoothstep(0.5 + t * 0.5 - smoothness, 0.5 + t * 0.5 + smoothness, d);
@@ -146,7 +146,7 @@ float triangularGrid(vec2 p, float t) {
 // Spiral pattern (timeOffset rotates arms)
 float spiralPattern(vec2 p, float t, float timeOffset) {
     float dist = length(p);
-    float angle = atan(p.y, p.x) + timeOffset * TAU;
+    float angle = atan(p.y, dot(p, p) == 0.0 ? 1.0 : p.x) + timeOffset * TAU;
     float d = fract(angle / TAU + dist);
     float edge1 = smoothstep(0.5 - t * 0.5 - smoothness, 0.5 - t * 0.5 + smoothness, d);
     float edge2 = smoothstep(0.5 + t * 0.5 - smoothness, 0.5 + t * 0.5 + smoothness, d);
@@ -225,6 +225,8 @@ void main() {
         float panPeriod = (patternType == CHECKERBOARD) ? 2.0 : 1.0;
         p.x += time * -floor(speed) * panPeriod;
     }
+
+    if (centered && globalCoord == 0.5 * fullResolution) { p = vec2(0.0); }
 
     // Compute pattern value
     float m = 0.0;

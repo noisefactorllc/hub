@@ -107,7 +107,8 @@ void main() {
     float aspectRatio = fullResolution.x / fullResolution.y;
     
     // Convert rotation from degrees to radians
-    float angle = -rotation * PI / 180.0;
+    bool atPivot = globalCoord == 0.5 * fullResolution;
+    float angle = atPivot ? 0.0 : -rotation * PI / 180.0;
     
     // Apply rotation for linear and conic gradients
     vec2 rotatedSt = rotate2D(st, angle);
@@ -128,7 +129,7 @@ void main() {
 
     if (gradientType == 0) {
         // Conic/angular gradient
-        float a = atan(rotatedCentered.y, rotatedCentered.x);
+        float a = atPivot ? 0.0 : atan(rotatedCentered.y, rotatedCentered.x);
         t = (a + PI) / TAU;
         t = fract(t * float(repeat) + timeOffset);
         color = blendColors(t);
@@ -170,7 +171,7 @@ void main() {
         color = blendColors(t);
     } else if (gradientType == 6) {
         // Spiral gradient - angle + distance
-        float a = atan(rotatedCentered.y, rotatedCentered.x);
+        float a = atPivot ? 0.0 : atan(rotatedCentered.y, rotatedCentered.x);
         float dist = length(centered);
         t = fract(a / TAU + dist * 2.0);
         t = fract(t * float(repeat) + timeOffset);
