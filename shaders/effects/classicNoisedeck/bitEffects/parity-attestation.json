@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "classicNoisedeck/bitEffects",
-  "sourceHash": "95811e59990decd3c87f84ca40b99226bee376f3dccbb27275f2b6013a99d0b1",
+  "sourceHash": "7802046ac968a2d62e7b6cd9d5b23406f9fd1e3f5d02940db2a5b7fc8ed83db8",
   "caseHash": "57c87b3900e8788cd94475a684e33237ed1463a46c3492a677252bc5ed41fc2f",
   "resolution": [
     64,
@@ -11,16 +11,16 @@
     "webgl2": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 1054,
+      "nonzeroRgbPixels": 1154,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 251
+      "uniqueColors": 224
     },
     "webgpu": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 1054,
+      "nonzeroRgbPixels": 1154,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 251
+      "uniqueColors": 224
     }
   },
   "execution": {

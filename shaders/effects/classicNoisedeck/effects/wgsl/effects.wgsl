@@ -186,17 +186,21 @@ fn posterize(color: vec3f, levIn: f32) -> vec3f {
 
 fn pixellate(uv_in: vec2f, sizeIn: f32) -> vec3f {
     var size = sizeIn;
-    if (size < 1.0) { return textureSample(inputTex, samp, inputCoord(uv_in)).rgb; }
+    let texDims = vec2f(textureDimensions(inputTex, 0));
+    if (size < 1.0) { return textureSample(inputTex, samp, (uv_in * u.fullResolution - u.tileOffset) / texDims).rgb; }
     size *= 4.0;
-    // The block grid is anchored to the full image, so its cell size is a
-    // fraction of fullResolution (the tile size under tiling). Untiled the
-    // two resolutions are equal, so this is byte-identical to the previous
-    // resolution-based grid.
-    let dx = size * (1.0 / u.fullResolution.x);
-    let dy = size * (1.0 / u.fullResolution.y);
-    var uv = uv_in - 0.5;
-    let coord = vec2f(dx * floor(uv.x / dx), dy * floor(uv.y / dy)) + 0.5;
-    return textureSample(inputTex, samp, inputCoord(coord)).rgb;
+    // Center the nearest cell on fullResolution * 0.5 so scaling grows from
+    // the image center and stays tile-invariant and bit-deterministic across
+    // backends.
+    let r = 1.0 / size;
+    let rc = min(max(size * r, -1e38), 1e38);
+    let invSize = r * (2.0 - rc);
+    let halfRes = u.fullResolution * 0.5;
+    let globalPx = uv_in * u.fullResolution;
+    let q = min(max((globalPx - halfRes) * invSize, vec2f(-1e38)), vec2f(1e38));
+    let cellCenterPx = min(max(floor(q + 0.5) * size, vec2f(-1e38)), vec2f(1e38)) + halfRes;
+    let tap = floor(cellCenterPx) + 0.5;
+    return textureSample(inputTex, samp, (tap - u.tileOffset) / texDims).rgb;
 }
 
 fn desaturate(color: vec3f) -> vec3f {
@@ -306,19 +310,17 @@ fn cga(color: vec4f, st: vec2f, globalCoord: vec2f) -> vec3f {
     let pixelDensity = amt * u.renderScale;
     let size = 2.0 * pixelDensity;
     let dSize = 2.0 * size;
-    // The block grid is anchored to the full image, so the block count uses
-    // the full resolution (the tile resolution under tiling).
-    let amount = u.fullResolution.x / size;
-    var d = 1.0 / amount;
-    // The GLSL takes this ratio from fullResolution, so the block grid keeps
-    // its shape across print tiles.
-    let ar = u.fullResolution.x / u.fullResolution.y;
-    let sx = floor(st.x / d) * d;
-    d = ar / amount;
-    let sy = floor(st.y / d) * d;
-    // The block grid is globally anchored, so the snapped block center is a
-    // full-image coordinate; map it into this tile's input texture.
-    let base = textureSample(inputTex, samp, inputCoord(vec2f(sx, sy)));
+    // Center the nearest block cell on fullResolution * 0.5 so scaling grows
+    // from the image center and aligns with the checker grid across tiles.
+    let r = 1.0 / size;
+    let rc = min(max(size * r, -1e38), 1e38);
+    let invSize = r * (2.0 - rc);
+    let halfRes = u.fullResolution * 0.5;
+    let globalPx = st * u.fullResolution;
+    let q = min(max((globalPx - halfRes) * invSize, vec2f(-1e38)), vec2f(1e38));
+    let cellCenterPx = min(max(floor(q + 0.5) * size, vec2f(-1e38)), vec2f(1e38)) + halfRes;
+    let tap = floor(cellCenterPx) + 0.5;
+    let base = textureSample(inputTex, samp, (tap - u.tileOffset) / vec2f(textureDimensions(inputTex, 0)));
     let lum = 0.2126 * base.r + 0.7152 * base.g + 0.0722 * base.b;
     let o = floor(6.0 * lum);
     let black = vec3f(0.0);
@@ -337,12 +339,14 @@ fn cga(color: vec4f, st: vec2f, globalCoord: vec2f) -> vec3f {
     else if (o == 5.0) { c1 = light; c2 = white; }
     else if (o == 6.0) { c1 = white; c2 = white; }
     var result = c1;
-    // The checker phase is anchored to the full image (tileOffset is 0
-    // untiled), so the pattern does not restart at every tile boundary.
-    if (glslMod(globalCoord.x, dSize) > size) {
-        if (glslMod(globalCoord.y, dSize) > size) { result = c1; } else { result = c2; }
+    // Center the checker phase on fullResolution * 0.5 (aligned with cellCenterPx).
+    let cPhase = (globalCoord - halfRes) + size * 0.5;
+    let invDSize = invSize * 0.5;
+    let cMod = cPhase - min(max(floor(min(max(cPhase * invDSize, vec2f(-1e38)), vec2f(1e38))) * dSize, vec2f(-1e38)), vec2f(1e38));
+    if (cMod.x > size) {
+        if (cMod.y > size) { result = c1; } else { result = c2; }
     } else {
-        if (glslMod(globalCoord.y, dSize) > size) { result = c2; } else { result = c1; }
+        if (cMod.y > size) { result = c2; } else { result = c1; }
     }
     return result;
 }
@@ -353,12 +357,17 @@ fn subpixel(st: vec2f, scaleIn: f32) -> vec3f {
     let scale = mapRange(scaleIn, 0.0, 100.0, 0.0, 10.0) * u.renderScale;
     let orig = pixellate(st, 4.0 * scale);
     var color = orig;
-    // The stripe mask is anchored to the full image in full-image pixels
-    // (equal to tile pixels untiled), so the stripes do not shift or
-    // rescale at tile boundaries.
-    let coord = floor(st * u.fullResolution);
-    let m = glslMod(coord.x, 4.0 * scale);
-    if (glslMod(coord.y, 4.0 * scale) <= scale) {
+    // Center the stripe mask on fullResolution * 0.5 in full-image pixels so
+    // the subpixel triad scales outward from center and aligns across tiles.
+    let coord = floor(st * u.fullResolution - u.fullResolution * 0.5 + 0.5);
+    let period = 4.0 * scale;
+    let pR = 1.0 / period;
+    let pC = min(max(period * pR, -1e38), 1e38);
+    let invPeriod = pR * (2.0 - pC);
+    let phase = coord + vec2f(1.5, 2.5) * scale;
+    let pMod = phase - min(max(floor(min(max(phase * invPeriod, vec2f(-1e38)), vec2f(1e38))) * period, vec2f(-1e38)), vec2f(1e38));
+    let m = pMod.x;
+    if (pMod.y <= scale) {
         color *= vec3f(0.0);
     } else if (m <= scale) {
         color *= vec3f(1.0, 0.0, 0.0);

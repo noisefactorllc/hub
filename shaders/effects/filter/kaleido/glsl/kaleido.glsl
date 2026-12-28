@@ -99,7 +99,7 @@ float rings(vec2 st, float freq) {
 }
 
 float diamonds(vec2 st, float freq) {
-    st.x -= 0.5 * aspectRatio;
+    st -= vec2(0.5 * aspectRatio, 0.5);
     st *= freq;
     return (sin(st.x * PI) + sin(st.y * PI));
 }
@@ -312,7 +312,6 @@ float simplexValue(vec2 v) {
 }
 
 float sineNoise(vec2 st, float freq) {
-    st -= vec2(0.5 * aspectRatio, 0.5);
     ivec2 base = nm_lattice_ivec2(st * freq);
     int freqInt = int(freq + 0.5);
     vec3 rand = randomFromLatticeCell(base + ivec2(20, 0), freqInt);
@@ -696,11 +695,9 @@ vec3 posterize(vec3 color, float lev) {
     return color;
 }
 
-vec3 pixellate(vec2 uv, float size) {
-	float dx = size * (1.0 / resolution.x);
-	float dy = size * (1.0 / resolution.y);
-	vec2 coord = vec2(dx * floor(uv.x / dx), dy * floor(uv.y / dy));
-	return texture(inputTex, coord).rgb;
+vec2 pixellateCoord(vec2 globalCoord, float size) {
+    vec2 halfRes = fullResolution * 0.5;
+    return floor((globalCoord - halfRes) / size + 0.5) * size + halfRes;
 }
 
 float getMetric(vec2 st) {
@@ -768,10 +765,10 @@ float offset(vec2 st, float freq) {
         return shape(st, 12, freq * 0.5);
     } else if (LOOP_OFFSET == 200) {
         // horizontal scan
-        return st.x * freq * 0.5;
+        return (st.x - 0.5 * aspectRatio) * freq * 0.5;
     } else if (LOOP_OFFSET == 210) {
         // vertical scan
-        return st.y * freq * 0.5;
+        return (st.y - 0.5) * freq * 0.5;
     } else if (LOOP_OFFSET == 300) {
         // constant
         return 1.0 - value(st, freq, 0);
@@ -854,7 +851,13 @@ void main() {
 #if KERNEL != 0
     if (effectWidth != 0.0) {
 #if KERNEL == 10
-        color.rgb = pixellate(uv, effectWidth * 4.0);
+        float pxSize = effectWidth * 4.0;
+        if (pxSize > 1.0) {
+            vec2 cellUV = pixellateCoord(globalCoord, pxSize) / fullResolution.y;
+            float cellT = fract(time) + offset(cellUV, lf) * speed * 0.01;
+            float cellBlendy = periodicFunction(cellT) * map(abs(speed), 0.0, 100.0, 0.0, 2.0);
+            color.rgb = texture(inputTex, kaleidoscope(cellUV, kaleido, cellBlendy)).rgb;
+        }
 #elif KERNEL == 110
         color.rgb = posterize(color.rgb, floor(map(effectWidth, 0.0, 10.0, 0.0, 20.0)));
 #else

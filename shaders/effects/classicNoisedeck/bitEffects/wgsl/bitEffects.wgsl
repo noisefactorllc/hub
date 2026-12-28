@@ -58,15 +58,11 @@ fn prng(p: vec3<f32>) -> vec3<f32> {
 }
 
 fn rotate2D(st: vec2<f32>, rot: f32) -> vec2<f32> {
-    var st2 = st;
     let angle = map(rot, 0.0, 360.0, 0.0, 1.0) * TAU;
-    st2 = st2 - fullResolution * 0.5;
     let c = cos(angle);
     let s = sin(angle);
     let m = mat2x2<f32>(c, -s, s, c);
-    st2 = m * st2;
-    st2 = st2 + fullResolution * 0.5;
-    return st2;
+    return m * st;
 }
 
 fn periodicFunction(p: f32) -> f32 {
@@ -163,19 +159,19 @@ fn xor_i(a: i32, b: i32) -> i32 {
 }
 
 fn or_f(a: f32, b: f32) -> f32 {
-    return f32(or_i(i32(a), i32(b)));
+    return f32(or_i(i32(floor(a)), i32(floor(b))));
 }
 
 fn and_f(a: f32, b: f32) -> f32 {
-    return f32(and_i(i32(a), i32(b)));
+    return f32(and_i(i32(floor(a)), i32(floor(b))));
 }
 
 fn not_f(a: f32) -> f32 {
-    return f32(not_i(i32(a)));
+    return f32(not_i(i32(floor(a))));
 }
 
 fn xor_f(a: f32, b: f32) -> f32 {
-    return f32(xor_i(i32(a), i32(b)));
+    return f32(xor_i(i32(floor(a)), i32(floor(b))));
 }
 
 fn mod_f(a: f32, b: f32) -> f32 {
@@ -196,17 +192,18 @@ fn bitValue(st: vec2<f32>, freq: f32, nForColor: f32) -> f32 {
     } else if (FORMULA == 3) {
         v = f32(xor_f(st.x * freq, st.y * freq) < blendy);
     } else if (FORMULA == 4) {
-        v = mod_f(st.x * freq * blendy, st.y * freq);
+        v = mod_f(st.x * freq * blendy, abs(st.y * freq) + 1e-5);
     } else if (FORMULA == 5) {
-        v = mod_f(((st.x * freq - 0.5) * 0.25), st.y * freq - 0.5);
+        v = mod_f((st.x * freq) * 0.25, abs(st.y * freq) + 0.5);
     }
 
     return select(1.0, 0.0, v > 1.0);
 }
 
 fn bitField(st: vec2<f32>) -> vec3<f32> {
-    var st2 = st / scale;
+    var st2 = st - fullResolution * 0.5;
     st2 = rotate2D(st2, rotation);
+    st2 = st2 / scale;
 
     let freq = map(scale, 1.0, 100.0, scale, 8.0);
 
@@ -399,16 +396,14 @@ fn bitMaskValue(st: vec2<f32>, freq: f32, _seed: i32) -> f32 {
 fn bitMask(st: vec2<f32>) -> vec3<f32> {
     var color = vec3<f32>(0.0);
 
-    var st2 = st;
-    st2 = st2 - vec2<f32>(0.5 * fullResolution.x / fullResolution.y, 0.5);
+    var st2 = st - vec2<f32>(0.5 * fullResolution.x / fullResolution.y, 0.5);
     st2 = st2 * tiles;
-    st2 = st2 + vec2<f32>(0.5 * fullResolution.x / fullResolution.y, 0.5);
-
-    st2.x = st2.x - 0.5 * fullResolution.x / fullResolution.y;
 
     if (MASK_FORMULA == 11) {
         st2.y = st2.y * 2.0;
     }
+
+    st2 = st2 + vec2<f32>(seed + 1000.5);
 
     let freq = floor(map(complexity, 1.0, 100.0, 5.0, 12.0));
 
@@ -472,7 +467,6 @@ fn main(@builtin(position) pos : vec4<f32>) -> @location(0) vec4<f32> {
         color = vec4<f32>(bitField(st), color.a);
     } else {
         st = (pos.xy + tileOffset) / fullResolution.y;
-        st = st + f32(seed) + 1000.0;
         color = vec4<f32>(bitMask(st), color.a);
     }
 

@@ -405,15 +405,16 @@ vec3 posterize(vec3 color, float lev) {
     return color;
 }
 
-vec3 pixellate(vec2 localUV, float size) {
+vec3 pixellate(vec2 st, float size) {
+    vec2 texDims = vec2(textureSize(inputTex, 0));
     if (size <= 1.0) {
-        return texture(inputTex, localUV).rgb;
+        return texture(inputTex, (st * fullResolution - tileOffset) / texDims).rgb;
     }
 
-    vec2 texelSize = 1.0 / vec2(textureSize(inputTex, 0));
-    float dx = size * texelSize.x;
-    float dy = size * texelSize.y;
-    vec2 coord = vec2(dx * floor(localUV.x / dx), dy * floor(localUV.y / dy));
+    vec2 halfRes = fullResolution * 0.5;
+    vec2 globalPx = st * fullResolution;
+    vec2 cellCenterPx = floor((globalPx - halfRes) / size + 0.5) * size + halfRes;
+    vec2 coord = (cellCenterPx - tileOffset) / texDims;
     return texture(inputTex, coord).rgb;
 }
 
@@ -431,7 +432,7 @@ void main() {
 
     float freq = map(scale, 1.0, 100.0, 20.0, 1.0);
     float cellSize = map(cellScale, 1.0, 100.0, 3.0, 0.75);
-    float d = cells(st * vec2(aspectRatio, 1.0), freq, cellSize);
+    float d = cells((st - 0.5) * vec2(aspectRatio, 1.0), freq, cellSize);
     float ref = map(refractAmt, 0.0, 100.0, 0.0, 0.125);
 
     float refLen = d + direction / 360.0;
@@ -453,7 +454,7 @@ void main() {
 #if KERNEL != 0
     if (effectWidth != 0.0) {
 #if KERNEL == 100
-        color.rgb = pixellate(localUV, effectWidth * 4.0);
+        color.rgb = pixellate(st, effectWidth * 4.0);
 #elif KERNEL == 110
         color.rgb = posterize(color.rgb, floor(map(effectWidth, 0.0, 10.0, 0.0, 20.0)));
 #else

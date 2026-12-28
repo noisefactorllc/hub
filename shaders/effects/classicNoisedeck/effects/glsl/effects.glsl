@@ -262,22 +262,25 @@ vec3 posterize(vec3 color, float lev) {
 }
 
 vec3 pixellate(vec2 uv, float size) {
+    vec2 texDims = vec2(textureSize(inputTex, 0));
     if (size < 1.0) {
-        return texture(inputTex, (uv * fullResolution - tileOffset) / vec2(textureSize(inputTex, 0))).rgb;
+        return texture(inputTex, (uv * fullResolution - tileOffset) / texDims).rgb;
     }
 
     size *= 4.0;
 
-    // The block grid is anchored to the full image, so its cell size is a
-    // fraction of fullResolution (the tile size under tiling). Untiled the
-    // two resolutions are equal, so this is byte-identical to the previous
-    // resolution-based grid.
-    float dx = size * (1.0 / fullResolution.x);
-    float dy = size * (1.0 / fullResolution.y);
-    uv -= 0.5;
-    vec2 coord = vec2(dx * floor(uv.x / dx), dy * floor(uv.y / dy));
-    coord += 0.5;
-    return texture(inputTex, (coord * fullResolution - tileOffset) / vec2(textureSize(inputTex, 0))).rgb;
+    // Center the nearest cell on fullResolution * 0.5 so scaling grows from
+    // the image center and stays tile-invariant and bit-deterministic across
+    // backends.
+    float r = 1.0 / size;
+    float rc = min(max(size * r, -1e38), 1e38);
+    float invSize = r * (2.0 - rc);
+    vec2 halfRes = fullResolution * 0.5;
+    vec2 globalPx = uv * fullResolution;
+    vec2 q = min(max((globalPx - halfRes) * invSize, vec2(-1e38)), vec2(1e38));
+    vec2 cellCenterPx = min(max(floor(q + 0.5) * size, vec2(-1e38)), vec2(1e38)) + halfRes;
+    vec2 tap = floor(cellCenterPx) + 0.5;
+    return texture(inputTex, (tap - tileOffset) / texDims).rgb;
 }
 
 vec3 desaturate(vec3 color) {
@@ -503,18 +506,17 @@ vec3 cga(vec4 color, vec2 st) {
 	float size = 2. * pixelDensity;
 	float dSize = 2. * size;
 
-	// The block grid is anchored to the full image, so the block count uses
-	// the full resolution (the tile resolution under tiling).
-	float amount = fullResolution.x / size;
-	float d = 1.0 / amount;
-	float ar = fullResolution.x / fullResolution.y;
-	float sx = floor( st.x / d ) * d;
-	d = ar / amount;
-	float sy = floor( st.y / d ) * d;
-
-	// The block grid is globally anchored, so the snapped block center is a
-	// full-image coordinate; map it into this tile's input texture.
-	vec4 base = texture( inputTex, (vec2( sx, sy ) * fullResolution - tileOffset) / vec2(textureSize(inputTex, 0)) );
+	// Center the nearest block cell on fullResolution * 0.5 so scaling grows
+	// from the image center and aligns with the checker grid across tiles.
+	float r = 1.0 / size;
+	float rc = min(max(size * r, -1e38), 1e38);
+	float invSize = r * (2.0 - rc);
+	vec2 halfRes = fullResolution * 0.5;
+	vec2 globalPx = st * fullResolution;
+	vec2 q = min(max((globalPx - halfRes) * invSize, vec2(-1e38)), vec2(1e38));
+	vec2 cellCenterPx = min(max(floor(q + 0.5) * size, vec2(-1e38)), vec2(1e38)) + halfRes;
+	vec2 tap = floor(cellCenterPx) + 0.5;
+	vec4 base = texture( inputTex, (tap - tileOffset) / vec2(textureSize(inputTex, 0)) );
 
 	float lum = .2126 * base.r + .7152 * base.g + .0722 * base.b;
 	float o = floor( 6. * lum );
@@ -542,19 +544,21 @@ vec3 cga(vec4 color, vec2 st) {
 	if( o == 5. ) { c1 = light; c2 = white; }
 	if( o == 6. ) { c1 = white; c2 = c1; }
 
-	// The checker phase is anchored to the full image (tileOffset is 0
-	// untiled), so the pattern does not restart at every tile boundary.
-	if( mod( gl_FragCoord.x + tileOffset.x, dSize ) > size ) {
-		if( mod( gl_FragCoord.y + tileOffset.y, dSize ) > size ) {
+	// Center the checker phase on fullResolution * 0.5 (aligned with cellCenterPx).
+	vec2 cPhase = (gl_FragCoord.xy + tileOffset - halfRes) + size * 0.5;
+	float invDSize = invSize * 0.5;
+	vec2 cMod = cPhase - min(max(floor(min(max(cPhase * invDSize, vec2(-1e38)), vec2(1e38))) * dSize, vec2(-1e38)), vec2(1e38));
+	if( cMod.x > size ) {
+		if( cMod.y > size ) {
 			base.rgb = c1;
 		} else {
-			base.rgb = c2;	
+			base.rgb = c2;
 		}
 	} else {
-		if( mod( gl_FragCoord.y + tileOffset.y, dSize ) > size ) {
+		if( cMod.y > size ) {
 			base.rgb = c2;
 		} else {
-			base.rgb = c1;		
+			base.rgb = c1;
 		}
 	}
 
@@ -569,15 +573,18 @@ vec3 subpixel(vec2 st, float scale) {
 	vec3 orig = pixellate(st, 4.0 * scale);
     vec3 color = orig;
 
-    // The stripe mask is anchored to the full image in full-image pixels
-    // (equal to tile pixels untiled), so the stripes do not shift or
-    // rescale at tile boundaries.
-    st *= fullResolution;
-    st = floor(st);
+    // Center the stripe mask on fullResolution * 0.5 in full-image pixels so
+    // the subpixel triad scales outward from center and aligns across tiles.
+    vec2 coord = floor(st * fullResolution - fullResolution * 0.5 + 0.5);
+    float period = 4.0 * scale;
+    float pR = 1.0 / period;
+    float pC = min(max(period * pR, -1e38), 1e38);
+    float invPeriod = pR * (2.0 - pC);
+    vec2 phase = coord + vec2(1.5, 2.5) * scale;
+    vec2 pMod = phase - min(max(floor(min(max(phase * invPeriod, vec2(-1e38)), vec2(1e38))) * period, vec2(-1e38)), vec2(1e38));
+    float m = pMod.x;
 
-    float m = mod(st.x, 4.0 * scale);
-
-    if (mod(st.y, 4.0 * scale) <= 1.0 * scale) {
+    if (pMod.y <= 1.0 * scale) {
         color *= vec3(0.0);
     } else if (m <= 1.0 * scale) {
         color *= vec3(1.0, 0.0, 0.0);

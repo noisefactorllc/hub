@@ -90,10 +90,7 @@ vec3 prng (vec3 p) {
 vec2 rotate2D(vec2 st, float rot) {
     rot = map(rot, 0.0, 360.0, 0.0, 1.0);
     float angle = rot * TAU;
-    st -= fullResolution * 0.5;
-    st = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * st;
-    st += fullResolution * 0.5;
-    return st;
+    return mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * st;
 }
 
 // periodic function for looping
@@ -193,19 +190,19 @@ int xor(int a, int b) {
 }
 
 float or(float a, float b) {
-    return float(or(int(a), int(b)));
+    return float(or(int(floor(a)), int(floor(b))));
 }
 
 float and(float a, float b) {
-    return float(and(int(a), int(b)));
+    return float(and(int(floor(a)), int(floor(b))));
 }
 
 float not3(float a) {
-    return float(not2(int(a)));
+    return float(not2(int(floor(a))));
 }
 
 float xor(float a, float b) {
-    return float(xor(int(a), int(b)));
+    return float(xor(int(floor(a)), int(floor(b))));
 }
 // end bitwise operations
 
@@ -229,18 +226,19 @@ float bitValue(vec2 st, float freq, float nForColor) {
     v = float(xor(st.x * freq, st.y * freq) < blendy);
 #elif FORMULA == 4
     // beams
-    v = mod(st.x * freq * blendy, st.y * freq);
+    v = mod(st.x * freq * blendy, abs(st.y * freq) + 1e-5);
 #elif FORMULA == 5
     // perspective
-    v = mod(((st.x * freq - 0.5) * 0.25), st.y * freq - 0.5);
+    v = mod((st.x * freq) * 0.25, abs(st.y * freq) + 0.5);
 #endif
 
     return v > 1.0 ? 0.0 : 1.0;
 }
 
 vec3 bitField(vec2 st) {
+    st -= fullResolution * 0.5;
+    st = rotate2D(st, rotation);
     st /= scale;
-    st = rotate2D(st, rotation); 
     
     float freq = map(scale, 1.0, 100.0, scale, 8.0);
 
@@ -438,13 +436,12 @@ vec3 bitMask(vec2 st) {
 
     st -= vec2(0.5 * aspectRatio, 0.5);
     st *= tiles;
-    st += vec2(0.5 * aspectRatio, 0.5);
-
-    st.x -= 0.5 * aspectRatio;
 
 #if MASK_FORMULA == 11
     st.y *= 2.0;
 #endif
+
+    st += vec2(float(seed) + 1000.5);
 
     float freq = floor(map(complexity, 1.0, 100.0, 5.0, 12.0));
 
@@ -488,7 +485,6 @@ void main() {
     color.rgb = bitField(st);
 #else
     st = globalCoord / fullResolution.y;
-    st += float(seed) + 1000.0;
     color.rgb = bitMask(st);
 #endif
 

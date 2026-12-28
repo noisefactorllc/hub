@@ -45,6 +45,14 @@ fn prng(p: vec3<f32>) -> vec3<f32> {
     return vec3<f32>(pcg(vec3<u32>(u32(p.x), u32(p.y), u32(p.z)))) / f32(0xffffffffu);
 }
 
+fn zigzag(v: i32) -> u32 {
+    return select(u32(-v) * 2u - 1u, u32(v) * 2u, v >= 0);
+}
+
+fn prngCell(c: vec2<i32>) -> vec3<f32> {
+    return vec3<f32>(pcg(vec3<u32>(zigzag(c.x), zigzag(c.y), 0u))) / f32(0xffffffffu);
+}
+
 fn f(st: vec2<f32>, seed: i32) -> f32 {
     return prng(vec3<f32>(floor(st), f32(seed))).x;
 }
@@ -148,18 +156,21 @@ fn glitch(st_in: vec2<f32>, aspectRatio: f32, time: f32, xChonk: f32, yChonk: f3
         freq.x = freq.x * map(xChonk, 1.0, 100.0, 50.0, 1.0);
         freq.y = freq.y * map(yChonk, 1.0, 100.0, 50.0, 1.0);
     
-        freq = freq * vec2<f32>(periodicFunction(prng(vec3<f32>(floor(st * freq), 0.0)).x - time));
+        let centered = st - 0.5;
+        let baseCell = vec2<i32>(floor(centered * freq + 0.5));
+        freq = freq * vec2<f32>(periodicFunction(prngCell(baseCell).x - time));
     
         let g = map(glitchiness, 0.0, 100.0, 0.0, 1.0);
     
         // get drift value from somewhere far away
-        let xDrift = prng(vec3<f32>(floor(st * freq) + 10.0, 0.0)).x * g;
-        let yDrift = prng(vec3<f32>(floor(st * freq) - 10.0, 0.0)).x * g;
+        let cell = vec2<i32>(floor(centered * freq + 0.5));
+        let xDrift = prngCell(cell + vec2<i32>(10)).x * g;
+        let yDrift = prngCell(cell - vec2<i32>(10)).x * g;
     
         let sparseness = map(glitchiness, 0.0, 100.0, 8.0, 2.0);
     
         // clamp for sparseness
-        let rand = prng(vec3<f32>(floor(st * freq), 0.0)).x;
+        let rand = prngCell(cell).x;
         let xOffset = clamp((periodicFunction(rand + xDrift - time) - periodicFunction(xDrift - time) * sparseness) * 4.0, 0.0, 1.0);
         let yOffset = clamp((periodicFunction(rand + yDrift - time) - periodicFunction(yDrift - time) * sparseness) * 4.0, 0.0, 1.0);
     

@@ -250,11 +250,13 @@ fn posterize(color: vec3f, levIn: f32) -> vec3f {
     return (floor(c * lev) + 0.5) / lev;
 }
 
-fn pixellate(uv: vec2f, size: f32) -> vec3f {
-    if (size <= 1.0) { return textureSample(inputTex, samp, uv).rgb; }
-    let dx = size / u.resolution.x;
-    let dy = size / u.resolution.y;
-    let coord = vec2f(dx * floor(uv.x / dx), dy * floor(uv.y / dy));
+fn pixellate(st: vec2f, size: f32) -> vec3f {
+    let texDims = vec2f(textureDimensions(inputTex, 0));
+    if (size <= 1.0) { return textureSample(inputTex, samp, (st * u.fullResolution - u.tileOffset) / texDims).rgb; }
+    let halfRes = u.fullResolution * 0.5;
+    let globalPx = st * u.fullResolution;
+    let cellCenterPx = floor((globalPx - halfRes) / size + 0.5) * size + halfRes;
+    let coord = (cellCenterPx - u.tileOffset) / texDims;
     return textureSample(inputTex, samp, coord).rgb;
 }
 
@@ -265,7 +267,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
 
     let freq = mapRange(u.scale, 1.0, 100.0, 20.0, 1.0);
     let cellSize = mapRange(u.cellScale, 1.0, 100.0, 3.0, 0.75);
-    let d = cells(st * vec2f(aspectRatio(), 1.0), freq, cellSize);
+    let d = cells((st - 0.5) * vec2f(aspectRatio(), 1.0), freq, cellSize);
     let refAmt = mapRange(u.refractAmt, 0.0, 100.0, 0.0, 0.125);
     let refLen = d + u.direction / 360.0;
     st.x += cos(refLen * TAU) * refAmt;
@@ -285,7 +287,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
     let ew = f32(u.effectWidth);
     if (ew != 0.0 && KERNEL != 0) {
         if (KERNEL == 100) {
-            color = vec4f(pixellate(localUV, ew * 4.0), color.a);
+            color = vec4f(pixellate(st, ew * 4.0), color.a);
         } else if (KERNEL == 110) {
             color = vec4f(posterize(color.rgb, floor(mapRange(ew, 0.0, 10.0, 0.0, 20.0))), color.a);
         } else {

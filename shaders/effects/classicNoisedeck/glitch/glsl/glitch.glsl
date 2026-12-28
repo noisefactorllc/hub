@@ -52,6 +52,14 @@ uvec3 pcg(uvec3 v) {
 vec3 prng (vec3 p) {
 	return vec3(pcg(uvec3(p))) / float(uint(0xffffffff));
 }
+
+uint zigzag(int v) {
+	return v >= 0 ? uint(v) * 2u : uint(-v) * 2u - 1u;
+}
+
+vec3 prngCell(ivec2 c) {
+	return vec3(pcg(uvec3(zigzag(c.x), zigzag(c.y), 0u))) / float(uint(0xffffffff));
+}
 // end PCG PRNG
 
 float f(vec2 st) {
@@ -144,18 +152,21 @@ vec4 glitch(vec2 st) {
         freq.x *= map(xChonk, 1.0, 100.0, 50.0, 1.0);
         freq.y *= map(yChonk, 1.0, 100.0, 50.0, 1.0);
 
-        freq *= vec2(periodicFunction(prng(vec3(floor(st * freq), 0.0)).x - time));
+        vec2 centered = st - 0.5;
+        ivec2 baseCell = ivec2(floor(centered * freq + 0.5));
+        freq *= vec2(periodicFunction(prngCell(baseCell).x - time));
 
         float g = map(glitchiness, 0.0, 100.0, 0.0, 1.0);
 
         // get drift value from somewhere far away
-        float xDrift = prng(vec3(floor(st * freq) + 10.0, 0.0)).x * g;
-        float yDrift = prng(vec3(floor(st * freq) - 10.0, 0.0)).x * g;
+        ivec2 cell = ivec2(floor(centered * freq + 0.5));
+        float xDrift = prngCell(cell + ivec2(10)).x * g;
+        float yDrift = prngCell(cell - ivec2(10)).x * g;
 
         float sparseness = map(glitchiness, 0.0, 100.0, 8.0, 2.0);
 
         // clamp for sparseness
-    	float rand = prng(vec3(floor(st * freq), 0.0)).x;
+    	float rand = prngCell(cell).x;
         float xOffset = clamp((periodicFunction(rand + xDrift - time)
             - periodicFunction(xDrift - time) * sparseness) * 4.0, 0.0, 1.0);
 

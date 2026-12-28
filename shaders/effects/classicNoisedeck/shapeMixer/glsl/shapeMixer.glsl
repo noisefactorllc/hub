@@ -507,7 +507,7 @@ float blendLinearOrCosine(float a, float b, float amount, int interp) {
 }
 
 float value(vec2 st, float freq, int interp) {
-    vec2 st2 = st - vec2(0.5 * aspectRatio, 0.5);
+    st -= vec2(0.5 * aspectRatio, 0.5);
     float scaledTime = 1.0;
     float d = 0.0;
 
@@ -581,9 +581,9 @@ float offset(vec2 st, float freq) {
         int sides = LOOP_OFFSET / 10;
         d = shape(st, sides, freq * 0.5);
     } else if (LOOP_OFFSET == 200) {
-        d = st.x * freq * 0.5;
+        d = (st.x - 0.5 * aspectRatio) * freq * 0.5;
     } else if (LOOP_OFFSET == 210) {
-        d = st.y * freq * 0.5;
+        d = (st.y - 0.5) * freq * 0.5;
     } else if (LOOP_OFFSET == 380) {
         return 1.0 - sineNoise(st, freq);
     } else if (LOOP_OFFSET >= 300 && LOOP_OFFSET <= 370) {

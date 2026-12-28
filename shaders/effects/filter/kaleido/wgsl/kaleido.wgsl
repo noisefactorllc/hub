@@ -182,8 +182,7 @@ fn simplexValue(v: vec2f) -> f32 {
     return 130.0 * dot(m, g);
 }
 
-fn sineNoise(st_in: vec2f, freq: f32) -> f32 {
-    let st = st_in - vec2f(0.5 * aspectRatio(), 0.5);
+fn sineNoise(st: vec2f, freq: f32) -> f32 {
     let base = nm_lattice_ivec2(st * freq);
     let freqInt = i32(freq + 0.5);
     let rand = randomFromLatticeCell(base + vec2i(20, 0), freqInt);
@@ -376,10 +375,9 @@ fn posterize(color: vec3f, levIn: f32) -> vec3f {
     return (floor(c * lev) + 0.5) / lev;
 }
 
-fn pixellate(uv: vec2f, size: f32) -> vec3f {
-    let dx = size / u.resolution.x;
-    let dy = size / u.resolution.y;
-    return textureSample(inputTex, samp, vec2f(dx * floor(uv.x / dx), dy * floor(uv.y / dy))).rgb;
+fn pixellateCoord(globalCoord: vec2f, size: f32) -> vec2f {
+    let halfRes = u.fullResolution * 0.5;
+    return floor((globalCoord - halfRes) / size + 0.5) * size + halfRes;
 }
 
 fn circles(st: vec2f, freq: f32) -> f32 {
@@ -391,7 +389,7 @@ fn rings(st: vec2f, freq: f32) -> f32 {
 }
 
 fn diamonds(st: vec2f, freq: f32) -> f32 {
-    var s = st; s.x -= 0.5 * aspectRatio(); s *= freq;
+    var s = st - vec2f(0.5 * aspectRatio(), 0.5); s *= freq;
     return sin(s.x * PI) + sin(s.y * PI);
 }
 
@@ -419,8 +417,8 @@ fn offset(st: vec2f, freq: f32) -> f32 {
     else if (LOOP_OFFSET == 100) { return shape(st, 10, freq * 0.5); }
     else if (LOOP_OFFSET == 110) { return shape(st, 11, freq * 0.5); }
     else if (LOOP_OFFSET == 120) { return shape(st, 12, freq * 0.5); }
-    else if (LOOP_OFFSET == 200) { return st.x * freq * 0.5; }
-    else if (LOOP_OFFSET == 210) { return st.y * freq * 0.5; }
+    else if (LOOP_OFFSET == 200) { return (st.x - 0.5 * aspectRatio()) * freq * 0.5; }
+    else if (LOOP_OFFSET == 210) { return (st.y - 0.5) * freq * 0.5; }
     else if (LOOP_OFFSET == 300) { return 1.0 - value(st, freq, 0); }
     else if (LOOP_OFFSET == 310) { return 1.0 - value(st, freq, 1); }
     else if (LOOP_OFFSET == 320) { return 1.0 - value(st, freq, 2); }
@@ -465,7 +463,15 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
     var color = textureSample(inputTex, samp, uv);
 
     if (u.effectWidth != 0.0 && KERNEL != 0) {
-        if (KERNEL == 10) { color = vec4f(pixellate(uv, u.effectWidth * 4.0), color.a); }
+        if (KERNEL == 10) {
+            let pxSize = u.effectWidth * 4.0;
+            if (pxSize > 1.0) {
+                let cellUV = pixellateCoord(globalCoord, pxSize) / u.fullResolution.y;
+                let cellT = fract(u.time) + offset(cellUV, lf) * u.speed * 0.01;
+                let cellBlendy = periodicFunction(cellT) * mapRange(abs(u.speed), 0.0, 100.0, 0.0, 2.0);
+                color = vec4f(textureSample(inputTex, samp, kaleidoscope(cellUV, u.kaleido, cellBlendy)).rgb, color.a);
+            }
+        }
         else if (KERNEL == 110) { color = vec4f(posterize(color.rgb, floor(mapRange(u.effectWidth, 0.0, 10.0, 0.0, 20.0))), color.a); }
         else { color = vec4f(convolutionKernel(color.rgb, uv), color.a); }
     }

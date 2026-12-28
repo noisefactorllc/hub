@@ -353,7 +353,8 @@ fn sineNoise(st_in: vec2f, freq: f32) -> f32 {
     return sin(scaleA * st.x + sin(scaleB * st.y + offA)) + sin(scaleC * st.y + sin(scaleD * st.x + offB)) * 0.5 + 0.5;
 }
 
-fn value(st: vec2f, freq: f32, interp: i32) -> f32 {
+fn value(st_in: vec2f, freq: f32, interp: i32) -> f32 {
+    let st = st_in - vec2f(0.5 * aspectRatio(), 0.5);
     if (interp == 5) { return quadratic3x3Value(st, freq); }
     else if (interp == 10) {
         var scaledTime = 1.0;
@@ -383,8 +384,8 @@ fn offset(st_in: vec2f, freq: f32) -> f32 {
         let sides = LOOP_OFFSET / 10;
         return shape(st, sides, freq * 0.5);
     }
-    else if (LOOP_OFFSET == 200) { return st.x * freq * 0.5; }
-    else if (LOOP_OFFSET == 210) { return st.y * freq * 0.5; }
+    else if (LOOP_OFFSET == 200) { return (st.x - 0.5 * aspectRatio()) * freq * 0.5; }
+    else if (LOOP_OFFSET == 210) { return (st.y - 0.5) * freq * 0.5; }
     else if (LOOP_OFFSET == 380) { return 1.0 - sineNoise(st, freq); }
     else if (LOOP_OFFSET >= 300 && LOOP_OFFSET <= 370) {
         let idx = (LOOP_OFFSET - 300) / 10;
