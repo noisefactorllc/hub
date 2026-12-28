@@ -207175,8 +207175,8 @@
       ],
       "definition": {
         "name": "Mohair",
-        "namespace": "materials",
         "func": "mohair",
+        "namespace": "materials",
         "description": "Loose pale guard hairs curl across the warm, clumped undercoat of brushed mohair.",
         "tags": [
           "pattern"
@@ -207432,6 +207432,18 @@
             }
           }
         },
+        "textures": {
+          "field": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          },
+          "exposure": {
+            "width": "screen",
+            "height": "screen",
+            "format": "rgba16f"
+          }
+        },
         "passes": [
           {
             "name": "field",
@@ -207466,22 +207478,10 @@
             "blend": false
           }
         ],
-        "textures": {
-          "field": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          },
-          "exposure": {
-            "width": "screen",
-            "height": "screen",
-            "format": "rgba16f"
-          }
-        },
         "defaultProgram": "search materials\n\nmohair().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The lens samples neighboring depths across the frame.",
-        "loopLevel": "exact",
         "feature": "effects.spatialCamera"
       }
     },
