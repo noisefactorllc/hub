@@ -152,24 +152,36 @@ void main() {
     if (xyz.w<0.5){sendOut(xyz,vel,rgba,vec4(0.0)); return;}
     bool newborn=xyz.w>1.5;
     bool clear=particleReset!=0 || resetState!=0;
-    // Keep birth pigment through diffuse overrides. The sign marks an active map.
-    bool frozen=!clear && !newborn && motion<=0.0 && abs(prev.w)>0.0;
-    if(frozen && diffuseActive>0.5){
-        sendOut(xyz,vel,textureColor(xyz.xy),vec4(prev.rgb,-1.0)); return;
+    // The sign marks a diffuse override. Keep the view angle in the magnitude
+    // so live and stationary edits turn existing particles around the center.
+    float marker=1.0+rotation/360.0;
+    float angle=(marker-1.0)*TAU;
+    float previous=abs(prev.w);
+    float priorAngle=(previous-1.0)*TAU;
+    bool frozen=!clear && !newborn && motion<=0.0 && previous>0.0;
+    if(frozen && previous!=marker){
+        xyz.xy=spin(xyz.xy-0.5,angle-priorAngle)+0.5;
+        vel.xy=spin(vel.xy,angle-priorAngle);
     }
-    if(frozen && prev.w>0.0){sendOut(xyz,vel,rgba,prev); return;}
+    if(frozen && diffuseActive>0.5){
+        sendOut(xyz,vel,textureColor(xyz.xy),vec4(prev.rgb,-marker)); return;
+    }
     uint slot=uint(addr.x+addr.y*textureSize(xyzTex,0).x);
     uint h=permuteBits(slot+uint((vel.w+0.5)*16777215.0));
     vec3 r=vec3(unitHash(h+1u),unitHash(h+79u),unitHash(h+133u));
     float key=vel.w;
+    // Match the planar solver clock while repainting stationary particles.
     // The host wraps time each loop, while frame counts simulation ticks.
     // Keep the fractional harmonics continuous across that boundary.
-    float travelTime=time+floor(float(frame)*deltaTime-time+0.5);
-    float t=TAU*(travelTime+phase);
-    t=TAU*(phase+0.137*float(seed-1)+travelTime);
+    float travelTime=motion>0.0 ? time+floor(float(frame)*deltaTime-time+0.5) : 0.0;
+    float t=TAU*(phase+0.137*float(seed-1)+travelTime);
     vec3 origin=vec3(0.5,0.5,0.0);
     vec3 p=xyz.xyz-origin;
     vec3 oldV=vel.xyz;
+    if(!frozen && !newborn && !clear && previous>0.0 && previous!=marker){
+        p.xy=spin(p.xy,angle-priorAngle);
+        oldV.xy=spin(oldV.xy,angle-priorAngle);
+    }
     vec3 birth=prev.rgb;
     float zScale=max(0.001,particleDepth);
     if(newborn || clear || prev.w==0.0){
@@ -227,10 +239,10 @@ void main() {
     float opacity=1.0-smoothstep(0.449,0.498,box);
     opacity*=clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
     vec4 pigment=vec4(color*opacity,opacity);
-    if(frozen){sendOut(xyz,vel,pigment,vec4(birth,1.0)); return;}
+    if(frozen){sendOut(xyz,vel,pigment,vec4(birth,marker)); return;}
     if(diffuseActive>0.5){
         pigment=textureColor(moved.xy+origin.xy);
     }
-    sendOut(vec4(moved+origin,alive),vec4(stepVec*60.0,vel.w),pigment,vec4(birth,diffuseActive>0.5 ? -1.0 : 1.0)); return;
+    sendOut(vec4(moved+origin,alive),vec4(stepVec*60.0,vel.w),pigment,vec4(birth,diffuseActive>0.5 ? -marker : marker)); return;
 
 }

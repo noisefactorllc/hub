@@ -80,8 +80,8 @@ for (const id of ids) {
     if (typeof definition === 'function') definition = new definition()
     const dsl = agreementProgram({ namespace: id.split('/')[0], instance: definition })
     const surface = [...dsl.matchAll(/\brender\(\s*(o\d+)\s*\)/g)].at(-1)?.[1] ?? 'o0'
-    const volumeRotation = id.startsWith('flows/') && !!definition.globals?.buoyancy && !!definition.globals.rotation
-    programs.push({ id, dsl, surface, volumeRotation })
+    const flowRotation = id.startsWith('flows/') && !!definition.globals?.rotation
+    programs.push({ id, dsl, surface, flowRotation })
 }
 
 const { acquireServer, releaseServer } = await import('../../vendor/shade-mcp/harness/index.js')
@@ -123,7 +123,7 @@ async function run(page, { dsl, surface }, fps) {
 }
 
 // A view edit must also turn particles born before motion stopped.
-async function checkVolumeRotation(page, id) {
+async function checkFlowRotation(page, id) {
     const result = await page.evaluate(async ({ baseUrl, name }) => {
         const { readRawRgbaTexture } = await import(`${baseUrl}/shaders/src/runtime/point-resource.js`)
         const r = window.renderer
@@ -158,6 +158,52 @@ render(o0)`)
         return { offAxis, error }
     }, { baseUrl, name: id.split('/')[1] })
     assert.ok(result.offAxis > 0 && result.error < 1e-5, `${id} live rotation: ${JSON.stringify(result)}`)
+}
+
+// Motion holds particle positions, while tint and glints remain editable.
+async function checkFrozenColor(page, id) {
+    const result = await page.evaluate(async ({ baseUrl, name }) => {
+        const { readRawRgbaTexture } = await import(`${baseUrl}/shaders/src/runtime/point-resource.js`)
+        const r = window.renderer
+        await r.compile(`search synth, render, flows
+noise(seed: 1).pointsEmit(stateSize: x64, depth: 1, attrition: 0)
+  .${name}(motion: 0, shading: 1, glint: 0).pointsRender().write(o0)
+render(o0)`)
+        r.stop()
+        await r.pipeline.whenAsyncInitsSettled()
+        r.pipeline.resetSimulation(0)
+        const pass = r.pipeline.graph.passes.find(p => p.effectFunc === name && p.outputs.outXYZ)
+        const read = async key => {
+            const surface = r.pipeline.surfaces.get(pass.outputs[key].slice(7))
+            return (await readRawRgbaTexture(r.pipeline.backend, surface.read)).data.slice()
+        }
+        await r.render(0)
+        const initial = await read('outXYZ')
+        const color = async (tick, shading, glint) => {
+            r.applyStepParameterValues({ [`step_${pass.stepIndex}`]: { shading, glint } })
+            await r.render(tick / 60)
+            return read('outRGBA')
+        }
+        const base = await color(1, 1, 0)
+        const tint = await color(2, 0, 0)
+        const bright = await color(3, 1, 1)
+        const restored = await color(4, 1, 0)
+        const held = await color(5, 1, 0)
+        const final = await read('outXYZ')
+        const delta = (a, b) => {
+            let peak = 0
+            for (let i = 0; i < a.length; i += 4) {
+                if (initial[i + 3] < 0.5 || final[i + 3] !== 1) continue
+                if (Math.abs(initial[i] - 0.5) > 0.4 || Math.abs(initial[i + 1] - 0.5) > 0.4) continue
+                for (let j = i; j < i + 3; j++) peak = Math.max(peak, Math.abs(a[j] - b[j]))
+            }
+            return peak
+        }
+        return { tint: delta(base, tint), glints: delta(base, bright), drift: delta(initial, final),
+            restored: delta(base, restored), held: delta(restored, held) }
+    }, { baseUrl, name: id.split('/')[1] })
+    assert.ok(result.tint > 0 && result.glints > 0 && result.drift === 0 &&
+        result.restored === 0 && result.held === 0, `${id} frozen color: ${JSON.stringify(result)}`)
 }
 
 let failures = 0
@@ -203,7 +249,8 @@ try {
             assert.deepEqual(stateful, STATEFUL.filter(id => ids.includes(id)), `${backend}: the stateful effects`)
             console.log(`PASS ${backend}: ${stateful.length} of ${ids.length} effects have simulation state, as STATEFUL lists`)
             for (const program of programs.filter(p => stateful.includes(p.id))) {
-                if (program.volumeRotation) await checkVolumeRotation(page, program.id)
+                if (program.id.startsWith('flows/')) await checkFrozenColor(page, program.id)
+                if (program.flowRotation) await checkFlowRotation(page, program.id)
                 const at60 = await run(page, program, 60)
                 const again = await run(page, program, 60)
                 const at30 = await run(page, program, 30)

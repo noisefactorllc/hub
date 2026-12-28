@@ -171,14 +171,15 @@ fn main(@builtin(position) fragCoord: vec4f) -> AgentOutputs {
     if(frozen && u.diffuseActive>0.5){
         return AgentOutputs(xyz,vel,textureColor(xyz.xy),vec4f(prev.rgb,-marker));
     }
-    if(frozen && prev.w>0.0){return AgentOutputs(xyz,vel,rgba,vec4f(prev.rgb,marker));}
     var slot: u32 =u32(addr.x+addr.y*vec2i(textureDimensions(xyzTex, 0)).x);
     var h: u32 =permuteBits(slot+u32((vel.w+0.5)*16777215.0));
     var r: vec3f =vec3f(unitHash(h+1u),unitHash(h+79u),unitHash(h+133u));
     var key: f32 =vel.w;
     var t: f32 =0.0;
     var ageClock: f32 =textureLoad(dyeTex,vec2i(0),0).w;
-    t=TAU*(u.phase+0.137*f32(u.seed-1)+max(0.0,ageClock-1.0)+0.043*sin(TAU*u.time));
+    // Match the solver clock while repainting stationary particles.
+    let pulse=select(0.0,0.043*sin(TAU*u.time),u.motion>0.0);
+    t=TAU*(u.phase+0.137*f32(u.seed-1)+max(0.0,ageClock-1.0)+pulse);
     var origin: vec3f =vec3f(0.5,0.5,0.0);
     var p: vec3f =xyz.xyz-origin;
     var oldV: vec3f =vel.xyz;

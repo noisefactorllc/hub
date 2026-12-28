@@ -122,12 +122,12 @@ void main() {
     if (xyz.w<0.5){sendOut(xyz,vel,rgba,vec4(0.0)); return;}
     bool newborn=xyz.w>1.5;
     bool clear=particleReset!=0;
-    // Keep birth pigment through diffuse overrides. The sign marks an active map.
+    // Hold the particle clock so tint and glints can be edited without advancing motion.
+    // The sign marks a diffuse map. The magnitude stores time plus one.
     bool frozen=!clear && !newborn && motion<=0.0 && abs(prev.w)>0.0;
     if(frozen && diffuseActive>0.5){
-        sendOut(xyz,vel,textureColor(xyz.xy),vec4(prev.rgb,-1.0)); return;
+        sendOut(xyz,vel,textureColor(xyz.xy),vec4(prev.rgb,-abs(prev.w))); return;
     }
-    if(frozen && prev.w>0.0){sendOut(xyz,vel,rgba,prev); return;}
     uint slot=uint(addr.x+addr.y*textureSize(xyzTex,0).x);
     uint h=permuteBits(slot+uint((vel.w+0.5)*16777215.0));
     vec3 r=vec3(unitHash(h+1u),unitHash(h+79u),unitHash(h+133u));
@@ -135,6 +135,7 @@ void main() {
     // The host wraps time each loop, while frame counts simulation ticks.
     // Keep the fractional harmonics continuous across that boundary.
     float travelTime=time+floor(float(frame)*deltaTime-time+0.5);
+    if(frozen){travelTime=abs(prev.w)-1.0;}
     float t=TAU*(travelTime+phase);
 
     vec3 origin=vec3(0.5,0.5,0.0);
@@ -191,10 +192,10 @@ void main() {
     float opacity=1.0-smoothstep(0.449,0.498,box);
     opacity*=clamp(0.32+0.39*density+0.32*energy+crystal,0.0,1.0);
     vec4 pigment=vec4(color*opacity,opacity);
-    if(frozen){sendOut(xyz,vel,pigment,vec4(birth,1.0)); return;}
+    if(frozen){sendOut(xyz,vel,pigment,vec4(birth,abs(prev.w))); return;}
     if(diffuseActive>0.5){
         pigment=textureColor(moved.xy+origin.xy);
     }
-    sendOut(vec4(moved+origin,alive),vec4(stepVec*60.0,vel.w),pigment,vec4(birth,diffuseActive>0.5 ? -1.0 : 1.0)); return;
+    sendOut(vec4(moved+origin,alive),vec4(stepVec*60.0,vel.w),pigment,vec4(birth,(1.0+travelTime)*(diffuseActive>0.5 ? -1.0 : 1.0))); return;
 
 }

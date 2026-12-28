@@ -173,14 +173,15 @@ void main() {
     if(frozen && diffuseActive>0.5){
         sendOut(xyz,vel,textureColor(xyz.xy),vec4(prev.rgb,-marker)); return;
     }
-    if(frozen && prev.w>0.0){sendOut(xyz,vel,rgba,vec4(prev.rgb,marker)); return;}
     uint slot=uint(addr.x+addr.y*textureSize(xyzTex,0).x);
     uint h=permuteBits(slot+uint((vel.w+0.5)*16777215.0));
     vec3 r=vec3(unitHash(h+1u),unitHash(h+79u),unitHash(h+133u));
     float key=vel.w;
     float t=0.0;
     float ageClock=texelFetch(dyeTex,ivec2(0),0).w;
-    t=TAU*(phase+0.137*float(seed-1)+max(0.0,ageClock-1.0)+0.043*sin(TAU*time));
+    // Match the solver clock while repainting stationary particles.
+    float pulse=motion>0.0 ? 0.043*sin(TAU*time) : 0.0;
+    t=TAU*(phase+0.137*float(seed-1)+max(0.0,ageClock-1.0)+pulse);
     vec3 origin=vec3(0.5,0.5,0.0);
     vec3 p=xyz.xyz-origin;
     vec3 oldV=vel.xyz;

@@ -106,6 +106,7 @@ vec4 renderAt(vec2 coord) {
     vec2 v = vec2(0.0);
     float pressure = 0.0;
     if (!start) {
+        if (motion <= 0.0) { return here; }
         vec2 crossOffset = vec2(0.5, -0.5);
         vec2 east = vec2(here.x, flowAt(coord + crossOffset, size).y);
         vec2 north = vec2(flowAt(coord - crossOffset, size).x, here.y);

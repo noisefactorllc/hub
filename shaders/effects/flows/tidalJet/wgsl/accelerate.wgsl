@@ -101,6 +101,7 @@ fn renderAt(coord: vec2f) -> vec4f {
     var v: vec2f = vec2f(0.0);
     var pressure: f32 = 0.0;
     if (!start) {
+        if (motion <= 0.0) { return here; }
         var crossOffset: vec2f = vec2f(0.5, -0.5);
         var east: vec2f = vec2f(here.x, flowAt(coord + crossOffset, size).y);
         var north: vec2f = vec2f(flowAt(coord - crossOffset, size).x, here.y);
