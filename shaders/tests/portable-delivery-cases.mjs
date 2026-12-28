@@ -124,18 +124,19 @@ function registeredProcessor(root, commit) {
     return id
 }
 
+function builtinNamespaces(root, rev) {
+    const source = execFileSync('git', ['show', rev + ':shaders/src/runtime/tags.js'],
+        { cwd: root, encoding: 'utf8' })
+    const descriptors = source.match(/const _builtinDescriptors = \[([\s\S]*?)\n\]/)
+    assert.ok(descriptors, 'missing namespace descriptors')
+    return new Set([...descriptors[1].matchAll(/\{\s*id:\s*'([^']+)'/g)].map(match => match[1]))
+}
+
 // After the split the engine commit registers the namespace. Read its
 // membership from the prepared Hub definitions, independently of the cases.
 function registeredAdditions(root, commit) {
-    const namespaces = rev => {
-        const source = execFileSync('git', ['show', rev + ':shaders/src/runtime/tags.js'],
-            { cwd: root, encoding: 'utf8' })
-        const descriptors = source.match(/const _builtinDescriptors = \[([\s\S]*?)\n\]/)
-        assert.ok(descriptors, 'missing namespace descriptors')
-        return new Set([...descriptors[1].matchAll(/\{\s*id:\s*'([^']+)'/g)].map(match => match[1]))
-    }
-    const before = namespaces(commit + '^')
-    const after = namespaces(commit)
+    const before = builtinNamespaces(root, commit + '^')
+    const after = builtinNamespaces(root, commit)
     for (const id of before) assert.ok(after.has(id), 'the collection commit removed a namespace')
     const added = [...after].filter(id => !before.has(id))
     if (!added.length) return []
@@ -145,6 +146,45 @@ function registeredAdditions(root, commit) {
         assert.ok(members.length, namespace + ': missing Hub definitions')
         return members.map(entry => entry.effectId)
     }).sort()
+}
+
+/** Verify Hub-only additions that belong to an already-registered built-in namespace. */
+export function hubAdditions(root, ids, differences) {
+    if (typeof root !== 'string' || !root.trim() || root.includes('\0')) {
+        throw new TypeError('hubAdditions requires a non-empty root path without NUL bytes')
+    }
+    assertEffectIdList(ids, 'hubAdditions', 'hubAdditions')
+    if (!Array.isArray(differences)) {
+        throw new TypeError('hubAdditions requires an array of differences')
+    }
+    for (let i = 0; i < differences.length; i++) {
+        if (!Object.hasOwn(differences, i) || !isPlainRecord(differences[i])) {
+            throw new TypeError('hubAdditions difference entries must be plain objects')
+        }
+    }
+    assert.equal(new Set(ids).size, ids.length, 'duplicate Hub addition ID')
+    assertExistingDirectory(root, 'hubAdditions')
+    if (!ids.length) return []
+    const namespaces = builtinNamespaces(root, 'HEAD')
+    for (const id of ids) {
+        const [namespace, func] = id.split('/')
+        assert.ok(namespaces.has(namespace), `${id}: Hub addition namespace is not registered`)
+        const defPath = path.join(root, 'shaders/effects', id, 'definition.json')
+        assert.ok(fs.existsSync(defPath), `${id}: missing Hub definition`)
+        const def = JSON.parse(fs.readFileSync(defPath, 'utf8'))
+        assert.equal(def.namespace, namespace, `${id}: Hub addition namespace mismatch`)
+        assert.equal(def.func, func, `${id}: Hub addition function mismatch`)
+        const matches = []
+        for (let i = 0; i < differences.length; i++) {
+            const item = differences[i]
+            if (ownProp(item, 'effectId') === id && ownProp(item, 'change') === 'added') matches.push(item)
+        }
+        assert.equal(matches.length, 1, `${id}: expected one recorded addition in catalog-baseline.json`)
+        const commit = ownProp(matches[0], 'commit')
+        assert.match(commit ?? '', /^[0-9a-f]{40}$/, `${id}: invalid recorded addition commit`)
+        execFileSync('git', ['merge-base', '--is-ancestor', commit, 'HEAD'], { cwd: root, stdio: 'pipe' })
+    }
+    return [...ids].sort()
 }
 
 /** Verify the exact additions independently of the selected case list. */
@@ -333,9 +373,13 @@ export async function prepareDeliveryCases(root, cases) {
     assert.deepEqual(ids, baseline.effectIds, 'delivery cases differ from the catalog')
     const originalIds = policy.collectionCommits.flatMap(commit =>
         collectionAdditions(root, commit, baseline.explainedDifferences)).sort()
+    const hubAddedIds = hubAdditions(root, ownProp(policy, 'hubAdditions') ?? [], baseline.explainedDifferences)
     const moves = liveCollectionIds(root, policy, originalIds)
-    const introducedIds = originalIds.filter(id => !Object.hasOwn(historical, id) && !Object.hasOwn(historical, moves.get(id) ?? id))
-        .map(id => moves.get(id) ?? id).sort()
+    const introducedIds = [
+        ...originalIds.filter(id => !Object.hasOwn(historical, id) && !Object.hasOwn(historical, moves.get(id) ?? id))
+            .map(id => moves.get(id) ?? id),
+        ...hubAddedIds.filter(id => !Object.hasOwn(historical, id)),
+    ].sort()
     assert.equal(new Set(introducedIds).size, introducedIds.length, 'duplicate catalog additions')
     const introduced = new Set(introducedIds)
     for (const id of introduced) {

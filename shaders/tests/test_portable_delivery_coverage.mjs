@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { addedProcessor, collectionAdditions, pairMovedIds, prepareDeliveryCases, renamedCollectionIds } from './portable-delivery-cases.mjs'
+import { addedProcessor, collectionAdditions, hubAdditions, pairMovedIds, prepareDeliveryCases, renamedCollectionIds } from './portable-delivery-cases.mjs'
 import { is3dProcessor, isStarterEffect, needsInputTex3d } from '../src/renderer/canvas.js'
 import blendMode3d from '../effects/filter3d/blendMode3d/definition.js'
 import * as coverage from './portable-presented-frames.mjs'
@@ -40,7 +40,8 @@ test('both cores exercise the pinned 2.x programs and the current Hub programs',
         'tiles/facetedHexagons': 'tiles/hexagonalCrystals',
         'tiles/staggeredSpheres': 'tiles/sphereStrings',
     })
-    assert.deepEqual(introducedIds, Object.keys(cases).filter(id => !referenceIds.includes(id) && /^(abstract|filter3d|clouds|flows|fractals|materials|nano|retro|scenery)\//.test(id)).sort())
+    const hubAdded = new Set(JSON.parse(fs.readFileSync(new URL('./fixtures/portable/delivery-migrations.json', import.meta.url), 'utf8')).hubAdditions ?? [])
+    assert.deepEqual(introducedIds, Object.keys(cases).filter(id => !referenceIds.includes(id) && (hubAdded.has(id) || /^(abstract|filter3d|clouds|flows|fractals|materials|nano|retro|scenery)\//.test(id))).sort())
     assert.deepEqual(caseIds.reference.map(id => targetFor('reference', id)).sort(), referenceIds)
     assert.deepEqual(caseIds.candidate, Object.keys(cases).sort())
     for (const id of introducedIds) assert.throws(() => caseFor('reference', id), /unknown/)
@@ -76,6 +77,26 @@ test('the delivery matrix rejects invented, missing, duplicated or misclassified
             [...others, { ...first, commit: '0'.repeat(40) }],
         ]) assert.throws(() => collectionAdditions(root, commit, bad), /recorded additions/)
     }
+})
+
+test('Hub additions in built-in namespaces match their recorded baseline entries and prepared definitions', () => {
+    const root = fileURLToPath(new URL('../../', import.meta.url))
+    const read = name => JSON.parse(fs.readFileSync(new URL('./fixtures/portable/' + name + '.json', import.meta.url), 'utf8'))
+    const ids = read('delivery-migrations').hubAdditions ?? []
+    const differences = read('catalog-baseline').explainedDifferences
+    assert.deepEqual(hubAdditions(root, ids, differences), [...ids].sort())
+    assert.deepEqual(hubAdditions(root, [], differences), [])
+    const [first] = ids
+    assert.ok(first, 'expected at least one Hub addition')
+    const withoutFirst = differences.filter(item => item.effectId !== first)
+    const firstEntry = differences.find(item => item.effectId === first && item.change === 'added')
+    assert.throws(() => hubAdditions(root, [first, first], differences), /duplicate Hub addition ID/)
+    assert.throws(() => hubAdditions(root, ['unknownNamespace/example'], differences), /namespace is not registered/)
+    assert.throws(() => hubAdditions(root, ['filter/missingExample'], differences), /missing Hub definition/)
+    assert.throws(() => hubAdditions(root, [first], withoutFirst), /expected one recorded addition/)
+    assert.throws(() => hubAdditions(root, [first], [...differences, firstEntry]), /expected one recorded addition/)
+    assert.throws(() => hubAdditions(root, [first], [...withoutFirst, { ...firstEntry, change: 'changed' }]), /expected one recorded addition/)
+    assert.throws(() => hubAdditions(root, [first], [...withoutFirst, { ...firstEntry, commit: '0'.repeat(40) }]), /Command failed/)
 })
 
 test('Hub additions match the registered namespace and every prepared definition', () => {
