@@ -187,12 +187,133 @@
                 "control": "slider",
                 "category": "color"
             }
+        },
+        "sunElevation": {
+            "type": "float",
+            "min": -1,
+            "max": 1,
+            "step": 0.001,
+            "default": 0,
+            "uniform": "sunElevation",
+            "ui": {
+                "label": "sun elevation",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "sunDisc": {
+            "type": "boolean",
+            "default": true,
+            "uniform": "sunDisc",
+            "ui": {
+                "label": "sun disc",
+                "control": "checkbox",
+                "category": "lighting"
+            }
+        },
+        "sunPower": {
+            "type": "float",
+            "min": 0,
+            "max": 2,
+            "step": 0.001,
+            "default": 1,
+            "uniform": "sunPower",
+            "ui": {
+                "label": "sun intensity",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "sunTint": {
+            "type": "color",
+            "default": [
+                1,
+                1,
+                1
+            ],
+            "uniform": "sunTint",
+            "ui": {
+                "label": "sun tint",
+                "control": "color",
+                "category": "lighting"
+            }
+        },
+        "skyLight": {
+            "type": "float",
+            "min": 0,
+            "max": 2,
+            "step": 0.001,
+            "default": 1,
+            "uniform": "skyLight",
+            "ui": {
+                "label": "sky light",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "skyTint": {
+            "type": "color",
+            "default": [
+                1,
+                1,
+                1
+            ],
+            "uniform": "skyTint",
+            "ui": {
+                "label": "sky tint",
+                "control": "color",
+                "category": "lighting"
+            }
+        },
+        "scattering": {
+            "type": "float",
+            "min": 0,
+            "max": 2,
+            "step": 0.001,
+            "default": 1,
+            "uniform": "scattering",
+            "ui": {
+                "label": "scattering",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "hazeAmount": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "default": 0.24,
+            "uniform": "hazeAmount",
+            "ui": {
+                "label": "haze",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "lensFlare": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.001,
+            "default": 0.14,
+            "uniform": "lensFlare",
+            "ui": {
+                "label": "lens flare",
+                "control": "slider",
+                "category": "lens"
+            }
         }
     },
     "textures": {
         "exposure": {
-            "width": "screen",
-            "height": "screen",
+            "width": "50%",
+            "height": "50%",
+            "format": "rgba16f"
+        },
+        "solar": {
+            "width": "50%",
+            "height": "50%",
             "format": "rgba16f"
         }
     },
@@ -201,7 +322,8 @@
             "program": "synthTheFourthShelf",
             "inputs": {},
             "outputs": {
-                "fragColor": "exposure"
+                "fragColor": "exposure",
+                "sunData": "solar"
             },
             "blend": false
         },
@@ -209,7 +331,8 @@
             "program": "objective",
             "inputs": {
                 "exposureTex": "exposure",
-                "inputTex": "inputTex"
+                "inputTex": "inputTex",
+                "solarTex": "solar"
             },
             "outputs": {
                 "fragColor": "outputTex"
@@ -227,5 +350,13 @@
             "version": 1
         }
     ],
-    "feature": "effects.spatialCamera"
+    "feature": "effects.spatialCamera",
+    "includes": [
+        "shared/cloudLens.glsl",
+        "shared/cloudLens.wgsl",
+        "shared/cloudLight.glsl",
+        "shared/cloudLight.wgsl",
+        "shared/cloudVolume.glsl",
+        "shared/cloudVolume.wgsl"
+    ]
 }

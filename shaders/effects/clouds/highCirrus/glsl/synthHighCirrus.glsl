@@ -1,15 +1,6 @@
 #version 300 es
 precision highp float;
 precision highp int;
-const bool nmExtendedColor = false;
-
-// Extend the highlight shoulder smoothly above diffuse white.
-vec3 nmHighlight(vec3 light) {
-    vec3 excess = max(light - vec3(1.0), vec3(0.0));
-    return sqrt(vec3(1.0) + excess * (excess / (vec3(1.0) + excess))) - vec3(1.0);
-}
-
-
 uniform vec2 fullResolution;
 uniform float time;
 uniform float zoom;
@@ -20,7 +11,15 @@ uniform float bankHeight;
 uniform float sunPosition;
 uniform float detail;
 uniform float lighting;
-out vec4 fragColor;
+uniform float sunElevation;
+uniform float sunPower;
+uniform vec3 sunTint;
+uniform float skyLight;
+uniform vec3 skyTint;
+uniform float scattering;
+uniform float hazeAmount;
+layout(location=0) out vec4 fragColor;
+layout(location=1) out vec4 sunData;
 uniform mat4 viewMatrix;
 uniform float viewTanHalfFov;
 
@@ -56,6 +55,13 @@ const float PI = 3.14159265359;
 const float TAU = 6.28318530718;
 
 // Use the same integer lattice in both backends. Interpolate in local coordinates.
+struct CloudFrame {
+    vec4 fragColor;
+    vec4 sunData;
+};
+
+#include "shared/cloudLight.glsl"
+
 vec4 cloudHash(uvec4 key) {
     uvec4 x = (key ^ (key >> uvec4(16u))) * 2246822519u;
     x = (x ^ (x >> uvec4(13u))) * 3266489917u;
@@ -138,13 +144,12 @@ vec3 cloudSky(vec3 ray, vec3 sun, vec3 wind) {
     float haze = cloudNoise(sweep) + 0.44 * cloudNoise(cloudTurn(sweep * 2.83)) + 0.18 * cloudNoise(sweep * 6.2);
     sky += vec3(0.21, 0.179, 0.126) * smoothstep(0.784, 1.403, haze) * skyHeight;
     float halo = 0.373 * exp(12.0 * (mu - 1.0)) + 1.701 * exp(95.0 * (mu - 1.0));
-    float disc = smoothstep(0.99974, 0.99987, mu);
-    return sky + vec3(1.0, 0.661, 0.338) * (halo + 6.0 * disc) * (0.388 + 1.144 * lighting);
+    return sky * skyTint + sunTint * sunPower * vec3(1.0, 0.661, 0.338) * (halo * (0.40 + 0.35 * scattering)) * (0.388 + 1.144 * lighting);
 }
 
-vec4 scene(vec2 p, float t) {
+CloudFrame scene(vec2 p, float t) {
     vec3 wind = motion * vec3(0.36 * sin(t + 0.61 * sin(t)), 0.129 * sin(2.0 * t + 1.17), 0.12 * sin(3.0 * t - 0.36));
-    vec3 sun = normalize(vec3(-0.392 + 0.992 * (sunPosition - 0.5), 0.193 + 0.159 * lighting, 1.0));
+    vec3 sun = normalize(vec3(-0.392 + 0.992 * (sunPosition - 0.5), 0.193 + 0.159 * lighting + 0.68 * sunElevation, 1.0));
     vec3 ray = normalize(vec3(p.x, p.y + 0.026 * p.x - 0.031, 1.154));
     vec3 origin = vec3(0.016, 0.0, 0.0);
     if (rigChanged()) {
@@ -156,10 +161,9 @@ vec4 scene(vec2 p, float t) {
         ray = rigDirection(normalize(vec3(rigFilm.x, rigFilm.y - 0.031, 1.154)), rigRight, rigUp, rigAhead);
     }
     vec3 sky = cloudSky(ray, sun, wind);
-    float mu = max(0.0, dot(ray, sun));
     // Forward scattering toward the sun, with a broad secondary lobe.
-    float phase = 0.396 + 0.173 / pow(max(0.107, 1.509 - 1.383 * mu), 1.5);
-    float rayStep = 4.05 / (41.0 + floor(30.0 * detail));
+    float sunLobe = cloudSun(dot(ray, sun));
+    float rayStep = 4.05 / (32.0 + floor(28.0 * detail));
     float jitter = 0.26 + 0.48 * cloudRandom(uvec2(ivec2(floor(p * fullResolution.y))));
     float travel = 0.721 + rayStep * jitter;
     float trans = 1.0;
@@ -176,11 +180,11 @@ vec4 scene(vec2 p, float t) {
             float farPath = cloudShade(q + sun * 0.72, wind, t);
             float optical = 7.46 * (0.034 * rho + 0.139 * nearPath + 0.309 * midPath + 0.44 * farPath);
             float sunlight = exp(-optical);
-            float diffuse = exp(-optical * 0.352);
+            float diffuse = cloudBounce(optical, rho);
             vec3 scatterSky = mix(vec3(0.058, 0.077, 0.142), vec3(0.206, 0.288, 0.414), smoothstep(-0.65, 0.57, q.y));
-            vec3 beam = vec3(1.0, 0.764, 0.487) * ((0.67 + lighting * 1.15) * phase * sunlight + 0.275 * diffuse);
-            vec3 lit = scatterSky * (0.69 + 0.381 * diffuse) + beam;
-            lit = mix(lit, sky * 0.702, 0.124 * smoothstep(1.46, 4.8, travel));
+            vec3 beam = vec3(1.0, 0.764, 0.487) * ((0.67 + lighting * 1.15) * sunLobe * sunlight + 0.275 * diffuse);
+            vec3 lit = scatterSky * skyTint * skyLight * (0.69 + 0.381 * diffuse) + beam * sunTint * sunPower;
+            lit = cloudAir(lit, sky * 0.702, 0.63 * smoothstep(1.46, 4.8, travel));
             float loss = 1.0 - exp(-10.73 * rho * rayStep);
             float weight = trans * loss;
             radiance += weight * lit;
@@ -190,13 +194,14 @@ vec4 scene(vec2 p, float t) {
         travel += rayStep;
     }
     radiance += sky * trans;
-    vec3 color = sqrt(vec3(1.0) - exp(-radiance * (1.18 + 0.34 * lighting)));
-    if (nmExtendedColor) { return vec4(color + nmHighlight(radiance * (1.18 + 0.34 * lighting)), clamp(depth + 0.952 * trans, 0.0, 1.0)); }
-    return vec4(clamp(color, vec3(0.0), vec3(1.0)), clamp(depth + 0.952 * trans, 0.0, 1.0));
+    vec3 source = cloudProject(sun, 0.0, 1.154, -0.031, 0.026);
+    vec4 exposure = vec4(max(radiance * (1.18 + 0.34 * lighting), vec3(0.0)), clamp(depth + 0.952 * trans, 0.0, 1.0));
+    return CloudFrame(exposure, vec4(source.xy, trans, 0.01974842 * source.z));
 }
 
-vec4 renderAt(vec2 coord) {
-    vec2 uv = (coord - 0.5 * fullResolution) / (fullResolution.y * zoom);
+CloudFrame renderAt(vec2 coord) {
+    vec2 shape = max(floor(fullResolution * 0.5), vec2(1.0));
+    vec2 uv = (coord / shape - vec2(0.5)) * fullResolution / (fullResolution.y * zoom);
     float theta = rotation * PI / 180.0;
     vec2 p = cos(theta) * uv + sin(theta) * vec2(-uv.y, uv.x);
     float t = TAU * fract(motion == 0.0 ? phase : time + phase);
@@ -204,5 +209,7 @@ vec4 renderAt(vec2 coord) {
 }
 
 void main() {
-    fragColor = renderAt(gl_FragCoord.xy);
+    CloudFrame result = renderAt(gl_FragCoord.xy);
+    fragColor = result.fragColor;
+    sunData = result.sunData;
 }

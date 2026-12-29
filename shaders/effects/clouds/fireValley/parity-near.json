@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "effect": "clouds/fireValley",
+  "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded pairs come from Apple M4 captures with Chromium 161.0.8219.4.",
+  "cases": [
+    {
+      "case": {
+        "schemaVersion": 1,
+        "surface": "o0",
+        "resolution": [
+          64,
+          64
+        ],
+        "epsilon": 0,
+        "requireColorVariation": true,
+        "effects": [
+          "clouds/fireValley"
+        ],
+        "dsl": "search clouds\n\nfireValley().write(o0)\nrender(o0)"
+      },
+      "baselines": [
+        {
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+          "channels": [
+            {
+              "x": 61,
+              "y": 28,
+              "channel": 0,
+              "webgl2": 153,
+              "webgpu": 152,
+              "maxDiff": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "review": "Side-by-side comparison of the captured frames showed no visible difference in composition, orientation or color."
+}

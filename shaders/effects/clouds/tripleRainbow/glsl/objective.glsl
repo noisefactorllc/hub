@@ -34,10 +34,28 @@ uniform sampler2D exposureTex;
 uniform float alpha;
 uniform sampler2D inputTex;
 out vec4 fragColor;
+uniform float lensFlare;
+uniform float sunDisc;
+uniform float sunPower;
+uniform float lighting;
+uniform vec3 sunTint;
+uniform sampler2D solarTex;
+
+vec4 sunAt(vec2 uv) {
+    return textureLod(solarTex, uv, 0.0);
+}
+
+// Extend the highlight shoulder smoothly above diffuse white.
+vec3 nmHighlight(vec3 light) {
+    vec3 excess = max(light - vec3(1.0), vec3(0.0));
+    return sqrt(vec3(1.0) + excess * (excess / (vec3(1.0) + excess))) - vec3(1.0);
+}
 
 vec4 loadExposure(vec2 p) {
     return textureLod(exposureTex, clamp(p, vec2(0.5), fullResolution - vec2(0.5)) / fullResolution, 0.0);
 }
+
+#include "shared/cloudLens.glsl"
 
 const float TAU = 6.28318530718;
 
@@ -56,15 +74,15 @@ vec4 renderAt(vec2 coord) {
     float sweep = cycle() + 5.3535;
     float targetZ = focus + 0.23 * motion * rack * sin(sweep);
     vec2 projected = coord;
-    vec4 baseSample = loadExposure(projected);
+    vec4 baseSample = cloudReconstruct(projected);
     float radius = defocus(uv, baseSample.w, targetZ);
     vec3 accum = baseSample.rgb;
     float total = 1.0;
     // Limit defocus bleed where the lens crosses a foreground silhouette.
     vec2 tap = vec2(0.89, 0.45596);
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < 12; i++) {
         if (radius <= 0.15) { break; }
-        float reach = sqrt((float(i) + 0.5) / 18.0) * max(1.0, radius);
+        float reach = sqrt((float(i) + 0.5) / 12.0) * max(1.0, radius);
         vec2 offset = tap * reach;
         vec4 sampleAt = loadExposure(projected + offset);
         float coc = defocus(uv + offset * (2.0 / fullResolution.y), sampleAt.w, targetZ);
@@ -77,6 +95,7 @@ vec4 renderAt(vec2 coord) {
         tap = vec2(-0.737369 * tap.x - 0.67549 * tap.y, 0.67549 * tap.x - 0.737369 * tap.y);
     }
     vec3 c = mix(baseSample.rgb, accum / total, smoothstep(0.15, 1.4, radius));
+    c = cloudDevelop(c, coord, vec3(1.12000,0.99927,0.73497), radius, 5.4 * (0.28 + lighting) * (1.06 + 0.51 * lighting));
     vec3 axis = vec3(0.57735026919);
     float a = TAU * (hueRotation / 360.0);
     vec3 shifted = c * cos(a) + cross(axis, c) * sin(a) + axis * dot(axis, c) * (1.0 - cos(a));

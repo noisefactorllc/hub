@@ -1,54 +1,64 @@
-const nmExtendedColor: bool = false;
-
-// Extend the highlight shoulder smoothly above diffuse white.
-fn nmHighlight(light: vec3f) -> vec3f {
-    var excess: vec3f = max(light - vec3f(1.0), vec3f(0.0));
-    return sqrt(vec3f(1.0) + excess * (excess / (vec3f(1.0) + excess))) - vec3f(1.0);
+struct Uniforms {
+    fullResolution: vec2f,
+    time: f32,
+    zoom: f32,
+    rotation: f32,
+    phase: f32,
+    motion: f32,
+    windShear: f32,
+    lightning: f32,
+    detail: f32,
+    lighting: f32,
+    viewMatrix: mat4x4f,
+    viewTanHalfFov: f32,
+    sunElevation: f32,
+    sunPower: f32,
+    sunTint: vec3f,
+    skyLight: f32,
+    skyTint: vec3f,
+    scattering: f32,
+    hazeAmount: f32,
+    sunPosition: f32,
 }
-
-@group(0) @binding(0) var<uniform> fullResolution: vec2f;
-@group(0) @binding(1) var<uniform> time: f32;
-@group(0) @binding(2) var<uniform> zoom: f32;
-@group(0) @binding(3) var<uniform> rotation: f32;
-@group(0) @binding(4) var<uniform> phase: f32;
-@group(0) @binding(5) var<uniform> motion: f32;
-@group(0) @binding(6) var<uniform> windShear: f32;
-@group(0) @binding(7) var<uniform> lightning: f32;
-@group(0) @binding(8) var<uniform> detail: f32;
-@group(0) @binding(9) var<uniform> lighting: f32;
-@group(0) @binding(10) var<uniform> viewMatrix: mat4x4f;
-@group(0) @binding(11) var<uniform> viewTanHalfFov: f32;
+@group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
 // Apply the program view relative to the animated shot. Leave its original
 // camera and lens arithmetic intact when the program view is at rest.
 fn rigChanged() -> bool {
-    return any(viewMatrix[3].xyz != vec3f(0.0, 0.0, -5.0)) ||
-        any(viewMatrix[0].xyz != vec3f(1.0, 0.0, 0.0)) ||
-        any(viewMatrix[1].xyz != vec3f(0.0, 1.0, 0.0)) ||
-        any(viewMatrix[2].xyz != vec3f(0.0, 0.0, 1.0)) ||
-        viewTanHalfFov != 0.5773502691896258;
+    return any(uniforms.viewMatrix[3].xyz != vec3f(0.0, 0.0, -5.0)) ||
+        any(uniforms.viewMatrix[0].xyz != vec3f(1.0, 0.0, 0.0)) ||
+        any(uniforms.viewMatrix[1].xyz != vec3f(0.0, 1.0, 0.0)) ||
+        any(uniforms.viewMatrix[2].xyz != vec3f(0.0, 0.0, 1.0)) ||
+        uniforms.viewTanHalfFov != 0.5773502691896258;
 }
 
 fn rigFov() -> f32 {
-    return viewTanHalfFov / 0.5773502691896258;
+    return uniforms.viewTanHalfFov / 0.5773502691896258;
 }
 
 fn rigOrigin(eye: vec3f, right: vec3f, up: vec3f, ahead: vec3f, focusDistance: f32) -> vec3f {
-    let offset = -viewMatrix[3].xyz;
-    let position = vec3f(dot(viewMatrix[0].xyz, offset), dot(viewMatrix[1].xyz, offset), dot(viewMatrix[2].xyz, offset));
+    let offset = -uniforms.viewMatrix[3].xyz;
+    let position = vec3f(dot(uniforms.viewMatrix[0].xyz, offset), dot(uniforms.viewMatrix[1].xyz, offset), dot(uniforms.viewMatrix[2].xyz, offset));
     let shift = right * position.x + up * position.y - ahead * (position.z - 5.0);
     return eye + shift * (focusDistance / 5.0);
 }
 
 fn rigDirection(ray: vec3f, right: vec3f, up: vec3f, ahead: vec3f) -> vec3f {
     let localRay = vec3f(dot(ray, right), dot(ray, up), -dot(ray, ahead));
-    let worldRay = vec3f(dot(viewMatrix[0].xyz, localRay), dot(viewMatrix[1].xyz, localRay), dot(viewMatrix[2].xyz, localRay));
+    let worldRay = vec3f(dot(uniforms.viewMatrix[0].xyz, localRay), dot(uniforms.viewMatrix[1].xyz, localRay), dot(uniforms.viewMatrix[2].xyz, localRay));
     return right * worldRay.x + up * worldRay.y - ahead * worldRay.z;
 }
 
 
 const PI: f32 = 3.14159265359;
 const TAU: f32 = 6.28318530718;
+
+struct CloudFrame {
+    @location(0) fragColor: vec4f,
+    @location(1) sunData: vec4f,
+}
+
+#include "shared/cloudLight.wgsl"
 
 fn stormHash(key: vec4u) -> vec4f {
     var x: vec4u = (key ^ (key >> vec4u(16u))) * 2246822519u;
@@ -99,7 +109,7 @@ fn stormHull(q: vec3f) -> f32 {
 fn stormShear(q: vec3f, wind: vec3f) -> vec3f {
     var height: f32 = smoothstep(0.16, 0.83, q.y);
     var spread: f32 = 1.0 - 0.28 * height;
-    var drift: f32 = height * height * (0.116 + 0.442 * (windShear - 0.5) + 0.084 * wind.x);
+    var drift: f32 = height * height * (0.116 + 0.442 * (uniforms.windShear - 0.5) + 0.084 * wind.x);
     return vec3f(q.x - drift - 0.047 * wind.z, q.y * (1.0 - 0.049 * wind.y), q.z + 0.041 * wind.x * spread);
 }
 
@@ -112,17 +122,17 @@ fn stormCloud(q: vec3f, wind: vec3f, rise: f32, shade: bool) -> f32 {
     if (body < -0.149) { return 0.0; }
     var roll: vec3f = vec3f(q.x + 0.109 * q.y, q.z, q.y);
     var tuft: f32 = stormNoise(roll * 12.18 + vec3f(1.94, 0.25, -rise), 3u);
-    body += (0.135 * motion) * (tuft - 0.49);
+    body += (0.135 * uniforms.motion) * (tuft - 0.49);
     if (shade) { return smoothstep(-0.024, 0.079, body); }
     if (body < -0.080) { return 0.0; }
     var edge: vec3f = vec3f(lump.x, 0.8 * lump.y - 0.6 * lump.z, 0.6 * lump.y + 0.8 * lump.z);
     var puff: f32 = stormNoise(edge * 23.2 + 1.47 * wind, 255u);
     body += 0.067 * (puff - 0.52);
-    if (detail > 0.16) {
+    if (uniforms.detail > 0.16) {
         var curl: f32 = stormNoise(lump * 44.6 + vec3f(0.4, 2.19, -4.0 * rise), 15u);
-        body += (0.034 * motion) * (curl - 0.5);
+        body += (0.034 * uniforms.motion) * (curl - 0.5);
     }
-    if (detail > 0.46) {
+    if (uniforms.detail > 0.46) {
         body += 0.019 * (stormNoise(roll * 84.2 - 3.1 * wind, 255u) - 0.51);
     }
     return smoothstep(-0.019, 0.069, body);
@@ -150,7 +160,7 @@ fn stormSky(p: vec2f, wind: vec3f, flash: vec2f, rise: f32) -> vec4f {
     var ridge: f32 = 0.014 * stormNoise(vec3f(7.0 * x, 1.54, 3.0), 255u);
     ridge += 0.005 * stormNoise(vec3f(24.0 * x, 2.8, 9.2), 255u);
     ridge += 0.002 * stormNoise(vec3f(91.0 * x, 7.1, 3.9), 255u);
-    var edge: f32 = 1.12 / fullResolution.y;
+    var edge: f32 = 1.12 / uniforms.fullResolution.y;
     var plain: f32 = 1.0 - smoothstep(ridge - edge, ridge + edge, y);
     var dawn: f32 = exp(-3.9 * (x + 0.632) * (x + 0.632));
     var upper: f32 = smoothstep(0.028, 0.82, y);
@@ -172,13 +182,13 @@ fn stormSky(p: vec2f, wind: vec3f, flash: vec2f, rise: f32) -> vec4f {
     return vec4f(mix(sky, ground, plain), mix(0.963, 0.36 + 0.46 * haze, plain));
 }
 
-fn scene(p: vec2f, t: f32) -> vec4f {
-    var wind: vec3f = motion * vec3f(sin(t - 0.39 * cos(t)), 0.61 * cos(2.0 * t - 0.24), sin(2.0 * t + 1.63));
+fn scene(p: vec2f, t: f32) -> CloudFrame {
+    var wind: vec3f = uniforms.motion * vec3f(sin(t - 0.39 * cos(t)), 0.61 * cos(2.0 * t - 0.24), sin(2.0 * t + 1.63));
     var rise: f32 = 4.0 * t / TAU;
     var flash: vec2f = vec2f(stormPulse(t, 0.14), 0.78 * stormPulse(t, 3.78));
-    flash = (vec2f(0.078, 0.045) + (2.3 * lightning * motion) * flash) * (0.45 + 0.84 * lighting);
+    flash = (vec2f(0.078, 0.045) + (2.3 * uniforms.lightning * uniforms.motion) * flash) * (0.45 + 0.84 * uniforms.lighting);
     var view: vec2f = vec2f(p.x, p.y + 0.389);
-    var sun: vec3f = normalize(vec3f(-0.83, 0.28 + 0.16 * lighting, 0.49));
+    var sun: vec3f = normalize(vec3f((uniforms.sunPosition - 0.5) * 0.93, 0.115 + 0.16 * uniforms.lighting + 0.46 * uniforms.sunElevation, 1.0));
     var ray: vec3f = vec3f(0.52 * view, 1.0);
     var rigEye: vec3f = vec3f(0.0, 0.0, -1.0 / 0.52);
     var rigEntry: f32 = 0.0;
@@ -206,13 +216,13 @@ fn scene(p: vec2f, t: f32) -> vec4f {
     }
     var background: vec4f = stormSky(view, wind, flash, rise);
     var cosSun: f32 = max(0.0, dot(normalize(ray), sun));
-    var directional: f32 = 0.76 + 0.78 * cosSun * cosSun;
-    var sliceWidth: f32 = 1.19 / (33.0 + floor(detail * 26.0));
+    var directional: f32 = 0.55 + 0.51 * cloudSun(cosSun);
+    var sliceWidth: f32 = 1.19 / (33.0 + floor(uniforms.detail * 26.0));
     var stepLength: f32 = sliceWidth * length(ray);
     if (rigChanged()) {
         stepLength = sliceWidth * rigScale;
     }
-    var z: f32 = -0.514 + (0.18 + 0.64 * stormJitter(vec2u(vec2i(floor(p * fullResolution.y))))) * sliceWidth;
+    var z: f32 = -0.514 + (0.18 + 0.64 * stormJitter(vec2u(vec2i(floor(p * uniforms.fullResolution.y))))) * sliceWidth;
     var trans: f32 = 1.0;
     var radiance: vec3f = vec3f(0.0);
     var depth: f32 = 0.0;
@@ -235,12 +245,12 @@ fn scene(p: vec2f, t: f32) -> vec4f {
                 var farD: f32 = stormCloud(stormShear(world + sun * 0.259, wind), wind, rise, true);
                 var tau: f32 = 27.7 * (0.011 * rho + 0.051 * nearD + 0.115 * midD + 0.184 * farD);
                 var beam: f32 = exp(-tau);
-                var bounce: f32 = exp(-0.265 * tau);
+                var bounce: f32 = cloudBounce(tau, rho);
                 var up: f32 = smoothstep(0.115, 0.77, q.y);
                 var ambient: vec3f = mix(vec3f(0.009, 0.012, 0.033), vec3f(0.102, 0.129, 0.236), up);
-                var lit: vec3f = ambient * (0.46 + 0.74 * bounce);
+                var lit: vec3f = ambient * uniforms.skyTint * uniforms.skyLight * (0.46 + 0.74 * bounce);
                 var direct: vec3f = mix(vec3f(1.0, 0.371, 0.217), vec3f(1.0, 0.764, 0.679), up);
-                lit += direct * ((0.58 + 1.23 * lighting) * directional * beam + 0.21 * bounce);
+                lit += direct * uniforms.sunTint * uniforms.sunPower * ((0.58 + 1.23 * uniforms.lighting) * directional * beam + 0.21 * bounce);
                 lit += vec3f(0.547, 0.671, 1.0) * stormLight(q, flash) * (0.78 + 0.48 * rho);
                 var loss: f32 = 1.0 - exp(-31.6 * rho * stepLength);
                 var weight: f32 = trans * loss;
@@ -251,21 +261,25 @@ fn scene(p: vec2f, t: f32) -> vec4f {
             z += sliceWidth;
         }
     }
-    radiance += background.rgb * trans;
-    var color: vec3f = sqrt(vec3f(1.0) - exp(-radiance * (1.19 + 0.42 * lighting)));
-    if (nmExtendedColor) { return vec4f(color + nmHighlight(radiance * (1.19 + 0.42 * lighting)), clamp(depth + background.a * trans, 0.0, 1.0)); }
-    return vec4f(clamp(color, vec3f(0.0), vec3f(1.0)), clamp(depth + background.a * trans, 0.0, 1.0));
+    var sky: vec3f = background.rgb * uniforms.skyTint;
+    sky += vec3f(1.0, 0.47, 0.22) * uniforms.sunTint * uniforms.sunPower * (uniforms.scattering * 0.32 * exp(232.0 * (cosSun - 1.0))) * smoothstep(0.01, 0.04, view.y);
+    radiance += sky * trans;
+    radiance = cloudAir(radiance, sky, 0.45 * (1.0 - trans));
+    var source: vec3f = cloudProject(sun, 0.0, 1.0 / 0.52, 0.389, 0.0);
+    var exposure: vec4f = vec4f(max(radiance * (1.19 + 0.42 * uniforms.lighting), vec3f(0.0)), clamp(depth + background.a * trans, 0.0, 1.0));
+    return CloudFrame(exposure, vec4f(source.xy, trans * smoothstep(0.01, 0.04, view.y), 0.01095445 * source.z));
 }
 
-fn renderAt(coord: vec2f) -> vec4f {
-    let uv = (coord - 0.5 * fullResolution) / (fullResolution.y * zoom);
-    let theta = rotation * PI / 180.0;
-    let p = cos(theta) * uv + sin(theta) * vec2f(-uv.y, uv.x);
-    let t = TAU * fract(select(time + phase, phase, motion == 0.0));
+fn renderAt(coord : vec2f) -> CloudFrame {
+    var shape: vec2f = max(floor(uniforms.fullResolution * 0.5), vec2f(1.0));
+    var uv: vec2f = (coord / shape - vec2f(0.5)) * uniforms.fullResolution / (uniforms.fullResolution.y * uniforms.zoom);
+    var theta: f32 = uniforms.rotation * PI / 180.0;
+    var p: vec2f = cos(theta) * uv + sin(theta) * vec2f(-uv.y, uv.x);
+    let t = TAU * fract(select(uniforms.time + uniforms.phase, uniforms.phase, uniforms.motion == 0.0));
     return scene(p, t);
 }
 
 @fragment
-fn main(@builtin(position) position: vec4f) -> @location(0) vec4f {
+fn main(@builtin(position) position: vec4f) -> CloudFrame {
     return renderAt(position.xy);
 }
