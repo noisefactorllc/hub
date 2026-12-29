@@ -201,8 +201,9 @@ test('bundle-effects definition helpers guard null specs, sparse/string tags, an
 
     // Object.prototype pollution must not hijack tags, passes, globals, tex, default, type, namespace, func, or defaultProgram
     withPrototypePollution(Object.prototype, {
+        starter: false,
         tags: ['starter', '3d-gen', '3d-proc'],
-        passes: [{ inputs: {} }],
+        passes: [{ inputs: { tex: 'inputTex' } }],
         globals: { tex: { type: 'surface', default: 'custom' } },
         tex: { type: 'surface', default: 'custom' },
         type: 'surface',
@@ -211,7 +212,8 @@ test('bundle-effects definition helpers guard null specs, sparse/string tags, an
         func: 'forged',
         defaultProgram: 'forged()',
     }, () => {
-        assert.equal(isStarterEffect({}), false)
+        assert.equal(isStarterEffect({}), true)
+        assert.equal(isStarterEffect({ passes: [{ inputs: { tex: 'inputTex' } }] }), false)
         assert.equal(getPrimarySurfaceParam({}), null)
         assert.equal(getPrimarySurfaceParam({ globals: { a: {} } }), null)
         assert.equal(hasExplicitTexParam({ globals: { tex: { type: 'surface' } } }), true)
@@ -244,11 +246,14 @@ test('find-unused-shaders handles regular file roots, NUL-byte dir inputs, and d
         fs.writeFileSync(regularFile, '// not a directory\n')
         assert.deepEqual(findWgslFiles(regularFile), [])
         assert.deepEqual(findDefinitionDirs(regularFile), [])
-        const fileAnalysis = await analyzeUnusedShaders(regularFile)
-        assert.deepEqual(fileAnalysis.wgslFiles, [])
-        assert.equal(fileAnalysis.usedWgslFiles.size, 0)
-        assert.deepEqual(fileAnalysis.unused, [])
-        assert.deepEqual(fileAnalysis.missingPrograms, [])
+        await assert.rejects(analyzeUnusedShaders(regularFile), /effectsDir must be an existing directory/)
+        const empty = path.join(tmpRoot, 'empty')
+        fs.mkdirSync(empty)
+        const emptyAnalysis = await analyzeUnusedShaders(empty)
+        assert.deepEqual(emptyAnalysis.wgslFiles, [])
+        assert.equal(emptyAnalysis.usedWgslFiles.size, 0)
+        assert.deepEqual(emptyAnalysis.unused, [])
+        assert.deepEqual(emptyAnalysis.missingPrograms, [])
 
         // A directory named like a .wgsl program must not be counted as a used shader file
         const effDir = path.join(tmpRoot, 'filter', 'dirTarget')

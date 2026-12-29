@@ -220,7 +220,7 @@ test('wide-gamut-corpus.mjs rejects detached pixel/hash buffers, unsafe sha256Fi
 
     assert.throws(() => sha256File(''), TypeError)
     assert.throws(() => sha256File('package\0.json'), TypeError)
-    assert.throws(() => sha256File('../outside-repo.txt'), /outside repoRoot/)
+    assert.throws(() => sha256File('../outside-repo.txt'), /Expected a relative path within the selected directory/)
     assert.throws(() => sha256File('shaders/scripts'), /existing regular file/)
     assert.throws(() => sha256File('shaders/scripts/does-not-exist-wide-gamut.json'), /existing regular file/)
     assert.match(sha256File('package.json'), /^[0-9a-f]{64}$/)

@@ -1438,9 +1438,13 @@ render(o0)`
         const prevFrame = compile('search synth\nscene(iterate(i: 2, mesh("plane").material(surface(o2)))).write(o0)\ngradient().write(o2)\nrender(o0)')
         assert.ok(prevFrame.diagnostics.some(d => d.code === 'S015' && d.message.includes('o2')), 'S015 previous-frame read inside iterate()')
 
-        // Scope preservation: scenes inside maybe() branches remain ignored by compileScene()
-        const maybeScene = compile('search synth\nseed 3\nmaybe(1) {\n  scene(camera(pos: [0, 0, 5]), mesh("box")).write(o0)\n}\nrender(o0)')
-        assert.equal(compileScene(maybeScene), null, 'maybe() branch scenes remain outside compileScene()')
+        // Only the selected branch contributes a scene.
+        const branch = probability => compileSceneDsl('search synth\nseed 3\nmaybe(' + probability +
+            ') {\n  scene(camera(pos: [0, 0, 5]), mesh("box")).write(o0)\n}\nrender(o0)').ir
+        assert.equal(branch(0), null)
+        const selected = branch(1)
+        assert.deepEqual(selected.camera.position, [0, 0, 5])
+        assert.deepEqual(selected.nodes.map(node => node.meshType), ['box'])
     })
 
     test('iterate() stability and surface registration', () => {

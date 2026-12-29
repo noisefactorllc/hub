@@ -133,10 +133,13 @@ test('shared integer hash library passes integer-math scan, forbids #version/ena
 
 test('Portable v2 includes schema, validation, comment-aware scanning, splicing, and error diagnostics', () => {
     const schema = buildPortableSchema()
-    assert.deepEqual(schema.properties.includes, {
-        type: 'array',
-        items: { type: 'string', pattern: '^shared/.+\\.(?:glsl|wgsl)$' },
-    })
+    const { pattern } = schema.properties.includes.items
+    assert.deepEqual(schema.properties.includes, { type: 'array', items: { type: 'string', pattern } })
+    assert.equal(typeof pattern, 'string')
+    const includePath = new RegExp(pattern)
+    for (const name of ['shared/hash.glsl', 'shared/math/hash.wgsl']) assert.match(name, includePath)
+    for (const name of ['hash.glsl', 'shared/hash.txt', 'shared//hash.wgsl', 'shared/./hash.glsl',
+        'shared/math/../hash.wgsl', 'shared/a\\b.glsl', 'shared/a\0b.glsl']) assert.doesNotMatch(name, includePath)
 
     // Valid include-bearing package loads, expands both languages, excludes shared/ from assets, preserves files.
     const files = buildIncludePackage({ extraFiles: { 'assets/note.txt': 'hello' } })
