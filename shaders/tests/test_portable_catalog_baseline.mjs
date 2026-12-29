@@ -435,11 +435,22 @@ test('git runs in the isolated environment on this platform, and reads no config
         assert.equal(env.GIT_DIR, undefined, 'a GIT_* variable of the caller does not reach git')
         const repo = path.join(home, 'repo')
         execFileSync('git', ['init', '-q', '--initial-branch=2.x', '--template=', repo], { env })
-        // Every scope: only the new repository's own configuration is read.
-        const origins = execFileSync('git', ['config', '--list', '--show-origin'], { cwd: repo, env, encoding: 'utf8' })
-            .split('\n').filter(Boolean).map(line => line.split('\t')[0])
-        assert.ok(origins.length > 0)
-        assert.deepEqual([...new Set(origins)], ['file:.git/config'])
+        // Read NUL-delimited records so a multiline value cannot hide another origin.
+        const fields = execFileSync('git', ['config', '--list', '--show-origin', '--null'], { cwd: repo, env, encoding: 'utf8' })
+            .split('\0')
+        assert.equal(fields.pop(), '')
+        assert.equal(fields.length % 2, 0)
+        const global = 'file:' + path.join(home, 'gitconfig')
+        const origins = new Set()
+        for (let i = 0; i < fields.length; i += 2) {
+            const origin = fields[i]
+            if (origin === global || origin === global.split(path.sep).join('/')) {
+                assert.ok(['gc.auto\n0', 'gc.autodetach\nfalse'].includes(fields[i + 1]), 'unexpected isolated git setting')
+            } else {
+                origins.add(origin)
+            }
+        }
+        assert.deepEqual([...origins], ['file:.git/config'])
     } finally {
         if (saved === undefined) delete process.env.GIT_DIR
         else process.env.GIT_DIR = saved
