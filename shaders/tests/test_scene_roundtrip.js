@@ -775,5 +775,23 @@ test('unparse tolerates non-array scene AST args, elements, chain, and comment f
     assert.match(unparse(c4), /scene\(/)
 })
 
+for (const [label, source, consumer] of [
+    ['text sprite', 'text()', 'scene(sprite().material(surface(o1)))'],
+    ['text material', 'text()', 'scene(mesh("plane").material(surface(o1)))'],
+    ['scene overlay', 'scene(mesh("box"))', 'solid().compose(overlayTex: read(o1), opacity: 0.5)'],
+    ['scene slot', 'scene(mesh("sphere"))', 'mux(index: 1, slot1Tex: read(o1))']
+]) {
+    test(`${label} preserves its surface across saves`, () => {
+        const src = `search synth, filter, mixer
+${source}.write(o1)
+${consumer}.write(o0)
+render(o0)`
+        const saved = assertLossless(src, label)
+        const scene = compileScene(compile(src))
+        assert.ok(scene)
+        assert.deepStrictEqual(compileScene(compile(saved)), scene)
+    })
+}
+
 console.log(`\nScene round-trip: ${passed} passed, ${failed} failed`)
 if (failed > 0) process.exit(1)

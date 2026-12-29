@@ -16,6 +16,9 @@ import scale from '../effects/filter/scale/definition.js';
 import heightmap from '../effects/synth3d/heightmap3d/definition.js';
 import landscape from '../effects/render/renderLandscape3d/definition.js';
 import Text from '../effects/filter/text/definition.js';
+import crop from '../effects/filter/crop/definition.js';
+import compose from '../effects/mixer/compose/definition.js';
+import mux from '../effects/mixer/mux/definition.js';
 import { registerEffect } from '../src/runtime/registry.js';
 import { ProgramState } from '../../demo/shaders/lib/program-state.js';
 import media from '../effects/synth/media/definition.js';
@@ -672,11 +675,12 @@ test('ProgramState text values with quotes and backslashes keep the same DSL acr
     const renderer = { currentDsl: 'search synth, filter\n\nnoise()\n  .text(text: "start")\n  .write(o0)\n\nrender(o0)', enums: {} };
     const state = new ProgramState({ renderer });
     state.fromDsl(renderer.currentDsl);
-    // The first values have a literal form that holds them as written. The
-    // last has both quote kinds and ends with a double quote, so no form
-    // holds it; it gains backslashes once and is then stable.
+    // The last value has no literal form. Escapes are retained verbatim,
+    // so a failed save must leave the previous caption intact.
     const values = [String.raw`say "hi" C:\temp`, String.raw`C:\new`, 'two\nlines', 'say "hi"\nC:\\temp', 'tail\\', String.raw`it's "hi"`];
     for (const value of values) {
+        const previous = state.getValue('step_1', 'text');
+        const previousDsl = renderer.currentDsl;
         state.setValue('step_1', 'text', value);
         const first = state.toDsl();
         renderer.currentDsl = first;
@@ -685,7 +689,11 @@ test('ProgramState text values with quotes and backslashes keep the same DSL acr
         const second = state.toDsl();
         assertEqual(second, first, `DSL must not change on the second save of ${JSON.stringify(value)}`);
         if (value === String.raw`it's "hi"`) {
-            assertEqual(reloaded, String.raw`it's \"hi\"`, 'The value with no literal form gets one backslash per double quote');
+            assert.throws(() => formatValue(value, { type: 'string' }), {
+                message: 'unparse: cannot represent value as a DSL string literal'
+            });
+            assertEqual(first, previousDsl, 'A rejected caption must not insert escapes');
+            assertEqual(reloaded, previous, 'A rejected caption must preserve the previous text');
         } else {
             assertEqual(reloaded, value, `${JSON.stringify(value)} must reload unchanged`);
         }
@@ -1709,6 +1717,37 @@ test('GAP-813: formatValue and unparseCall require own option properties', () =>
     );
     assertEqual(formatValue(1.5, null, () => 'LEGACY'), 'LEGACY');
 });
+
+for (const [namespace, name, instance] of [
+    ['filter', 'text', textDefinition], ['filter', 'crop', crop],
+    ['mixer', 'compose', compose], ['mixer', 'mux', mux]
+]) {
+    const effect = { namespace, name, instance };
+    vectorRenderer.registerEffectWithRuntime(effect);
+    vectorRenderer.registerStarterOpForEffect(effect);
+    vectorDefinitions.set(`${namespace}.${name}`, instance);
+}
+
+for (const [label, chain] of [
+    ['standalone text', 'text(text: "Title")'],
+    ['chained text', 'solid().text(text: "Overlay")'],
+    ['explicit text surface', 'text(text: "Caption", baseTex: read(o1))'],
+    ['crop rectangle', 'solid().crop(x: 0.25, y: 0.125, width: 0.5, height: 0.75)'],
+    ['compose alias', 'solid().compose(tex: read(o1), opacity: 0.5)'],
+    ['mux slots', 'mux(index: 1.5, blend: 0.5, slot1Tex: read(o1), slot2Tex: read(o2))']
+]) {
+    test(`${label} preserves its inputs across saves`, () => {
+        const original = compile(`search synth, filter, mixer\n${chain}.write(o0)\nrender(o0)`);
+        assert.deepEqual(original.diagnostics.filter(d => d.severity === 'error'), []);
+        const saved = unparse(original, {}, vectorOptions);
+        if (label === 'compose alias') assertIncludes(saved, 'overlayTex: read(o1)', 'Writes the canonical overlay input');
+        const reopened = compile(saved);
+        assert.deepEqual(reopened.diagnostics, []);
+        const steps = program => program.plans[0].chain.map(({ op, args }) => ({ op, args }));
+        assert.deepEqual(steps(reopened), steps(original));
+        assert.equal(unparse(reopened, {}, vectorOptions), saved);
+    });
+}
 
 // Summary
 console.log(`\n${passed} passed, ${failed} failed`);
