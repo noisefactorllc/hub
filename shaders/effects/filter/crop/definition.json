@@ -1,0 +1,67 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Crop",
+    "namespace": "filter",
+    "func": "crop",
+    "description": "Fill the output with a normalized rectangle of the input. Areas outside the image are transparent.",
+    "tags": [
+        "transform"
+    ],
+    "globals": {
+        "x": {
+            "type": "float",
+            "default": 0,
+            "min": 0,
+            "max": 1,
+            "uniform": "cropX",
+            "ui": {
+                "label": "x"
+            }
+        },
+        "y": {
+            "type": "float",
+            "default": 0,
+            "min": 0,
+            "max": 1,
+            "uniform": "cropY",
+            "ui": {
+                "label": "y"
+            }
+        },
+        "width": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "uniform": "cropWidth",
+            "ui": {
+                "label": "width"
+            }
+        },
+        "height": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "uniform": "cropHeight",
+            "ui": {
+                "label": "height"
+            }
+        }
+    },
+    "passes": {
+        "main": {
+            "program": "crop",
+            "inputs": {
+                "inputTex": "inputTex"
+            },
+            "outputs": {
+                "color": "outputTex"
+            }
+        }
+    },
+    "tiling": "none",
+    "tilingReason": "samples a sub-rectangle across the full input frame",
+    "loopLevel": "exact"
+}

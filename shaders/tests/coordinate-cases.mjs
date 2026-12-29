@@ -417,6 +417,7 @@ export async function buildCatalogCoordinatePlan(repoRoot = REPO_ROOT, options =
     const SPECIAL_STATELESS = new Set([
         'filter/bulge',
         'filter/chrome',
+        'filter/crop',
         'filter/degauss',
         'filter/floral',
         'filter/glyphMap',
@@ -746,6 +747,7 @@ export async function buildCatalogCoordinatePlan(repoRoot = REPO_ROOT, options =
             const mildParams = ownProp({
                 'filter/bulge': 'strength: 10',
                 'filter/chrome': 'distortion: 0',
+                'filter/crop': 'x: 0.05, y: 0.05, width: 0.9, height: 0.9',
                 'filter/degauss': 'displacement: 0.01',
                 'filter/floral': 'scale: 28, warp: 0, sourceColor: 1, threshold: 0',
                 'filter/glyphMap': 'cellSize: 4',

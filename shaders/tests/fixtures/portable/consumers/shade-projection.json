@@ -52017,6 +52017,74 @@
     ],
     "format": "json"
   },
+  "filter/crop": {
+    "func": "crop",
+    "name": "Crop",
+    "namespace": "filter",
+    "description": "Fill the output with a normalized rectangle of the input. Areas outside the image are transparent.",
+    "tags": [
+      "transform"
+    ],
+    "globals": {
+      "x": {
+        "type": "float",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "uniform": "cropX",
+        "ui": {
+          "label": "x"
+        },
+        "name": "x"
+      },
+      "y": {
+        "type": "float",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "uniform": "cropY",
+        "ui": {
+          "label": "y"
+        },
+        "name": "y"
+      },
+      "width": {
+        "type": "float",
+        "default": 1,
+        "min": 0,
+        "max": 1,
+        "uniform": "cropWidth",
+        "ui": {
+          "label": "width"
+        },
+        "name": "width"
+      },
+      "height": {
+        "type": "float",
+        "default": 1,
+        "min": 0,
+        "max": 1,
+        "uniform": "cropHeight",
+        "ui": {
+          "label": "height"
+        },
+        "name": "height"
+      }
+    },
+    "passes": [
+      {
+        "program": "crop",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "color": "outputTex"
+        },
+        "name": "main"
+      }
+    ],
+    "format": "json"
+  },
   "filter/crt": {
     "func": "crt",
     "name": "CRT",

@@ -228,6 +228,7 @@
     "filter/convolutionFeedback",
     "filter/corrupt",
     "filter/craquelure",
+    "filter/crop",
     "filter/crt",
     "filter/degauss",
     "filter/deriv",
@@ -29469,6 +29470,12 @@
       "change": "added",
       "commit": "26a39abc140e91e7ebc6e78ba2a67cfff51a9b9f",
       "reason": "Floral is a new filter in the Hub catalog for this 2.x engine."
+    },
+    {
+      "effectId": "filter/crop",
+      "change": "added",
+      "commit": "ebb7d1013c2baaa7d0494026734a442470d6fe51",
+      "reason": "Crop selects a normalized input rectangle in the 2.x Hub catalog."
     }
   ],
   "exportKinds": [
@@ -30362,6 +30369,10 @@
     ],
     [
       "filter/craquelure",
+      "instance"
+    ],
+    [
+      "filter/crop",
       "instance"
     ],
     [
@@ -99596,6 +99607,128 @@
           }
         ],
         "tiling": "exact",
+        "loopLevel": "exact"
+      }
+    },
+    "filter/crop": {
+      "id": "filter/crop",
+      "namespace": {
+        "directory": "filter",
+        "declared": "filter"
+      },
+      "func": "crop",
+      "starter": {
+        "manifest": false,
+        "loader": false
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "Effect"
+      ],
+      "customMethods": [],
+      "passOrder": [
+        [
+          "main",
+          "crop",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Fill the output with a normalized rectangle of the input. Areas outside the image are transparent.",
+        "glsl": {
+          "crop": "combined"
+        },
+        "starter": false,
+        "tags": [
+          "transform"
+        ],
+        "wgsl": {
+          "crop": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/crop.glsl",
+        "wgsl/crop.wgsl"
+      ],
+      "definition": {
+        "name": "Crop",
+        "namespace": "filter",
+        "func": "crop",
+        "description": "Fill the output with a normalized rectangle of the input. Areas outside the image are transparent.",
+        "tags": [
+          "transform"
+        ],
+        "globals": {
+          "x": {
+            "type": "float",
+            "default": 0,
+            "min": 0,
+            "max": 1,
+            "uniform": "cropX",
+            "ui": {
+              "label": "x"
+            }
+          },
+          "y": {
+            "type": "float",
+            "default": 0,
+            "min": 0,
+            "max": 1,
+            "uniform": "cropY",
+            "ui": {
+              "label": "y"
+            }
+          },
+          "width": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "uniform": "cropWidth",
+            "ui": {
+              "label": "width"
+            }
+          },
+          "height": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "uniform": "cropHeight",
+            "ui": {
+              "label": "height"
+            }
+          }
+        },
+        "passes": [
+          {
+            "name": "main",
+            "program": "crop",
+            "inputs": {
+              "inputTex": "inputTex"
+            },
+            "outputs": {
+              "color": "outputTex"
+            }
+          }
+        ],
+        "tiling": "none",
+        "tilingReason": "samples a sub-rectangle across the full input frame",
         "loopLevel": "exact"
       }
     },
