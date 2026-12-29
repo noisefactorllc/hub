@@ -47,7 +47,8 @@ import {
     surfaceInputProblems,
     validateSurfaceCaptureAndBinding,
 } from '../scripts/framing-corpus.mjs'
-import { OUTPUTS, TOLERANCE_PX, proveProgram, readProgram } from './camera-migration-projection.mjs'
+import { OUTPUTS, TOLERANCE_PX, readProgram } from './camera-migration-projection.mjs'
+import { proveFramingCase } from './helpers/framing-proof.mjs'
 import { CASES_PER_PAGE } from './framing-corpus-lifecycle.mjs'
 import { matchedCatalogBundles, mountCatalogBundles } from './portable-catalog-render.mjs'
 
@@ -75,7 +76,7 @@ assert.equal(TOLERANCE_PX, fixture.check.projectionTolerancePixels)
 const proofResults = new Map()
 for (const entry of fixture.cases) {
     const dsl = fs.readFileSync(path.join(root, entry.file), 'utf8')
-    proofResults.set(entry.ids[0].id, proveProgram(entry.ids[0].id, dsl))
+    proofResults.set(entry.ids[0].id, proveFramingCase(entry, dsl))
 }
 assert.deepEqual(proofProblems(fixture.cases, proofResults), [], 'check (a) analytic projection proof failed')
 assert.equal(fixture.check.frame, 0, 'framing corpus rendered check must render single frame 0')

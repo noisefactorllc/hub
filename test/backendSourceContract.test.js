@@ -2,6 +2,7 @@ import assert from 'assert'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
+import { WebGPUBackend, extractWgslStructBody } from '../shaders/src/runtime/backends/webgpu.js'
 
 // Static checks that a pixel parity case cannot make: both backends' shaders
 // must read the same named values. A WGSL uniform that nothing feeds renders
@@ -11,6 +12,18 @@ import { fileURLToPath, pathToFileURL } from 'url'
 
 const effectsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../shaders/effects')
 const ENGINE_UNIFORMS = /^(time|deltaTime|frame|aspect|resolution|tileOffset|fullResolution|renderScale)$/
+const backend = Object.create(WebGPUBackend.prototype)
+
+function uniformInputs(source, name, type) {
+    // Packed bindings receive values by member name, at the offsets the backend writes.
+    if (extractWgslStructBody(source, type) === null) return [name]
+    const binding = backend.getBindingStructLayout({ _wgslSources: [source] }, type)
+    const packed = backend.parsePackedUniformLayout(source)
+    assert.ok(binding?.entries.length && packed?.type === 'byte', `unresolved uniform layout for ${name}`)
+    assert.deepStrictEqual(packed.layout.map(({ name, offset }) => [name, offset]),
+        binding.entries.map(({ name, offset }) => [name, offset]), `uniform layout for ${name}`)
+    return binding.entries.map(field => field.name)
+}
 
 function readSources(dir, sub, extensions) {
     const full = path.join(dir, sub)
@@ -59,11 +72,12 @@ for (const namespace of fs.readdirSync(effectsRoot)) {
         for (const pass of definition.passes || []) {
             for (const name of Object.keys(pass.uniforms || {})) fed.add(name)
         }
-        for (const match of wgsl.matchAll(/var<uniform>\s+(\w+)\s*:/g)) {
-            const name = match[1]
+        for (const [, name, type] of wgsl.matchAll(/var<uniform>\s+(\w+)\s*:\s*(\w+)/g)) {
             if (name === 'u' || name === 'uniforms' || name === 'params' || name.startsWith('_')) continue
-            if (ENGINE_UNIFORMS.test(name) || fed.has(name)) continue
-            unfed.push(`${id}: WGSL uniform ${name} is not fed by the definition`)
+            for (const input of uniformInputs(wgsl, name, type)) {
+                if (ENGINE_UNIFORMS.test(input) || fed.has(input)) continue
+                unfed.push(`${id}: WGSL uniform ${input} is not fed by the definition`)
+            }
         }
 
         const glslConstants = numericConstants(glsl, [

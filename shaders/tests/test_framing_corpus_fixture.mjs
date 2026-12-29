@@ -10,7 +10,8 @@ import { CAMERA_PARAMETERS, CASE_DIR, FIXTURE, LEGACY_DIR, RENDERERS, addShaders
     referenceInputProblems, renderProblems, renderersOf, resolveAwaitingSubstitutions, sha256, stateSizeInputProblems, stripDerivedCaseFields, substitutedParamAliases, surfaceInputProblems, validateSurfaceCaptureAndBinding, w25SubstitutionCandidates } from '../scripts/framing-corpus.mjs'
 import { lex } from '../src/lang/lexer.js'
 import { migrate } from '../src/lang/migration.js'
-import { OUTPUTS, TOLERANCE_PX, proveProgram } from './camera-migration-projection.mjs'
+import { OUTPUTS, TOLERANCE_PX } from './camera-migration-projection.mjs'
+import { proveFramingCase } from './helpers/framing-proof.mjs'
 import { CASES_PER_PAGE, disposeCaseRenderer, renderCaseAtFrame, runIsolatedCase } from './framing-corpus-lifecycle.mjs'
 import {
     applyLegacy1xReferenceStateSize,
@@ -185,8 +186,18 @@ test('every corpus program migrates with its fixed points projected within half 
     assert.deepEqual(OUTPUTS.map(out => [out.width, out.height]), fixture.check.resolutions)
     assert.equal(TOLERANCE_PX, fixture.check.projectionTolerancePixels)
     const results = new Map()
-    for (const entry of fixture.cases) results.set(entry.ids[0].id, proveProgram(entry.ids[0].id, readCase(entry.file)))
+    for (const entry of fixture.cases) results.set(entry.ids[0].id, proveFramingCase(entry, readCase(entry.file)))
     assert.deepEqual(proofProblems(fixture.cases, results), [])
+})
+
+test('a flat-particle proof must agree with the program and the recorded renderer mode', () => {
+    const entry = fixture.cases.find(e => e.proof.every(p => p.reason === 'flat particles'))
+    const source = readCase(entry.file)
+    assert.throws(() => proveFramingCase(entry, 'search synth\nrender(o0)'), assert.AssertionError)
+    const coverage = entry.coverage.map(p => ({ ...p, mode: 'perspective' }))
+    assert.throws(() => proveFramingCase({ ...entry, coverage }, source), assert.AssertionError)
+    const proof = entry.proof.map(p => ({ ...p, reason: '' }))
+    assert.throws(() => proveFramingCase({ ...entry, proof }, source), /no projected points checked/)
 })
 
 test('a program whose proof is skipped, cut short or missing fails, however many points the others prove', () => {
