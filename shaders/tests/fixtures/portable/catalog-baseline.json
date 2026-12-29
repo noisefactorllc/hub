@@ -646,6 +646,7 @@
     "mixer/distortion",
     "mixer/focusBlur",
     "mixer/mashup",
+    "mixer/mux",
     "mixer/patternMix",
     "mixer/shadow",
     "mixer/shapeMask",
@@ -29483,6 +29484,12 @@
       "change": "added",
       "commit": "ebb7d1013c2baaa7d0494026734a442470d6fe51",
       "reason": "Compose places an anchored overlay on the input surface in the 2.x Hub catalog."
+    },
+    {
+      "effectId": "mixer/mux",
+      "change": "added",
+      "commit": "ebb7d1013c2baaa7d0494026734a442470d6fe51",
+      "reason": "Mux routes or blends four surfaces in the 2.x Hub catalog."
     }
   ],
   "exportKinds": [
@@ -32048,6 +32055,10 @@
     ],
     [
       "mixer/mashup",
+      "instance"
+    ],
+    [
+      "mixer/mux",
       "instance"
     ],
     [
@@ -226874,6 +226885,155 @@
           "layer7_tex": "layer7Tex"
         },
         "defaultProgram": "search mixer, synth\n\nnoise(\n  type: constant,\n  octaves: 4,\n  ridges: true,\n  loopScale: 100,\n  speed: 100\n)\n  .write(o0)\n\nsolid(color: #006d4c)\n  .write(o1)\n\nperlin(ridges: true)\n  .write(o2)\n\ngradient(\n  type: noiseGradient,\n  color1: #ffffffff,\n  color2: #a9a9a9ff,\n  color3: #515151ff,\n  color4: #000000ff,\n  colorCount: 3\n)\n  .write(o3)\n\nmashup(\n  baseTex: read(o3),\n  layers: 3,\n  smoothness: 0.22,\n  layer0Tex: read(o0),\n  layer1Tex: read(o1),\n  layer2Tex: read(o2)\n)\n  .write(o4)",
+        "tiling": "exact",
+        "loopLevel": "exact"
+      }
+    },
+    "mixer/mux": {
+      "id": "mixer/mux",
+      "namespace": {
+        "directory": "mixer",
+        "declared": "mixer"
+      },
+      "func": "mux",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": true,
+        "hasExplicitTexParam": true,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "Effect"
+      ],
+      "customMethods": [],
+      "passOrder": [
+        [
+          "render",
+          "mux",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Select a surface by index. Blend controls the crossfade width between adjacent slots. Set it to zero for a hard switch.",
+        "glsl": {
+          "mux": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "blend"
+        ],
+        "wgsl": {
+          "mux": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/mux.glsl",
+        "wgsl/mux.wgsl"
+      ],
+      "definition": {
+        "name": "Mux",
+        "namespace": "mixer",
+        "func": "mux",
+        "description": "Select a surface by index. Blend controls the crossfade width between adjacent slots. Set it to zero for a hard switch.",
+        "tags": [
+          "blend"
+        ],
+        "globals": {
+          "slot0Tex": {
+            "type": "surface",
+            "default": "none",
+            "unset": "black",
+            "ui": {
+              "label": "slot 0",
+              "control": "surface",
+              "category": "input"
+            }
+          },
+          "slot1Tex": {
+            "type": "surface",
+            "default": "none",
+            "unset": "black",
+            "ui": {
+              "label": "slot 1",
+              "control": "surface",
+              "category": "input"
+            }
+          },
+          "slot2Tex": {
+            "type": "surface",
+            "default": "none",
+            "unset": "black",
+            "ui": {
+              "label": "slot 2",
+              "control": "surface",
+              "category": "input"
+            }
+          },
+          "slot3Tex": {
+            "type": "surface",
+            "default": "none",
+            "unset": "black",
+            "ui": {
+              "label": "slot 3",
+              "control": "surface",
+              "category": "input"
+            }
+          },
+          "index": {
+            "type": "float",
+            "default": 0,
+            "min": 0,
+            "max": 3,
+            "step": 0.01,
+            "uniform": "muxIndex",
+            "ui": {
+              "label": "index",
+              "control": "slider"
+            }
+          },
+          "blend": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "uniform": "muxBlend",
+            "ui": {
+              "label": "blend",
+              "control": "slider"
+            }
+          }
+        },
+        "passes": [
+          {
+            "name": "render",
+            "program": "mux",
+            "inputs": {
+              "slot0Tex": "slot0Tex",
+              "slot1Tex": "slot1Tex",
+              "slot2Tex": "slot2Tex",
+              "slot3Tex": "slot3Tex"
+            },
+            "outputs": {
+              "fragColor": "outputTex"
+            }
+          }
+        ],
+        "defaultProgram": "search synth, mixer\n\nsolid(color: #204080).write(o1)\ntestPattern(pattern: gradient).write(o2)\ntestPattern(pattern: colorBars).write(o3)\nsolid(color: #e08040).write(o4)\nmux(index: 1.5, blend: 1, slot0Tex: read(o1), slot1Tex: read(o2), slot2Tex: read(o3), slot3Tex: read(o4)).write(o0)\nrender(o0)",
         "tiling": "exact",
         "loopLevel": "exact"
       }

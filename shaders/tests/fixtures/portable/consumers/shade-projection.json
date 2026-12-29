@@ -151876,6 +151876,109 @@
     "defaultProgram": "search mixer, synth\n\nnoise(\n  type: constant,\n  octaves: 4,\n  ridges: true,\n  loopScale: 100,\n  speed: 100\n)\n  .write(o0)\n\nsolid(color: #006d4c)\n  .write(o1)\n\nperlin(ridges: true)\n  .write(o2)\n\ngradient(\n  type: noiseGradient,\n  color1: #ffffffff,\n  color2: #a9a9a9ff,\n  color3: #515151ff,\n  color4: #000000ff,\n  colorCount: 3\n)\n  .write(o3)\n\nmashup(\n  baseTex: read(o3),\n  layers: 3,\n  smoothness: 0.22,\n  layer0Tex: read(o0),\n  layer1Tex: read(o1),\n  layer2Tex: read(o2)\n)\n  .write(o4)",
     "format": "json"
   },
+  "mixer/mux": {
+    "func": "mux",
+    "name": "Mux",
+    "namespace": "mixer",
+    "description": "Select a surface by index. Blend controls the crossfade width between adjacent slots. Set it to zero for a hard switch.",
+    "starter": true,
+    "tags": [
+      "blend"
+    ],
+    "globals": {
+      "slot0Tex": {
+        "type": "surface",
+        "default": "none",
+        "unset": "black",
+        "ui": {
+          "label": "slot 0",
+          "control": "surface",
+          "category": "input"
+        },
+        "name": "slot0Tex",
+        "uniform": "slot0Tex"
+      },
+      "slot1Tex": {
+        "type": "surface",
+        "default": "none",
+        "unset": "black",
+        "ui": {
+          "label": "slot 1",
+          "control": "surface",
+          "category": "input"
+        },
+        "name": "slot1Tex",
+        "uniform": "slot1Tex"
+      },
+      "slot2Tex": {
+        "type": "surface",
+        "default": "none",
+        "unset": "black",
+        "ui": {
+          "label": "slot 2",
+          "control": "surface",
+          "category": "input"
+        },
+        "name": "slot2Tex",
+        "uniform": "slot2Tex"
+      },
+      "slot3Tex": {
+        "type": "surface",
+        "default": "none",
+        "unset": "black",
+        "ui": {
+          "label": "slot 3",
+          "control": "surface",
+          "category": "input"
+        },
+        "name": "slot3Tex",
+        "uniform": "slot3Tex"
+      },
+      "index": {
+        "type": "float",
+        "default": 0,
+        "min": 0,
+        "max": 3,
+        "step": 0.01,
+        "uniform": "muxIndex",
+        "ui": {
+          "label": "index",
+          "control": "slider"
+        },
+        "name": "index"
+      },
+      "blend": {
+        "type": "float",
+        "default": 1,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "uniform": "muxBlend",
+        "ui": {
+          "label": "blend",
+          "control": "slider"
+        },
+        "name": "blend"
+      }
+    },
+    "passes": [
+      {
+        "program": "mux",
+        "inputs": {
+          "slot0Tex": "slot0Tex",
+          "slot1Tex": "slot1Tex",
+          "slot2Tex": "slot2Tex",
+          "slot3Tex": "slot3Tex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "name": "render"
+      }
+    ],
+    "defaultProgram": "search synth, mixer\n\nsolid(color: #204080).write(o1)\ntestPattern(pattern: gradient).write(o2)\ntestPattern(pattern: colorBars).write(o3)\nsolid(color: #e08040).write(o4)\nmux(index: 1.5, blend: 1, slot0Tex: read(o1), slot1Tex: read(o2), slot2Tex: read(o3), slot3Tex: read(o4)).write(o0)\nrender(o0)",
+    "format": "json"
+  },
   "mixer/patternMix": {
     "func": "patternMix",
     "name": "PatternMix",

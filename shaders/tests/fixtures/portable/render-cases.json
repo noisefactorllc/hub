@@ -34512,6 +34512,64 @@
         }
       }
     },
+    "mixer/mux": {
+      "source": "authored",
+      "effects": [
+        "synth/solid",
+        "synth/testPattern",
+        "mixer/mux"
+      ],
+      "dsl": "search synth, mixer\n\nsolid(color: #204080).write(o1)\ntestPattern(pattern: gradient).write(o2)\ntestPattern(pattern: colorBars).write(o3)\nsolid(color: #e08040).write(o4)\nmux(index: 1.5, blend: 1, slot0Tex: read(o1), slot1Tex: read(o2), slot2Tex: read(o3), slot3Tex: read(o4)).write(o0)\nrender(o0)",
+      "surface": "o0",
+      "resolution": [
+        64,
+        64
+      ],
+      "times": [
+        0
+      ],
+      "backends": [
+        "webgl2",
+        "webgpu"
+      ],
+      "comparison": "exact",
+      "warmup": {
+        "afterCompile": 1,
+        "beforeEachReading": 2
+      },
+      "orientation": "readback",
+      "withoutTarget": null,
+      "seeds": [],
+      "parameters": [
+        {
+          "index": 1.5,
+          "blend": 1,
+          "slot0Tex": "read(o1)",
+          "slot1Tex": "read(o2)",
+          "slot2Tex": "read(o3)",
+          "slot3Tex": "read(o4)"
+        }
+      ],
+      "expectedAlpha": {
+        "webgl2": [
+          255,
+          255
+        ],
+        "webgpu": [
+          255,
+          255
+        ]
+      },
+      "performance": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "webgl2": {
+          "budgetMs": 3
+        },
+        "webgpu": {
+          "budgetMs": 3
+        }
+      }
+    },
     "mixer/patternMix": {
       "source": "parity-case",
       "effects": [

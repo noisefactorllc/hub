@@ -5058,6 +5058,7 @@
       "mixer/distortion",
       "mixer/focusBlur",
       "mixer/mashup",
+      "mixer/mux",
       "mixer/patternMix",
       "mixer/shadow",
       "mixer/shapeMask",
@@ -6044,6 +6045,7 @@
       "materials/verdigrisBellows",
       "mixer/channelCombine",
       "mixer/mashup",
+      "mixer/mux",
       "nano/abaloneFault",
       "nano/aerogelCaverns",
       "nano/aerogelVeins",
@@ -6698,6 +6700,7 @@
         "mixer/distortion",
         "mixer/focusBlur",
         "mixer/mashup",
+        "mixer/mux",
         "mixer/patternMix",
         "mixer/shadow",
         "mixer/shapeMask",
@@ -7451,6 +7454,26 @@
         {
           "effectId": "mixer/mashup",
           "param": "layer7Tex",
+          "type": "surface"
+        },
+        {
+          "effectId": "mixer/mux",
+          "param": "slot0Tex",
+          "type": "surface"
+        },
+        {
+          "effectId": "mixer/mux",
+          "param": "slot1Tex",
+          "type": "surface"
+        },
+        {
+          "effectId": "mixer/mux",
+          "param": "slot2Tex",
+          "type": "surface"
+        },
+        {
+          "effectId": "mixer/mux",
+          "param": "slot3Tex",
           "type": "surface"
         },
         {
@@ -8612,6 +8635,7 @@
       "mixer/distortion",
       "mixer/focusBlur",
       "mixer/mashup",
+      "mixer/mux",
       "mixer/patternMix",
       "mixer/shadow",
       "mixer/shapeMask",
