@@ -41,6 +41,7 @@ const EFFECTS_TO_LOAD = [
     'synth3d/reactionDiffusion3d',
     'classicNoisedeck/shapes3d',
     'filter/invert',
+    'filter/text',
     'filter3d/flow3d',
     'render/render3d',
     'render/loopBegin',
@@ -90,6 +91,21 @@ function expandNoErrors(dsl) {
     assert.deepEqual(graph.errors, [], `unexpected expand errors: ${JSON.stringify(graph.errors)}`)
     return { compiled, graph }
 }
+
+test('text starts transparent and composites over the upstream or authored surface', () => {
+    const { graph } = expandNoErrors('search filter, synth\ntext().write(o0)\nsolid().text().write(o1)\ntext(baseTex: read(o1)).write(o2)\nrender(o2)')
+    const [standalone, inline, explicit] = graph.passes.filter(p => p.effectFunc === 'text')
+    assert.equal(standalone.inputs.inputTex, 'none')
+    assert.equal(standalone.uniforms.base_active, 0)
+    assert.equal(standalone.uniforms.matteOpacity, 0)
+    const solid = graph.passes.find(p => p.effectFunc === 'solid')
+    assert.equal(inline.inputs.inputTex, Object.values(solid.outputs)[0])
+    assert.equal(inline.uniforms.base_active, 1)
+    assert.equal(explicit.inputs.inputTex, 'global_o1')
+    assert.equal(explicit.uniforms.base_active, 1)
+    assert.deepEqual([standalone, inline, explicit].map(p => p.inputs.textTex),
+        ['textTex_step_0', 'textTex_step_3', 'textTex_step_5'])
+})
 
 test('inline starters: all 11 starters with declared inputs bind first unset matching input and preserve authored args', () => {
     // 2D starters whose first surface input is bound by an upstream 2D chain

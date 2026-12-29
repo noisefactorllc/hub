@@ -5835,6 +5835,7 @@
       "clouds/virgaScript",
       "clouds/warmDownpour",
       "clouds/whitewaterThunder",
+      "filter/text",
       "fractals/aFieldOfSuns",
       "fractals/anvilRun",
       "fractals/archOfCloud",
@@ -6577,6 +6578,7 @@
         "classicNoisedeck/shapes3d",
         "filter/lighting",
         "filter/parallax",
+        "filter/text",
         "filter3d/blendMode3d",
         "flows/apertureInk",
         "flows/capillaryFan",
@@ -6737,6 +6739,11 @@
         {
           "effectId": "filter/parallax",
           "param": "heightTex",
+          "type": "surface"
+        },
+        {
+          "effectId": "filter/text",
+          "param": "baseTex",
           "type": "surface"
         },
         {

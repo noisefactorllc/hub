@@ -142,6 +142,17 @@
                 "hidden": true,
                 "category": "general"
             }
+        },
+        "baseTex": {
+            "type": "surface",
+            "default": "none",
+            "colorModeUniform": "base_active",
+            "unset": "own",
+            "ui": {
+                "label": "input",
+                "control": "surface",
+                "category": "input"
+            }
         }
     },
     "defaultProgram": "search filter, synth\n\nperlin(scale: 100)\n  .text()\n  .write(o0)",
@@ -149,7 +160,7 @@
         "overlay": {
             "program": "text",
             "inputs": {
-                "inputTex": "inputTex",
+                "inputTex": "baseTex",
                 "textTex": "textTex"
             },
             "uniforms": {

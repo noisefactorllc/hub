@@ -10,6 +10,7 @@
 @group(0) @binding(4) var<uniform> matteOpacity: f32;
 @group(0) @binding(5) var<uniform> tileOffset: vec2<f32>;
 @group(0) @binding(6) var<uniform> fullResolution: vec2<f32>;
+@group(0) @binding(7) var<uniform> base_active: i32;
 
 @fragment
 fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
@@ -19,7 +20,7 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     if (fullResolution.x > 0.0) { fullSize = fullResolution; }
     let globalUV = (position.xy + tileOffset) / fullSize;
 
-    let inputColor = textureSample(inputTex, texSampler, localUV);
+    let inputColor = select(vec4<f32>(0.0), textureSample(inputTex, texSampler, localUV), base_active != 0);
     let text = textureSample(textTex, texSampler, globalUV);
 
     // Text presence from canvas alpha (1.0 where text exists, 0.0 elsewhere)

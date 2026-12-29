@@ -61985,13 +61985,26 @@
         },
         "name": "style",
         "uniform": "style"
+      },
+      "baseTex": {
+        "type": "surface",
+        "default": "none",
+        "colorModeUniform": "base_active",
+        "unset": "own",
+        "ui": {
+          "label": "input",
+          "control": "surface",
+          "category": "input"
+        },
+        "name": "baseTex",
+        "uniform": "baseTex"
       }
     },
     "passes": [
       {
         "program": "text",
         "inputs": {
-          "inputTex": "inputTex",
+          "inputTex": "baseTex",
           "textTex": "textTex"
         },
         "uniforms": {

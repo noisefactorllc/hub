@@ -14,6 +14,7 @@ uniform vec2 tileOffset;
 uniform vec2 fullResolution;
 uniform vec3 matteColor;
 uniform float matteOpacity;
+uniform int base_active;
 
 out vec4 fragColor;
 
@@ -21,7 +22,9 @@ void main() {
     vec2 globalCoord = gl_FragCoord.xy + tileOffset;
     vec2 st = globalCoord / fullResolution;
 
-    vec4 inputColor = texture(inputTex, gl_FragCoord.xy / vec2(textureSize(inputTex, 0)));
+    vec4 inputColor = base_active != 0
+        ? texture(inputTex, gl_FragCoord.xy / vec2(textureSize(inputTex, 0)))
+        : vec4(0.0);
 
     // The text canvas is authored to cover the whole output, so sample it in
     // normalized output space (`st`) rather than in textTex's own texel space.

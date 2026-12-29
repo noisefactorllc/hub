@@ -114623,12 +114623,12 @@
       },
       "func": "text",
       "starter": {
-        "manifest": false,
-        "loader": false
+        "manifest": true,
+        "loader": true
       },
       "derived": {
-        "hasTexSurfaceParam": false,
-        "hasExplicitTexParam": false,
+        "hasTexSurfaceParam": true,
+        "hasExplicitTexParam": true,
         "needsInputTex3d": false,
         "is3dGenerator": false,
         "is3dProcessor": false,
@@ -114664,7 +114664,7 @@
         "glsl": {
           "text": "combined"
         },
-        "starter": false,
+        "starter": true,
         "tags": [
           "text"
         ],
@@ -114820,6 +114820,17 @@
               "hidden": true,
               "category": "general"
             }
+          },
+          "baseTex": {
+            "type": "surface",
+            "default": "none",
+            "colorModeUniform": "base_active",
+            "unset": "own",
+            "ui": {
+              "label": "input",
+              "control": "surface",
+              "category": "input"
+            }
           }
         },
         "defaultProgram": "search filter, synth\n\nperlin(scale: 100)\n  .text()\n  .write(o0)",
@@ -114828,7 +114839,7 @@
             "name": "overlay",
             "program": "text",
             "inputs": {
-              "inputTex": "inputTex",
+              "inputTex": "baseTex",
               "textTex": "textTex"
             },
             "uniforms": {
