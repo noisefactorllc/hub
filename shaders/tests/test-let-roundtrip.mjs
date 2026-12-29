@@ -334,12 +334,23 @@ test('Automation descriptors without source text write numbers that compile', ()
     }
 });
 
-test('let and literal values that are not finite unparse to DSL that compiles to the same value', () => {
-    for (const expr of ['1 / 0', '-1 / 0', '0 / 0']) {
-        assertNumbersSurvive(`let z = ${expr}\nnoise(scale: z)`, c => ({
-            let: c.vars[0].expr.value, scale: c.plans[0].chain[0].args.scale.value
-        }));
-        assertNumbersSurvive(`noise(scale: ${expr})`, c => ({ scale: c.plans[0].chain[0].args.scale }));
+test('unparse preserves zero-divisor lets and the finite fallback for saved and inline arguments', () => {
+    for (const numerator of [1, -1, 0]) {
+        const expr = `${numerator} / 0`;
+        const saved = assertNumbersSurvive(`let z = ${expr}\nnoise(scale: z)`, c => {
+            const binding = c.vars[0].expr;
+            const scale = c.plans[0].chain[0].args.scale;
+            assertEqual(binding.type, 'Binary', expr);
+            assertEqual(binding.op, '/', expr);
+            assertEqual(scale._varRef, 'z', expr);
+            assertEqual(c.diagnostics.filter(d => d.code === 'S002').length, 1, expr);
+            return { numerator: binding.left.value, divisor: binding.right.value, scale: scale.value };
+        });
+        assertSameNumber(saved.numerator, numerator, expr);
+        assertSameNumber(saved.divisor, 0, expr);
+        assertSameNumber(saved.scale, 75, expr);
+        const inline = assertNumbersSurvive(`noise(scale: ${expr})`, c => ({ scale: c.plans[0].chain[0].args.scale }));
+        assertSameNumber(inline.scale, saved.scale, expr);
     }
 });
 

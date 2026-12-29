@@ -260,11 +260,11 @@ test('w25-noise-range ignores inherited Object.prototype properties on options a
                 /dslTemplate/,
             )
 
-            const rendered = renderNoiseCaseDsl(
-                { dslTemplate: '{seed}:{octaves}:{ridges}' },
-                {},
-            )
-            assert.equal(rendered, 'undefined:undefined:undefined')
+            const template = { dslTemplate: '{seed}:{octaves}:{ridges}' }
+            assert.throws(() => renderNoiseCaseDsl(template, {}), /requires seed/)
+            assert.throws(() => renderNoiseCaseDsl(template, { seed: 0 }), /requires octaves/)
+            assert.throws(() => renderNoiseCaseDsl(template, { seed: 0, octaves: 1 }), /requires ridges/)
+            assert.equal(renderNoiseCaseDsl(template, { seed: 0, octaves: 1, ridges: false }), '0:1:false')
 
             const resolved = resolveActiveTolerances('synth/noise', 'webgl2', {})
             assert.equal(resolved.ok, true)
