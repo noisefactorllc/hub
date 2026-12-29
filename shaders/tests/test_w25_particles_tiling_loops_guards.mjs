@@ -170,6 +170,11 @@ test('check-w25-particles requires existing repoRoot directories and regular def
             () => checkCatalogParticles(missingRoot),
             /requires an existing repoRoot directory/,
         )
+        const effectsDir = path.join(emptyRepo, 'shaders', 'effects')
+        const manifest = path.join(effectsDir, 'manifest.json')
+        await assert.rejects(() => checkCatalogParticles(emptyRepo), { code: 'ENOENT', path: manifest })
+        fs.mkdirSync(effectsDir, { recursive: true })
+        fs.writeFileSync(manifest, '{}')
         await assert.rejects(
             () => checkCatalogParticles(emptyRepo),
             /requires a regular pointsEmit definition file/,

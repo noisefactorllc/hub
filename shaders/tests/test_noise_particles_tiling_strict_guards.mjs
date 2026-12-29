@@ -46,6 +46,14 @@ test('check-w25-tiling.mjs rejects duplicate boolean flags, NUL-byte roots, and 
     await assert.rejects(() => checkCatalogTilingRender('/tmp', { effects: [''] }), TypeError)
 })
 
+function addTileableEffect(effectsDir) {
+    // The generated wrapper imports Effect relative to the fixture's shaders directory.
+    const runtimeDir = path.join(effectsDir, '..', 'src', 'runtime')
+    fs.mkdirSync(runtimeDir, { recursive: true })
+    fs.copyFileSync(new URL('../src/runtime/effect.js', import.meta.url), path.join(runtimeDir, 'effect.js'))
+    fs.cpSync(new URL('../effects/synth/solid', import.meta.url), path.join(effectsDir, 'synth', 'solid'), { recursive: true })
+}
+
 test('check-w25-tiling.mjs wires repoRoot effectsRoot and releases acquired server when browser launch fails', async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'w25-tiling-guards-'))
     const effectsDir = path.join(tmpRoot, 'shaders', 'effects')
@@ -63,6 +71,8 @@ test('check-w25-tiling.mjs wires repoRoot effectsRoot and releases acquired serv
         assert.deepEqual(emptyReport.failingDeclarations, [])
         assert.deepEqual(emptyReport.declarationFailures, {})
         assert.deepEqual(emptyReport.summary, { exact: [], overlap: [], none: [] })
+        await assert.rejects(() => checkCatalogTilingRender(tmpRoot), /No tileable effects selected/)
+        addTileableEffect(effectsDir)
 
         fs.mkdirSync(harnessDir, { recursive: true })
         fs.writeFileSync(
@@ -149,6 +159,7 @@ test('check-w25-tiling.mjs requires existing repoRoot directories and a regular 
         )
 
         fs.mkdirSync(effectsDir, { recursive: true })
+        addTileableEffect(effectsDir)
         await assert.rejects(
             () => checkCatalogTilingRender(repoRoot),
             /requires a regular shade-mcp harness file/,
