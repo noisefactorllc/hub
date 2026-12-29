@@ -1185,7 +1185,9 @@ render(o0)`
             const { data, width, height, repeatDiff, seekBackDiff } = runResult.results[fix.name]
             assert.equal(repeatDiff, 0, fix.name + ' repeat')
             assert.equal(seekBackDiff, 0, fix.name + ' return after seek')
-            assert.ok(data.some((v, i) => i % 4 === 0 && v > 30), fix.name + ' visible surface')
+            // The wireframe box and scattered billboards use pure green materials.
+            const channel = fix.name === 'non-solid-wireframe.dsl' || fix.name === 'scatter-ring.dsl' ? 1 : 0
+            assert.ok(data.some((v, i) => i % 4 === channel && v > 30), fix.name + ' visible surface')
             if (fix.volume) {
                 let hits = 0
                 let disagreements = 0

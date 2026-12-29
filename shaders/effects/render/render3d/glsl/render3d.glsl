@@ -143,12 +143,19 @@ VoxelHit voxelTrace(vec3 ro, vec3 rd) {
     int volSize = volumeSize;
     float voxelSize = 2.0 / float(volSize);  // world-space size of one voxel
 
-    // Ray-box intersection with the volume bounds [-1, 1]
-    vec3 invRd = 1.0 / rd;
+    // A parallel ray must start inside the slab and never cross its walls.
+    const float DDA_EPSILON = 1e-8;
+    const float DDA_HUGE = 1e30;
+    bvec3 marching = greaterThan(abs(rd), vec3(DDA_EPSILON));
+    vec3 fixedAxes = mix(ro, vec3(0.0), marching);
+    if (!any(marching) || any(greaterThan(abs(fixedAxes), vec3(1.0)))) {
+        return result;
+    }
+    vec3 invRd = 1.0 / mix(vec3(1.0), rd, marching);
     vec3 t0 = (-1.0 - ro) * invRd;
     vec3 t1 = (1.0 - ro) * invRd;
-    vec3 tmin = min(t0, t1);
-    vec3 tmax = max(t0, t1);
+    vec3 tmin = mix(vec3(-DDA_HUGE), min(t0, t1), marching);
+    vec3 tmax = mix(vec3(DDA_HUGE), max(t0, t1), marching);
     float tEnter = max(max(tmin.x, tmin.y), tmin.z);
     float tExit = min(min(tmax.x, tmax.y), tmax.z);
 
@@ -169,14 +176,15 @@ VoxelHit voxelTrace(vec3 ro, vec3 rd) {
 
     // Distance to next voxel boundary in each axis
     vec3 voxelBounds = voxelToWorld(voxel + max(step, ivec3(0)));
-    vec3 tMaxVec = (voxelBounds - ro) * invRd;
+    vec3 tMaxVec = mix(vec3(DDA_HUGE), (voxelBounds - ro) * invRd, marching);
 
     // Distance to cross one voxel in each axis
-    vec3 tDelta = abs(voxelSize * invRd);
+    vec3 tDelta = mix(vec3(DDA_HUGE), abs(voxelSize * invRd), marching);
 
     // Traverse voxels
     vec3 lastNormal = vec3(0.0);
     for (int i = 0; i < MAX_STEPS * 2; i++) {
+        if (tStart > tExit) break;
         // Check if current voxel is solid
         if (voxel.x >= 0 && voxel.x < volSize &&
             voxel.y >= 0 && voxel.y < volSize &&
@@ -229,9 +237,6 @@ VoxelHit voxelTrace(vec3 ro, vec3 rd) {
                 lastNormal = vec3(0.0, 0.0, -float(step.z));
             }
         }
-
-        // Check if we've exited the volume
-        if (tStart > tExit) break;
     }
 
     return result;
@@ -269,11 +274,19 @@ IsoHit isosurfaceTrace(vec3 ro, vec3 rd) {
     result.pos = vec3(0.0);
 
     // Ray-box intersection with volume bounds [-1, 1]
-    vec3 invRd = 1.0 / rd;
+    // A parallel ray must start inside the slab and never cross its walls.
+    const float DDA_EPSILON = 1e-8;
+    const float DDA_HUGE = 1e30;
+    bvec3 marching = greaterThan(abs(rd), vec3(DDA_EPSILON));
+    vec3 fixedAxes = mix(ro, vec3(0.0), marching);
+    if (!any(marching) || any(greaterThan(abs(fixedAxes), vec3(1.0)))) {
+        return result;
+    }
+    vec3 invRd = 1.0 / mix(vec3(1.0), rd, marching);
     vec3 t0 = (-1.0 - ro) * invRd;
     vec3 t1 = (1.0 - ro) * invRd;
-    vec3 tmin = min(t0, t1);
-    vec3 tmax = max(t0, t1);
+    vec3 tmin = mix(vec3(-DDA_HUGE), min(t0, t1), marching);
+    vec3 tmax = mix(vec3(DDA_HUGE), max(t0, t1), marching);
     float tEnter = max(max(tmin.x, tmin.y), tmin.z);
     float tExit = min(min(tmax.x, tmax.y), tmax.z);
 

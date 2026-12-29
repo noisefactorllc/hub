@@ -146,12 +146,19 @@ fn voxelTrace(ro: vec3<f32>, rd: vec3<f32>) -> VoxelHit {
     let volSize = volumeSize;
     let voxelSize = 2.0 / f32(volSize);  // world-space size of one voxel
 
-    // Ray-box intersection with the volume bounds [-1, 1]
-    let invRd = 1.0 / rd;
+    // A parallel ray must start inside the slab and never cross its walls.
+    const DDA_EPSILON: f32 = 1e-8;
+    const DDA_HUGE: f32 = 1e30;
+    let marching = abs(rd) > vec3<f32>(DDA_EPSILON);
+    let fixedAxes = select(ro, vec3<f32>(0.0), marching);
+    if (!any(marching) || any(abs(fixedAxes) > vec3<f32>(1.0))) {
+        return result;
+    }
+    let invRd = 1.0 / select(vec3<f32>(1.0), rd, marching);
     let t0 = (-1.0 - ro) * invRd;
     let t1 = (1.0 - ro) * invRd;
-    let tminV = min(t0, t1);
-    let tmaxV = max(t0, t1);
+    let tminV = select(vec3<f32>(-DDA_HUGE), min(t0, t1), marching);
+    let tmaxV = select(vec3<f32>(DDA_HUGE), max(t0, t1), marching);
     let tEnter = max(max(tminV.x, tminV.y), tminV.z);
     let tExit = min(min(tmaxV.x, tmaxV.y), tmaxV.z);
 
@@ -172,14 +179,15 @@ fn voxelTrace(ro: vec3<f32>, rd: vec3<f32>) -> VoxelHit {
 
     // Distance to next voxel boundary in each axis
     let voxelBounds = voxelToWorld(voxel + max(step, vec3<i32>(0)));
-    var tMaxVec = (voxelBounds - ro) * invRd;
+    var tMaxVec = select(vec3<f32>(DDA_HUGE), (voxelBounds - ro) * invRd, marching);
 
     // Distance to cross one voxel in each axis
-    let tDelta = abs(vec3<f32>(voxelSize) * invRd);
+    let tDelta = select(vec3<f32>(DDA_HUGE), abs(vec3<f32>(voxelSize) * invRd), marching);
 
     // Traverse voxels
     var lastNormal = vec3<f32>(0.0);
     for (var i: i32 = 0; i < MAX_STEPS * 2; i = i + 1) {
+        if (tStart > tExit) { break; }
         // Check if current voxel is solid
         if (voxel.x >= 0 && voxel.x < volSize &&
             voxel.y >= 0 && voxel.y < volSize &&
@@ -231,9 +239,6 @@ fn voxelTrace(ro: vec3<f32>, rd: vec3<f32>) -> VoxelHit {
                 lastNormal = vec3<f32>(0.0, 0.0, -f32(step.z));
             }
         }
-
-        // Check if we've exited the volume
-        if (tStart > tExit) { break; }
     }
 
     return result;
@@ -269,11 +274,19 @@ fn isosurfaceTrace(ro: vec3<f32>, rd: vec3<f32>) -> IsoHit {
     result.dist = -1.0;
     result.pos = vec3<f32>(0.0);
 
-    let invRd = 1.0 / rd;
+    // A parallel ray must start inside the slab and never cross its walls.
+    const DDA_EPSILON: f32 = 1e-8;
+    const DDA_HUGE: f32 = 1e30;
+    let marching = abs(rd) > vec3<f32>(DDA_EPSILON);
+    let fixedAxes = select(ro, vec3<f32>(0.0), marching);
+    if (!any(marching) || any(abs(fixedAxes) > vec3<f32>(1.0))) {
+        return result;
+    }
+    let invRd = 1.0 / select(vec3<f32>(1.0), rd, marching);
     let t0 = (-1.0 - ro) * invRd;
     let t1 = (1.0 - ro) * invRd;
-    let tminV = min(t0, t1);
-    let tmaxV = max(t0, t1);
+    let tminV = select(vec3<f32>(-DDA_HUGE), min(t0, t1), marching);
+    let tmaxV = select(vec3<f32>(DDA_HUGE), max(t0, t1), marching);
     let tEnter = max(max(tminV.x, tminV.y), tminV.z);
     let tExit = min(min(tmaxV.x, tmaxV.y), tmaxV.z);
 

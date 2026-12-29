@@ -305,6 +305,16 @@ test('an undo of a reseed that changed a compile-time define asks for a recompil
     assert.deepEqual(events.map(e => e[0]), ['recompileNeeded'])
 })
 
+test('restoring a different define without a renderer still requests recompilation', () => {
+    const state = new ProgramState({})
+    state.fromDsl('search synth\nnoise(type: 0).write(o0)')
+    const next = stateFor('search synth\nnoise(type: 1).write(o0)').state.serialize()
+    const events = []
+    state.on('recompileNeeded', () => events.push(value(state, 'type')))
+    state.deserialize(next)
+    assert.deepEqual(events, [1])
+})
+
 test('a parameter whose expression holds a random call is random, arithmetic included', () => {
     const { state } = stateFor('search synth\nseed 7\nnoise(scaleY: rand(1, 3) * 3, scaleX: 20 + -rand(1, 2), octaves: 3).write(o0)')
     assert.deepEqual(state.getBinding('step_0', 'scaleY'), { kind: 'random' })
@@ -830,9 +840,17 @@ test('setSeed and undo recompile when an if condition draw changes and ignore un
     {
         const src = 'search synth\nseed 1\nif (false) {\n    maybe(0.5) {\n        noise().write(o1)\n    }\n}\nnoise(scaleY: rand(1, 10)).write(o0)'
         const { state, events } = stateFor(src)
+        const snap = state.serialize()
+        const activeScale = () => value(state, 'scaleY', state.getStepKeys().at(-2))
+        const before = activeScale()
         state.setSeed(2)
+        assert.notEqual(activeScale(), before, 'the visible chain still gets the new draw')
         assert.deepEqual(events.map(e => e[0]), ['seedchange'])
         assert.equal(events[0][1].recompile, false)
+        events.length = 0
+        state.deserialize(snap)
+        assert.equal(activeScale(), before)
+        assert.deepEqual(events, [], 'undo must ignore the hidden change in the number of steps')
     }
 
     // 3. Unreachable elif(chance(0.5)) after a statically taken if(true) or elif(true) must not force a recompile
@@ -893,14 +911,19 @@ test('setSeed and undo recompile when a define: parameter changes inside active 
         while (typeFor(otherSeed) === firstType) otherSeed++
 
         const { state, events } = stateFor(src)
-        assert.equal(state.getStepKeys().length, 0, `${label}: branch step-key boundary stays unchanged`)
+        const keys = ['step_0', 'step_1']
+        assert.deepEqual(state.getStepKeys(), keys, `${label}: the branch exposes the generator and write in order`)
         const snap = state.serialize()
         state.setSeed(otherSeed)
+        assert.deepEqual(state.getStepKeys(), keys, `${label}: reseeding preserves branch step keys`)
+        assert.equal(value(state, 'type'), typeFor(otherSeed))
         assert.ok(events.some(e => e[0] === 'recompileNeeded'), `${label}: active branch define: change must emit recompileNeeded`)
         assert.equal(events.find(e => e[0] === 'seedchange')[1].recompile, true)
 
         events.length = 0
         state.deserialize(snap)
+        assert.deepEqual(state.getStepKeys(), keys, `${label}: undo preserves branch step keys`)
+        assert.equal(value(state, 'type'), firstType)
         assert.deepEqual(events.map(e => e[0]), ['recompileNeeded'], `${label}: undo across active branch define: change must emit recompileNeeded`)
     }
 
@@ -911,9 +934,13 @@ test('setSeed and undo recompile when a define: parameter changes inside active 
         ['untaken if define', 'search synth\nseed 0\nif (false) {\n    noise(type: pick(0, 1)).write(o0)\n} else {\n    noise(scaleY: rand(1, 10)).write(o0)\n}\nrender(o0)'],
     ]) {
         const { state, events } = stateFor(src)
+        const snap = state.serialize()
         state.setSeed(6)
         assert.deepEqual(events.map(e => e[0]), ['seedchange'], `${label}: must not emit recompileNeeded`)
         assert.equal(events[0][1].recompile, false)
+        events.length = 0
+        state.deserialize(snap)
+        assert.deepEqual(events, [], `${label}: undo must not emit recompileNeeded`)
     }
 })
 
