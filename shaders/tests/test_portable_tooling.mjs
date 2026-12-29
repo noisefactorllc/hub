@@ -843,7 +843,8 @@ test('recordEffects and recordConsumers refresh native Shade projections', async
     fs.mkdirSync(home)
     const env = isolatedGitEnv(home)
     const clone = path.join(scratch, 'clone')
-    const git = (...args) => execFileSync('git', ['-c', 'user.name=portable test', '-c', 'user.email=portable-test@example.invalid', '-c', 'commit.gpgsign=false', ...args],
+    const git = (...args) => execFileSync('git', ['-c', 'user.name=portable test', '-c', 'user.email=portable-test@example.invalid', '-c', 'commit.gpgsign=false',
+        '-c', 'gc.auto=0', '-c', 'gc.autoDetach=false', ...args],
         { cwd: clone, env, encoding: 'utf8' }).trim()
     try {
         execFileSync('git', ['clone', '-q', '--shared', ROOT, clone], { env })
@@ -891,7 +892,7 @@ test('recordEffects and recordConsumers refresh native Shade projections', async
         assert.equal(afterConsumers[invertId].description, updatedDescription, `${invertId}: consumer projection reflects updated definition`)
         assert.equal(afterConsumers['filter/adjust'].format, 'json', 'filter/adjust: --record --consumers updates native entries')
     } finally {
-        fs.rmSync(scratch, { recursive: true, force: true })
+        fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
     }
 })
 
