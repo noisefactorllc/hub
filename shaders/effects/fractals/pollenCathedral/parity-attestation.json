@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "fractals/pollenCathedral",
-  "sourceHash": "2aae76eb01ac6c6b136a59401d0a2b166d3fe9539c0554f5886041ddb761f17f",
+  "sourceHash": "06839f2de759bd3553ea7105b9965483770ab4de1579409408cd3c2cf5d6a131",
   "caseHash": "a8fcbe170121e6b01889c4bbb1e7d48a174b5c8e549337fd0d4386a8763164ac",
   "resolution": [
     64,
@@ -13,7 +13,7 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2863
+      "uniqueColors": 2861
     },
     "webgpu": {
       "width": 64,
@@ -36,14 +36,15 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "9892a779f7b19a9a75516ac62ea74205b44be284762496f4a32351ea76474fd9",
+    "policyHash": "8f6173538485f11fb7117220940dfde6f6b621080178f52437128fb9ccae6e21",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
     "differences": [
       {
-        "x": 47,
-        "y": 3,
+        "x": 50,
+        "y": 4,
         "channel": 0,
-        "webgl2": 195,
-        "webgpu": 194,
+        "webgl2": 196,
+        "webgpu": 197,
         "difference": 1
       },
       {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "fractals/signalCairn",
-  "sourceHash": "8249f66da9177e00a9b26dbeb129dc15decae4b4386402454149ab6c99b6fbf0",
+  "sourceHash": "be77603abd6151ee97fb571f66399f30152998974002f7f2defe9f25c5d2d5eb",
   "caseHash": "73914d39cf444cd530ccd25d2afbd533b12705b5ff989eb672564ae705b2dd69",
   "resolution": [
     64,
@@ -30,14 +30,23 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
+    "meanDiff": 0.0001220703125,
+    "mismatchCount": 2,
+    "mismatchPercent": 0.01220703125
   },
   "near": {
     "status": "near",
-    "policyHash": "0bd3da00a6bd37eeb3db051404a5e074fdc2ff91fd5f832f2ed36d75e57cc651",
+    "policyHash": "7a37b45d48209f99aef14560173e50e5c874cb9157a9e0eff954b8c3a1413eb0",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
     "differences": [
+      {
+        "x": 11,
+        "y": 46,
+        "channel": 1,
+        "webgl2": 119,
+        "webgpu": 120,
+        "difference": 1
+      },
       {
         "x": 56,
         "y": 60,

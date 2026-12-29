@@ -1,9 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "effect": "scenery/marigoldStairs",
   "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
-  "review": "The arches, steps and marigold garlands align. A few color samples differ by a single level.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded pairs come from Apple M2 and Apple M4 captures with Chromium 161.0.8219.4.",
   "cases": [
     {
       "case": {
@@ -20,64 +19,107 @@
         ],
         "dsl": "search scenery\n\nmarigoldStairs().write(o0)\nrender(o0)"
       },
-      "channels": [
+      "baselines": [
         {
-          "x": 45,
-          "y": 7,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 104,
-          "webgpu": 103
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+          "channels": [
+            {
+              "x": 45,
+              "y": 7,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 104,
+              "webgpu": 103
+            },
+            {
+              "x": 60,
+              "y": 10,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 150,
+              "webgpu": 149
+            },
+            {
+              "x": 28,
+              "y": 14,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 171,
+              "webgpu": 172
+            },
+            {
+              "x": 34,
+              "y": 18,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 143,
+              "webgpu": 142
+            },
+            {
+              "x": 48,
+              "y": 22,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 86,
+              "webgpu": 85
+            },
+            {
+              "x": 18,
+              "y": 26,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 151,
+              "webgpu": 152
+            },
+            {
+              "x": 34,
+              "y": 29,
+              "channel": 2,
+              "maxDiff": 1,
+              "webgl2": 110,
+              "webgpu": 111
+            }
+          ]
         },
         {
-          "x": 60,
-          "y": 10,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 150,
-          "webgpu": 149
-        },
-        {
-          "x": 28,
-          "y": 14,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 171,
-          "webgpu": 172
-        },
-        {
-          "x": 34,
-          "y": 18,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 143,
-          "webgpu": 142
-        },
-        {
-          "x": 48,
-          "y": 22,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 86,
-          "webgpu": 85
-        },
-        {
-          "x": 18,
-          "y": 26,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 151,
-          "webgpu": 152
-        },
-        {
-          "x": 34,
-          "y": 29,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 110,
-          "webgpu": 111
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+          "channels": [
+            {
+              "x": 13,
+              "y": 3,
+              "channel": 2,
+              "webgl2": 29,
+              "webgpu": 28,
+              "maxDiff": 1
+            },
+            {
+              "x": 34,
+              "y": 13,
+              "channel": 1,
+              "webgl2": 150,
+              "webgpu": 149,
+              "maxDiff": 1
+            },
+            {
+              "x": 29,
+              "y": 19,
+              "channel": 0,
+              "webgl2": 190,
+              "webgpu": 191,
+              "maxDiff": 1
+            },
+            {
+              "x": 36,
+              "y": 19,
+              "channel": 1,
+              "webgl2": 168,
+              "webgpu": 169,
+              "maxDiff": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "review": "The arches, steps and marigold garlands align. A few color samples differ by a single level."
 }

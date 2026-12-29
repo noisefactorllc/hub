@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "retro/liquidSwitch",
-  "sourceHash": "0dd5a3b7d6f285d3e8471d43d83790893b8a2d8e3172cf2745c04990e1614a97",
+  "sourceHash": "4087759ab3b65afc945c88a48d2a0db206d5602a5972e6dc5a15b922ff852dcc",
   "caseHash": "adede01679f48946e535014b28bc06dae932d84e082d53ea088da09be2dcfaa8",
   "resolution": [
     64,
@@ -29,9 +29,24 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 0,
-    "meanDiff": 0,
-    "mismatchCount": 0,
-    "mismatchPercent": 0
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "9640f9c3c1601541258d145c03f59a9f38cdb3c12b0f15c382c70b499f7b9d8e",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "differences": [
+      {
+        "x": 4,
+        "y": 18,
+        "channel": 2,
+        "webgl2": 97,
+        "webgpu": 96,
+        "difference": 1
+      }
+    ]
   }
 }

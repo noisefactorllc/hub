@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/alpenglowViaduct",
-  "sourceHash": "92ff32edf83b46a7fdb39aab62f9447078fe2a417460a87f1f9f6b93fdc01248",
+  "sourceHash": "26a16adaba865367e56d3c6b3fb05db2c3315b314d0f2f3acf26d9af3c285316",
   "caseHash": "5fd875685dba8a5f8aea4d392063634a8e105c0f6baf9479c90ae38beade3758",
   "resolution": [
     64,
@@ -13,7 +13,7 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3387
+      "uniqueColors": 3386
     },
     "webgpu": {
       "width": 64,
@@ -36,22 +36,31 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "533830c8a57804f3e93c0da7b7fa5cb3d0e8212bf9deccfecff82dbee1a8d078",
+    "policyHash": "fb06bb1919cb7885e4078beeb26d533d88762873b0cdf5593c0a14aa7a9196cd",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
     "differences": [
       {
-        "x": 31,
-        "y": 27,
-        "channel": 2,
-        "webgl2": 106,
-        "webgpu": 107,
+        "x": 63,
+        "y": 23,
+        "channel": 0,
+        "webgl2": 85,
+        "webgpu": 84,
         "difference": 1
       },
       {
-        "x": 63,
+        "x": 47,
+        "y": 26,
+        "channel": 0,
+        "webgl2": 76,
+        "webgpu": 77,
+        "difference": 1
+      },
+      {
+        "x": 31,
         "y": 37,
         "channel": 2,
-        "webgl2": 88,
-        "webgpu": 87,
+        "webgl2": 48,
+        "webgpu": 49,
         "difference": 1
       },
       {
@@ -60,14 +69,6 @@
         "channel": 2,
         "webgl2": 32,
         "webgpu": 33,
-        "difference": 1
-      },
-      {
-        "x": 5,
-        "y": 56,
-        "channel": 0,
-        "webgl2": 31,
-        "webgpu": 32,
         "difference": 1
       }
     ]

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "tiles/triadCourt",
-  "sourceHash": "0cbe238603bd409f42c01973ef6bc7e0f1fddd62fd1fe8dadc9f3b58717ec1ea",
+  "sourceHash": "4aae7c3a045ebf17f677ffd23ed326183423f17caf30886ecffd428774c9589c",
   "caseHash": "8b24c345a81dce5ca1982aced68d4dbcdab8e2bdc026041facffbcb59079d827",
   "resolution": [
     64,
@@ -29,9 +29,24 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 0,
-    "meanDiff": 0,
-    "mismatchCount": 0,
-    "mismatchPercent": 0
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "54562f1bc0d6d232163b30aee42033ce4e45e5a2c3f7486e2abb29e36a419c25",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "differences": [
+      {
+        "x": 55,
+        "y": 58,
+        "channel": 0,
+        "webgl2": 48,
+        "webgpu": 49,
+        "difference": 1
+      }
+    ]
   }
 }

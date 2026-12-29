@@ -1,9 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "effect": "scenery/saltwind",
   "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
-  "review": "The sails, stepped path, flower clusters and coastline coincide in the two captures. Two color samples differ by one level.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded pairs come from Apple M2 and Apple M4 captures with Chromium 161.0.8219.4.",
   "cases": [
     {
       "case": {
@@ -20,24 +19,59 @@
         ],
         "dsl": "search scenery\n\nsaltwind().write(o0)\nrender(o0)"
       },
-      "channels": [
+      "baselines": [
         {
-          "x": 43,
-          "y": 25,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 174,
-          "webgpu": 173
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+          "channels": [
+            {
+              "x": 43,
+              "y": 25,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 174,
+              "webgpu": 173
+            },
+            {
+              "x": 17,
+              "y": 29,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 107,
+              "webgpu": 108
+            }
+          ]
         },
         {
-          "x": 17,
-          "y": 29,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 107,
-          "webgpu": 108
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+          "channels": [
+            {
+              "x": 36,
+              "y": 9,
+              "channel": 0,
+              "webgl2": 28,
+              "webgpu": 27,
+              "maxDiff": 1
+            },
+            {
+              "x": 60,
+              "y": 9,
+              "channel": 1,
+              "webgl2": 64,
+              "webgpu": 63,
+              "maxDiff": 1
+            },
+            {
+              "x": 12,
+              "y": 20,
+              "channel": 0,
+              "webgl2": 102,
+              "webgpu": 101,
+              "maxDiff": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "review": "The sails, stepped path, flower clusters and coastline coincide in the two captures."
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "fractals/theFathomChoir",
-  "sourceHash": "b52ac9339befd334836593dccf070f454c4fb65fc35f6d69c602dd7326266898",
+  "sourceHash": "464664da4ef9c45477275ab57f796ee022fe2d1b36acf262df4db5d28f1a0b5b",
   "caseHash": "a35b0d5b349773419f67c18ad57e68e76bde58bbc0e9ce0b0820a54b0a2b7ba1",
   "resolution": [
     64,
@@ -13,14 +13,14 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2438
+      "uniqueColors": 2440
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2438
+      "uniqueColors": 2442
     }
   },
   "execution": {
@@ -30,36 +30,29 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 1,
-    "meanDiff": 0.00018310546875,
-    "mismatchCount": 3,
-    "mismatchPercent": 0.018310546875
+    "meanDiff": 0.0001220703125,
+    "mismatchCount": 2,
+    "mismatchPercent": 0.01220703125
   },
   "near": {
     "status": "near",
-    "policyHash": "6c1ff8b130d939b8f71002a3ffce90fd73baa42fbf2fd0fc4791ed15c2505d16",
+    "policyHash": "4ed0075857d2ee33b5ca13c8f409f78018418dd51767d0a8a01e006546bcfacc",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
     "differences": [
       {
-        "x": 34,
-        "y": 13,
+        "x": 59,
+        "y": 2,
         "channel": 1,
-        "webgl2": 183,
-        "webgpu": 182,
+        "webgl2": 179,
+        "webgpu": 178,
         "difference": 1
       },
       {
-        "x": 34,
-        "y": 13,
+        "x": 53,
+        "y": 12,
         "channel": 2,
-        "webgl2": 165,
-        "webgpu": 164,
-        "difference": 1
-      },
-      {
-        "x": 51,
-        "y": 57,
-        "channel": 1,
-        "webgl2": 143,
-        "webgpu": 142,
+        "webgl2": 190,
+        "webgpu": 191,
         "difference": 1
       }
     ]

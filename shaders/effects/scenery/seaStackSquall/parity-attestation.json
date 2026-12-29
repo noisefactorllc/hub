@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/seaStackSquall",
-  "sourceHash": "3ebd772b1ae6fd9e372b6412a24c3535331f5e971e323876caf2618578dae361",
+  "sourceHash": "cedf0e5a8503f9b7d270442dd837d77e2d23b004bea702a8d2ac876ca49a0aec",
   "caseHash": "708987ffde3c158a026d239630f7c9a216f6cd11b447fd34cf12fa868b794ae6",
   "resolution": [
     64,
@@ -13,7 +13,7 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 2986
+      "uniqueColors": 2985
     },
     "webgpu": {
       "width": 64,
@@ -36,7 +36,8 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "e4cc3b58a2ede0005f236e92158b6ed2b75695291cec1b62f6b7f51da34af4c3",
+    "policyHash": "27b0752d8684497cb6f0873528efa9b04af048cef561197c301cc312754e6857",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
     "differences": [
       {
         "x": 44,
@@ -151,14 +152,6 @@
         "difference": 1
       },
       {
-        "x": 2,
-        "y": 9,
-        "channel": 2,
-        "webgl2": 79,
-        "webgpu": 78,
-        "difference": 1
-      },
-      {
         "x": 17,
         "y": 10,
         "channel": 2,
@@ -236,6 +229,14 @@
         "channel": 2,
         "webgl2": 132,
         "webgpu": 131,
+        "difference": 1
+      },
+      {
+        "x": 5,
+        "y": 32,
+        "channel": 0,
+        "webgl2": 35,
+        "webgpu": 36,
         "difference": 1
       }
     ]

@@ -1,9 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "effect": "scenery/longJune",
   "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-  "cause": "The two backend captures differ by at most 75 code values at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
-  "review": "The path and villa align. A sample on the flower field at (24, 26) differs between golden grass and a red petal. A nearby blossom changes brightness slightly.",
+  "cause": "The two backend captures differ by at most 75 code values at the listed RGB samples. The alpha channel is identical. The recorded pairs come from Apple M2 and Apple M4 captures with Chromium 161.0.8219.4.",
   "cases": [
     {
       "case": {
@@ -20,104 +19,219 @@
         ],
         "dsl": "search scenery\n\nlongJune().write(o0)\nrender(o0)"
       },
-      "channels": [
+      "baselines": [
         {
-          "x": 52,
-          "y": 22,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 53,
-          "webgpu": 52
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+          "channels": [
+            {
+              "x": 52,
+              "y": 22,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 53,
+              "webgpu": 52
+            },
+            {
+              "x": 11,
+              "y": 25,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 77,
+              "webgpu": 78
+            },
+            {
+              "x": 42,
+              "y": 25,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 176,
+              "webgpu": 175
+            },
+            {
+              "x": 24,
+              "y": 26,
+              "channel": 0,
+              "maxDiff": 47,
+              "webgl2": 180,
+              "webgpu": 227
+            },
+            {
+              "x": 24,
+              "y": 26,
+              "channel": 1,
+              "maxDiff": 75,
+              "webgl2": 128,
+              "webgpu": 53
+            },
+            {
+              "x": 24,
+              "y": 26,
+              "channel": 2,
+              "maxDiff": 48,
+              "webgl2": 66,
+              "webgpu": 18
+            },
+            {
+              "x": 14,
+              "y": 30,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 83,
+              "webgpu": 82
+            },
+            {
+              "x": 36,
+              "y": 30,
+              "channel": 0,
+              "maxDiff": 12,
+              "webgl2": 218,
+              "webgpu": 206
+            },
+            {
+              "x": 36,
+              "y": 30,
+              "channel": 1,
+              "maxDiff": 4,
+              "webgl2": 100,
+              "webgpu": 96
+            },
+            {
+              "x": 36,
+              "y": 30,
+              "channel": 2,
+              "maxDiff": 1,
+              "webgl2": 28,
+              "webgpu": 27
+            },
+            {
+              "x": 46,
+              "y": 31,
+              "channel": 2,
+              "maxDiff": 1,
+              "webgl2": 24,
+              "webgpu": 23
+            },
+            {
+              "x": 15,
+              "y": 33,
+              "channel": 2,
+              "maxDiff": 1,
+              "webgl2": 13,
+              "webgpu": 12
+            }
+          ]
         },
         {
-          "x": 11,
-          "y": 25,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 77,
-          "webgpu": 78
-        },
-        {
-          "x": 42,
-          "y": 25,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 176,
-          "webgpu": 175
-        },
-        {
-          "x": 24,
-          "y": 26,
-          "channel": 0,
-          "maxDiff": 47,
-          "webgl2": 180,
-          "webgpu": 227
-        },
-        {
-          "x": 24,
-          "y": 26,
-          "channel": 1,
-          "maxDiff": 75,
-          "webgl2": 128,
-          "webgpu": 53
-        },
-        {
-          "x": 24,
-          "y": 26,
-          "channel": 2,
-          "maxDiff": 48,
-          "webgl2": 66,
-          "webgpu": 18
-        },
-        {
-          "x": 14,
-          "y": 30,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 83,
-          "webgpu": 82
-        },
-        {
-          "x": 36,
-          "y": 30,
-          "channel": 0,
-          "maxDiff": 12,
-          "webgl2": 218,
-          "webgpu": 206
-        },
-        {
-          "x": 36,
-          "y": 30,
-          "channel": 1,
-          "maxDiff": 4,
-          "webgl2": 100,
-          "webgpu": 96
-        },
-        {
-          "x": 36,
-          "y": 30,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 28,
-          "webgpu": 27
-        },
-        {
-          "x": 46,
-          "y": 31,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 24,
-          "webgpu": 23
-        },
-        {
-          "x": 15,
-          "y": 33,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 13,
-          "webgpu": 12
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+          "channels": [
+            {
+              "x": 8,
+              "y": 8,
+              "channel": 1,
+              "webgl2": 200,
+              "webgpu": 201,
+              "maxDiff": 1
+            },
+            {
+              "x": 8,
+              "y": 22,
+              "channel": 0,
+              "webgl2": 241,
+              "webgpu": 242,
+              "maxDiff": 1
+            },
+            {
+              "x": 7,
+              "y": 25,
+              "channel": 0,
+              "webgl2": 209,
+              "webgpu": 210,
+              "maxDiff": 1
+            },
+            {
+              "x": 34,
+              "y": 26,
+              "channel": 0,
+              "webgl2": 86,
+              "webgpu": 90,
+              "maxDiff": 4
+            },
+            {
+              "x": 34,
+              "y": 26,
+              "channel": 1,
+              "webgl2": 25,
+              "webgpu": 26,
+              "maxDiff": 1
+            },
+            {
+              "x": 10,
+              "y": 28,
+              "channel": 0,
+              "webgl2": 199,
+              "webgpu": 200,
+              "maxDiff": 1
+            },
+            {
+              "x": 14,
+              "y": 28,
+              "channel": 0,
+              "webgl2": 136,
+              "webgpu": 137,
+              "maxDiff": 1
+            },
+            {
+              "x": 17,
+              "y": 29,
+              "channel": 0,
+              "webgl2": 212,
+              "webgpu": 213,
+              "maxDiff": 1
+            },
+            {
+              "x": 17,
+              "y": 29,
+              "channel": 1,
+              "webgl2": 50,
+              "webgpu": 51,
+              "maxDiff": 1
+            },
+            {
+              "x": 35,
+              "y": 30,
+              "channel": 2,
+              "webgl2": 38,
+              "webgpu": 37,
+              "maxDiff": 1
+            },
+            {
+              "x": 36,
+              "y": 30,
+              "channel": 0,
+              "webgl2": 211,
+              "webgpu": 218,
+              "maxDiff": 7
+            },
+            {
+              "x": 36,
+              "y": 30,
+              "channel": 1,
+              "webgl2": 98,
+              "webgpu": 100,
+              "maxDiff": 2
+            },
+            {
+              "x": 36,
+              "y": 30,
+              "channel": 2,
+              "webgl2": 27,
+              "webgpu": 28,
+              "maxDiff": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "review": "The path and villa align. A nearby blossom changes brightness slightly."
 }

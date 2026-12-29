@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/aeolianFurnace",
-  "sourceHash": "0e8fe9f87b32b7ea82cfc8aedeb1ccf803912a3e10f39424fff548b4bda4dd93",
+  "sourceHash": "3d0df3cbcdbf57cdd03b1dd48b2804da64a5294970c07082c0a4eb328f9eba90",
   "caseHash": "002199644bf766deb95a40502966ec732c95f7acb3f0eb3a283d0688ed1833d8",
   "resolution": [
     64,
@@ -36,7 +36,8 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "c29792d33804ce3e6fd2642a8e7706c3348e10d9fa073ae36ecb76e47327fc9c",
+    "policyHash": "e47e0700e7f9d280f2cf97774b16ff206d5ba1c18a6ad2de12dc8e52c0addfa2",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
     "differences": [
       {
         "x": 32,
@@ -47,11 +48,11 @@
         "difference": 1
       },
       {
-        "x": 46,
-        "y": 26,
-        "channel": 2,
-        "webgl2": 39,
-        "webgpu": 38,
+        "x": 26,
+        "y": 30,
+        "channel": 0,
+        "webgl2": 95,
+        "webgpu": 96,
         "difference": 1
       },
       {
@@ -151,11 +152,11 @@
         "difference": 1
       },
       {
-        "x": 42,
-        "y": 47,
-        "channel": 0,
-        "webgl2": 117,
-        "webgpu": 116,
+        "x": 50,
+        "y": 45,
+        "channel": 1,
+        "webgl2": 58,
+        "webgpu": 57,
         "difference": 1
       }
     ]

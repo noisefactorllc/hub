@@ -1,9 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "effect": "scenery/blueHourLaundry",
   "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
-  "review": "The hanging wash, glazed window, bough, tiled roofs and steps coincide down to the waterline.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded pairs come from Apple M2 and Apple M4 captures with Chromium 161.0.8219.4.",
   "cases": [
     {
       "case": {
@@ -20,88 +19,171 @@
         ],
         "dsl": "search scenery\n\nblueHourLaundry().write(o0)\nrender(o0)"
       },
-      "channels": [
+      "baselines": [
         {
-          "x": 27,
-          "y": 12,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 85,
-          "webgpu": 84
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+          "channels": [
+            {
+              "x": 27,
+              "y": 12,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 85,
+              "webgpu": 84
+            },
+            {
+              "x": 26,
+              "y": 13,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 75,
+              "webgpu": 74
+            },
+            {
+              "x": 42,
+              "y": 17,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 135,
+              "webgpu": 136
+            },
+            {
+              "x": 12,
+              "y": 26,
+              "channel": 2,
+              "maxDiff": 1,
+              "webgl2": 121,
+              "webgpu": 120
+            },
+            {
+              "x": 2,
+              "y": 29,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 68,
+              "webgpu": 67
+            },
+            {
+              "x": 49,
+              "y": 29,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 98,
+              "webgpu": 99
+            },
+            {
+              "x": 51,
+              "y": 32,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 66,
+              "webgpu": 65
+            },
+            {
+              "x": 27,
+              "y": 47,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 159,
+              "webgpu": 160
+            },
+            {
+              "x": 15,
+              "y": 54,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 166,
+              "webgpu": 165
+            },
+            {
+              "x": 61,
+              "y": 61,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 122,
+              "webgpu": 123
+            }
+          ]
         },
         {
-          "x": 26,
-          "y": 13,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 75,
-          "webgpu": 74
-        },
-        {
-          "x": 42,
-          "y": 17,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 135,
-          "webgpu": 136
-        },
-        {
-          "x": 12,
-          "y": 26,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 121,
-          "webgpu": 120
-        },
-        {
-          "x": 2,
-          "y": 29,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 68,
-          "webgpu": 67
-        },
-        {
-          "x": 49,
-          "y": 29,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 98,
-          "webgpu": 99
-        },
-        {
-          "x": 51,
-          "y": 32,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 66,
-          "webgpu": 65
-        },
-        {
-          "x": 27,
-          "y": 47,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 159,
-          "webgpu": 160
-        },
-        {
-          "x": 15,
-          "y": 54,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 166,
-          "webgpu": 165
-        },
-        {
-          "x": 61,
-          "y": 61,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 122,
-          "webgpu": 123
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+          "channels": [
+            {
+              "x": 21,
+              "y": 12,
+              "channel": 2,
+              "webgl2": 128,
+              "webgpu": 129,
+              "maxDiff": 1
+            },
+            {
+              "x": 7,
+              "y": 18,
+              "channel": 1,
+              "webgl2": 227,
+              "webgpu": 226,
+              "maxDiff": 1
+            },
+            {
+              "x": 12,
+              "y": 20,
+              "channel": 1,
+              "webgl2": 193,
+              "webgpu": 194,
+              "maxDiff": 1
+            },
+            {
+              "x": 35,
+              "y": 32,
+              "channel": 0,
+              "webgl2": 72,
+              "webgpu": 71,
+              "maxDiff": 1
+            },
+            {
+              "x": 32,
+              "y": 44,
+              "channel": 2,
+              "webgl2": 146,
+              "webgpu": 145,
+              "maxDiff": 1
+            },
+            {
+              "x": 44,
+              "y": 48,
+              "channel": 2,
+              "webgl2": 61,
+              "webgpu": 60,
+              "maxDiff": 1
+            },
+            {
+              "x": 49,
+              "y": 56,
+              "channel": 0,
+              "webgl2": 131,
+              "webgpu": 130,
+              "maxDiff": 1
+            },
+            {
+              "x": 11,
+              "y": 57,
+              "channel": 1,
+              "webgl2": 166,
+              "webgpu": 167,
+              "maxDiff": 1
+            },
+            {
+              "x": 14,
+              "y": 58,
+              "channel": 2,
+              "webgl2": 127,
+              "webgpu": 128,
+              "maxDiff": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "review": "The hanging wash, glazed window, bough, tiled roofs and steps coincide down to the waterline."
 }

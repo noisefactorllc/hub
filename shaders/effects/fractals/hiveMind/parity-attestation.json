@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "fractals/hiveMind",
-  "sourceHash": "d6a79982b43af34be648708fe9c8fd07229d8e30bad58d0a4611972010ee1ec7",
+  "sourceHash": "8feaa4c0d1d97a6a08513a72efe6e9c095134d465974696949ed2119739e499e",
   "caseHash": "45fc529620887b50df4f9c6a9e61709f745b0d3fafd00063ab269bfcf615261d",
   "resolution": [
     64,
@@ -20,7 +20,7 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3028
+      "uniqueColors": 3027
     }
   },
   "execution": {
@@ -36,14 +36,15 @@
   },
   "near": {
     "status": "near",
-    "policyHash": "78a11e5d74ead2455b94a04eb88d07d4d5012fd191e13077ba54a127b7fa23e1",
+    "policyHash": "addc85944e5e7dbd74808b8cfb8ce83b06b599dbbe643b794d1230ea06505306",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
     "differences": [
       {
-        "x": 61,
-        "y": 0,
-        "channel": 0,
-        "webgl2": 32,
-        "webgpu": 31,
+        "x": 24,
+        "y": 43,
+        "channel": 2,
+        "webgl2": 161,
+        "webgpu": 162,
         "difference": 1
       }
     ]

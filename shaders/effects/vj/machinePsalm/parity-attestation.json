@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "vj/machinePsalm",
-  "sourceHash": "9acf90223510951c8f36b3937315798f84b995f046ad92057ac9ff5985aa1bd1",
+  "sourceHash": "fb1762e63c2e76921174b64837e20185154cacb24d17a04014f2ed385da1dd8f",
   "caseHash": "c629436dec78bc80de521cad1c1c93eb9cd5d52bf975c4f47c0efb5c6678f167",
   "resolution": [
     64,
@@ -29,9 +29,24 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 0,
-    "meanDiff": 0,
-    "mismatchCount": 0,
-    "mismatchPercent": 0
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "7d4018b8551f0902135ed80e46ff449ec1606518570a8db887d46e876e1dceed",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "differences": [
+      {
+        "x": 23,
+        "y": 46,
+        "channel": 0,
+        "webgl2": 118,
+        "webgpu": 119,
+        "difference": 1
+      }
+    ]
   }
 }

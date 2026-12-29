@@ -1,9 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "effect": "scenery/copperwood",
   "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
-  "review": "The fanned copper leaves, dark roots and sunlit moss align. Five RGB samples differ by one level.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded pairs come from Apple M2 and Apple M4 captures with Chromium 161.0.8219.4.",
   "cases": [
     {
       "case": {
@@ -20,48 +19,91 @@
         ],
         "dsl": "search scenery\n\ncopperwood().write(o0)\nrender(o0)"
       },
-      "channels": [
+      "baselines": [
         {
-          "x": 46,
-          "y": 11,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 152,
-          "webgpu": 151
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+          "channels": [
+            {
+              "x": 46,
+              "y": 11,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 152,
+              "webgpu": 151
+            },
+            {
+              "x": 21,
+              "y": 13,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 64,
+              "webgpu": 65
+            },
+            {
+              "x": 43,
+              "y": 15,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 140,
+              "webgpu": 139
+            },
+            {
+              "x": 13,
+              "y": 27,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 134,
+              "webgpu": 135
+            },
+            {
+              "x": 20,
+              "y": 38,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 88,
+              "webgpu": 87
+            }
+          ]
         },
         {
-          "x": 21,
-          "y": 13,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 64,
-          "webgpu": 65
-        },
-        {
-          "x": 43,
-          "y": 15,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 140,
-          "webgpu": 139
-        },
-        {
-          "x": 13,
-          "y": 27,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 134,
-          "webgpu": 135
-        },
-        {
-          "x": 20,
-          "y": 38,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 88,
-          "webgpu": 87
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+          "channels": [
+            {
+              "x": 43,
+              "y": 15,
+              "channel": 1,
+              "webgl2": 140,
+              "webgpu": 139,
+              "maxDiff": 1
+            },
+            {
+              "x": 38,
+              "y": 18,
+              "channel": 0,
+              "webgl2": 104,
+              "webgpu": 103,
+              "maxDiff": 1
+            },
+            {
+              "x": 48,
+              "y": 28,
+              "channel": 1,
+              "webgl2": 65,
+              "webgpu": 64,
+              "maxDiff": 1
+            },
+            {
+              "x": 21,
+              "y": 29,
+              "channel": 2,
+              "webgl2": 19,
+              "webgpu": 18,
+              "maxDiff": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "review": "The fanned copper leaves, dark roots and sunlit moss align."
 }

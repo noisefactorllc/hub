@@ -1,9 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "effect": "scenery/redwoodTrestle",
   "decision": "Preserve the authored rendering. Accept only the recorded WebGL2 and WebGPU byte pairs for this case.",
-  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded bytes were captured on an Apple M2 with Chromium 161.0.8219.4.",
-  "review": "The bridge lattice, sun shafts, water and needles agree visually in both renderers. Eight color samples differ by one level.",
+  "cause": "The two backend captures differ by one code value at the listed RGB samples. The alpha channel is identical. The recorded pairs come from Apple M2 and Apple M4 captures with Chromium 161.0.8219.4.",
   "cases": [
     {
       "case": {
@@ -20,72 +19,107 @@
         ],
         "dsl": "search scenery\n\nredwoodTrestle().write(o0)\nrender(o0)"
       },
-      "channels": [
+      "baselines": [
         {
-          "x": 4,
-          "y": 37,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 40,
-          "webgpu": 39
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+          "channels": [
+            {
+              "x": 4,
+              "y": 37,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 40,
+              "webgpu": 39
+            },
+            {
+              "x": 4,
+              "y": 37,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 65,
+              "webgpu": 64
+            },
+            {
+              "x": 23,
+              "y": 38,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 85,
+              "webgpu": 84
+            },
+            {
+              "x": 34,
+              "y": 40,
+              "channel": 2,
+              "maxDiff": 1,
+              "webgl2": 81,
+              "webgpu": 82
+            },
+            {
+              "x": 23,
+              "y": 50,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 109,
+              "webgpu": 110
+            },
+            {
+              "x": 26,
+              "y": 54,
+              "channel": 2,
+              "maxDiff": 1,
+              "webgl2": 42,
+              "webgpu": 41
+            },
+            {
+              "x": 19,
+              "y": 56,
+              "channel": 1,
+              "maxDiff": 1,
+              "webgl2": 50,
+              "webgpu": 49
+            },
+            {
+              "x": 30,
+              "y": 57,
+              "channel": 0,
+              "maxDiff": 1,
+              "webgl2": 60,
+              "webgpu": 61
+            }
+          ]
         },
         {
-          "x": 4,
-          "y": 37,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 65,
-          "webgpu": 64
-        },
-        {
-          "x": 23,
-          "y": 38,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 85,
-          "webgpu": 84
-        },
-        {
-          "x": 34,
-          "y": 40,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 81,
-          "webgpu": 82
-        },
-        {
-          "x": 23,
-          "y": 50,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 109,
-          "webgpu": 110
-        },
-        {
-          "x": 26,
-          "y": 54,
-          "channel": 2,
-          "maxDiff": 1,
-          "webgl2": 42,
-          "webgpu": 41
-        },
-        {
-          "x": 19,
-          "y": 56,
-          "channel": 1,
-          "maxDiff": 1,
-          "webgl2": 50,
-          "webgpu": 49
-        },
-        {
-          "x": 30,
-          "y": 57,
-          "channel": 0,
-          "maxDiff": 1,
-          "webgl2": 60,
-          "webgpu": 61
+          "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+          "channels": [
+            {
+              "x": 21,
+              "y": 25,
+              "channel": 0,
+              "webgl2": 100,
+              "webgpu": 101,
+              "maxDiff": 1
+            },
+            {
+              "x": 26,
+              "y": 54,
+              "channel": 2,
+              "webgl2": 41,
+              "webgpu": 42,
+              "maxDiff": 1
+            },
+            {
+              "x": 30,
+              "y": 57,
+              "channel": 0,
+              "webgl2": 61,
+              "webgpu": 60,
+              "maxDiff": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "review": "The bridge lattice, sun shafts, water and needles agree visually in both renderers."
 }
