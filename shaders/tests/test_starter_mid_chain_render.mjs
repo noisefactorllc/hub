@@ -49,6 +49,8 @@ async function checkStarters(view, backend) {
         await check('mixer/mashup', upstream, 'mashup()', 'mashup(baseTex: read(o1))', '', control)
         await check('mixer/channelCombine', upstream, 'channelCombine()', 'channelCombine(rTex: read(o1))', '', control)
     }
+    await check('filter/text', gradient, 'text()', 'text(baseTex: read(o1))', '', true)
+    await check('mixer/mux', gradient, 'mux()', 'mux(slot0Tex: read(o1))', '', true)
     await check('synth/subdivide', gradient, 'subdivide(inputMix: 100, colorTex: read(o2))', null, sources)
     await check('mixer/mashup', gradient, 'mashup(baseTex: read(o2))',
         'mashup(baseTex: read(o2), layer0Tex: read(o1))', sources)

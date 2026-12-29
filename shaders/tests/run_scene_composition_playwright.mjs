@@ -260,6 +260,81 @@ function verifyWaveStudy(results) {
     return { covered, spokes }
 }
 
+async function checkSurfaceComposition(page, backend) {
+    const side = 96
+    const frames = await page.evaluate(async ({ side, backend }) => {
+        const { CanvasRenderer } = await import('/shaders/src/renderer/canvas.js')
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = side
+        const renderer = new CanvasRenderer({
+            canvas, width: side, height: side, basePath: '/shaders', preferWebGPU: backend === 'webgpu',
+            onError: error => { throw error }
+        })
+        const read = async id => {
+            const pipeline = renderer.pipeline
+            const { data } = await pipeline.backend.readPixels(pipeline.surfaces.get(id).read)
+            return Array.from(data)
+        }
+        const prepare = async source => {
+            await renderer.compile(source)
+            renderer.stop()
+            if (renderer.pipeline.backend.getName().toLowerCase() !== backend) throw new Error('Surface backend fallback')
+            await renderer.render(0)
+        }
+        try {
+            await renderer.loadManifest()
+            await renderer.loadEffects(['filter/text', 'synth/solid', 'mixer/compose'])
+            await prepare(`search filter, synth
+text().write(o1)
+scene(ssao: 0, reflections: 0, camera(projection: "orthographic", height: 2),
+  sprite().material(surface(o1).blend())).write(o0)
+render(o0)`)
+            const pass = renderer.pipeline.graph.passes.find(p => p.effectKey === 'filter.text')
+            const mask = document.createElement('canvas')
+            mask.width = mask.height = side
+            const drawText = async () => {
+                const uploaded = renderer.updateTextureFromSource(pass.inputs.textTex, mask, { flipY: true })
+                if (uploaded?.width !== side || uploaded.height !== side) throw new Error('Text upload failed')
+                await renderer.render(0)
+                await renderer.render(0)
+                return read('o0')
+            }
+            const blank = await drawText()
+            const ctx = mask.getContext('2d')
+            ctx.fillStyle = 'white'
+            ctx.fillRect(side / 3, 0, side / 3, side)
+            const bar = await drawText()
+
+            await prepare(`search mixer, synth
+scene(ssao: 0, reflections: 0, camera(projection: "orthographic", height: 2),
+  sprite().material(solid(color: [1, 0, 0]).blend(opacity: 0.5))).write(o1)
+solid(color: #0000ff).compose(overlayTex: read(o1), opacity: 0.5).write(o0)
+render(o0)`)
+            await renderer.render(0)
+            return { blank, bar, overlay: await read('o1'), composed: await read('o0') }
+        } finally {
+            await renderer.dispose()
+        }
+    }, { side, backend })
+
+    const { blank, bar, overlay, composed } = frames
+    const center = 4 * (side / 2 * side + side / 2)
+    const outside = center - 4 * side / 6
+    const changed = diffRgba(blank, bar)
+    assert.ok(changed.diffPixels > 0 && bar[center] > blank[center], 'text bar must light the sprite')
+    assert.deepEqual(bar.slice(outside, outside + 4), blank.slice(outside, outside + 4), 'clear text margin')
+    assert.ok(overlay[center] > overlay[0], 'forward sprite must reach the overlay')
+    // Premultiplied source-over with half opacity on opaque blue.
+    const expected = overlay.map((v, i) => {
+        if (i % 4 === 3) return 255
+        const base = i % 4 === 2 ? 255 - overlay[i + 1] * 0.5 : 0
+        return Math.round(base + v * 0.5)
+    })
+    const delta = diffRgba(composed, expected)
+    assert.ok(delta.maxDelta <= 1, `scene overlay differs by ${delta.maxDelta} on ${backend}`)
+    console.log(`PASS ${backend} text sprite ${changed.diffPixels} pixels, composed scene maxDelta=${delta.maxDelta}`)
+}
+
 async function runPlaywrightSceneComposition() {
 const args = parseRunnerArgs(process.argv.slice(2))
 
@@ -1444,6 +1519,8 @@ render(o0)`
             }
         }
 
+        await checkSurfaceComposition(page, args.backend)
+        assert.deepEqual(errors, [], 'surface composition browser errors')
         console.log(JSON.stringify({
             runner: 'run_scene_composition_playwright',
             backend: runResult.realizedBackend,

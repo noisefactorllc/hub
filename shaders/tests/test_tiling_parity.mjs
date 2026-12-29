@@ -123,7 +123,7 @@ async function install(preferWebGPU, width, height) {
 import { CanvasRenderer, computeClampedTileLayout, computeProgramOverlap } from '${baseUrl}/shaders/src/index.js';
 const r = new CanvasRenderer({canvas:document.getElementById('canvas'),width:${width},height:${height},basePath:'${baseUrl}/shaders',preferWebGPU:${preferWebGPU}});
 await r.loadManifest();
-await r.loadEffects(['synth/testPattern','synth/noise','filter/blur','mixer/blendMode','filter/scatter','filter/relief','filter/spinBlur','filter/craquelure','filter/extrude','filter/hatch','filter/lensFlare','filter/oilPaint','filter/patchwork','filter/pondRipples','filter/stamp','filter/stipple','filter/strokes','filter/watercolor','filter/emboss','filter/text','synth/remap']);
+await r.loadEffects(['synth/testPattern','synth/noise','filter/blur','mixer/blendMode','mixer/mux','filter/scatter','filter/relief','filter/spinBlur','filter/craquelure','filter/extrude','filter/hatch','filter/lensFlare','filter/oilPaint','filter/patchwork','filter/pondRipples','filter/stamp','filter/stipple','filter/strokes','filter/watercolor','filter/emboss','filter/text','synth/remap']);
 window.computeProgramOverlap=(dsl,opts)=>computeProgramOverlap(dsl,opts);
 window.computeClampedTileLayout=computeClampedTileLayout;
 window.renderDsl=async(dsl,region,shaderOverrides)=>{await r.compile(dsl,shaderOverrides?{shaderOverrides}:undefined);if(region)r.setTileRegion(region);else r.clearTileRegion();await r.render(0);await r.render(0);const q=r.pipeline?.backend?.device?.queue;if(q?.onSubmittedWorkDone)await q.onSubmittedWorkDone();return r.pipeline.backend.getName();};
@@ -292,6 +292,17 @@ try {
     // Declaration-derived overlap, accumulated chain/branch radii, and clamped
     // full-image stitch equality across tile joins and outer edges on both backends.
     const OVERLAP_CASES = [
+        {
+            name: 'mux_crossfade',
+            expectedOverlap: 0,
+            dsl: `search synth, mixer
+testPattern(pattern: colorBars).write(o1)
+testPattern(pattern: uvMap).write(o2)
+testPattern(pattern: gradient).write(o3)
+noise(seed: 1).write(o4)
+mux(index: 1.5, blend: 0.5, slot0Tex: read(o1), slot1Tex: read(o2), slot2Tex: read(o3), slot3Tex: read(o4)).write(o0)
+render(o0)`,
+        },
         {
             name: 'chain_blur_3_5',
             expectedOverlap: 8,
