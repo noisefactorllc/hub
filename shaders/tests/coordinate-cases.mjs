@@ -461,7 +461,7 @@ export async function buildCatalogCoordinatePlan(repoRoot = REPO_ROOT, options =
             .filter(([, s]) => ownProp(s, 'type') === 'surface')
             .map(([name, s]) => ({ name, default: ownProp(s, 'default') }))
         const readsInputTex = defaultReadsInputTex(def)
-        const agreeDsl = agreementProgram({ namespace: ns, instance: def })
+        const agreeDsl = agreementProgram({ namespace: ns, instance: { ...def, starter: ownProp(manifest[id], 'starter') } })
 
         // 1. Approved whole-effect coordinate exemptions
         if (exemptSet.has(id)) {

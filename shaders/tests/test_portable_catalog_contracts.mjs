@@ -33,9 +33,7 @@ async function inspect(mode) {
     const engine = await import('../src/index.js')
     const { readDefinitionJson } = await import('../../scripts/lib/portable-catalog.mjs')
     const { CATALOG_CONTEXT } = await import('../src/portable/instantiate.js')
-    const { stdEnums } = await import('../src/lang/std_enums.js')
     const renderer = new engine.CanvasRenderer({ basePath: pathToFileURL(path.join(root, 'shaders')).href })
-    renderer._manifest = read('shaders/effects/manifest.json')
     // Node cannot fetch file URLs. Keep the production module/shader loader,
     // supplying its actual repository bytes at the IO boundary in this worker.
     globalThis.fetch = async url => {
@@ -43,6 +41,7 @@ async function inspect(mode) {
         assert.ok(file.startsWith(root), 'shader requests stay inside the catalog checkout')
         return new Response(await fs.promises.readFile(file))
     }
+    await renderer.loadManifest()
     const initialState = {}
     for (const id of baseline.effectIds) {
         const [namespace, name] = id.split('/')
@@ -62,7 +61,6 @@ async function inspect(mode) {
         initialState[id] = snapshot({ state: instance.state, uniforms: instance.uniforms })
         assert.equal(engine.getEffect(`${namespace}.${name}`), instance, id)
     }
-    await engine.mergeIntoEnums(stdEnums)
     const observations = {}
     for (const [id, source] of [...baseline.effectIds.map(id => [id, cases[id].dsl]), ...Object.entries(programs)]) {
         const compiled = engine.compile(source)

@@ -28,6 +28,7 @@ import {
     legacyCatalogRetired, readCatalogMetadata, readDefinitionJson, readPortableCatalog,
 } from '../../scripts/lib/portable-catalog.mjs'
 import { buildManifest } from '../scripts/generate-shader-manifest.mjs'
+import { LIGHT_KERNEL, writeLightKernel } from '../scripts/generate-light-kernel.mjs'
 import {
     SHADE_PROJECTION_RELATIVE, exportReferenceSource, extractTarArchive,
     isolatedGitEnv, recordConsumers, recordEffects,
@@ -335,7 +336,7 @@ test('the generated module of an effect that declares capabilities has the legac
                 assert.deepEqual(generated.onUpdate({}), legacy.onUpdate({}), 'media: the same uniforms after setMediaDimensions')
                 assert.deepEqual(generated.state, legacy.state, 'media: the same state')
             } else {
-                assert.deepEqual(definedMethods(generated), ['asyncInit'], `${id}: provider fixture exposes asyncInit`)
+                assert.deepEqual(definedMethods(generated), ['asyncInit', 'onDestroy'], `${id}: provider fixture exposes both lifecycle hooks`)
                 assert.deepEqual(capabilityUseOf(generated), { dependencies: ['seed', 'density'], resources: [] }, `${id}: provider fixture capability use`)
             }
         }
@@ -851,6 +852,7 @@ test('recordEffects and recordConsumers refresh native Shade projections', async
 
         // The recorder needs a catalog history in its isolated fixture.
         for (const name of inputs) fs.cpSync(path.join(ROOT, name), path.join(clone, name), { recursive: true })
+        writeLightKernel(path.join(clone, 'shaders/shared'), path.join(clone, LIGHT_KERNEL))
         git('add', '-f', '--', ...inputs)
         if (git('diff', '--cached', '--name-only')) git('commit', '-q', '-m', 'Seed the Hub fixture')
         const projectionPath = path.join(clone, SHADE_PROJECTION_RELATIVE)

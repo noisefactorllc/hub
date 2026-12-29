@@ -23,6 +23,7 @@ import { test } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { CanvasRenderer, getEffect } from '../src/index.js'
+import { usesProgramCamera } from '../src/portable/capabilities.js'
 import { normalizePortableDefinition, toPortablePackage, PACKAGE_KEYS } from '../src/portable/definition.js'
 import { PORTABLE_FORMAT, PORTABLE_VERSION } from '../src/portable/grammar.js'
 import { validateEffectDefinition } from '../src/runtime/effect-validator.js'
@@ -51,6 +52,7 @@ function typeOf(value) {
 }
 
 function matchesType(value, type) {
+    if (Array.isArray(type)) return type.some(option => matchesType(value, option))
     const actual = typeOf(value)
     return type === actual || (type === 'number' && actual === 'integer')
 }
@@ -140,11 +142,17 @@ test('every catalog declaration is written in the version 2 form, validates and 
     const unrepresentable = []
     // Trusted catalog JSON also carries aliases for saved programs.
     const catalogKeys = new Set([...PACKAGE_KEYS, 'paramAliases'])
+    const programCamera = Symbol.for('noisemaker.portable.programCamera')
     for (const id of baseline.effectIds) {
         const mod = await import(pathToFileURL(path.join(REPO_ROOT, 'shaders/effects', id, 'definition.js')).href)
         const instance = typeof mod.default === 'function' ? new mod.default() : mod.default
+        // The cross-realm camera marker is runtime metadata, like state and uniforms.
+        if (Object.hasOwn(instance, programCamera)) {
+            assert.ok(usesProgramCamera(instance), id)
+            assert.equal(Object.getOwnPropertyDescriptor(instance, programCamera).enumerable, false, id)
+        }
         const unknown = Reflect.ownKeys(instance).filter(key =>
-            key !== 'state' && key !== 'uniforms' && !catalogKeys.has(key))
+            key !== 'state' && key !== 'uniforms' && key !== programCamera && !catalogKeys.has(key))
         if (unknown.length) unrepresentable.push(`${id}: ${unknown.map(String).join(', ')}`)
         const declaration = declarationOf(instance)
         const pkg = toPortablePackage(declaration)
@@ -166,7 +174,7 @@ test('every catalog declaration is written in the version 2 form, validates and 
         }
         checked.push(id)
     }
-    assert.deepEqual(unrepresentable, [], 'every catalog own field except runtime state and uniforms is representable in catalog JSON')
+    assert.deepEqual(unrepresentable, [], 'every non-runtime catalog field is representable in catalog JSON')
     assert.deepEqual(checked, baseline.effectIds, 'every catalog ID is checked')
 })
 
@@ -532,6 +540,11 @@ test('the documentation\'s version 2 examples are valid packages', () => {
         }
     }
     assert.ok(found > 0, 'the documentation holds a version 2 example')
+})
+
+test('uniform layout type unions reject scalar and null values', () => {
+    const pkg = { ...minimal(), uniformLayout: 1, uniformLayouts: { main: null } }
+    assert.deepEqual(validateSchema(pkg), ['uniformLayout: expected object,array', 'uniformLayouts.main: expected object,array'])
 })
 
 test('the schema accepts the declaration of every positive package fixture', () => {

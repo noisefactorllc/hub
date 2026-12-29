@@ -196,7 +196,7 @@ test('each worm overlay provider fixture has the catalog class and provider life
         assert.equal(composed.constructor.name, reference.constructor.name)
         assert.deepEqual(Object.keys(composed).filter(k => !PORTABLE_V2_META_KEYS.has(k)),
             ['state', 'uniforms', 'name', 'namespace', 'func', 'description', 'tags', 'globals', 'passes', 'textures', 'defaultProgram'])
-        assert.deepEqual(Object.getOwnPropertyNames(Object.getPrototypeOf(composed)), ['constructor', 'asyncInit'])
+        assert.deepEqual(Object.getOwnPropertyNames(Object.getPrototypeOf(composed)), ['constructor', 'asyncInit', 'onDestroy'])
         assert.deepEqual(capabilityUseOf(composed), { dependencies: ['seed', 'density'], resources: [] }, `${name}: its scalar dependencies, declared`)
 
         // Catalog overlays now render purely in GPU shaders with no CPU overlay capability.
@@ -230,7 +230,7 @@ test('synth/media keeps its state, receiver and returned uniforms', async () => 
         [phase, { imageWidth, imageHeight }, { imageSize }]
     assert.deepEqual(run(Current), {
         trace: [
-            frame('before init', 640, 480), frame('after init', 1, 1),
+            frame('before init', 640, 480), frame('after init', 640, 480),
             frame('after set', 1920, 1080), frame('zero', 0, undefined, [1, 1]),
             frame('receiver', 3, 4),
         ],
@@ -941,7 +941,8 @@ test('under the pipeline: the media provider fixture keeps synth/media\'s size s
     }
     const provided = await run('user')
     assert.deepEqual(provided, await run('synth'), 'the package and the catalog\'s effect keep the same state and uniforms')
-    assert.deepEqual(provided[0], ['init', { imageWidth: 1, imageHeight: 1 }], 'onInit sets the size, after the host\'s earlier call')
+    assert.deepEqual(provided[0], ['init', { imageWidth: 320, imageHeight: 200 }], 'onInit preserves the size set by the host')
+    assert.deepEqual(provided[1][1], { imageSize: [320, 200] }, 'the first update uses the host dimensions')
     assert.deepEqual(provided[2], ['set', { imageSize: [640, 480] }], 'setMediaDimensions reaches onUpdate')
     assert.deepEqual(provided[1][2], [1024, 1024], 'the pass keeps its own imageSize, which binds over the hook\'s')
 })

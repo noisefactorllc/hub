@@ -844,6 +844,34 @@
         "shaders/tests/test_tiling_linalg_colors_portable_pkg_guards.mjs": {
             "role": "portable-package",
             "note": "imports portable/definition.js and builds an in-memory definition.json fixture"
+        },
+        "shaders/tests/test_bundle_shaders_site_guards.mjs": {
+            "role": "fixture"
+        },
+        "shaders/tests/test_canvas_renderer_helpers.mjs": {
+            "role": "portable-package"
+        },
+        "shaders/tests/test_new_effects_camera.mjs": {
+            "role": "portable-package"
+        },
+        "shaders/tests/test_particle_near_viewer_server_guards.mjs": {
+            "role": "fixture"
+        },
+        "shaders/tests/test_pin_corpus_guards.mjs": {
+            "role": "portable-package"
+        },
+        "shaders/tests/test_portable_package_validate_attest_strict_guards.mjs": {
+            "role": "portable-package"
+        },
+        "shaders/tests/test_shader_script_files.mjs": {
+            "role": "fixture"
+        },
+        "shaders/tests/test_uses_program_camera.mjs": {
+            "role": "generated-module"
+        },
+        "shaders/tests/test_verify_shader_parity_attestations.mjs": {
+            "role": "source-hash",
+            "note": "tests parity source discovery for definitions and shared includes"
         }
     }
 }

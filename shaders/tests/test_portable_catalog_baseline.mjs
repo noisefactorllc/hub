@@ -26,6 +26,7 @@ import { before, test } from 'node:test'
 import { CanvasRenderer } from '../src/index.js'
 import { registeredParityEffectIds, timelineTimes } from '../../scripts/lib/shader-parity-attestation.mjs'
 import { pinCaseErrors } from '../scripts/pin-baselines.mjs'
+import { LIGHT_KERNEL, writeLightKernel } from '../scripts/generate-light-kernel.mjs'
 import {
     BASELINE_RELATIVE,
     REPO_ROOT,
@@ -469,9 +470,11 @@ test('the record refuses a runtime commit that leaves the effect alone, and one 
         exportReferenceSource(REPO_ROOT, head, clone)
         const inputs = [BASELINE_RELATIVE, 'shaders/effects/manifest.json', 'shaders/effects/points/attractor']
         installInputs(REPO_ROOT, clone, inputs)
+        // The recorder archives the fixture's committed tree for both runtime versions.
+        writeLightKernel(path.join(REPO_ROOT, 'shaders/shared'), path.join(clone, LIGHT_KERNEL))
         git('init', '-q', '--initial-branch=2.x')
         git('add', '-A')
-        git('add', '-f', '--', ...inputs)
+        git('add', '-f', '--', ...inputs, LIGHT_KERNEL)
         git('commit', '-q', '-m', 'Seed the runtime fixture with the pinned effect')
         const effect = path.join(clone, 'shaders/src/runtime/effect.js')
         const commit = (text, message) => {
