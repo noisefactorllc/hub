@@ -243,7 +243,19 @@ function sceneValueCompiles(name) {
             return false
         }
     }
-    const call = { osc: 'osc(type: oscKind.sine)', midi: 'midi(channel: 1)', audio: 'audio(band: 1)' }[name]
+    const call = {
+        osc: 'osc(type: oscKind.sine)',
+        midi: 'midi(channel: 1)',
+        audio: 'audio(band: 1)',
+        interp: 'interp(0, 1, time, _id: "blend")',
+        smooth: 'smooth(time, tau: 0.1, _id: "slide")',
+        inertia: 'inertia(time, stiffness: 8, damping: 3, _id: "spring")',
+        pulse: 'pulse(sin(time * 12), _id: "beat")',
+        hold: 'hold(time, sin(time * 6), _id: "tilt")',
+        counter: 'counter(time, max: 2, _id: "count")',
+        integrate: 'integrate(time, _id: "drift")',
+        select: 'select(time, [0, 1], _id: "angle")'
+    }[name]
     if (!call) return false
     try {
         compileGraph(`search synth\nscene(camera(fov: 60), mesh("sphere", pos: [0, ${call}, 0])).write(o0)\nrender(o0)`)
@@ -254,6 +266,13 @@ function sceneValueCompiles(name) {
 }
 
 function builds(type) {
+    if (type === 'scatter' || type === 'echo') {
+        const options = type === 'scatter' ? 'layout: "grid", count: 2, cells: [2, 1, 1]' : 'copies: 2, step: 0.125'
+        const graph = compileGraph(`search synth\nscene(${type}(${options}, mesh("box", id: "node"))).write(o0)\nrender(o0)`)
+        const tree = SceneTree.fromIR(graph.sceneIR)
+        const node = tree.getById('node')
+        return graph.sceneIR.nodes[0].type === type && tree.expandReplicatedInstances().get(node)?.length === 2
+    }
     if (type === 'replicate') {
         const graph = compileGraph('search synth\nscene(replicate(id: "node", mesh("box"))).write(o0)\nrender(o0)')
         const tree = SceneTree.fromIR(graph.sceneIR)

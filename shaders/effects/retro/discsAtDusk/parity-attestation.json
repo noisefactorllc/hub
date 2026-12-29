@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "retro/discsAtDusk",
-  "sourceHash": "30f0bbff312a854ff2313855d067f3568e31cc399619ff097cc0ab846a63fcc7",
+  "sourceHash": "0796511a06d3b8c3f4a5832d1c683bcd8f2eb187480d40fddbe46301014bb4f8",
   "caseHash": "767b3d90775923a19aa1d6dd4897420efdf39fa4a7e5e6ac2ffb75bf386f3641",
   "resolution": [
     64,
@@ -13,7 +13,7 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3309
+      "uniqueColors": 3310
     },
     "webgpu": {
       "width": 64,
@@ -37,14 +37,14 @@
   "near": {
     "status": "near",
     "policyHash": "c73aee9f26fa6735420580f3e39cf40fb894d69cb2c8c3a6cfe049ebe6c5956b",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
-        "x": 1,
-        "y": 42,
+        "x": 59,
+        "y": 35,
         "channel": 0,
-        "webgl2": 71,
-        "webgpu": 70,
+        "webgl2": 78,
+        "webgpu": 77,
         "difference": 1
       }
     ]

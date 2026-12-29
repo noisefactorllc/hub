@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "nano/zincCorona",
-  "sourceHash": "8fe961f137cc8fea4de6de9dcc906dcb2d5f59cc48e7de478228c9ac9cfb6f62",
+  "sourceHash": "d9d3f816724a87ca17b12eff4f33a417f75bd35dd4b29f7fca10e904cef21973",
   "caseHash": "a6df7b3ed82d224c4cbb99c62b13298d03f9aaaae76c1813c648c53954eddfc8",
   "resolution": [
     64,
@@ -29,9 +29,23 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 0,
-    "meanDiff": 0,
-    "mismatchCount": 0,
-    "mismatchPercent": 0
+    "maxDiff": 1,
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
+  },
+  "near": {
+    "status": "near",
+    "policyHash": "bea5c02550e8b26aeb8ea80edec56af45bd1c4ef0dafcd527ae8f1baf5cc9fb8",
+    "differences": [
+      {
+        "x": 26,
+        "y": 13,
+        "channel": 1,
+        "webgl2": 87,
+        "webgpu": 86,
+        "difference": 1
+      }
+    ]
   }
 }
