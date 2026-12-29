@@ -357,10 +357,11 @@ test('migrateInputTextures respects search-order shadowing for user effects', ()
 test('live catalog input-texture check passes against waves.json expectedFailures.inputTextures', async () => {
     const report = await checkCatalogInputTextures(REPO_ROOT)
     assert.deepEqual(report.globalProblems, [])
-    assert.equal(report.checkedParams, 189)
+    assert.equal(report.checkedParams, 193)
     assert.ok(report.checkedEffects.includes('mixer/compose'))
     assert.ok(report.checkedEffects.includes('filter/text'))
     assert.ok(report.checkedEffects.includes('filter3d/blendMode3d'))
+    assert.ok(report.checkedEffects.includes('mixer/mux'))
     assert.equal(report.checkedEffects.filter(id => id.startsWith('flows/')).length, 100)
     assert.deepEqual(report.failingEffects, [
         'classicNoisedeck/shapeMixer',
@@ -393,6 +394,7 @@ test('generate-shader-manifest reproduces the committed manifest.json exactly an
         'filter/parallax',
         'mixer/channelCombine',
         'mixer/mashup',
+        'mixer/mux',
         'points/attractor',
         'points/life',
         'render/pointsEmit',
