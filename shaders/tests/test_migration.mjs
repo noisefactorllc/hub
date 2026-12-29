@@ -1832,13 +1832,15 @@ test('migrate, writeMigrationDirective, formatNumber, and rotationMatrix validat
         )
     }
 
-    // 2. writeMigrationDirective accepts only non-negative safe integers
-    assert.equal(
-        writeMigrationDirective('search synth\nnoise().write(o0)\n', 0),
-        'search synth\nmigration 0\nnoise().write(o0)\n'
-    )
+    // The writer must accept the same positive revisions as the parser.
+    for (const revision of [1, 4294967295]) {
+        assert.equal(
+            writeMigrationDirective('search synth\nnoise().write(o0)\n', revision),
+            'search synth\nmigration ' + revision + '\nnoise().write(o0)\n'
+        )
+    }
     assert.throws(() => writeMigrationDirective(null, 1), TypeError)
-    for (const badRev of [NaN, -1, 1.5, Infinity, -Infinity, Number.MAX_SAFE_INTEGER + 1, '1', Symbol('rev'), Object.create(null), toxicObj]) {
+    for (const badRev of [NaN, -1, 0, 1.5, 4294967296, Infinity, -Infinity, Number.MAX_SAFE_INTEGER + 1, '1', Symbol('rev'), Object.create(null), toxicObj]) {
         assert.throws(
             () => writeMigrationDirective('search synth\nnoise().write(o0)\n', badRev),
             RangeError,
@@ -2196,7 +2198,7 @@ test('revision 12 compiles saved calls against the current tile and VJ definitio
     assert.deepEqual([min, max, speed, offset], [.25, .125, 2, .4])
     assert.equal(animated.hueRotation.type, 'Audio')
     const vj = compile('let n = afterimageCourt(.8, .5)\nn(.1, .2, .3, .85, .3, .2)')
-    assert.deepEqual(vj, { zoom: .8, phase: .5, hue: .85, glow: .3, bgAlpha: .2 })
+    assert.deepEqual(vj, { zoom: .8, phase: .5, hue: .85, glow: .3, bgAlpha: .2, alpha: 1 })
 })
 
 test('GAP-818: migrate requires own entries option property', () => {

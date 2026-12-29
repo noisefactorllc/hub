@@ -1,10 +1,10 @@
-// The camera migration keeps framing: every rule fixture and every engine
-// corpus program projects within half a pixel of 1.x, by the proof in
-// camera-migration-projection.mjs.
+// The camera migration keeps projected points within half a pixel of 1.x.
+// Flat particle programs retain their renderers and bypass the camera.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
 import { OUTPUTS, provable, proveProgram } from './camera-migration-projection.mjs'
+import { proveCorpusProgram } from './helpers/framing-proof.mjs'
 
 const FIXTURES = JSON.parse(fs.readFileSync(new URL('./fixtures/migration/camera.json', import.meta.url), 'utf8'))
 
@@ -20,6 +20,17 @@ test('a renderer that only the report exempts is not checked, and one in flat mo
     assert.deepEqual(provable([{ kind: 'case', case: 1, line: 3 }], 3), [OUTPUTS[0]])
     assert.deepEqual(provable([{ kind: 'case', case: 3, line: 3 }], 3), [])
     assert.deepEqual(provable([{ kind: 'case', case: 8, line: 3 }, { kind: 'case', case: 7, line: 3 }], 3), OUTPUTS)
+})
+
+test('only flat particle programs can prove framing without projected points', () => {
+    const flat = 'search synth, render\nsolid().pointsRender().write(o0)\n'
+    assert.equal(proveCorpusProgram('flat', flat + 'render(o0)'), 0)
+    const unsupported = flat.replace('pointsRender()', 'pointsRender(rotateX: sin(5))')
+    assert.throws(() => proveCorpusProgram('unsupported', unsupported + 'render(o0)'), /unsupported/)
+    const mixed = flat + 'solid().pointsBillboardRender(viewMode: perspective).write(o1)\nrender(o0)'
+    assert.ok(proveCorpusProgram('mixed', mixed) > 0)
+    assert.throws(() => proveCorpusProgram('unknown', mixed.replace('perspective', 'custom')), /no projected points checked/)
+    assert.throws(() => proveCorpusProgram('empty', 'search synth\nsolid().write(o0)\nrender(o0)'), /no projected points checked/)
 })
 
 test('the engine corpus programs project within half a pixel of 1.x', () => {
@@ -43,7 +54,7 @@ test('the engine corpus programs project within half a pixel of 1.x', () => {
         if (!src || !/\b(renderLandscape3d|pointsRender|pointsBillboardRender)\b/.test(src)) continue
         if (/^\s*migration\s+\d+/m.test(src)) continue
         programs++
-        checked += proveProgram(file.pathname.split('/shaders/').at(-1), src)
+        checked += proveCorpusProgram(file.pathname.split('/shaders/').at(-1), src)
     }
     // A program that the 2.x line migrated holds the directive, so its 1.x
     // text, which migrated-programs.json lists, is the program to prove.
@@ -51,7 +62,7 @@ test('the engine corpus programs project within half a pixel of 1.x', () => {
     for (const { file, pointer, program } of migrated.programs) {
         if (!/\b(renderLandscape3d|pointsRender|pointsBillboardRender)\b/.test(program)) continue
         programs++
-        checked += proveProgram(`${file}#${pointer}`, program)
+        checked += proveCorpusProgram(`${file}#${pointer}`, program)
     }
     assert.ok(programs > 0 && checked > 0, `${programs} programs, ${checked} points`)
 })
