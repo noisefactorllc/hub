@@ -37,6 +37,7 @@ import noise from '../effects/synth/noise/definition.js'
 import solid from '../effects/synth/solid/definition.js'
 import gradient from '../effects/synth/gradient/definition.js'
 import blendMode from '../effects/mixer/blendMode/definition.js'
+import compose from '../effects/mixer/compose/definition.js'
 import coalesce from '../effects/mixer/coalesce/definition.js'
 import distortion from '../effects/mixer/distortion/definition.js'
 import mashup from '../effects/mixer/mashup/definition.js'
@@ -51,6 +52,7 @@ for (const [namespace, name, instance] of [
     ['synth', 'Solid', solid],
     ['synth', 'Gradient', gradient],
     ['mixer', 'BlendMode', blendMode],
+    ['mixer', 'Compose', compose],
     ['mixer', 'Coalesce', coalesce],
     ['mixer', 'Distortion', distortion],
     ['mixer', 'Mashup', mashup],
@@ -160,6 +162,20 @@ test('ALIAS_EOL_DATE is 2028-06-01 and primary surface helpers follow role-named
     assert.equal(hasExplicitTexParam({ instance: lighting }), false)
     assert.equal(getPrimarySurfaceParam({ instance: noise }), null)
     assert.equal(hasTexSurfaceParam({ instance: noise }), false)
+})
+
+test('compose binds the overlay through its role name or tex alias', () => {
+    const run = key => compile(`search synth, mixer
+solid().write(o1)
+noise().compose(${key}: read(o1), anchor: vec2(0, 1), offset: vec2(0.1, -0.1), scale: 0.5, rotation: 90, opacity: 0.75).write(o0)
+render(o0)`)
+    const named = run('overlayTex')
+    const aliased = run('tex')
+    assert.equal(getPrimarySurfaceParam({ instance: compose }), 'overlayTex')
+    assert.deepEqual(named.diagnostics.filter(d => d.severity === 'error'), [])
+    assert.deepEqual(aliased.diagnostics.filter(d => d.severity === 'error'), [])
+    assert.ok(aliased.diagnostics.some(d => d.code === 'S007'))
+    assert.deepEqual(aliased.plans[1].chain[1].args, named.plans[1].chain[1].args)
 })
 
 test('migrate() rewrites all 45 renamed input-texture parameters cleanly and idempotently', () => {
@@ -341,7 +357,8 @@ test('migrateInputTextures respects search-order shadowing for user effects', ()
 test('live catalog input-texture check passes against waves.json expectedFailures.inputTextures', async () => {
     const report = await checkCatalogInputTextures(REPO_ROOT)
     assert.deepEqual(report.globalProblems, [])
-    assert.equal(report.checkedParams, 188)
+    assert.equal(report.checkedParams, 189)
+    assert.ok(report.checkedEffects.includes('mixer/compose'))
     assert.ok(report.checkedEffects.includes('filter/text'))
     assert.ok(report.checkedEffects.includes('filter3d/blendMode3d'))
     assert.equal(report.checkedEffects.filter(id => id.startsWith('flows/')).length, 100)

@@ -1,0 +1,37 @@
+{
+  "case": "shaders/tests/fixtures/portable/render-cases.json#mixer/compose",
+  "resolution": [
+    80,
+    64
+  ],
+  "baselines": {
+    "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)": {
+      "webgl2": {
+        "surface": "global_o0_write",
+        "width": 80,
+        "height": 64,
+        "nonzeroRgbPixels": 5120,
+        "uniqueColors": 1281,
+        "alpha": [
+          255,
+          255
+        ],
+        "readbackOrder": "top-down",
+        "sha256": "0df7da120c99815a8db3dcd7cafa13a3bfbd6cea2709fcca29c999d78cdbf183"
+      },
+      "webgpu": {
+        "surface": "global_o0_write",
+        "width": 80,
+        "height": 64,
+        "nonzeroRgbPixels": 5120,
+        "uniqueColors": 1281,
+        "alpha": [
+          255,
+          255
+        ],
+        "readbackOrder": "top-down",
+        "sha256": "0df7da120c99815a8db3dcd7cafa13a3bfbd6cea2709fcca29c999d78cdbf183"
+      }
+    }
+  }
+}

@@ -641,6 +641,7 @@
     "mixer/centerMask",
     "mixer/channelCombine",
     "mixer/coalesce",
+    "mixer/compose",
     "mixer/composite",
     "mixer/distortion",
     "mixer/focusBlur",
@@ -29476,6 +29477,12 @@
       "change": "added",
       "commit": "ebb7d1013c2baaa7d0494026734a442470d6fe51",
       "reason": "Crop selects a normalized input rectangle in the 2.x Hub catalog."
+    },
+    {
+      "effectId": "mixer/compose",
+      "change": "added",
+      "commit": "ebb7d1013c2baaa7d0494026734a442470d6fe51",
+      "reason": "Compose places an anchored overlay on the input surface in the 2.x Hub catalog."
     }
   ],
   "exportKinds": [
@@ -32021,6 +32028,10 @@
     ],
     [
       "mixer/coalesce",
+      "instance"
+    ],
+    [
+      "mixer/compose",
       "instance"
     ],
     [
@@ -225825,6 +225836,216 @@
         },
         "tiling": "none",
         "tilingReason": "refracts each input using samples from across the full frame",
+        "loopLevel": "exact"
+      }
+    },
+    "mixer/compose": {
+      "id": "mixer/compose",
+      "namespace": {
+        "directory": "mixer",
+        "declared": "mixer"
+      },
+      "func": "compose",
+      "starter": {
+        "manifest": false,
+        "loader": false
+      },
+      "derived": {
+        "hasTexSurfaceParam": true,
+        "hasExplicitTexParam": true,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "Effect"
+      ],
+      "customMethods": [],
+      "passOrder": [
+        [
+          "render",
+          "compose",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Place a surface over the input with an anchor, offset, scale and rotation.",
+        "glsl": {
+          "compose": "combined"
+        },
+        "hasTex": true,
+        "includes": [
+          "shared/blendMode.glsl",
+          "shared/blendMode.wgsl"
+        ],
+        "starter": false,
+        "tags": [
+          "blend",
+          "transform"
+        ],
+        "wgsl": {
+          "compose": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/compose.glsl",
+        "help.md",
+        "wgsl/compose.wgsl"
+      ],
+      "definition": {
+        "name": "Compose",
+        "namespace": "mixer",
+        "func": "compose",
+        "description": "Place a surface over the input with an anchor, offset, scale and rotation.",
+        "tags": [
+          "blend",
+          "transform"
+        ],
+        "globals": {
+          "overlayTex": {
+            "type": "surface",
+            "default": "none",
+            "colorModeUniform": "overlay_active",
+            "unset": "own",
+            "ui": {
+              "label": "overlay",
+              "control": "surface",
+              "category": "input"
+            }
+          },
+          "anchor": {
+            "type": "vec2",
+            "default": [
+              0.5,
+              0.5
+            ],
+            "uniform": "overlayAnchor",
+            "ui": {
+              "label": "anchor",
+              "category": "transform"
+            }
+          },
+          "offset": {
+            "type": "vec2",
+            "default": [
+              0,
+              0
+            ],
+            "uniform": "overlayOffset",
+            "ui": {
+              "label": "offset",
+              "category": "transform"
+            }
+          },
+          "scale": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 4,
+            "uniform": "overlayScale",
+            "ui": {
+              "label": "scale",
+              "control": "slider",
+              "category": "transform"
+            }
+          },
+          "rotation": {
+            "type": "float",
+            "default": 0,
+            "min": -180,
+            "max": 180,
+            "uniform": "rotation",
+            "ui": {
+              "label": "rotation",
+              "control": "slider",
+              "category": "transform"
+            }
+          },
+          "opacity": {
+            "type": "float",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "uniform": "opacity",
+            "ui": {
+              "label": "opacity",
+              "control": "slider"
+            }
+          },
+          "blend": {
+            "type": "int",
+            "default": 8,
+            "uniform": "blendMode",
+            "choices": {
+              "add": 0,
+              "burn": 1,
+              "darken": 2,
+              "diff": 3,
+              "dodge": 4,
+              "exclusion": 5,
+              "hardLight": 6,
+              "lighten": 7,
+              "mix": 8,
+              "multiply": 9,
+              "negation": 10,
+              "overlay": 11,
+              "phoenix": 12,
+              "screen": 13,
+              "softLight": 14,
+              "subtract": 15
+            },
+            "displayOrder": [
+              "add",
+              "burn",
+              "darken",
+              "diff",
+              "dodge",
+              "exclusion",
+              "hardLight",
+              "lighten",
+              "mix",
+              "multiply",
+              "negation",
+              "overlay",
+              "phoenix",
+              "screen",
+              "softLight",
+              "subtract"
+            ],
+            "ui": {
+              "label": "blend",
+              "control": "dropdown"
+            }
+          }
+        },
+        "passes": [
+          {
+            "name": "render",
+            "program": "compose",
+            "inputs": {
+              "inputTex": "inputTex",
+              "tex": "overlayTex"
+            },
+            "outputs": {
+              "fragColor": "outputTex"
+            }
+          }
+        ],
+        "paramAliases": {
+          "tex": "overlayTex"
+        },
+        "defaultProgram": "search mixer, synth\n\ntestPattern(pattern: colorBars).write(o1)\nperlin().compose(overlayTex: read(o1), scale: 0.5, rotation: 15).write(o0)",
+        "tiling": "none",
+        "tilingReason": "the transformed overlay can sample anywhere in the source surface",
         "loopLevel": "exact"
       }
     },

@@ -1,0 +1,16 @@
+{
+    "schemaVersion": 1,
+    "surface": "o0",
+    "resolution": [
+        80,
+        64
+    ],
+    "epsilon": 0,
+    "requireColorVariation": true,
+    "effects": [
+        "synth/testPattern",
+        "synth/solid",
+        "mixer/compose"
+    ],
+    "dsl": "search synth, mixer\n\ntestPattern(pattern: uvMap).write(o1)\nsolid(color: #204080).compose(overlayTex: read(o1), anchor: vec2(0.25, 0.5), offset: vec2(0.125, 0.125), scale: 0.5, rotation: 90, opacity: 0.75).write(o0)\nrender(o0)"
+}
