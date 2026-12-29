@@ -1116,7 +1116,7 @@ await testAsync('GAP-765: expand requires own kind and name in _write, inlineWri
     }).passes
     try {
         const inhPasses = runWithWrite(Object.create({ kind: 'feedback', name: 'fb0' }))
-        if (inhPasses.some(p => p.outputs?.color === 'global_fb0')) {
+        if (inhPasses.some(p => p.id === 'node_1_write_blit')) {
             throw new Error(`Inherited _write target leaked: ${JSON.stringify(inhPasses)}`)
         }
         const emptyPasses = runWithWrite({})
@@ -1124,7 +1124,7 @@ await testAsync('GAP-765: expand requires own kind and name in _write, inlineWri
             throw new Error(`Empty _write target emitted global_undefined: ${JSON.stringify(emptyPasses)}`)
         }
         const ownPasses = runWithWrite({ kind: 'feedback', name: 'fb0' })
-        if (!ownPasses.some(p => p.id === 'node_1_write_blit' && p.outputs?.color === 'global_fb0')) {
+        if (!ownPasses.some(p => p.id === 'node_1_write_blit' && p.outputs?.color === 'feedback_fb0')) {
             throw new Error(`Own _write feedback target broken: ${JSON.stringify(ownPasses)}`)
         }
         const ownOutputPasses = runWithWrite({ kind: 'output', name: 'o0' })

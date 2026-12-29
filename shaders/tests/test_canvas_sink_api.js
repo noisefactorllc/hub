@@ -381,15 +381,19 @@ for (const withContainer of [false, true]) {
     })
 }
 
-test('dispose with resetCanvas and no canvasContainer keeps the host canvas', async () => {
-    // Hosts without a canvasContainer reuse their canvas element for the next
-    // renderer, so dispose() must not detach it.
+test('dispose with resetCanvas and no canvasContainer replaces the canvas in its parent', async () => {
     const { renderer, parent, canvas } = rendererOnCanvas({ withContainer: false })
 
     await renderer.dispose({ loseContext: true, resetCanvas: true })
 
-    assert.equal(renderer.canvas, canvas)
-    assert.deepEqual(parent.children, [canvas])
+    const fresh = renderer.canvas
+    assert.notEqual(fresh, canvas)
+    assert.equal(canvas.parentNode, null)
+    assert.equal(fresh.parentNode, parent)
+    assert.deepEqual(parent.children, [fresh])
+    assert.equal(fresh.id, 'c')
+    assert.equal(fresh.width, 64)
+    assert.equal(fresh.height, 32)
 })
 
 test('successful fallback recreation installs a fresh pipeline then disposes the terminal old pipeline', async () => {
@@ -430,7 +434,7 @@ test('successful fallback recreation installs a fresh pipeline then disposes the
     assert.deepEqual(events, ['replacement created', 'old pipeline dispose'])
 })
 
-test('fallback recreation of a program with no scene leaves external input state to the host', async () => {
+test('fallback recreation of a program with no scene replays live MIDI and audio state', async () => {
     const previousPipeline = {
         width: 16,
         height: 16,
@@ -462,8 +466,11 @@ test('fallback recreation of a program with no scene leaves external input state
         console.error = originalError
     }
 
-    assert.deepEqual(received, [], 'as in 1.x, the replacement takes no state the host did not set on it')
+    assert.deepEqual(received.map(([name]) => name), ['midi', 'audio'])
+    assert.equal(received[0][1], renderer._midiState)
+    assert.equal(received[1][1], renderer._audioState)
 
+    received.length = 0
     const midiState = { marker: 'next midi' }
     renderer.setMidiState(midiState)
     assert.deepEqual(received, [['midi', midiState]], 'the next state the host sets reaches the replacement')
