@@ -87,10 +87,13 @@ float sense(vec3 pos, float weight) {
     return signal;
 }
 
-// Start a stationary spatial agent with a seed-stable direction on the sphere.
+// Start a stationary agent with a seed-stable direction.
 vec3 heading(vec3 motion, float seed) {
     if (dot(motion, motion) > 1e-16) { return normalize(motion); }
-    if (particleDepth <= 0.0) { return vec3(1.0, 0.0, 0.0); }
+    if (particleDepth <= 0.0) {
+        float angle = hash(floatBitsToUint(seed)) * TAU;
+        return vec3(cos(angle), sin(angle), 0.0);
+    }
     float angle = (seed + 0.5) * TAU;
     float z = hash(floatBitsToUint(seed)) * 2.0 - 1.0;
     float radius = sqrt(max(0.0, 1.0 - z * z));

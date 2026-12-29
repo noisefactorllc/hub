@@ -90,10 +90,13 @@ fn sense(pos: vec3f, weight: f32) -> f32 {
     return signal;
 }
 
-// Start a stationary spatial agent with a seed-stable direction on the sphere.
+// Start a stationary agent with a seed-stable direction.
 fn heading(motion: vec3f, seed: f32) -> vec3f {
     if (dot(motion, motion) > 1e-16) { return normalize(motion); }
-    if (u.particleDepth <= 0.0) { return vec3f(1.0, 0.0, 0.0); }
+    if (u.particleDepth <= 0.0) {
+        let angle = hash(bitcast<u32>(seed)) * TAU;
+        return vec3f(cos(angle), sin(angle), 0.0);
+    }
     let angle = (seed + 0.5) * TAU;
     let z = hash(bitcast<u32>(seed)) * 2.0 - 1.0;
     let radius = sqrt(max(0.0, 1.0 - z * z));
