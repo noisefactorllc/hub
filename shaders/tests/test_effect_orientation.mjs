@@ -130,6 +130,7 @@ const keepLow = n => (n < size / 2 ? n : size - 1 - n)
 const keepHigh = n => (n >= size / 2 ? n : size - 1 - n)
 
 const particleSims = ['attractor', 'buddhabrot', 'dla', 'flock', 'flow', 'hydraulic', 'lenia', 'life', 'physarum', 'physical']
+const glyphCellSize = 32
 const cases = [
     // Each particle effect passes its input through for pointsRender to draw
     // under the trails. With the trails off, the frame is the input itself.
@@ -181,14 +182,25 @@ render(o0)`,
         name: `filter/glyphMap draws the ${glyph} glyph upright`,
         effects: ['filter/glyphMap', 'synth/solid'],
         dsl: `search filter, synth
-solid(color: ${color}).glyphMap(cellSize: 32, colorMode: mono).write(o0)
+solid(color: ${color}).glyphMap(cellSize: ${glyphCellSize}, colorMode: mono).write(o0)
 render(o0)`,
         check(view, authored, label) {
-            for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 4; cx++) {
-                const rows = Array.from({ length: 7 }, (_, r) => Array.from({ length: 5 }, (_, c) =>
-                    at(view, Math.floor(cx * 32 + (c + 0.5) * 32 / 5), Math.floor(cy * 32 + (r + 0.5) * 32 / 7))[0] > 128 ? '#' : '.').join(''))
-                assert.ok(bitmaps.some(bitmap => bitmap.every((row, r) => row === rows[r])),
-                    `${label}: cell ${cx},${cy} must read the bitmap top row first (read ${rows.join(' ')})`)
+            // The middle glyph is centered on the image. Check every visible
+            // pixel of each cell, including the clipped cells at the edges.
+            const middle = (size - glyphCellSize) / 2
+            const first = middle - Math.ceil(middle / glyphCellSize) * glyphCellSize
+            for (let top = first; top < size; top += glyphCellSize) for (let left = first; left < size; left += glyphCellSize) {
+                const matches = bitmap => {
+                    for (let y = Math.max(top, 0); y < Math.min(top + glyphCellSize, size); y++) {
+                        const row = bitmap[Math.floor((y - top + 0.5) * bitmap.length / glyphCellSize)]
+                        for (let x = Math.max(left, 0); x < Math.min(left + glyphCellSize, size); x++) {
+                            const col = Math.floor((x - left + 0.5) * row.length / glyphCellSize)
+                            if ((at(view, x, y)[0] > 128) !== (row[col] === '#')) return false
+                        }
+                    }
+                    return true
+                }
+                assert.ok(bitmaps.some(matches), `${label}: cell at ${left},${top} must read the bitmap top row first`)
             }
         },
     })),

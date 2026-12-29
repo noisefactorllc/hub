@@ -189,6 +189,16 @@ test('catalog coordinate plan covers all live catalog effects and resolves all m
     const mediaCase = plan.cases.find(c => c.id === 'synth/media')
     assert.equal(mediaCase?.kind, 'image')
     assert.match(mediaCase?.dsl || '', /media\(imageSize: \[\d+, \d+\]\)\.write\(o0\)/)
+    const starters = plan.cases.filter(c => manifest[c.id].starter && c.name === 'inputTex')
+    assert.ok(starters.some(c => c.id === 'scenery/blackMillet'))
+    for (const c of starters) {
+        assert.equal(c.kind, 'image', c.id)
+        assert.match(c.dsl, /alpha: 0\.\d*[1-9]\d*\b/, c.id)
+    }
+    const compose = plan.cases.filter(c => c.id === 'mixer/compose')
+    assert.deepEqual(compose.map(c => c.name), ['inputTex upright', 'overlayTex upright'])
+    assert.match(compose[0].dsl, /media\([^\n]+\)\.compose\(overlayTex: read\(o1\), opacity: 0\.5\)/)
+    assert.match(compose[1].dsl, /media\([^\n]+\)\.write\(o1\)\nsolid\([^\n]+\)\.compose\(overlayTex: read\(o1\)/)
     assert.equal(plan.wrapOverrides['filter/cellRefract'], 'repeat')
     for (const [id, choice] of Object.entries(plan.wrapOverrides)) {
         if (id === 'filter/cellRefract') continue

@@ -431,6 +431,7 @@ export async function buildCatalogCoordinatePlan(repoRoot = REPO_ROOT, options =
         'filter/waves',
         'filter/wormhole',
         'mixer/alphaMask',
+        'mixer/compose',
         'mixer/mashup',
         'mixer/thresholdMix',
         'mixer/uvRemap',
@@ -722,6 +723,20 @@ export async function buildCatalogCoordinatePlan(repoRoot = REPO_ROOT, options =
                 })
                 continue
             }
+            if (id === 'mixer/compose') {
+                // Place the asymmetric image on each side of the blend in turn.
+                for (const [input, base, overlay] of [['inputTex', SRC, GREY], ['overlayTex', GREY, SRC]]) {
+                    addCase({
+                        id,
+                        name: `${input} upright`,
+                        kind: 'image',
+                        image: 'shapes',
+                        dsl: `search mixer, synth\n${overlay}.write(o1)\n${base}.compose(overlayTex: read(o1), opacity: 0.5).write(o0)\nrender(o0)`,
+                        effects: [id, 'synth/solid', 'synth/media'],
+                    })
+                }
+                continue
+            }
             if (id === 'mixer/alphaMask') {
                 addCase({
                     id,
@@ -775,8 +790,13 @@ export async function buildCatalogCoordinatePlan(repoRoot = REPO_ROOT, options =
         // 6. Standard stateless image-input effects (chain inputTex or surface parameter)
         if (readsInputTex) {
             const others = surfaces.filter(s => s.default !== 'inputTex')
+            // Opaque generators hide the chain input at their default alpha.
+            const alpha = ownProp(globals, 'alpha')
+            const opaqueStarter = ownProp(manifest[id], 'starter') === true &&
+                ownProp(alpha, 'default') === 1 && ownProp(alpha, 'min') === 0 && ownProp(alpha, 'max') === 1
             const kw = joinKwargs(
                 ...others.map(s => `${s.name}: read(o1)`),
+                opaqueStarter ? 'alpha: 0.25' : '',
                 ownProp(ACTIVATE, id),
                 wrapKw,
             )
