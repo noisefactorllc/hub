@@ -80,7 +80,11 @@
             "ui": {
                 "label": "scale %",
                 "control": "slider",
-                "category": "transform"
+                "category": "transform",
+                "enabledBy": {
+                    "param": "blendMode",
+                    "neq": 100
+                }
             }
         },
         "rotation": {
@@ -92,7 +96,11 @@
             "ui": {
                 "label": "rotate",
                 "control": "slider",
-                "category": "transform"
+                "category": "transform",
+                "enabledBy": {
+                    "param": "blendMode",
+                    "neq": 100
+                }
             }
         },
         "refractAAmt": {
@@ -200,7 +208,11 @@
             "ui": {
                 "label": "aberration",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "blendMode",
+                    "neq": 100
+                }
             }
         },
         "distortion": {
@@ -212,7 +224,11 @@
             "ui": {
                 "label": "distortion",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "blendMode",
+                    "neq": 100
+                }
             }
         },
         "resetState": {

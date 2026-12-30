@@ -80,8 +80,16 @@
                 "label": "seed",
                 "control": "slider",
                 "enabledBy": {
-                    "param": "mode",
-                    "eq": 5
+                    "and": [
+                        {
+                            "param": "mode",
+                            "eq": 5
+                        },
+                        {
+                            "param": "detail",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         }

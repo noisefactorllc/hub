@@ -32,7 +32,11 @@
             "step": 1,
             "ui": {
                 "label": "levels",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "mix",
+                    "gt": 0
+                }
             }
         },
         "gamma": {
@@ -45,7 +49,11 @@
             "zero": 1,
             "ui": {
                 "label": "gamma",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "mix",
+                    "gt": 0
+                }
             }
         },
         "antialias": {
@@ -54,7 +62,11 @@
             "uniform": "antialias",
             "ui": {
                 "label": "antialias",
-                "control": "checkbox"
+                "control": "checkbox",
+                "enabledBy": {
+                    "param": "mix",
+                    "gt": 0
+                }
             }
         },
         "edgeWidth": {
@@ -68,7 +80,11 @@
             "ui": {
                 "label": "width",
                 "control": "slider",
-                "category": "edges"
+                "category": "edges",
+                "enabledBy": {
+                    "param": "mix",
+                    "gt": 0
+                }
             }
         },
         "edgeThreshold": {
@@ -82,7 +98,11 @@
             "ui": {
                 "label": "threshold",
                 "control": "slider",
-                "category": "edges"
+                "category": "edges",
+                "enabledBy": {
+                    "param": "mix",
+                    "gt": 0
+                }
             }
         },
         "edgeColor": {
@@ -97,7 +117,11 @@
             "ui": {
                 "label": "color",
                 "control": "color",
-                "category": "edges"
+                "category": "edges",
+                "enabledBy": {
+                    "param": "mix",
+                    "gt": 0
+                }
             }
         },
         "lightDirection": {
@@ -113,8 +137,16 @@
                 "control": "vector3",
                 "category": "shading",
                 "enabledBy": {
-                    "param": "strength",
-                    "gt": 0
+                    "and": [
+                        {
+                            "param": "mix",
+                            "gt": 0
+                        },
+                        {
+                            "param": "strength",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -129,7 +161,11 @@
             "ui": {
                 "label": "shading",
                 "control": "slider",
-                "category": "shading"
+                "category": "shading",
+                "enabledBy": {
+                    "param": "mix",
+                    "gt": 0
+                }
             }
         }
     },

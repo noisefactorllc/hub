@@ -14,7 +14,12 @@ assert.deepEqual(relief.globals.balance.ui.enabledBy, { param: 'mode', eq: 2 })
 assert.deepEqual(relief.globals.graininess.ui.enabledBy, { param: 'mode', eq: 2 })
 
 const strokes = await load('strokes')
-assert.deepEqual(strokes.globals.balance.ui.enabledBy, { param: 'mode', in: [0, 2] })
+assert.deepEqual(strokes.globals.balance.ui.enabledBy, {
+    or: [
+        { param: 'mode', eq: 0 },
+        { and: [{ param: 'mode', eq: 2 }, { param: 'intensity', gt: 0 }] },
+    ],
+})
 assert.deepEqual(strokes.globals.intensity.ui.enabledBy, { param: 'mode', in: [1, 2, 3] })
 assert.equal(strokes.globals.mode.define, 'MODE')
 assert.equal(strokes.globals.mode.uniform, undefined,
@@ -39,9 +44,8 @@ assert.deepEqual(hatch.globals.inkColor.ui.enabledBy, { param: 'mode', notIn: [4
 assert.deepEqual(hatch.globals.paperColor.ui.enabledBy, { param: 'mode', notIn: [4] })
 
 const mosaicTiles = await load('mosaicTiles')
-for (const control of ['groutWidth', 'relief']) {
-    assert.deepEqual(mosaicTiles.globals[control].ui.enabledBy, { param: 'mode', eq: 0 })
-}
+assert.equal(mosaicTiles.globals.groutWidth.ui.enabledBy, undefined)
+assert.deepEqual(mosaicTiles.globals.relief.ui.enabledBy, { param: 'mode', eq: 0 })
 for (const control of ['maxOffset', 'gapFill']) {
     assert.deepEqual(mosaicTiles.globals[control].ui.enabledBy, { param: 'mode', eq: 1 })
 }
@@ -59,7 +63,9 @@ for (const control of ['grainSize', 'density']) {
 
 const oilPaint = await load('oilPaint')
 assert.deepEqual(oilPaint.globals.detail.ui.enabledBy, { param: 'mode', neq: 0 })
-assert.deepEqual(oilPaint.globals.seed.ui.enabledBy, { param: 'mode', eq: 5 })
+assert.deepEqual(oilPaint.globals.seed.ui.enabledBy, {
+    and: [{ param: 'mode', eq: 5 }, { param: 'detail', gt: 0 }],
+})
 
 const lowPoly = await load('lowPoly')
 assert.deepEqual(lowPoly.globals.edgeStrength.ui.enabledBy, { param: 'mode', neq: 0 })
@@ -115,6 +121,7 @@ function samples(spec) {
     if (spec.choices) return Object.values(spec.choices).filter(value => value != null)
     if (spec.type === 'boolean') return [true, false]
     if (spec.type === 'surface') return ['none', 'read(o1)']
+    if (spec.enum === 'palette') return [spec.default, 'palette.none']
     if (spec.enum === 'oscType') return [spec.default, 'oscType.noise1d']
     if (Array.isArray(spec.default)) return [spec.default, [0.7, 0.5, 0.5]]
     if (spec.type === 'int') {
@@ -275,5 +282,53 @@ check('filter/degauss', 'direction', { displacement: 0 }, false)
 check('filter/warp', 'speed', { strength: 50, scale: 0 }, false)
 check('filter/warp', 'speed', { strength: 50, scale: 1 }, true)
 check('filter/octaveWarp', 'octaves', { displacement: 0 }, false)
+
+check('filter/mosaicTiles', 'groutWidth', { mode: 1 }, true)
+for (const colorMode of [0, 4, 6]) {
+    for (const name of ['cyclePalette', 'rotatePalette', 'repeatPalette']) {
+        check('classicNoisedeck/fractal', name, { colorMode }, true)
+    }
+}
+check('classicNoisedeck/fractal', 'cutoff', { type: 1 }, false)
+check('classicNoisedeck/fractal', 'offsetX', { type: 2 }, false)
+check('classicNoisedeck/fractal', 'offsetX', { type: 1 }, true)
+check('classicNoisedeck/shapeMixer', 'animate', { loopOffset: 0 }, false)
+check('classicNoisedeck/shapes3d', 'shapeAThickness', { shapeA: 80 }, false)
+check('classicNoisedeck/shapes3d', 'shapeBThickness', { shapeA: 80, shapeB: 20 }, true)
+check('classicNoisedeck/colorLab', 'hueRange', { colorMode: 0 }, false)
+check('classicNoisedeck/glitch', 'seed', { scanlinesAmt: 0 }, false)
+check('classicNoisedeck/lensDistortion', 'aspectLens', { shape: 1, distortion: 0, aberration: 50 }, false)
+check('classicNoisedeck/lensDistortion', 'aspectLens', { shape: 1, distortion: -10, aberration: 0 }, true)
+check('classicNoisedeck/lensDistortion', 'loopScale', { distortion: 0, aberration: 0, speed: 10 }, false)
+check('filter/floral', 'flowerColor', { flowers: 0.5, alpha: 0 }, false)
+check('filter/celShading', 'lightDirection', { mix: 0, strength: driven }, false)
+check('filter/feedback', 'rotation', { blendMode: 100 }, false)
+for (const id of ['filter/palette', 'filter3d/palette3d']) {
+    for (const index of [0, 'palette.none']) {
+        check(id, 'alpha', { index }, false)
+        check(id, 'repeat', { index, alpha: driven }, false)
+    }
+    check(id, 'rotation', { index: 'palette.brushedMetal', alpha: 0 }, false)
+    check(id, 'rotation', { index: 'palette.brushedMetal', alpha: 1 }, true)
+}
+check('filter/corrupt', 'bandHeight', { intensity: 0, melt: 50 }, false)
+check('filter/corrupt', 'seed', { intensity: 0, melt: 50 }, true)
+check('filter/corrupt', 'speed', { intensity: 100, sort: 0, shift: 0, bits: 0, channelShift: 0 }, false)
+check('filter/oilPaint', 'seed', { mode: 5, detail: 0 }, false)
+check('filter/strokes', 'balance', { mode: 2, intensity: 0 }, false)
+check('filter/strokes', 'balance', { mode: 0, intensity: 0 }, true)
+check('mixer/channelCombine', 'rLevel', { rTex: 'none', gTex: 'read(o1)' }, false)
+check('mixer/channelCombine', 'rLevel', { rTex: 'read(o1)' }, true)
+check('mixer/composite', 'inputColor', { blendMode: 1, mix: 0 }, true)
+check('mixer/composite', 'inputColor', { blendMode: 3 }, false)
+check('mixer/distortion', 'mapSource', { intensity: 0 }, true)
+check('mixer/distortion', 'aberration', { mode: 2, intensity: 0 }, false)
+check('mixer/shapeMask', 'speed', { radius: 0 }, false)
+for (const id of ['render/renderLandscape3d', 'render/meshRender', 'synth/media', 'synth/polygon', 'synth/remap']) {
+    check(id, 'bgColor', { bgAlpha: 0 }, false)
+    check(id, 'bgColor', { bgAlpha: driven }, true)
+}
+check('classicNoisedeck/shapes3d', 'bgColor', { bgAlpha: 0 }, true)
+check('synth/polygon', 'fgColor', { fgAlpha: 0, bgAlpha: 1 }, false)
 
 console.log('mode-dependent UI controls: ok')

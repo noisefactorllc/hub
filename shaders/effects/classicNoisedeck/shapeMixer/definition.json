@@ -80,7 +80,11 @@
             "max": 100,
             "ui": {
                 "label": "shape scale",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "loopOffset",
+                    "neq": 0
+                }
             }
         },
         "wrap": {
@@ -134,7 +138,11 @@
             },
             "ui": {
                 "label": "animate",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "param": "loopOffset",
+                    "neq": 0
+                }
             }
         },
         "palette": {

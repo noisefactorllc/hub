@@ -264,7 +264,11 @@
       "ui": {
         "label": "bg color",
         "control": "color",
-        "category": "material"
+        "category": "material",
+        "enabledBy": {
+          "param": "bgAlpha",
+          "gt": 0
+        }
       }
     },
     "bgAlpha": {

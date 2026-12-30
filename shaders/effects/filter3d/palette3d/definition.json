@@ -105,7 +105,22 @@
             },
             "ui": {
                 "label": "rotation",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "index",
+                            "notIn": [
+                                "palette.none",
+                                0
+                            ]
+                        },
+                        {
+                            "param": "alpha",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "offset": {
@@ -117,7 +132,22 @@
             "step": 1,
             "ui": {
                 "label": "offset",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "index",
+                            "notIn": [
+                                "palette.none",
+                                0
+                            ]
+                        },
+                        {
+                            "param": "alpha",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "repeat": {
@@ -129,7 +159,22 @@
             "randMax": 5,
             "ui": {
                 "label": "repeat",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "index",
+                            "notIn": [
+                                "palette.none",
+                                0
+                            ]
+                        },
+                        {
+                            "param": "alpha",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "alpha": {
@@ -142,7 +187,14 @@
             "step": 0.01,
             "ui": {
                 "label": "alpha",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "index",
+                    "notIn": [
+                        "palette.none",
+                        0
+                    ]
+                }
             }
         }
     },

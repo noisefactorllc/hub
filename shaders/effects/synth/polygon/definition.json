@@ -66,7 +66,11 @@
             "ui": {
                 "label": "fg color",
                 "control": "color",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "fgAlpha",
+                    "gt": 0
+                }
             }
         },
         "fgAlpha": {
@@ -93,7 +97,11 @@
             "ui": {
                 "label": "bg color",
                 "control": "color",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "bgAlpha",
+                    "gt": 0
+                }
             }
         },
         "bgAlpha": {

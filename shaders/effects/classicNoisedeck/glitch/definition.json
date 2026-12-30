@@ -70,7 +70,11 @@
             "max": 100,
             "ui": {
                 "label": "seed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "scanlinesAmt",
+                    "gt": 0
+                }
             }
         },
         "scanlinesAmt": {
@@ -128,7 +132,19 @@
             "ui": {
                 "label": "1:1 aspect",
                 "control": "checkbox",
-                "category": "distortion"
+                "category": "distortion",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "distortion",
+                            "neq": 0
+                        },
+                        {
+                            "param": "aberration",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         }
     },

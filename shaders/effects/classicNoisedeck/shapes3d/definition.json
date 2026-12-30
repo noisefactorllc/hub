@@ -201,7 +201,11 @@
             "max": 50,
             "ui": {
                 "label": "thickness a",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "shapeA",
+                    "neq": 80
+                }
             }
         },
         "shapeBThickness": {
@@ -212,7 +216,11 @@
             "max": 50,
             "ui": {
                 "label": "thickness b",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "shapeB",
+                    "neq": 80
+                }
             }
         },
         "blendMode": {
@@ -416,7 +424,11 @@
             "default": "none",
             "ui": {
                 "label": "texture",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "weight",
+                    "gt": 0
+                }
             }
         },
         "weight": {

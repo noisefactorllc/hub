@@ -143,7 +143,11 @@
       "uniform": "bgColor",
       "ui": {
         "label": "background color",
-        "control": "color"
+        "control": "color",
+        "enabledBy": {
+          "param": "bgAlpha",
+          "gt": 0
+        }
       }
     },
     "bgAlpha": {

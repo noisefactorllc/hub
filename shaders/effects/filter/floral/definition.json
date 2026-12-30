@@ -23,7 +23,11 @@
             "step": 0.01,
             "ui": {
                 "label": "scale",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "seed": {
@@ -34,7 +38,11 @@
             "max": 100,
             "ui": {
                 "label": "seed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "threshold": {
@@ -46,7 +54,11 @@
             "step": 0.01,
             "ui": {
                 "label": "threshold",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "warp": {
@@ -58,7 +70,11 @@
             "step": 0.01,
             "ui": {
                 "label": "warp",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "flowers": {
@@ -70,7 +86,11 @@
             "step": 0.01,
             "ui": {
                 "label": "flower density",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "petalSpread": {
@@ -84,8 +104,16 @@
                 "label": "petal spread",
                 "control": "slider",
                 "enabledBy": {
-                    "param": "flowers",
-                    "gt": 0
+                    "and": [
+                        {
+                            "param": "alpha",
+                            "gt": 0
+                        },
+                        {
+                            "param": "flowers",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -98,7 +126,11 @@
             "step": 0.01,
             "ui": {
                 "label": "leaf width",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "thickness": {
@@ -110,7 +142,11 @@
             "step": 0.01,
             "ui": {
                 "label": "stem thickness",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "motion": {
@@ -123,7 +159,11 @@
             "ui": {
                 "label": "motion",
                 "control": "slider",
-                "category": "animation"
+                "category": "animation",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "speed": {
@@ -137,8 +177,16 @@
                 "control": "slider",
                 "category": "animation",
                 "enabledBy": {
-                    "param": "motion",
-                    "gt": 0
+                    "and": [
+                        {
+                            "param": "alpha",
+                            "gt": 0
+                        },
+                        {
+                            "param": "motion",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -152,7 +200,11 @@
             "ui": {
                 "label": "source color",
                 "control": "slider",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "flowerColor": {
@@ -170,12 +222,20 @@
                 "enabledBy": {
                     "and": [
                         {
-                            "param": "flowers",
+                            "param": "alpha",
                             "gt": 0
                         },
                         {
-                            "param": "sourceColor",
-                            "lt": 1
+                            "and": [
+                                {
+                                    "param": "flowers",
+                                    "gt": 0
+                                },
+                                {
+                                    "param": "sourceColor",
+                                    "lt": 1
+                                }
+                            ]
                         }
                     ]
                 }
@@ -194,8 +254,16 @@
                 "control": "color",
                 "category": "color",
                 "enabledBy": {
-                    "param": "sourceColor",
-                    "lt": 1
+                    "and": [
+                        {
+                            "param": "alpha",
+                            "gt": 0
+                        },
+                        {
+                            "param": "sourceColor",
+                            "lt": 1
+                        }
+                    ]
                 }
             }
         },
@@ -210,7 +278,11 @@
             "ui": {
                 "label": "stems",
                 "control": "color",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "bgColor": {
@@ -224,7 +296,11 @@
             "ui": {
                 "label": "background",
                 "control": "color",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "alpha": {

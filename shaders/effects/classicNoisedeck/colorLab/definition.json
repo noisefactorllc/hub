@@ -242,7 +242,11 @@
             "ui": {
                 "label": "hue rotate",
                 "control": "slider",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "colorMode",
+                    "neq": 0
+                }
             }
         },
         "hueRange": {
@@ -254,7 +258,11 @@
             "ui": {
                 "label": "hue range",
                 "control": "slider",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "colorMode",
+                    "neq": 0
+                }
             }
         },
         "saturation": {
@@ -266,7 +274,11 @@
             "ui": {
                 "label": "saturation",
                 "control": "slider",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "colorMode",
+                    "neq": 0
+                }
             }
         },
         "invert": {

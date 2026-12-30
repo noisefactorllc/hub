@@ -73,7 +73,11 @@
             ],
             "ui": {
                 "label": "wrap",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "param": "intensity",
+                    "gt": 0
+                }
             }
         },
         "smoothing": {
@@ -86,8 +90,16 @@
                 "label": "smoothing",
                 "control": "slider",
                 "enabledBy": {
-                    "param": "mode",
-                    "neq": 0
+                    "and": [
+                        {
+                            "param": "mode",
+                            "neq": 0
+                        },
+                        {
+                            "param": "intensity",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -101,8 +113,16 @@
                 "label": "aberration",
                 "control": "slider",
                 "enabledBy": {
-                    "param": "mode",
-                    "eq": 2
+                    "and": [
+                        {
+                            "param": "mode",
+                            "eq": 2
+                        },
+                        {
+                            "param": "intensity",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },

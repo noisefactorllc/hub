@@ -75,7 +75,15 @@
             "uniform": "inputColor",
             "ui": {
                 "label": "target color",
-                "control": "color"
+                "control": "color",
+                "enabledBy": {
+                    "param": "blendMode",
+                    "in": [
+                        0,
+                        1,
+                        2
+                    ]
+                }
             }
         },
         "range": {

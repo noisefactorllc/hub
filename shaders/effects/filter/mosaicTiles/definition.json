@@ -47,11 +47,7 @@
             "max": 100,
             "ui": {
                 "label": "grout width",
-                "control": "slider",
-                "enabledBy": {
-                    "param": "mode",
-                    "eq": 0
-                }
+                "control": "slider"
             }
         },
         "relief": {

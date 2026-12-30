@@ -131,7 +131,11 @@
             "randMax": 2,
             "ui": {
                 "label": "speed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "radius",
+                    "gt": 0
+                }
             }
         }
     },

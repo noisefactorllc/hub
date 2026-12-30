@@ -26361,7 +26361,11 @@
         "ui": {
           "label": "hue rotate",
           "control": "slider",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "colorMode",
+            "neq": 0
+          }
         },
         "name": "hueRotation"
       },
@@ -26374,7 +26378,11 @@
         "ui": {
           "label": "hue range",
           "control": "slider",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "colorMode",
+            "neq": 0
+          }
         },
         "name": "hueRange"
       },
@@ -26387,7 +26395,11 @@
         "ui": {
           "label": "saturation",
           "control": "slider",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "colorMode",
+            "neq": 0
+          }
         },
         "name": "saturation"
       },
@@ -26744,7 +26756,11 @@
         "ui": {
           "label": "offset x",
           "control": "slider",
-          "category": "transform"
+          "category": "transform",
+          "enabledBy": {
+            "param": "type",
+            "neq": 2
+          }
         },
         "name": "offsetX"
       },
@@ -26757,7 +26773,11 @@
         "ui": {
           "label": "offset y",
           "control": "slider",
-          "category": "transform"
+          "category": "transform",
+          "enabledBy": {
+            "param": "type",
+            "neq": 2
+          }
         },
         "name": "offsetY"
       },
@@ -27001,11 +27021,7 @@
         "ui": {
           "label": "rotation",
           "control": "dropdown",
-          "category": "palette",
-          "enabledBy": {
-            "param": "colorMode",
-            "eq": 4
-          }
+          "category": "palette"
         },
         "name": "cyclePalette"
       },
@@ -27018,11 +27034,7 @@
         "ui": {
           "label": "offset",
           "control": "slider",
-          "category": "palette",
-          "enabledBy": {
-            "param": "colorMode",
-            "eq": 4
-          }
+          "category": "palette"
         },
         "name": "rotatePalette"
       },
@@ -27036,11 +27048,7 @@
         "ui": {
           "label": "repeat",
           "control": "slider",
-          "category": "palette",
-          "enabledBy": {
-            "param": "colorMode",
-            "eq": 4
-          }
+          "category": "palette"
         },
         "name": "repeatPalette"
       },
@@ -27111,7 +27119,11 @@
         "ui": {
           "label": "cutoff",
           "control": "slider",
-          "category": "background"
+          "category": "background",
+          "enabledBy": {
+            "param": "type",
+            "eq": 0
+          }
         },
         "name": "cutoff"
       }
@@ -27324,7 +27336,11 @@
         "max": 100,
         "ui": {
           "label": "seed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "scanlinesAmt",
+            "gt": 0
+          }
         },
         "name": "seed"
       },
@@ -27387,7 +27403,19 @@
         "ui": {
           "label": "1:1 aspect",
           "control": "checkbox",
-          "category": "distortion"
+          "category": "distortion",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "distortion",
+                "neq": 0
+              },
+              {
+                "param": "aberration",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "aspectLens"
       }
@@ -27430,7 +27458,19 @@
         },
         "ui": {
           "label": "shape",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "distortion",
+                "neq": 0
+              },
+              {
+                "param": "aberration",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "shape"
       },
@@ -27452,7 +27492,31 @@
         "uniform": "aspectLens",
         "ui": {
           "label": "1:1 aspect",
-          "control": "checkbox"
+          "control": "checkbox",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "distortion",
+                "neq": 0
+              },
+              {
+                "and": [
+                  {
+                    "param": "aberration",
+                    "gt": 0
+                  },
+                  {
+                    "param": "shape",
+                    "notIn": [
+                      1,
+                      3,
+                      4
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "name": "aspectLens"
       },
@@ -27467,8 +27531,24 @@
           "control": "slider",
           "category": "animation",
           "enabledBy": {
-            "param": "speed",
-            "neq": 0
+            "and": [
+              {
+                "param": "speed",
+                "neq": 0
+              },
+              {
+                "or": [
+                  {
+                    "param": "distortion",
+                    "neq": 0
+                  },
+                  {
+                    "param": "aberration",
+                    "gt": 0
+                  }
+                ]
+              }
+            ]
           }
         },
         "name": "loopScale"
@@ -27482,7 +27562,19 @@
         "ui": {
           "label": "speed",
           "control": "slider",
-          "category": "animation"
+          "category": "animation",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "distortion",
+                "neq": 0
+              },
+              {
+                "param": "aberration",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "speed"
       },
@@ -27737,7 +27829,11 @@
         "max": 100,
         "ui": {
           "label": "shape scale",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "loopOffset",
+            "neq": 0
+          }
         },
         "name": "loopScale"
       },
@@ -27794,7 +27890,11 @@
         },
         "ui": {
           "label": "animate",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "loopOffset",
+            "neq": 0
+          }
         },
         "name": "animate"
       },
@@ -28093,7 +28193,11 @@
         "max": 50,
         "ui": {
           "label": "thickness a",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "shapeA",
+            "neq": 80
+          }
         },
         "name": "shapeAThickness"
       },
@@ -28105,7 +28209,11 @@
         "max": 50,
         "ui": {
           "label": "thickness b",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "shapeB",
+            "neq": 80
+          }
         },
         "name": "shapeBThickness"
       },
@@ -28324,7 +28432,11 @@
         "default": "none",
         "ui": {
           "label": "texture",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "weight",
+            "gt": 0
+          }
         },
         "name": "tex",
         "uniform": "tex"
@@ -70805,7 +70917,11 @@
         "step": 1,
         "ui": {
           "label": "levels",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "mix",
+            "gt": 0
+          }
         },
         "name": "levels"
       },
@@ -70819,7 +70935,11 @@
         "zero": 1,
         "ui": {
           "label": "gamma",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "mix",
+            "gt": 0
+          }
         },
         "name": "gamma"
       },
@@ -70829,7 +70949,11 @@
         "uniform": "antialias",
         "ui": {
           "label": "antialias",
-          "control": "checkbox"
+          "control": "checkbox",
+          "enabledBy": {
+            "param": "mix",
+            "gt": 0
+          }
         },
         "name": "antialias"
       },
@@ -70844,7 +70968,11 @@
         "ui": {
           "label": "width",
           "control": "slider",
-          "category": "edges"
+          "category": "edges",
+          "enabledBy": {
+            "param": "mix",
+            "gt": 0
+          }
         },
         "name": "edgeWidth"
       },
@@ -70859,7 +70987,11 @@
         "ui": {
           "label": "threshold",
           "control": "slider",
-          "category": "edges"
+          "category": "edges",
+          "enabledBy": {
+            "param": "mix",
+            "gt": 0
+          }
         },
         "name": "edgeThreshold"
       },
@@ -70875,7 +71007,11 @@
         "ui": {
           "label": "color",
           "control": "color",
-          "category": "edges"
+          "category": "edges",
+          "enabledBy": {
+            "param": "mix",
+            "gt": 0
+          }
         },
         "name": "edgeColor"
       },
@@ -70892,8 +71028,16 @@
           "control": "vector3",
           "category": "shading",
           "enabledBy": {
-            "param": "strength",
-            "gt": 0
+            "and": [
+              {
+                "param": "mix",
+                "gt": 0
+              },
+              {
+                "param": "strength",
+                "gt": 0
+              }
+            ]
           }
         },
         "name": "lightDirection"
@@ -70909,7 +71053,11 @@
         "ui": {
           "label": "shading",
           "control": "slider",
-          "category": "shading"
+          "category": "shading",
+          "enabledBy": {
+            "param": "mix",
+            "gt": 0
+          }
         },
         "name": "strength"
       }
@@ -71867,7 +72015,35 @@
         "max": 100,
         "ui": {
           "label": "band height",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "intensity",
+                "gt": 0
+              },
+              {
+                "or": [
+                  {
+                    "param": "sort",
+                    "gt": 0
+                  },
+                  {
+                    "param": "shift",
+                    "gt": 0
+                  },
+                  {
+                    "param": "channelShift",
+                    "gt": 0
+                  },
+                  {
+                    "param": "bits",
+                    "gt": 0
+                  }
+                ]
+              }
+            ]
+          }
         },
         "name": "bandHeight"
       },
@@ -71879,7 +72055,11 @@
         "max": 100,
         "ui": {
           "label": "sort",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "intensity",
+            "gt": 0
+          }
         },
         "name": "sort"
       },
@@ -71891,7 +72071,11 @@
         "max": 100,
         "ui": {
           "label": "shift",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "intensity",
+            "gt": 0
+          }
         },
         "name": "shift"
       },
@@ -71903,7 +72087,11 @@
         "max": 100,
         "ui": {
           "label": "channel shift",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "intensity",
+            "gt": 0
+          }
         },
         "name": "channelShift"
       },
@@ -71939,7 +72127,11 @@
         "max": 100,
         "ui": {
           "label": "bits",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "intensity",
+            "gt": 0
+          }
         },
         "name": "bits"
       },
@@ -71952,7 +72144,47 @@
         "zero": 0,
         "ui": {
           "label": "speed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "melt",
+                "gt": 0
+              },
+              {
+                "param": "scatter",
+                "gt": 0
+              },
+              {
+                "and": [
+                  {
+                    "param": "intensity",
+                    "gt": 0
+                  },
+                  {
+                    "or": [
+                      {
+                        "param": "sort",
+                        "gt": 0
+                      },
+                      {
+                        "param": "shift",
+                        "gt": 0
+                      },
+                      {
+                        "param": "channelShift",
+                        "gt": 0
+                      },
+                      {
+                        "param": "bits",
+                        "gt": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "name": "speed"
       },
@@ -71964,7 +72196,47 @@
         "max": 100,
         "ui": {
           "label": "seed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "melt",
+                "gt": 0
+              },
+              {
+                "param": "scatter",
+                "gt": 0
+              },
+              {
+                "and": [
+                  {
+                    "param": "intensity",
+                    "gt": 0
+                  },
+                  {
+                    "or": [
+                      {
+                        "param": "sort",
+                        "gt": 0
+                      },
+                      {
+                        "param": "shift",
+                        "gt": 0
+                      },
+                      {
+                        "param": "channelShift",
+                        "gt": 0
+                      },
+                      {
+                        "param": "bits",
+                        "gt": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "name": "seed"
       }
@@ -73059,7 +73331,11 @@
         "ui": {
           "label": "scale %",
           "control": "slider",
-          "category": "transform"
+          "category": "transform",
+          "enabledBy": {
+            "param": "blendMode",
+            "neq": 100
+          }
         },
         "name": "scaleAmt"
       },
@@ -73072,7 +73348,11 @@
         "ui": {
           "label": "rotate",
           "control": "slider",
-          "category": "transform"
+          "category": "transform",
+          "enabledBy": {
+            "param": "blendMode",
+            "neq": 100
+          }
         },
         "name": "rotation"
       },
@@ -73187,7 +73467,11 @@
         "ui": {
           "label": "aberration",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "blendMode",
+            "neq": 100
+          }
         },
         "name": "aberration"
       },
@@ -73200,7 +73484,11 @@
         "ui": {
           "label": "distortion",
           "control": "slider",
-          "category": "lens"
+          "category": "lens",
+          "enabledBy": {
+            "param": "blendMode",
+            "neq": 100
+          }
         },
         "name": "distortion"
       },
@@ -73398,7 +73686,11 @@
         "step": 0.01,
         "ui": {
           "label": "scale",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "scale"
       },
@@ -73410,7 +73702,11 @@
         "max": 100,
         "ui": {
           "label": "seed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "seed"
       },
@@ -73423,7 +73719,11 @@
         "step": 0.01,
         "ui": {
           "label": "threshold",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "threshold"
       },
@@ -73436,7 +73736,11 @@
         "step": 0.01,
         "ui": {
           "label": "warp",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "warp"
       },
@@ -73449,7 +73753,11 @@
         "step": 0.01,
         "ui": {
           "label": "flower density",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "flowers"
       },
@@ -73464,8 +73772,16 @@
           "label": "petal spread",
           "control": "slider",
           "enabledBy": {
-            "param": "flowers",
-            "gt": 0
+            "and": [
+              {
+                "param": "alpha",
+                "gt": 0
+              },
+              {
+                "param": "flowers",
+                "gt": 0
+              }
+            ]
           }
         },
         "name": "petalSpread"
@@ -73479,7 +73795,11 @@
         "step": 0.01,
         "ui": {
           "label": "leaf width",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "leafWidth"
       },
@@ -73492,7 +73812,11 @@
         "step": 0.01,
         "ui": {
           "label": "stem thickness",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "thickness"
       },
@@ -73506,7 +73830,11 @@
         "ui": {
           "label": "motion",
           "control": "slider",
-          "category": "animation"
+          "category": "animation",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "motion"
       },
@@ -73521,8 +73849,16 @@
           "control": "slider",
           "category": "animation",
           "enabledBy": {
-            "param": "motion",
-            "gt": 0
+            "and": [
+              {
+                "param": "alpha",
+                "gt": 0
+              },
+              {
+                "param": "motion",
+                "gt": 0
+              }
+            ]
           }
         },
         "name": "speed"
@@ -73537,7 +73873,11 @@
         "ui": {
           "label": "source color",
           "control": "slider",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "sourceColor"
       },
@@ -73556,12 +73896,20 @@
           "enabledBy": {
             "and": [
               {
-                "param": "flowers",
+                "param": "alpha",
                 "gt": 0
               },
               {
-                "param": "sourceColor",
-                "lt": 1
+                "and": [
+                  {
+                    "param": "flowers",
+                    "gt": 0
+                  },
+                  {
+                    "param": "sourceColor",
+                    "lt": 1
+                  }
+                ]
               }
             ]
           }
@@ -73581,8 +73929,16 @@
           "control": "color",
           "category": "color",
           "enabledBy": {
-            "param": "sourceColor",
-            "lt": 1
+            "and": [
+              {
+                "param": "alpha",
+                "gt": 0
+              },
+              {
+                "param": "sourceColor",
+                "lt": 1
+              }
+            ]
           }
         },
         "name": "leafColor"
@@ -73598,7 +73954,11 @@
         "ui": {
           "label": "stems",
           "control": "color",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "stemColor"
       },
@@ -73613,7 +73973,11 @@
         "ui": {
           "label": "background",
           "control": "color",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "alpha",
+            "gt": 0
+          }
         },
         "name": "bgColor"
       },
@@ -76526,11 +76890,7 @@
         "max": 100,
         "ui": {
           "label": "grout width",
-          "control": "slider",
-          "enabledBy": {
-            "param": "mode",
-            "eq": 0
-          }
+          "control": "slider"
         },
         "name": "groutWidth"
       },
@@ -77022,8 +77382,16 @@
           "label": "seed",
           "control": "slider",
           "enabledBy": {
-            "param": "mode",
-            "eq": 5
+            "and": [
+              {
+                "param": "mode",
+                "eq": 5
+              },
+              {
+                "param": "detail",
+                "gt": 0
+              }
+            ]
           }
         },
         "name": "seed"
@@ -77342,7 +77710,22 @@
         },
         "ui": {
           "label": "rotation",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "index",
+                "notIn": [
+                  "palette.none",
+                  0
+                ]
+              },
+              {
+                "param": "alpha",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "rotation"
       },
@@ -77355,7 +77738,22 @@
         "step": 1,
         "ui": {
           "label": "offset",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "index",
+                "notIn": [
+                  "palette.none",
+                  0
+                ]
+              },
+              {
+                "param": "alpha",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "offset"
       },
@@ -77368,7 +77766,22 @@
         "randMax": 5,
         "ui": {
           "label": "repeat",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "index",
+                "notIn": [
+                  "palette.none",
+                  0
+                ]
+              },
+              {
+                "param": "alpha",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "repeat"
       },
@@ -77382,7 +77795,14 @@
         "step": 0.01,
         "ui": {
           "label": "alpha",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "index",
+            "notIn": [
+              "palette.none",
+              0
+            ]
+          }
         },
         "name": "alpha"
       }
@@ -80832,10 +81252,23 @@
           "label": "balance",
           "control": "slider",
           "enabledBy": {
-            "param": "mode",
-            "in": [
-              0,
-              2
+            "or": [
+              {
+                "param": "mode",
+                "eq": 0
+              },
+              {
+                "and": [
+                  {
+                    "param": "mode",
+                    "eq": 2
+                  },
+                  {
+                    "param": "intensity",
+                    "gt": 0
+                  }
+                ]
+              }
             ]
           }
         },
@@ -84264,7 +84697,22 @@
         },
         "ui": {
           "label": "rotation",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "index",
+                "notIn": [
+                  "palette.none",
+                  0
+                ]
+              },
+              {
+                "param": "alpha",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "rotation"
       },
@@ -84277,7 +84725,22 @@
         "step": 1,
         "ui": {
           "label": "offset",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "index",
+                "notIn": [
+                  "palette.none",
+                  0
+                ]
+              },
+              {
+                "param": "alpha",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "offset"
       },
@@ -84290,7 +84753,22 @@
         "randMax": 5,
         "ui": {
           "label": "repeat",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "index",
+                "notIn": [
+                  "palette.none",
+                  0
+                ]
+              },
+              {
+                "param": "alpha",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "repeat"
       },
@@ -84304,7 +84782,14 @@
         "step": 0.01,
         "ui": {
           "label": "alpha",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "index",
+            "notIn": [
+              "palette.none",
+              0
+            ]
+          }
         },
         "name": "alpha"
       }
@@ -179616,7 +180101,11 @@
         "max": 100,
         "ui": {
           "label": "red level",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "rTex",
+            "neq": "none"
+          }
         },
         "name": "rLevel"
       },
@@ -179628,7 +180117,11 @@
         "max": 100,
         "ui": {
           "label": "green level",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "gTex",
+            "neq": "none"
+          }
         },
         "name": "gLevel"
       },
@@ -179640,7 +180133,11 @@
         "max": 100,
         "ui": {
           "label": "blue level",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "bTex",
+            "neq": "none"
+          }
         },
         "name": "bLevel"
       }
@@ -180084,7 +180581,15 @@
         "uniform": "inputColor",
         "ui": {
           "label": "target color",
-          "control": "color"
+          "control": "color",
+          "enabledBy": {
+            "param": "blendMode",
+            "in": [
+              0,
+              1,
+              2
+            ]
+          }
         },
         "name": "inputColor"
       },
@@ -180209,7 +180714,11 @@
         ],
         "ui": {
           "label": "wrap",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "intensity",
+            "gt": 0
+          }
         },
         "name": "wrap"
       },
@@ -180223,8 +180732,16 @@
           "label": "smoothing",
           "control": "slider",
           "enabledBy": {
-            "param": "mode",
-            "neq": 0
+            "and": [
+              {
+                "param": "mode",
+                "neq": 0
+              },
+              {
+                "param": "intensity",
+                "gt": 0
+              }
+            ]
           }
         },
         "name": "smoothing"
@@ -180239,8 +180756,16 @@
           "label": "aberration",
           "control": "slider",
           "enabledBy": {
-            "param": "mode",
-            "eq": 2
+            "and": [
+              {
+                "param": "mode",
+                "eq": 2
+              },
+              {
+                "param": "intensity",
+                "gt": 0
+              }
+            ]
           }
         },
         "name": "aberration"
@@ -181171,7 +181696,11 @@
         "randMax": 2,
         "ui": {
           "label": "speed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "radius",
+            "gt": 0
+          }
         },
         "name": "speed"
       }
@@ -214894,7 +215423,11 @@
         "ui": {
           "label": "bg color",
           "control": "color",
-          "category": "material"
+          "category": "material",
+          "enabledBy": {
+            "param": "bgAlpha",
+            "gt": 0
+          }
         },
         "name": "bgColor"
       },
@@ -217707,7 +218240,11 @@
         "uniform": "bgColor",
         "ui": {
           "label": "background color",
-          "control": "color"
+          "control": "color",
+          "enabledBy": {
+            "param": "bgAlpha",
+            "gt": 0
+          }
         },
         "name": "bgColor"
       },
@@ -282611,7 +283148,11 @@
         "ui": {
           "label": "bg color",
           "control": "color",
-          "category": "background"
+          "category": "background",
+          "enabledBy": {
+            "param": "bgAlpha",
+            "gt": 0
+          }
         },
         "name": "bgColor"
       },
@@ -285077,7 +285618,11 @@
         "ui": {
           "label": "fg color",
           "control": "color",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "fgAlpha",
+            "gt": 0
+          }
         },
         "name": "fgColor"
       },
@@ -285106,7 +285651,11 @@
         "ui": {
           "label": "bg color",
           "control": "color",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "bgAlpha",
+            "gt": 0
+          }
         },
         "name": "bgColor"
       },
@@ -285688,7 +286237,11 @@
         "uniform": "bgColor",
         "ui": {
           "label": "background",
-          "control": "color"
+          "control": "color",
+          "enabledBy": {
+            "param": "bgAlpha",
+            "gt": 0
+          }
         },
         "name": "bgColor"
       },

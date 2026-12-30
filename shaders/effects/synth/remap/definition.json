@@ -32,7 +32,11 @@
             "uniform": "bgColor",
             "ui": {
                 "label": "background",
-                "control": "color"
+                "control": "color",
+                "enabledBy": {
+                    "param": "bgAlpha",
+                    "gt": 0
+                }
             }
         },
         "bgAlpha": {

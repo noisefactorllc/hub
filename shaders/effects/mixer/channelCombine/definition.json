@@ -47,7 +47,11 @@
             "max": 100,
             "ui": {
                 "label": "red level",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "rTex",
+                    "neq": "none"
+                }
             }
         },
         "gLevel": {
@@ -58,7 +62,11 @@
             "max": 100,
             "ui": {
                 "label": "green level",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "gTex",
+                    "neq": "none"
+                }
             }
         },
         "bLevel": {
@@ -69,7 +77,11 @@
             "max": 100,
             "ui": {
                 "label": "blue level",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "bTex",
+                    "neq": "none"
+                }
             }
         }
     },
