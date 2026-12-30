@@ -60,6 +60,63 @@ if (recordExpected) {
     assert.equal(backendArg, null, '--record-expected requires both webgl2 and webgpu backends')
 }
 
+async function checkPointPlanes(page, backend, width) {
+    const results = await page.evaluate(async () => {
+        const r = window.camCheck
+        await r.loadEffects(['synth/solid', 'points/attractor', 'points/flow'])
+        const results = []
+        async function bounds(pan) {
+            r.camera = { pos: [pan, 0, 2], target: [pan, 0, 0], up: [0, 1, 0], height: 2, fov: 90 }
+            r.pipeline.markEdit()
+            await r.render(0)
+            await r.pipeline.backend.device?.queue.onSubmittedWorkDone()
+            const { width, height, data } = await r.pipeline.backend.readPixels(r.pipeline.surfaces.get('o0').read)
+            let left = width, right = -1, top = height, bottom = -1
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i] <= 8) continue
+                const x = (i / 4) % width, y = Math.floor(i / 4 / width)
+                left = Math.min(x, left)
+                right = Math.max(x, right)
+                top = Math.min(y, top)
+                bottom = Math.max(y, bottom)
+            }
+            return { width: right - left + 1, height: bottom - top + 1, centre: (left + right) / 2 }
+        }
+        for (const renderer of ['pointsRender', 'pointsBillboardRender']) {
+            const extra = renderer === 'pointsRender' ? 'matteOpacity: 0' : 'pointSize: 3, depositOpacity: 100, blendMode: alpha'
+            for (const [chain, mode, depth] of [
+                ['heightGrid()', 'flat', 0], ['heightGrid()', 'flat', 0.8],
+                ['attractor()', 'flat', 0], ['attractor(attractor: rossler)', 'flat', 0],
+                ['heightGrid(gridScale: 40).flow()', 'ortho', 0],
+                ['attractor().flow()', 'perspective', 0],
+                ['flow()', 'ortho', 0], ['flow()', 'ortho', 0.8],
+            ]) {
+                await r.compile(`search synth, points, render
+solid(color: #ffffff).pointsEmit(stateSize: x64, layout: grid, seed: 7, resetState: true, depth: ${depth}).${chain}
+    .${renderer}(viewMode: ${mode}, intensity: 0, inputIntensity: 0, density: 100, zoom: 1, rotation: [0, 0, 0], ${extra}).write(o0)
+render(o0)`)
+                r.stop()
+                r.pipeline.resetSimulation()
+                const before = await bounds(0)
+                const after = await bounds(0.25)
+                results.push({ renderer, chain, mode, depth, before, after })
+            }
+        }
+        return results
+    })
+    for (const { renderer, chain, mode, depth, before, after } of results) {
+        const label = `${backend} ${chain} ${renderer} ${mode} depth ${depth}`
+        for (const frame of [before, after]) {
+            assert.ok(frame.width > width / 12 && frame.height > width / 12, `${label} collapsed: ${JSON.stringify(frame)}`)
+        }
+        const shift = before.centre - after.centre
+        if (mode === 'flat') assert.deepEqual(after, before, label)
+        else if (mode === 'ortho' && chain.startsWith('heightGrid')) {
+            assert.ok(Math.abs(shift - width / 8) <= 1, `${label} camera shift ${shift}`)
+        } else assert.ok(shift > width / 32, `${label} camera shift ${shift}`)
+    }
+}
+
 const POINT = [0.3, 0.2, -0.25]
 const TOLERANCE = 1.5
 const SIZES = [[512, 512], [640, 360]]
@@ -274,6 +331,9 @@ try {
                                 }
                             }
                         }
+                    }
+                    if (width === SIZES[0][0] && program.name === 'orthographic') {
+                        await checkPointPlanes(page, backend, width)
                     }
                     assert.deepEqual(errors, [], `${backend} ${width}x${height} ${program.name}: browser errors`)
                     console.log(`PASS ${backend} ${width}x${height} ${program.name}: all ${Object.keys(program.markers).length} renderers track all ${PATH.length} camera poses within ${TOLERANCE} px`)

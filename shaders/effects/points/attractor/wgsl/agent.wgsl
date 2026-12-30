@@ -3,6 +3,7 @@
 
 struct Uniforms {
     particleDepth: f32,
+    particleNormalize: i32,
     diffuseActive: f32,
     time: f32,
     resolution: vec2<f32>,
@@ -170,10 +171,11 @@ fn main(@builtin(position) fragCoord: vec4<f32>) -> Outputs {
     // Integrate in each system's natural units. The common position
     // remains centered for the renderer and for downstream behaviors.
     let volume = u.particleDepth > 0.0;
+    let normalized = volume || u.particleNormalize != 0;
     let dt = u.speed * 0.01;
     var restart = pos.w > 1.5;
     var nextPos: vec3f;
-    if (volume || u.attractor != 0) {
+    if (normalized || u.attractor != 0) {
         var center: vec3f;
         var span: f32;
         var origin: vec3f;
@@ -214,8 +216,8 @@ fn main(@builtin(position) fragCoord: vec4<f32>) -> Outputs {
             origin = center;
             extent = vec3f(7.0, 7.0, 7.0);
         }
-        let offset = select(vec3f(0.0), vec3f(0.5, 0.5, 0.0), volume);
-        let unit = select(vec3f(80.0), vec3f(1.0, 1.0, u.particleDepth), volume);
+        let offset = select(vec3f(0.0), vec3f(0.5, 0.5, 0.0), normalized);
+        let unit = select(vec3f(80.0), vec3f(1.0, 1.0, select(1.0, u.particleDepth, volume)), normalized);
         let local = (pos.xyz - offset) / unit;
         var p: vec3f;
         if (restart) {
@@ -245,6 +247,7 @@ fn main(@builtin(position) fragCoord: vec4<f32>) -> Outputs {
             nextPos = vec3f((hash(key) - 0.5) * 20.0, (hash(key + 1u) - 0.5) * 20.0, hash(key + 2u) * 30.0 + 10.0);
         }
     }
+    if (!volume && normalized) { nextPos.z = 0.0; }
     var velocity = (nextPos - pos.xyz) * 60.0;
     if (restart) { velocity = vec3f(0.0); }
     let base = select(baseColor(coord, col), col, pos.w > 1.5);

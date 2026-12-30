@@ -32,7 +32,7 @@ try {
             window.renderer = new CanvasRenderer({ canvas: document.querySelector('canvas'), width: size, height: size,
                 basePath: `${baseUrl}/shaders`, preferWebGPU: backend === 'webgpu' })
             await renderer.loadManifest()
-            await renderer.loadEffects(['synth/solid', 'render/pointsEmit', 'render/pointsBillboardRender'])
+            await renderer.loadEffects(['synth/solid', 'render/pointsEmit', 'render/pointsBillboardRender', 'points/flow'])
         }, { baseUrl, backend, size })
         // The 1.x camera at Z=80 is the migrated camera at [0, 0, 2]: agent
         // units over 40 are world units, and a translation is 1.x's offset over 40.
@@ -40,11 +40,11 @@ try {
         async function capture(name, options, expected) {
             const result = await page.evaluate(async ({ options, MIGRATED_CAMERA }) => {
                 const { view = 'perspective', reverse = false, opacity = 100, rotation = [0, 0, 0], translation = [0, 0, 0],
-                    camera = MIGRATED_CAMERA, shape = 'square', sample = [32, 32], mode = 'alpha', flat = false, live = false } = options
+                    camera = MIGRATED_CAMERA, shape = 'square', sample = [32, 32], mode = 'alpha', flat = false, live = false, flow = false } = options
                 const r = window.renderer
                 if (!live) {
                     try {
-                        await r.compile(`search synth, render\n${camera}\nsolid().pointsEmit(stateSize: x64).pointsBillboardRender(viewMode: ${view}, blendMode: ${mode}, rotation: [${rotation.join(', ')}], translation: [${translation.join(', ')}], pointSize: 32, shapeMode: ${shape}, depositOpacity: ${opacity}, density: 100, intensity: 0, inputIntensity: 0).write(o0)\nrender(o0)`)
+                        await r.compile(`search synth, points, render\n${camera}\nsolid().pointsEmit(stateSize: x64)${flow ? '.flow()' : ''}.pointsBillboardRender(viewMode: ${view}, blendMode: ${mode}, rotation: [${rotation.join(', ')}], translation: [${translation.join(', ')}], pointSize: 32, shapeMode: ${shape}, depositOpacity: ${opacity}, density: 100, intensity: 0, inputIntensity: 0).write(o0)\nrender(o0)`)
                     } catch (error) { throw new Error(error.message || JSON.stringify(error)) }
                     r.stop()
                 } else {
@@ -54,8 +54,10 @@ try {
                 const b = r.pipeline.backend
                 const xyz = new Float32Array(64 * 64 * 4), rgba = new Float32Array(xyz.length)
                 const near = reverse ? xyz.length - 4 : 0, far = reverse ? 0 : xyz.length - 4
-                xyz.set([flat ? 0.5 : 0, flat ? 0.5 : 0, 20, 1], near)
-                xyz.set([flat ? 0.5 : 0, flat ? 0.5 : 0, -20, 1], far)
+                const centre = flat || flow ? 0.5 : 0
+                const z = flow ? 0.25 : 20
+                xyz.set([centre, centre, z, 1], near)
+                xyz.set([centre, centre, -z, 1], far)
                 rgba.set([1, 0, 0, 1], near); rgba.set([0, 0, 1, 1], far)
                 b.uploadDataTexture('depth_fixture_xyz', xyz, 64, 64)
                 b.uploadDataTexture('depth_fixture_rgba', rgba, 64, 64)
@@ -100,6 +102,9 @@ try {
             // with a turn about Z changes no depth.
             const behind = 'camera(pos: [0, 0, -2], target: [0, 0, 0], up: [0, 1, 0], fov: 60, height: 2)'
             await capture(`${view}-camera-behind`, { view, camera: behind }, [0, 0, 255, 255])
+            // A normalized solver must keep its Z separation in the sort pass.
+            await capture(`${view}-flow-front`, { view, flow: true }, [255, 0, 0, 255])
+            await capture(`${view}-flow-behind`, { view, flow: true, camera: behind }, [0, 0, 255, 255])
             await capture(`${view}-camera-behind-rolled`, { view, rotation: [0, 0, 40],
                 camera: 'camera(pos: [0, 0, -2], target: [0, 0, 0], up: [0.5, 1, 0], fov: 60, height: 2)' }, [0, 0, 255, 255])
         }

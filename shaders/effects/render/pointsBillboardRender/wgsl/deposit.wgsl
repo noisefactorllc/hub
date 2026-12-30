@@ -3,6 +3,7 @@
 struct Uniforms {
     particleDepth: f32,
     particleCoordMode: i32,
+    particleGrid: i32,
     fullResolution: vec2<f32>,
     resolution: vec2<f32>,
     tileOffset: vec2<f32>,
@@ -134,20 +135,25 @@ fn vertexMain(@builtin(vertex_index) vertexIndex: u32) -> VertexOutput {
     var projectedScale = 1.0;
 
     if (VIEW_MODE == 0) {
-        // 2D mode: positions are normalized 0..1 across the full image
+        // A flat grid looks down its elevation axis. Undo the depth
+        // scale and frame aspect so the image rows stay upright.
         ndc = pos.xy * 2.0 - 1.0;
+        if (u.particleDepth <= 0.0 && u.particleCoordMode == 2) {
+            ndc = pos.xy / 40.0;
+            if (u.particleGrid != 0) { ndc.y = -pos.z * u.aspect / 40.0; }
+        } else if (u.particleGrid != 0 && u.particleDepth > 0.0) {
+            ndc.y = -2.0 * pos.z * u.aspect / u.particleDepth;
+        }
     } else {
         var p = pos.xyz;
 
         // particleCoordMode: 0 = legacy/bare emitter, 1 = normalized [0,1] behavior, 2 = agent-unit writer
-        let is2DSystem = u.particleDepth <= 0.0 && VIEW_MODE == 1 && u.particleCoordMode != 2
-            && (u.particleCoordMode == 1 || (abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0));
-        let isNormalizedPlane = u.particleDepth <= 0.0 && VIEW_MODE == 2 && u.particleCoordMode == 1;
-
-        // A volume or normalized planar behavior in perspective occupies two world units across.
-        if (u.particleDepth > 0.0 || isNormalizedPlane) {
+        let barePlane = u.particleDepth <= 0.0 && VIEW_MODE == 1 && u.particleCoordMode == 0
+            && abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0;
+        // Normalized solvers occupy the same world extent under either projection.
+        if (u.particleDepth > 0.0 || u.particleCoordMode == 1) {
             p = (p - vec3f(0.5, 0.5, 0.0)) * 80.0;
-        } else if (is2DSystem) {
+        } else if (barePlane) {
             p = vec3<f32>(p.x - 0.5, p.y - 0.5, 0.0);
         }
 
@@ -175,9 +181,9 @@ fn vertexMain(@builtin(vertex_index) vertexIndex: u32) -> VertexOutput {
             // Point size is normalized to the size at 2 world units under a 60 degree view.
             projectedScale = 2.0 * u.zoom / (u.viewTanHalfFov * 1.732050808 * cameraDepth);
         } else {
-            // Orthographic: aspect-correct, with the camera's height. A 2D
-            // system projects at 140 times its view position.
-            let viewXY = select(v.xy, v.xy * 140.0, is2DSystem);
+            // Orthographic: aspect-correct, with the camera's height. A bare
+            // emitter projects at 140 times its view position.
+            let viewXY = select(v.xy, v.xy * 140.0, barePlane);
             ndc = 2.0 * viewXY / (u.viewOrthoHeight * vec2<f32>(u.aspect, 1.0));
         }
         ndc = ndc * u.zoom;

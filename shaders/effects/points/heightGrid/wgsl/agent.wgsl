@@ -1,6 +1,7 @@
 const nmExtendedColor: bool = false;
 struct Uniforms {
     particleDepth: f32,
+    particleNormalize: i32,
     gridScale: f32,
     heightScale: f32,
     heightOffset: f32,
@@ -43,7 +44,10 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     // The image's top row lies at -Z, so a view from above along -Y with
     // screen right on +X shows the image as authored, not mirrored.
     let point = vec3f((uv.x - 0.5) * u.gridScale, elevation * u.heightScale + u.heightOffset, (0.5 - uv.y) * gridDepth);
-    let frame = select(point, point * vec3f(1.0, 1.0, u.particleDepth) / 80.0 + vec3f(0.5, 0.5, 0.0), u.particleDepth > 0.0);
+    var frame = select(point, point * vec3f(1.0, 1.0, u.particleDepth) / 80.0 + vec3f(0.5, 0.5, 0.0), u.particleDepth > 0.0);
+    if (u.particleNormalize != 0 && u.particleDepth <= 0.0) {
+        frame = vec3f((uv - 0.5) * (u.gridScale / 80.0) + 0.5, 0.0);
+    }
     return Outputs(
         vec4f(frame, textureLoad(xyzTex, coord, 0).w),
         vec4f(0.0, 0.0, 0.0, textureLoad(velTex, coord, 0).w),

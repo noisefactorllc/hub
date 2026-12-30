@@ -5,6 +5,7 @@ precision highp sampler2D;
 precision highp int;
 
 uniform float particleDepth;
+uniform int particleNormalize;
 
 uniform sampler2D xyzTex;
 uniform sampler2D velTex;
@@ -34,6 +35,9 @@ void main() {
     // screen right on +X shows the image as authored, not mirrored.
     vec3 point = vec3((uv.x - 0.5) * gridScale, elevation * heightScale + heightOffset, (0.5 - uv.y) * gridDepth);
     vec3 frame = particleDepth > 0.0 ? point * vec3(1.0, 1.0, particleDepth) / 80.0 + vec3(0.5, 0.5, 0.0) : point;
+    if (particleNormalize != 0 && particleDepth <= 0.0) {
+        frame = vec3((uv - 0.5) * (gridScale / 80.0) + 0.5, 0.0);
+    }
     outXYZ = vec4(frame, texelFetch(xyzTex, coord, 0).w);
     outVel = vec4(0.0, 0.0, 0.0, texelFetch(velTex, coord, 0).w);
     // The state texture is rgba8, and a render target's float-to-unorm8

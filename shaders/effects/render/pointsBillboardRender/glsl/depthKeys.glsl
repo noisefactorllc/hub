@@ -25,12 +25,12 @@ void main() {
     ivec2 dims = textureSize(xyzTex, 0);
     vec4 pos = texelFetch(xyzTex, coord, 0);
     vec3 p = pos.xyz;
-    bool is2DSystem = particleDepth <= 0.0 && viewMode == 1 && particleCoordMode != 2
-        && (particleCoordMode == 1 || (abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0));
-    bool isNormalizedPlane = particleDepth <= 0.0 && viewMode == 2 && particleCoordMode == 1;
-    if (particleDepth > 0.0 || isNormalizedPlane) {
+    bool barePlane = particleDepth <= 0.0 && viewMode == 1 && particleCoordMode == 0
+        && abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0;
+    // Normalized solvers occupy the same world extent under either projection.
+    if (particleDepth > 0.0 || particleCoordMode == 1) {
         p = (p - vec3(0.5, 0.5, 0.0)) * 80.0;
-    } else if (is2DSystem) {
+    } else if (barePlane) {
         p.xy -= 0.5;
         p.z = 0.0;
     }

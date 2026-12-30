@@ -4,6 +4,7 @@ precision highp sampler2D;
 
 uniform float particleDepth;
 uniform int particleCoordMode;
+uniform int particleGrid;
 
 // Deposit Vertex Shader - Scatter agents to trail texture
 
@@ -91,20 +92,25 @@ void main() {
     vec2 ndc;
 
     if (viewMode == 0) {
-        // 2D mode: positions are normalized 0..1 across the full image
+        // A flat grid looks down its elevation axis. Undo the depth
+        // scale and frame aspect so the image rows stay upright.
         ndc = pos.xy * 2.0 - 1.0;
+        if (particleDepth <= 0.0 && particleCoordMode == 2) {
+            ndc = pos.xy / 40.0;
+            if (particleGrid != 0) { ndc.y = -pos.z * aspect / 40.0; }
+        } else if (particleGrid != 0 && particleDepth > 0.0) {
+            ndc.y = -2.0 * pos.z * aspect / particleDepth;
+        }
     } else {
         vec3 p = pos.xyz;
 
         // particleCoordMode: 0 = legacy/bare emitter, 1 = normalized [0,1] behavior, 2 = agent-unit writer
-        bool is2DSystem = particleDepth <= 0.0 && viewMode == 1 && particleCoordMode != 2
-            && (particleCoordMode == 1 || (abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0));
-        bool isNormalizedPlane = particleDepth <= 0.0 && viewMode == 2 && particleCoordMode == 1;
-
-        // A volume or normalized planar behavior in perspective occupies two world units across.
-        if (particleDepth > 0.0 || isNormalizedPlane) {
+        bool barePlane = particleDepth <= 0.0 && viewMode == 1 && particleCoordMode == 0
+            && abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0;
+        // Normalized solvers occupy the same world extent under either projection.
+        if (particleDepth > 0.0 || particleCoordMode == 1) {
             p = (p - vec3(0.5, 0.5, 0.0)) * 80.0;
-        } else if (is2DSystem) {
+        } else if (barePlane) {
             // Center 2D coords around origin: 0-1 -> -0.5 to 0.5
             p.xy = p.xy - 0.5;
             p.z = 0.0;
@@ -127,9 +133,9 @@ void main() {
             ndc = v.xy / (depth * viewTanHalfFov * vec2(aspect, 1.0));
         } else {
             // Orthographic: aspect-correct, with the camera's height and no
-            // near or far plane. A 2D system projects at 140 times its view
+            // near or far plane. A bare emitter projects at 140 times its view
             // position, the close-up view it has always had.
-            vec2 viewXY = is2DSystem ? v.xy * 140.0 : v.xy;
+            vec2 viewXY = barePlane ? v.xy * 140.0 : v.xy;
             ndc = 2.0 * viewXY / (viewOrthoHeight * vec2(aspect, 1.0));
         }
         ndc *= zoom;

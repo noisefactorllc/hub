@@ -4,6 +4,7 @@ precision highp sampler2D;
 precision highp int;
 
 uniform float particleDepth;
+uniform int particleNormalize;
 
 // Standard uniforms
 uniform float time;
@@ -179,10 +180,11 @@ void main() {
     // Integrate in each system's natural units. The common position
     // remains centered for the renderer and for downstream behaviors.
     bool volume = particleDepth > 0.0;
+    bool normalized = volume || particleNormalize != 0;
     float dt = speed * 0.01;
     bool restart = pos.w > 1.5;
     vec3 nextPos;
-    if (volume || attractor != 0) {
+    if (normalized || attractor != 0) {
         vec3 center;
         float span;
         vec3 origin;
@@ -223,8 +225,8 @@ void main() {
             origin = center;
             extent = vec3(7.0, 7.0, 7.0);
         }
-        vec3 offset = volume ? vec3(0.5, 0.5, 0.0) : vec3(0.0);
-        vec3 unit = volume ? vec3(1.0, 1.0, particleDepth) : vec3(80.0);
+        vec3 offset = normalized ? vec3(0.5, 0.5, 0.0) : vec3(0.0);
+        vec3 unit = normalized ? vec3(1.0, 1.0, volume ? particleDepth : 1.0) : vec3(80.0);
         vec3 local = (pos.xyz - offset) / unit;
         vec3 p;
         if (restart) {
@@ -254,6 +256,7 @@ void main() {
             nextPos = vec3((hash(key) - 0.5) * 20.0, (hash(key + 1u) - 0.5) * 20.0, hash(key + 2u) * 30.0 + 10.0);
         }
     }
+    if (!volume && normalized) { nextPos.z = 0.0; }
     vec3 velocity = (nextPos - pos.xyz) * 60.0;
     if (restart) { velocity = vec3(0.0); }
     vec4 base = pos.w > 1.5 ? col : baseColor(coord, col);

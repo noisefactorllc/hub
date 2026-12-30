@@ -3,6 +3,7 @@
 struct Uniforms {
     particleDepth: f32,
     particleCoordMode: i32,
+    particleGrid: i32,
     density: f32,
     // 3D view: the content's own transform, read through the program camera
     rotation: vec3<f32>,     // radians (the host converts the parameter's degrees), about the content's centre, X then Y then Z
@@ -87,20 +88,25 @@ fn vertexMain(@builtin(vertex_index) vertexIndex: u32) -> VertexOutput {
     var ndc: vec2<f32>;
 
     if (VIEW_MODE == 0) {
-        // 2D mode: positions are normalized 0..1 across the full image
+        // A flat grid looks down its elevation axis. Undo the depth
+        // scale and frame aspect so the image rows stay upright.
         ndc = pos.xy * 2.0 - 1.0;
+        if (u.particleDepth <= 0.0 && u.particleCoordMode == 2) {
+            ndc = pos.xy / 40.0;
+            if (u.particleGrid != 0) { ndc.y = -pos.z * u.aspect / 40.0; }
+        } else if (u.particleGrid != 0 && u.particleDepth > 0.0) {
+            ndc.y = -2.0 * pos.z * u.aspect / u.particleDepth;
+        }
     } else {
         var p = pos.xyz;
 
         // particleCoordMode: 0 = legacy/bare emitter, 1 = normalized [0,1] behavior, 2 = agent-unit writer
-        let is2DSystem = u.particleDepth <= 0.0 && VIEW_MODE == 1 && u.particleCoordMode != 2
-            && (u.particleCoordMode == 1 || (abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0));
-        let isNormalizedPlane = u.particleDepth <= 0.0 && VIEW_MODE == 2 && u.particleCoordMode == 1;
-
-        // A volume or normalized planar behavior in perspective occupies two world units across.
-        if (u.particleDepth > 0.0 || isNormalizedPlane) {
+        let barePlane = u.particleDepth <= 0.0 && VIEW_MODE == 1 && u.particleCoordMode == 0
+            && abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0;
+        // Normalized solvers occupy the same world extent under either projection.
+        if (u.particleDepth > 0.0 || u.particleCoordMode == 1) {
             p = (p - vec3f(0.5, 0.5, 0.0)) * 80.0;
-        } else if (is2DSystem) {
+        } else if (barePlane) {
             // Center 2D coords around origin: 0-1 -> -0.5 to 0.5
             p = vec3<f32>(p.x - 0.5, p.y - 0.5, 0.0);
         }
@@ -121,9 +127,9 @@ fn vertexMain(@builtin(vertex_index) vertexIndex: u32) -> VertexOutput {
             ndc = v.xy / (depth * u.viewTanHalfFov * vec2<f32>(u.aspect, 1.0));
         } else {
             // Orthographic: aspect-correct, with the camera's height and no
-            // near or far plane. A 2D system projects at 140 times its view
+            // near or far plane. A bare emitter projects at 140 times its view
             // position, the close-up view it has always had.
-            let viewXY = select(v.xy, v.xy * 140.0, is2DSystem);
+            let viewXY = select(v.xy, v.xy * 140.0, barePlane);
             ndc = 2.0 * viewXY / (u.viewOrthoHeight * vec2<f32>(u.aspect, 1.0));
         }
         ndc = ndc * u.zoom;

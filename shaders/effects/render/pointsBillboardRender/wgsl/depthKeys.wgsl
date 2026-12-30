@@ -21,12 +21,12 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
     let dims = vec2i(textureDimensions(xyzTex, 0));
     let pos = textureLoad(xyzTex, coord, 0);
     var p = pos.xyz;
-    let is2DSystem = u.particleDepth <= 0.0 && VIEW_MODE == 1 && u.particleCoordMode != 2
-        && (u.particleCoordMode == 1 || (abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0));
-    let isNormalizedPlane = u.particleDepth <= 0.0 && VIEW_MODE == 2 && u.particleCoordMode == 1;
-    if (u.particleDepth > 0.0 || isNormalizedPlane) {
+    let barePlane = u.particleDepth <= 0.0 && VIEW_MODE == 1 && u.particleCoordMode == 0
+        && abs(p.z) < 1.0 && p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0;
+    // Normalized solvers occupy the same world extent under either projection.
+    if (u.particleDepth > 0.0 || u.particleCoordMode == 1) {
         p = (p - vec3f(0.5, 0.5, 0.0)) * 80.0;
-    } else if (is2DSystem) {
+    } else if (barePlane) {
         p = vec3f(p.xy - 0.5, 0.0);
     }
     // The deposit's own transform: content to world, then into the view. The
