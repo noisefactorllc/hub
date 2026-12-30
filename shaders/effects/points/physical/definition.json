@@ -38,7 +38,11 @@
             "ui": {
                 "label": "gravity",
                 "control": "slider",
-                "category": "physics"
+                "category": "physics",
+                "enabledBy": {
+                    "param": "energy",
+                    "gt": 0
+                }
             }
         },
         "wind": {
@@ -51,7 +55,11 @@
             "ui": {
                 "label": "wind",
                 "control": "slider",
-                "category": "physics"
+                "category": "physics",
+                "enabledBy": {
+                    "param": "energy",
+                    "gt": 0
+                }
             }
         },
         "energy": {
@@ -90,7 +98,31 @@
             "ui": {
                 "label": "deviation",
                 "control": "slider",
-                "category": "physics"
+                "category": "physics",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "energy",
+                            "gt": 0
+                        },
+                        {
+                            "or": [
+                                {
+                                    "param": "wind",
+                                    "neq": 0
+                                },
+                                {
+                                    "param": "gravity",
+                                    "neq": 0
+                                },
+                                {
+                                    "param": "wander",
+                                    "neq": 0
+                                }
+                            ]
+                        }
+                    ]
+                }
             }
         },
         "wander": {
@@ -103,7 +135,11 @@
             "ui": {
                 "label": "wander",
                 "control": "slider",
-                "category": "physics"
+                "category": "physics",
+                "enabledBy": {
+                    "param": "energy",
+                    "gt": 0
+                }
             }
         }
     },

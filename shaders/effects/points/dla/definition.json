@@ -17,7 +17,11 @@
             "ui": {
                 "label": "height map",
                 "category": "input",
-                "control": "surface"
+                "control": "surface",
+                "enabledBy": {
+                    "param": "inputWeight",
+                    "gt": 0
+                }
             }
         },
         "diffuseTex": {

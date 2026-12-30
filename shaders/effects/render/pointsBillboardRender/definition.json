@@ -105,7 +105,14 @@
             "ui": {
                 "label": "rot variation",
                 "control": "slider",
-                "category": "visual"
+                "category": "visual",
+                "enabledBy": {
+                    "param": "shapeMode",
+                    "notIn": [
+                        1,
+                        7
+                    ]
+                }
             }
         },
         "seed": {
@@ -117,7 +124,30 @@
             "ui": {
                 "label": "seed",
                 "control": "slider",
-                "category": "visual"
+                "category": "visual",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "sizeVariation",
+                            "gt": 0
+                        },
+                        {
+                            "and": [
+                                {
+                                    "param": "shapeMode",
+                                    "notIn": [
+                                        1,
+                                        7
+                                    ]
+                                },
+                                {
+                                    "param": "rotationVar",
+                                    "gt": 0
+                                }
+                            ]
+                        }
+                    ]
+                }
             }
         },
         "density": {

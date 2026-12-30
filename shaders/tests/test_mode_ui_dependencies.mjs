@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
+import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { UIController } from '../../demo/shaders/lib/demo-ui.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const effects = path.resolve(__dirname, '../effects/filter')
@@ -79,5 +81,169 @@ const texture = await load('texture')
 for (const control of ['intensity', 'contrast', 'mono']) {
     assert.deepEqual(texture.globals[control].ui.enabledBy, { param: 'mode', gt: 4 })
 }
+
+// Exercise the same evaluator as the editor, including values driven at runtime.
+const ui = Object.create(UIController.prototype)
+const enabled = (gate, values) => gate === undefined || ui._evaluateEnableCondition(gate, values)
+const catalog = new Map()
+for (const file of globSync('*/*/definition.json', { cwd: path.dirname(effects) })) {
+    const { globals } = JSON.parse(readFileSync(path.resolve(effects, '..', file)))
+    catalog.set(file.split(path.sep).slice(0, 2).join('/'), globals)
+}
+
+function check(id, name, values, expected) {
+    const globals = catalog.get(id)
+    const params = Object.fromEntries(Object.entries(globals).map(([key, spec]) => [key, spec.default]))
+    for (const key of Object.keys(values)) assert.ok(Object.hasOwn(globals, key), id + '.' + key)
+    assert.equal(enabled(globals[name].ui.enabledBy, { ...params, ...values }), expected,
+        `${id}.${name} with ${JSON.stringify(values)}`)
+}
+
+// A predicate must be able to turn its control both on and off with legal
+// values. Probe dependencies together so nested modes and ranges are covered.
+function inputs(condition) {
+    if (typeof condition === 'string') return [condition]
+    if (condition.param) return [condition.param]
+    if (condition.not) return inputs(condition.not)
+    return (condition.and ?? condition.or).flatMap(inputs)
+}
+
+function samples(spec) {
+    if (spec.choices) return Object.values(spec.choices).filter(value => value != null)
+    if (spec.type === 'boolean') return [true, false]
+    if (spec.type === 'surface') return ['none', 'read(o1)']
+    if (spec.enum === 'oscType') return [spec.default, 'oscType.noise1d']
+    if (Array.isArray(spec.default)) return [spec.default, [0.7, 0.5, 0.5]]
+    if (spec.type === 'int') {
+        return Array.from({ length: spec.max - spec.min + 1 }, (_, index) => spec.min + index)
+    }
+    return [...new Set([spec.min, spec.default, spec.max, ...(spec.min < 0 && spec.max > 0 ? [0] : [])])]
+}
+
+function checkReachable(id, globals, name, gate) {
+    const keys = [...new Set(inputs(gate))]
+    const results = new Set()
+    const params = {}
+    function tryValues(index) {
+        if (index === keys.length) {
+            results.add(enabled(gate, params))
+            return
+        }
+        const key = keys[index]
+        assert.ok(Object.hasOwn(globals, key), `${id}.${name} depends on missing ${key}`)
+        assert.notEqual(key, name, `${id}.${name} depends on itself`)
+        for (const value of samples(globals[key])) {
+            params[key] = value
+            tryValues(index + 1)
+            if (results.size === 2) return
+        }
+    }
+    tryValues(0)
+    assert.equal(results.size, 2, `${id}.${name} cannot switch states`)
+}
+
+const driven = { type: 'Oscillator', min: 0, max: 1 }
+for (const [id, globals] of catalog) {
+    for (const [name, spec] of Object.entries(globals)) {
+        if (spec.ui?.enabledBy) checkReachable(id, globals, name, spec.ui.enabledBy)
+    }
+    if (globals.aperture && globals.tilt && globals.rack) {
+        const nano = id.startsWith('nano/')
+        check(id, 'focus', { aperture: 0, rack: 0 }, false)
+        check(id, 'focus', { aperture: 0, rack: 1 }, nano)
+        check(id, 'tilt', { aperture: 0, rack: 1 }, false)
+        check(id, 'focus', { aperture: driven, rack: 0 }, true)
+        check(id, 'rack', { aperture: 1, motion: 0 }, nano)
+        check(id, 'rack', { aperture: 0, motion: 1 }, nano)
+        check(id, 'rack', { aperture: 1, motion: 1 }, true)
+    }
+    if (id.startsWith('clouds/')) {
+        for (const name of ['sunDisc', 'sunTint', 'lensFlare']) {
+            check(id, name, { sunPower: 0 }, false)
+            check(id, name, { sunPower: 1, sunDisc: false }, true)
+        }
+        check(id, 'skyTint', { sunPower: 0, skyLight: 0 }, true)
+    }
+    if (id.startsWith('materials/')) {
+        for (const name of ['focus', 'tilt', 'rack', 'phase']) {
+            check(id, name, { outputMode: 1, aperture: driven, motion: 1 }, false)
+        }
+        check(id, 'roughness', { outputMode: 3 }, true)
+        check(id, 'hueRotation', { outputMode: 1 }, true)
+    }
+    if (id.startsWith('flows/') && globals.forceTex) {
+        for (const name of ['inputDye', 'inputForce']) {
+            check(id, name, { motion: 1, forceTex: 'none' }, false)
+            check(id, name, { motion: 0, forceTex: 'read(o1)' }, false)
+            check(id, name, { motion: driven, forceTex: 'read(o1)' }, true)
+        }
+    }
+}
+
+check('clouds/highCirrus', 'sunElevation', { sunPower: 0 }, true)
+check('clouds/apertureAtMidnight', 'sunElevation', { sunPower: 0 }, false)
+check('materials/abaloneLip', 'zoom', { outputMode: 5 }, false)
+check('materials/brassEyelets', 'zoom', { outputMode: 5 }, true)
+check('materials/abaloneLip', 'form', { outputMode: 2 }, false)
+check('materials/abaloneLip', 'form', { outputMode: 3 }, true)
+check('nano/abaloneFault', 'hueRotation', { stain: 0 }, false)
+check('abstract/almostCopper', 'phase', { motion: 0 }, true)
+check('abstract/colorDrift', 'phase', { motion: 0 }, false)
+check('synth/gradient', 'rotation', { type: 2 }, true)
+check('synth/gradient', 'rotation', { type: 5 }, false)
+check('synth/gradient', 'speed', { type: 2 }, false)
+check('synth/noise', 'wrap', { type: 11 }, true)
+check('synth/noise', 'wrap', { type: 10 }, false)
+check('synth/julia', 'iterations', { outputMode: 1 }, true)
+check('synth/shape', 'wrap', { loopAOffset: 40, speedA: 50, speedB: 0 }, true)
+check('synth/shape', 'wrap', { speedA: 0, speedB: 0 }, false)
+check('synth/shape', 'seed', { speedA: 0, loopAOffset: 300, speedB: -10, loopBOffset: 10 }, false)
+check('synth/shape', 'seed', { speedA: 0, speedB: -10, loopBOffset: 380 }, true)
+check('synth/pattern', 'rotation', { type: 1, skew: 0 }, false)
+check('synth/pattern', 'rotation', { type: 1, skew: 0.5 }, true)
+check('synth/mandala', 'speed', { animation: 5, layers: 1, twist: 30 }, false)
+check('synth/mandala', 'speed', { animation: 5, layers: 2, twist: 30 }, true)
+check('synth/newton', 'degreeSpeed', { poi: 1, degreeRange: 1 }, false)
+check('synth/newton', 'degreeSpeed', { poi: 0, degreeRange: 1 }, true)
+check('synth/subdivide', 'wrap', { colorTex: 'read(o1)', inputMix: 0 }, false)
+for (const oscType of ['oscType.noise1d', 'oscType.noise2d', 5, 6]) {
+    check('synth/osc2d', 'seed', { oscType }, true)
+}
+check('synth/osc2d', 'seed', { oscType: 'oscType.sine' }, false)
+for (const [source, value] of Object.entries({ sourceF: 'feed', sourceK: 'kill', sourceR1: 'rate1', sourceR2: 'rate2' })) {
+    check('synth/reactionDiffusion', value, { [source]: 0, weight: 100 }, true)
+    check('synth/reactionDiffusion', value, { [source]: 1 }, false)
+    check('synth/reactionDiffusion', value, { [source]: 6, weight: 50 }, true)
+    check('synth/reactionDiffusion', value, { [source]: 6, weight: 100 }, false)
+    check('synth/reactionDiffusion', 'weight', { [source]: 6 }, true)
+    check('synth/reactionDiffusion', 'weight', { [source]: 0, seedTex: 'read(o1)' }, false)
+}
+check('points/buddhabrot', 'minIter', { mode: 1 }, false)
+check('points/flock', 'wallMargin', { boundaryMode: 0 }, false)
+check('points/flock', 'wallMargin', { boundaryMode: 1 }, true)
+check('points/flock', 'perceptionRadius', { alignment: 0, cohesion: 0 }, false)
+check('points/flock', 'perceptionRadius', { alignment: 0, cohesion: 1 }, true)
+check('points/physical', 'wind', { energy: 0 }, false)
+check('points/physical', 'drag', { energy: 0 }, true)
+check('points/flow', 'heightTex', { inputWeight: 100, kink: 0 }, false)
+check('points/flow', 'inputWeight', { heightTex: 'none', kink: 1 }, true)
+check('points/hydraulic', 'inverse', { inputWeight: 0 }, false)
+check('render/pointsBillboardRender', 'seed', { shapeMode: 1, sizeVariation: 0, rotationVar: 40 }, false)
+check('render/pointsBillboardRender', 'seed', { shapeMode: 1, sizeVariation: 1, rotationVar: 0 }, true)
+check('render/pointsBillboardRender', 'seed', { shapeMode: 3, sizeVariation: 0, rotationVar: 40 }, true)
+for (const id of ['render/meshRender', 'render/renderLit3d', 'filter/lighting']) {
+    check(id, 'shininess', { specularIntensity: 0 }, false)
+    check(id, 'shininess', { specularIntensity: driven }, true)
+}
+check('filter/grade', 'wheelBalance', {}, false)
+check('filter/grade', 'wheelBalance', { wheelHighlights: [0.3, 0.5, 0.5] }, true)
+check('filter/grade', 'splitToneBalance', { shadowTint: [0.5, 0.55, 0.5] }, true)
+check('filter/refract', 'direction', { mode: 1, amount: 10 }, false)
+check('filter/kaleido', 'wrap', { loopOffset: 40, speed: -10 }, true)
+check('mixer/patternMix', 'thickness', { type: 0 }, false)
+check('classicNoisedeck/bitEffects', 'baseHueRange', { mode: 1, maskColorScheme: 0 }, false)
+check('classicNoisedeck/bitEffects', 'baseHueRange', { mode: 1, maskColorScheme: 1 }, true)
+check('classicNoisedeck/fractal', 'paletteOffset', { colorMode: 4 }, true)
+check('classicNoisedeck/fractal', 'paletteOffset', { colorMode: 6 }, false)
 
 console.log('mode-dependent UI controls: ok')

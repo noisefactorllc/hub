@@ -181,7 +181,11 @@
             "ui": {
                 "label": "buoyancy",
                 "control": "slider",
-                "category": "motion"
+                "category": "motion",
+                "enabledBy": {
+                    "param": "motion",
+                    "gt": 0
+                }
             }
         },
         "seed": {
@@ -231,7 +235,11 @@
             "ui": {
                 "label": "vel decay",
                 "control": "slider",
-                "category": "decay"
+                "category": "decay",
+                "enabledBy": {
+                    "param": "motion",
+                    "gt": 0
+                }
             }
         },
         "dyeDecay": {
@@ -244,7 +252,11 @@
             "ui": {
                 "label": "dye decay",
                 "control": "slider",
-                "category": "decay"
+                "category": "decay",
+                "enabledBy": {
+                    "param": "motion",
+                    "gt": 0
+                }
             }
         }
     },

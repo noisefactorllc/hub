@@ -17,7 +17,19 @@
             "ui": {
                 "label": "height map",
                 "category": "input",
-                "control": "surface"
+                "control": "surface",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "kink",
+                            "neq": 0
+                        },
+                        {
+                            "param": "inputWeight",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "diffuseTex": {
@@ -117,7 +129,11 @@
             "ui": {
                 "label": "input weight",
                 "control": "slider",
-                "category": "agents"
+                "category": "agents",
+                "enabledBy": {
+                    "param": "kink",
+                    "neq": 0
+                }
             }
         }
     },

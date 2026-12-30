@@ -51,10 +51,6 @@
             "ui": {
                 "label": "layer 1 source",
                 "category": "input",
-                "enabledBy": {
-                    "param": "layers",
-                    "gt": 0
-                },
                 "control": "surface"
             }
         },
@@ -66,10 +62,6 @@
             "ui": {
                 "label": "layer 2 source",
                 "category": "input",
-                "enabledBy": {
-                    "param": "layers",
-                    "gt": 1
-                },
                 "control": "surface"
             }
         },

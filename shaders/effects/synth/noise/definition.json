@@ -95,10 +95,7 @@
                 "control": "checkbox",
                 "enabledBy": {
                     "param": "type",
-                    "notIn": [
-                        10,
-                        11
-                    ]
+                    "neq": 10
                 }
             }
         },
@@ -162,7 +159,11 @@
             "ui": {
                 "label": "loop offset",
                 "control": "dropdown",
-                "category": "animation"
+                "category": "animation",
+                "enabledBy": {
+                    "param": "speed",
+                    "neq": 0
+                }
             }
         },
         "loopScale": {
@@ -174,7 +175,11 @@
             "ui": {
                 "label": "loop scale",
                 "control": "slider",
-                "category": "animation"
+                "category": "animation",
+                "enabledBy": {
+                    "param": "speed",
+                    "neq": 0
+                }
             }
         },
         "speed": {

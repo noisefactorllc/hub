@@ -19,7 +19,11 @@
             "ui": {
                 "label": "radius",
                 "control": "slider",
-                "category": "sharpen"
+                "category": "sharpen",
+                "enabledBy": {
+                    "param": "sharpenAmount",
+                    "gt": 0
+                }
             }
         },
         "sharpenAmount": {
@@ -47,7 +51,11 @@
             "ui": {
                 "label": "radius",
                 "control": "slider",
-                "category": "blur"
+                "category": "blur",
+                "enabledBy": {
+                    "param": "blurAmount",
+                    "gt": 0
+                }
             }
         },
         "blurAmount": {

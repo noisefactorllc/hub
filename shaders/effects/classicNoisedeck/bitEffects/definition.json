@@ -232,8 +232,16 @@
                 "control": "slider",
                 "category": "bit mask",
                 "enabledBy": {
-                    "param": "mode",
-                    "eq": 1
+                    "and": [
+                        {
+                            "param": "mode",
+                            "eq": 1
+                        },
+                        {
+                            "param": "maskColorScheme",
+                            "neq": 0
+                        }
+                    ]
                 }
             }
         },
@@ -248,8 +256,16 @@
                 "control": "slider",
                 "category": "bit mask",
                 "enabledBy": {
-                    "param": "mode",
-                    "eq": 1
+                    "and": [
+                        {
+                            "param": "mode",
+                            "eq": 1
+                        },
+                        {
+                            "param": "maskColorScheme",
+                            "neq": 0
+                        }
+                    ]
                 }
             }
         },
@@ -264,8 +280,16 @@
                 "control": "slider",
                 "category": "bit mask",
                 "enabledBy": {
-                    "param": "mode",
-                    "eq": 1
+                    "and": [
+                        {
+                            "param": "mode",
+                            "eq": 1
+                        },
+                        {
+                            "param": "maskColorScheme",
+                            "neq": 0
+                        }
+                    ]
                 }
             }
         },

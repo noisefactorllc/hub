@@ -56,7 +56,11 @@
             "ui": {
                 "label": "loop scale",
                 "control": "slider",
-                "category": "animation"
+                "category": "animation",
+                "enabledBy": {
+                    "param": "speed",
+                    "neq": 0
+                }
             }
         },
         "speed": {
@@ -132,7 +136,11 @@
             "ui": {
                 "label": "tint",
                 "control": "color",
-                "category": "effect"
+                "category": "effect",
+                "enabledBy": {
+                    "param": "alpha",
+                    "gt": 0
+                }
             }
         },
         "alpha": {

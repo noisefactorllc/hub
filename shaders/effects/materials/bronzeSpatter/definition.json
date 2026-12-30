@@ -64,8 +64,16 @@
                 "control": "slider",
                 "category": "view",
                 "enabledBy": {
-                    "param": "outputMode",
-                    "eq": 0
+                    "and": [
+                        {
+                            "param": "outputMode",
+                            "eq": 0
+                        },
+                        {
+                            "param": "motion",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -95,7 +103,11 @@
             "uniform": "form",
             "ui": {
                 "label": "form",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "neq": 5
+                }
             }
         },
         "spread": {
@@ -171,8 +183,16 @@
                 "control": "slider",
                 "category": "lens",
                 "enabledBy": {
-                    "param": "outputMode",
-                    "eq": 0
+                    "and": [
+                        {
+                            "param": "outputMode",
+                            "eq": 0
+                        },
+                        {
+                            "param": "aperture",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -205,8 +225,16 @@
                 "control": "slider",
                 "category": "lens",
                 "enabledBy": {
-                    "param": "outputMode",
-                    "eq": 0
+                    "and": [
+                        {
+                            "param": "outputMode",
+                            "eq": 0
+                        },
+                        {
+                            "param": "aperture",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -222,8 +250,20 @@
                 "control": "slider",
                 "category": "lens",
                 "enabledBy": {
-                    "param": "outputMode",
-                    "eq": 0
+                    "and": [
+                        {
+                            "param": "outputMode",
+                            "eq": 0
+                        },
+                        {
+                            "param": "aperture",
+                            "gt": 0
+                        },
+                        {
+                            "param": "motion",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },

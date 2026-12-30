@@ -69,7 +69,9 @@
                     "param": "oscType",
                     "in": [
                         "oscType.noise1d",
-                        "oscType.noise2d"
+                        "oscType.noise2d",
+                        5,
+                        6
                     ]
                 }
             }

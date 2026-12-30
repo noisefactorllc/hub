@@ -83,7 +83,11 @@
             "max": 1,
             "ui": {
                 "label": "thickness",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "type",
+                    "neq": 0
+                }
             }
         },
         "smoothness": {
@@ -106,7 +110,11 @@
             "max": 180,
             "ui": {
                 "label": "rotation",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "type",
+                    "neq": 1
+                }
             }
         }
     },

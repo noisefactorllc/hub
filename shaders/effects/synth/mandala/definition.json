@@ -122,7 +122,11 @@
             "ui": {
                 "label": "twist",
                 "control": "slider",
-                "category": "layers"
+                "category": "layers",
+                "enabledBy": {
+                    "param": "layers",
+                    "gt": 1
+                }
             }
         },
         "shapeGrowth": {
@@ -134,7 +138,11 @@
             "ui": {
                 "label": "growth",
                 "control": "slider",
-                "category": "layers"
+                "category": "layers",
+                "enabledBy": {
+                    "param": "layers",
+                    "gt": 1
+                }
             }
         },
         "fgColor": {
@@ -196,8 +204,31 @@
                 "control": "slider",
                 "category": "animation",
                 "enabledBy": {
-                    "param": "animation",
-                    "neq": 0
+                    "or": [
+                        {
+                            "param": "animation",
+                            "notIn": [
+                                0,
+                                5
+                            ]
+                        },
+                        {
+                            "and": [
+                                {
+                                    "param": "animation",
+                                    "eq": 5
+                                },
+                                {
+                                    "param": "layers",
+                                    "gt": 1
+                                },
+                                {
+                                    "param": "twist",
+                                    "neq": 0
+                                }
+                            ]
+                        }
+                    ]
                 }
             }
         },

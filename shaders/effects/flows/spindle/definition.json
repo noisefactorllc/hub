@@ -215,7 +215,19 @@
             "ui": {
                 "label": "input force",
                 "control": "slider",
-                "category": "input"
+                "category": "input",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "forceTex",
+                            "neq": "none"
+                        },
+                        {
+                            "param": "motion",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "inputDye": {
@@ -228,7 +240,19 @@
             "ui": {
                 "label": "input dye",
                 "control": "slider",
-                "category": "input"
+                "category": "input",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "forceTex",
+                            "neq": "none"
+                        },
+                        {
+                            "param": "motion",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "iterations": {
@@ -254,7 +278,11 @@
             "ui": {
                 "label": "vel decay",
                 "control": "slider",
-                "category": "decay"
+                "category": "decay",
+                "enabledBy": {
+                    "param": "motion",
+                    "gt": 0
+                }
             }
         },
         "dyeDecay": {
@@ -267,7 +295,11 @@
             "ui": {
                 "label": "dye decay",
                 "control": "slider",
-                "category": "decay"
+                "category": "decay",
+                "enabledBy": {
+                    "param": "motion",
+                    "gt": 0
+                }
             }
         }
     },

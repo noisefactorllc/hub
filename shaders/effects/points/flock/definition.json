@@ -69,7 +69,19 @@
             "ui": {
                 "label": "perception",
                 "control": "slider",
-                "category": "boids"
+                "category": "boids",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "alignment",
+                            "gt": 0
+                        },
+                        {
+                            "param": "cohesion",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "separationRadius": {
@@ -82,7 +94,11 @@
             "ui": {
                 "label": "sep radius",
                 "control": "slider",
-                "category": "boids"
+                "category": "boids",
+                "enabledBy": {
+                    "param": "separation",
+                    "gt": 0
+                }
             }
         },
         "maxSpeed": {
@@ -135,7 +151,11 @@
             "ui": {
                 "label": "wall margin",
                 "control": "slider",
-                "category": "motion"
+                "category": "motion",
+                "enabledBy": {
+                    "param": "boundaryMode",
+                    "eq": 1
+                }
             }
         },
         "noiseWeight": {

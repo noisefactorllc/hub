@@ -17,7 +17,11 @@
             "ui": {
                 "label": "height map",
                 "category": "input",
-                "control": "surface"
+                "control": "surface",
+                "enabledBy": {
+                    "param": "inputWeight",
+                    "gt": 0
+                }
             }
         },
         "diffuseTex": {
@@ -41,7 +45,11 @@
             "ui": {
                 "label": "stride",
                 "control": "slider",
-                "category": "agents"
+                "category": "agents",
+                "enabledBy": {
+                    "param": "inputWeight",
+                    "gt": 0
+                }
             }
         },
         "quantize": {
@@ -51,7 +59,11 @@
             "ui": {
                 "label": "quantize",
                 "control": "checkbox",
-                "category": "agents"
+                "category": "agents",
+                "enabledBy": {
+                    "param": "inputWeight",
+                    "gt": 0
+                }
             }
         },
         "inverse": {
@@ -61,7 +73,11 @@
             "ui": {
                 "label": "inverse",
                 "control": "checkbox",
-                "category": "agents"
+                "category": "agents",
+                "enabledBy": {
+                    "param": "inputWeight",
+                    "gt": 0
+                }
             }
         },
         "inputWeight": {

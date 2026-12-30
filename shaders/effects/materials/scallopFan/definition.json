@@ -37,7 +37,11 @@
             "ui": {
                 "label": "zoom",
                 "control": "slider",
-                "category": "view"
+                "category": "view",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "neq": 5
+                }
             }
         },
         "rotation": {
@@ -49,7 +53,11 @@
             "ui": {
                 "label": "rotation",
                 "control": "slider",
-                "category": "view"
+                "category": "view",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "neq": 5
+                }
             }
         },
         "phase": {
@@ -64,8 +72,16 @@
                 "control": "slider",
                 "category": "view",
                 "enabledBy": {
-                    "param": "outputMode",
-                    "eq": 0
+                    "and": [
+                        {
+                            "param": "outputMode",
+                            "eq": 0
+                        },
+                        {
+                            "param": "motion",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -95,7 +111,15 @@
             "uniform": "form",
             "ui": {
                 "label": "form",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "notIn": [
+                        2,
+                        4,
+                        5
+                    ]
+                }
             }
         },
         "spread": {
@@ -107,7 +131,15 @@
             "uniform": "spread",
             "ui": {
                 "label": "spread",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "notIn": [
+                        2,
+                        4,
+                        5
+                    ]
+                }
             }
         },
         "detail": {
@@ -119,7 +151,11 @@
             "uniform": "detail",
             "ui": {
                 "label": "detail",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "outputMode",
+                    "neq": 5
+                }
             }
         },
         "roughness": {
@@ -171,8 +207,16 @@
                 "control": "slider",
                 "category": "lens",
                 "enabledBy": {
-                    "param": "outputMode",
-                    "eq": 0
+                    "and": [
+                        {
+                            "param": "outputMode",
+                            "eq": 0
+                        },
+                        {
+                            "param": "aperture",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -205,8 +249,16 @@
                 "control": "slider",
                 "category": "lens",
                 "enabledBy": {
-                    "param": "outputMode",
-                    "eq": 0
+                    "and": [
+                        {
+                            "param": "outputMode",
+                            "eq": 0
+                        },
+                        {
+                            "param": "aperture",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -222,8 +274,20 @@
                 "control": "slider",
                 "category": "lens",
                 "enabledBy": {
-                    "param": "outputMode",
-                    "eq": 0
+                    "and": [
+                        {
+                            "param": "outputMode",
+                            "eq": 0
+                        },
+                        {
+                            "param": "aperture",
+                            "gt": 0
+                        },
+                        {
+                            "param": "motion",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },

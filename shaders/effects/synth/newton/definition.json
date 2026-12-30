@@ -186,8 +186,16 @@
                 "control": "slider",
                 "category": "animation",
                 "enabledBy": {
-                    "param": "poi",
-                    "eq": 0
+                    "and": [
+                        {
+                            "param": "poi",
+                            "eq": 0
+                        },
+                        {
+                            "param": "degreeRange",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -220,7 +228,11 @@
             "ui": {
                 "label": "relax speed",
                 "control": "slider",
-                "category": "animation"
+                "category": "animation",
+                "enabledBy": {
+                    "param": "relaxRange",
+                    "gt": 0
+                }
             }
         },
         "relaxRange": {

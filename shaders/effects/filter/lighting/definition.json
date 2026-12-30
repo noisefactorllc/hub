@@ -61,7 +61,11 @@
             "ui": {
                 "label": "color",
                 "control": "color",
-                "category": "specular"
+                "category": "specular",
+                "enabledBy": {
+                    "param": "specularIntensity",
+                    "gt": 0
+                }
             }
         },
         "specularIntensity": {
@@ -88,7 +92,11 @@
             "ui": {
                 "label": "shininess",
                 "control": "slider",
-                "category": "specular"
+                "category": "specular",
+                "enabledBy": {
+                    "param": "specularIntensity",
+                    "gt": 0
+                }
             }
         },
         "ambientColor": {

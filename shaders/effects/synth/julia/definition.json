@@ -71,11 +71,7 @@
             "ui": {
                 "label": "iterations",
                 "control": "slider",
-                "category": "fractal",
-                "enabledBy": {
-                    "param": "outputMode",
-                    "neq": 1
-                }
+                "category": "fractal"
             }
         },
         "cReal": {

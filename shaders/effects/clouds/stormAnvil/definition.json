@@ -121,7 +121,11 @@
             "ui": {
                 "label": "focus plane",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "aperture",
+                    "gt": 0
+                }
             }
         },
         "aperture": {
@@ -147,7 +151,11 @@
             "ui": {
                 "label": "focus tilt",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "aperture",
+                    "gt": 0
+                }
             }
         },
         "rack": {
@@ -160,7 +168,19 @@
             "ui": {
                 "label": "focus travel",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "aperture",
+                            "gt": 0
+                        },
+                        {
+                            "param": "motion",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "hueRotation": {
@@ -221,7 +241,11 @@
             "ui": {
                 "label": "sun disc",
                 "control": "checkbox",
-                "category": "lighting"
+                "category": "lighting",
+                "enabledBy": {
+                    "param": "sunPower",
+                    "gt": 0
+                }
             }
         },
         "sunPower": {
@@ -248,7 +272,11 @@
             "ui": {
                 "label": "sun tint",
                 "control": "color",
-                "category": "lighting"
+                "category": "lighting",
+                "enabledBy": {
+                    "param": "sunPower",
+                    "gt": 0
+                }
             }
         },
         "skyLight": {
@@ -314,7 +342,11 @@
             "ui": {
                 "label": "lens flare",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "sunPower",
+                    "gt": 0
+                }
             }
         }
     },

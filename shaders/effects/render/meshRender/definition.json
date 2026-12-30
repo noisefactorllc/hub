@@ -101,7 +101,19 @@
       "ui": {
         "label": "direction",
         "control": "vector3",
-        "category": "lighting"
+        "category": "lighting",
+        "enabledBy": {
+          "or": [
+            {
+              "param": "diffuseIntensity",
+              "gt": 0
+            },
+            {
+              "param": "specularIntensity",
+              "gt": 0
+            }
+          ]
+        }
       }
     },
     "diffuseColor": {
@@ -115,7 +127,11 @@
       "ui": {
         "label": "color",
         "control": "color",
-        "category": "diffuse"
+        "category": "diffuse",
+        "enabledBy": {
+          "param": "diffuseIntensity",
+          "gt": 0
+        }
       }
     },
     "diffuseIntensity": {
@@ -142,7 +158,11 @@
       "ui": {
         "label": "color",
         "control": "color",
-        "category": "specular"
+        "category": "specular",
+        "enabledBy": {
+          "param": "specularIntensity",
+          "gt": 0
+        }
       }
     },
     "specularIntensity": {
@@ -168,7 +188,11 @@
       "ui": {
         "label": "shininess",
         "control": "slider",
-        "category": "specular"
+        "category": "specular",
+        "enabledBy": {
+          "param": "specularIntensity",
+          "gt": 0
+        }
       }
     },
     "ambientColor": {
@@ -208,7 +232,11 @@
       "ui": {
         "label": "rim power",
         "control": "slider",
-        "category": "rim"
+        "category": "rim",
+        "enabledBy": {
+          "param": "rimIntensity",
+          "gt": 0
+        }
       }
     },
     "meshColor": {

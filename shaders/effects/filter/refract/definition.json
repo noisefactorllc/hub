@@ -101,7 +101,19 @@
             "max": 360,
             "ui": {
                 "label": "refract dir",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "mode",
+                            "eq": 0
+                        },
+                        {
+                            "param": "amount",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "wrap": {

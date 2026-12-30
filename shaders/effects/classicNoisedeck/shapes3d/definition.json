@@ -590,7 +590,11 @@
             "ui": {
                 "label": "palette offset",
                 "control": "slider",
-                "hidden": true
+                "hidden": true,
+                "enabledBy": {
+                    "param": "colorMode",
+                    "eq": 10
+                }
             }
         },
         "paletteAmp": {
@@ -604,7 +608,11 @@
             "ui": {
                 "label": "palette amplitude",
                 "control": "slider",
-                "hidden": true
+                "hidden": true,
+                "enabledBy": {
+                    "param": "colorMode",
+                    "eq": 10
+                }
             }
         },
         "paletteFreq": {
@@ -618,7 +626,11 @@
             "ui": {
                 "label": "palette frequency",
                 "control": "slider",
-                "hidden": true
+                "hidden": true,
+                "enabledBy": {
+                    "param": "colorMode",
+                    "eq": 10
+                }
             }
         },
         "palettePhase": {
@@ -632,7 +644,11 @@
             "ui": {
                 "label": "palette phase",
                 "control": "slider",
-                "hidden": true
+                "hidden": true,
+                "enabledBy": {
+                    "param": "colorMode",
+                    "eq": 10
+                }
             }
         }
     },

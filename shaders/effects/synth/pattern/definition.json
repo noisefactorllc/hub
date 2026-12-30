@@ -66,7 +66,11 @@
             "uniform": "thickness",
             "ui": {
                 "label": "thickness",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "type",
+                    "neq": 0
+                }
             }
         },
         "smoothness": {
@@ -88,7 +92,19 @@
             "uniform": "rotation",
             "ui": {
                 "label": "rotation",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "type",
+                            "neq": 1
+                        },
+                        {
+                            "param": "skew",
+                            "neq": 0
+                        }
+                    ]
+                }
             }
         },
         "skew": {

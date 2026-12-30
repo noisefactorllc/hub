@@ -129,7 +129,27 @@
             "ui": {
                 "label": "feed value",
                 "control": "slider",
-                "category": "rules"
+                "category": "rules",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "sourceF",
+                            "eq": 0
+                        },
+                        {
+                            "and": [
+                                {
+                                    "param": "sourceF",
+                                    "eq": 6
+                                },
+                                {
+                                    "param": "weight",
+                                    "lt": 100
+                                }
+                            ]
+                        }
+                    ]
+                }
             }
         },
         "sourceK": {
@@ -163,7 +183,27 @@
             "ui": {
                 "label": "kill value",
                 "control": "slider",
-                "category": "rules"
+                "category": "rules",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "sourceK",
+                            "eq": 0
+                        },
+                        {
+                            "and": [
+                                {
+                                    "param": "sourceK",
+                                    "eq": 6
+                                },
+                                {
+                                    "param": "weight",
+                                    "lt": 100
+                                }
+                            ]
+                        }
+                    ]
+                }
             }
         },
         "sourceR1": {
@@ -195,7 +235,27 @@
             "ui": {
                 "label": "rate 1 value",
                 "control": "slider",
-                "category": "rules"
+                "category": "rules",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "sourceR1",
+                            "eq": 0
+                        },
+                        {
+                            "and": [
+                                {
+                                    "param": "sourceR1",
+                                    "eq": 6
+                                },
+                                {
+                                    "param": "weight",
+                                    "lt": 100
+                                }
+                            ]
+                        }
+                    ]
+                }
             }
         },
         "sourceR2": {
@@ -228,7 +288,27 @@
             "ui": {
                 "label": "rate 2 value",
                 "control": "slider",
-                "category": "rules"
+                "category": "rules",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "sourceR2",
+                            "eq": 0
+                        },
+                        {
+                            "and": [
+                                {
+                                    "param": "sourceR2",
+                                    "eq": 6
+                                },
+                                {
+                                    "param": "weight",
+                                    "lt": 100
+                                }
+                            ]
+                        }
+                    ]
+                }
             }
         },
         "iterations": {
@@ -256,8 +336,24 @@
                 "control": "slider",
                 "category": "input",
                 "enabledBy": {
-                    "param": "seedTex",
-                    "neq": "none"
+                    "or": [
+                        {
+                            "param": "sourceF",
+                            "eq": 6
+                        },
+                        {
+                            "param": "sourceK",
+                            "eq": 6
+                        },
+                        {
+                            "param": "sourceR1",
+                            "eq": 6
+                        },
+                        {
+                            "param": "sourceR2",
+                            "eq": 6
+                        }
+                    ]
                 }
             }
         },

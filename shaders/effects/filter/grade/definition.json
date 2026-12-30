@@ -302,7 +302,27 @@
             "ui": {
                 "control": "slider",
                 "label": "split tone",
-                "category": "creative"
+                "category": "creative",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "shadowTint",
+                            "neq": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ]
+                        },
+                        {
+                            "param": "highlightTint",
+                            "neq": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ]
+                        }
+                    ]
+                }
             }
         },
         "curveShadows": {
@@ -397,7 +417,35 @@
                 "control": "slider",
                 "label": "balance",
                 "category": "wheels",
-                "hint": "Adjust a color wheel above first"
+                "hint": "Adjust a color wheel above first",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "wheelShadows",
+                            "neq": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ]
+                        },
+                        {
+                            "param": "wheelMidtones",
+                            "neq": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ]
+                        },
+                        {
+                            "param": "wheelHighlights",
+                            "neq": [
+                                0.5,
+                                0.5,
+                                0.5
+                            ]
+                        }
+                    ]
+                }
             }
         },
         "hslEnable": {

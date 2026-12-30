@@ -81,7 +81,11 @@
             ],
             "ui": {
                 "label": "loop a",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "param": "speedA",
+                    "neq": 0
+                }
             }
         },
         "loopBOffset": {
@@ -152,7 +156,11 @@
             ],
             "ui": {
                 "label": "loop b",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "param": "speedB",
+                    "neq": 0
+                }
             }
         },
         "loopAScale": {
@@ -163,7 +171,11 @@
             "max": 100,
             "ui": {
                 "label": "a scale",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "speedA",
+                    "neq": 0
+                }
             }
         },
         "loopBScale": {
@@ -174,7 +186,11 @@
             "max": 100,
             "ui": {
                 "label": "b scale",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "speedB",
+                    "neq": 0
+                }
             }
         },
         "speedA": {
@@ -214,14 +230,30 @@
                 "enabledBy": {
                     "or": [
                         {
-                            "param": "loopAOffset",
-                            "gte": 300,
-                            "lt": 400
+                            "and": [
+                                {
+                                    "param": "speedA",
+                                    "neq": 0
+                                },
+                                {
+                                    "param": "loopAOffset",
+                                    "gte": 300,
+                                    "lt": 400
+                                }
+                            ]
                         },
                         {
-                            "param": "loopBOffset",
-                            "gte": 300,
-                            "lt": 400
+                            "and": [
+                                {
+                                    "param": "speedB",
+                                    "neq": 0
+                                },
+                                {
+                                    "param": "loopBOffset",
+                                    "gte": 300,
+                                    "lt": 400
+                                }
+                            ]
                         }
                     ]
                 }
@@ -238,14 +270,12 @@
                 "enabledBy": {
                     "or": [
                         {
-                            "param": "loopAOffset",
-                            "gte": 300,
-                            "lt": 370
+                            "param": "speedA",
+                            "neq": 0
                         },
                         {
-                            "param": "loopBOffset",
-                            "gte": 300,
-                            "lt": 370
+                            "param": "speedB",
+                            "neq": 0
                         }
                     ]
                 }

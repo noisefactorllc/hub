@@ -150,8 +150,16 @@
                 "control": "dropdown",
                 "category": "input",
                 "enabledBy": {
-                    "param": "colorTex",
-                    "neq": "none"
+                    "and": [
+                        {
+                            "param": "colorTex",
+                            "neq": "none"
+                        },
+                        {
+                            "param": "inputMix",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         }

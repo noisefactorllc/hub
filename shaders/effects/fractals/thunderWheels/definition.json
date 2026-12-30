@@ -122,7 +122,11 @@
             "ui": {
                 "label": "focus plane",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "aperture",
+                    "gt": 0
+                }
             }
         },
         "aperture": {
@@ -148,7 +152,11 @@
             "ui": {
                 "label": "focus tilt",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "param": "aperture",
+                    "gt": 0
+                }
             }
         },
         "rack": {
@@ -161,7 +169,19 @@
             "ui": {
                 "label": "focus travel",
                 "control": "slider",
-                "category": "lens"
+                "category": "lens",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "aperture",
+                            "gt": 0
+                        },
+                        {
+                            "param": "motion",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "hueRotation": {
