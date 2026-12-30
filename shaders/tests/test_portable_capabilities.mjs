@@ -1386,14 +1386,15 @@ test('instantiatePortableEffect guards onUpdate __proto__, aborts controllers on
         get: () => ({
             id: 'example/late-throw',
             version: 1,
-            descriptor: { id: 'example/late-throw', version: 1, methods: [] },
+            descriptor: { id: 'example/late-throw', version: 1, methods: ['probe'] },
             create({ signal }) {
                 signal.addEventListener('abort', () => { aborted = true })
                 return {
                     get methods() {
                         methodReads++
-                        if (methodReads <= 1) return {}
-                        throw new Error('late methods boom')
+                        return {
+                            get probe() { throw new Error('late methods boom') },
+                        }
                     },
                 }
             },
@@ -1406,6 +1407,7 @@ test('instantiatePortableEffect guards onUpdate __proto__, aborts controllers on
         ),
         /late methods boom/,
     )
+    assert.equal(methodReads, 1, 'the methods object is inspected once')
     assert.equal(aborted, true, 'controllers must be aborted when post-create method inspection throws')
 
     // 3. Non-string namespace (null-prototype, Symbol) produces structured reserved-namespace refusal.

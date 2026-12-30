@@ -376,6 +376,9 @@
         "shaders/tests/test_demo_media_size.mjs": {
             "role": "generated-module"
         },
+        "shaders/tests/test_demo_portable_state_guards.mjs": {
+            "role": "portable-package"
+        },
         "shaders/tests/test_effect_config_outputs.js": {
             "role": "generated-module"
         },
@@ -548,6 +551,9 @@
         "shaders/tests/test_portable_consumer_contracts.mjs": {
             "role": "generated-module"
         },
+        "shaders/tests/test_portable_core_guards.mjs": {
+            "role": "engine-module"
+        },
         "shaders/tests/test_portable_definition.mjs": {
             "role": "portable-package"
         },
@@ -599,6 +605,9 @@
         "shaders/tests/test_portable_workspace.mjs": {
             "role": "portable-package"
         },
+        "shaders/tests/test_portable_workspace_cross_realm_guards.mjs": {
+            "role": "portable-package"
+        },
         "shaders/tests/test_portable_workspace_manifest_guards.mjs": {
             "role": "portable-package"
         },
@@ -613,6 +622,9 @@
         },
         "shaders/tests/test_scene_previous_frame.mjs": {
             "role": "generated-module"
+        },
+        "shaders/tests/test_scripts_lib_coord_parity_loop_guards.mjs": {
+            "role": "fixture"
         },
         "shaders/tests/test_seeded_draw_agreement.mjs": {
             "role": "generated-module"
@@ -698,6 +710,9 @@
         "shaders/tests/test_wind_halftone_geometry.mjs": {
             "role": "generated-module",
             "note": "also scans the text for another product name, which either form carries alike"
+        },
+        "shaders/tests/test_workspace_tiling_deep_guards.mjs": {
+            "role": "portable-package"
         },
         "shaders/tests/test_zoom_per_chain.js": {
             "role": "generated-module"
