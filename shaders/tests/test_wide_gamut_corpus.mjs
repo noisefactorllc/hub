@@ -296,9 +296,10 @@ test('checkReference passes the Display P3 frame of a reference program, and ref
     // A NaN in the canvas copy fails.
     const nan = frameOf([1, 0, 0])
     nan.floats[0] = NaN
-    assert.throws(() => checkReference(red, nan), {
-        name: 'RangeError', message: 'displayP3ToSrgb requires finite color channels',
-    })
+    const invalid = checkReference(red, nan)
+    assert.equal(invalid.ok, false)
+    assert.equal(invalid.canvasCopyMaxError, Infinity)
+    assert.equal(invalid.displaySpaceMaxError, 0)
 })
 
 test('the photo reference expects the Display P3 color of each column, and referenceFailures names a failed or a missing program', async () => {
