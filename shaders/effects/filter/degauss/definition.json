@@ -29,7 +29,11 @@
             "max": 180,
             "ui": {
                 "label": "direction",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "displacement",
+                    "gt": 0
+                }
             }
         },
         "seed": {
@@ -41,7 +45,11 @@
             "step": 1,
             "ui": {
                 "label": "seed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "displacement",
+                    "gt": 0
+                }
             }
         },
         "speed": {
@@ -53,7 +61,11 @@
             "step": 0.1,
             "ui": {
                 "label": "speed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "displacement",
+                    "gt": 0
+                }
             }
         }
     },

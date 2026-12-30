@@ -29,7 +29,11 @@
             "max": 360,
             "ui": {
                 "label": "refract dir",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "wrap": {
@@ -42,7 +46,11 @@
             },
             "ui": {
                 "label": "wrap",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "speed": {
@@ -54,7 +62,11 @@
             "zero": 0,
             "ui": {
                 "label": "speed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "shape": {
@@ -72,7 +84,11 @@
             "ui": {
                 "label": "shape",
                 "control": "dropdown",
-                "category": "cells"
+                "category": "cells",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "scale": {
@@ -84,7 +100,11 @@
             "ui": {
                 "label": "scale",
                 "control": "slider",
-                "category": "cells"
+                "category": "cells",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "cellScale": {
@@ -96,7 +116,11 @@
             "ui": {
                 "label": "cell scale",
                 "control": "slider",
-                "category": "cells"
+                "category": "cells",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "smooth": {
@@ -108,7 +132,11 @@
             "ui": {
                 "label": "cell smooth",
                 "control": "slider",
-                "category": "cells"
+                "category": "cells",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "variation": {
@@ -120,7 +148,11 @@
             "ui": {
                 "label": "cell variation",
                 "control": "slider",
-                "category": "cells"
+                "category": "cells",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "seed": {
@@ -132,7 +164,11 @@
             "ui": {
                 "label": "seed",
                 "control": "slider",
-                "category": "cells"
+                "category": "cells",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "kernel": {

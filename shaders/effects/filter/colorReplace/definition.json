@@ -33,7 +33,11 @@
             "uniform": "replaceColor",
             "ui": {
                 "label": "replace color",
-                "control": "color"
+                "control": "color",
+                "enabledBy": {
+                    "param": "colorMix",
+                    "gt": 0
+                }
             }
         },
         "sensitivity": {

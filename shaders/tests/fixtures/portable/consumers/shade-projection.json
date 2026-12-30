@@ -70374,7 +70374,11 @@
         "ui": {
           "label": "hue rotation",
           "control": "slider",
-          "category": "hue / saturation"
+          "category": "hue / saturation",
+          "enabledBy": {
+            "param": "saturation",
+            "gt": 0
+          }
         },
         "name": "rotation"
       },
@@ -70387,7 +70391,11 @@
         "ui": {
           "label": "hue range",
           "control": "slider",
-          "category": "hue / saturation"
+          "category": "hue / saturation",
+          "enabledBy": {
+            "param": "saturation",
+            "gt": 0
+          }
         },
         "name": "hueRange"
       },
@@ -70471,7 +70479,11 @@
         "step": 0.05,
         "ui": {
           "label": "threshold",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "intensity",
+            "gt": 0
+          }
         },
         "name": "threshold"
       },
@@ -70484,7 +70496,11 @@
         "step": 0.01,
         "ui": {
           "label": "soft knee",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "intensity",
+            "gt": 0
+          }
         },
         "name": "softKnee"
       },
@@ -70511,7 +70527,11 @@
         "step": 1,
         "ui": {
           "label": "radius",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "intensity",
+            "gt": 0
+          }
         },
         "name": "radius"
       },
@@ -70524,7 +70544,11 @@
         "step": 1,
         "ui": {
           "label": "taps",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "intensity",
+            "gt": 0
+          }
         },
         "name": "taps"
       },
@@ -70538,7 +70562,11 @@
         "uniform": "tint",
         "ui": {
           "label": "tint",
-          "control": "color"
+          "control": "color",
+          "enabledBy": {
+            "param": "intensity",
+            "gt": 0
+          }
         },
         "name": "tint"
       }
@@ -70862,7 +70890,11 @@
         "ui": {
           "label": "light dir",
           "control": "vector3",
-          "category": "shading"
+          "category": "shading",
+          "enabledBy": {
+            "param": "strength",
+            "gt": 0
+          }
         },
         "name": "lightDirection"
       },
@@ -70965,7 +70997,11 @@
         "max": 360,
         "ui": {
           "label": "refract dir",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "direction"
       },
@@ -70979,7 +71015,11 @@
         },
         "ui": {
           "label": "wrap",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "wrap"
       },
@@ -70992,7 +71032,11 @@
         "zero": 0,
         "ui": {
           "label": "speed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "speed"
       },
@@ -71011,7 +71055,11 @@
         "ui": {
           "label": "shape",
           "control": "dropdown",
-          "category": "cells"
+          "category": "cells",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "shape",
         "uniform": "shape"
@@ -71025,7 +71073,11 @@
         "ui": {
           "label": "scale",
           "control": "slider",
-          "category": "cells"
+          "category": "cells",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "scale"
       },
@@ -71038,7 +71090,11 @@
         "ui": {
           "label": "cell scale",
           "control": "slider",
-          "category": "cells"
+          "category": "cells",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "cellScale"
       },
@@ -71051,7 +71107,11 @@
         "ui": {
           "label": "cell smooth",
           "control": "slider",
-          "category": "cells"
+          "category": "cells",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "smooth"
       },
@@ -71064,7 +71124,11 @@
         "ui": {
           "label": "cell variation",
           "control": "slider",
-          "category": "cells"
+          "category": "cells",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "variation"
       },
@@ -71077,7 +71141,11 @@
         "ui": {
           "label": "seed",
           "control": "slider",
-          "category": "cells"
+          "category": "cells",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "seed"
       },
@@ -71525,7 +71593,11 @@
         "uniform": "replaceColor",
         "ui": {
           "label": "replace color",
-          "control": "color"
+          "control": "color",
+          "enabledBy": {
+            "param": "colorMix",
+            "gt": 0
+          }
         },
         "name": "replaceColor"
       },
@@ -72210,7 +72282,11 @@
         "max": 180,
         "ui": {
           "label": "direction",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "displacement",
+            "gt": 0
+          }
         },
         "name": "direction"
       },
@@ -72223,7 +72299,11 @@
         "step": 1,
         "ui": {
           "label": "seed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "displacement",
+            "gt": 0
+          }
         },
         "name": "seed"
       },
@@ -72236,7 +72316,11 @@
         "step": 0.1,
         "ui": {
           "label": "speed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "displacement",
+            "gt": 0
+          }
         },
         "name": "speed"
       }
@@ -73378,7 +73462,11 @@
         "step": 0.01,
         "ui": {
           "label": "petal spread",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "flowers",
+            "gt": 0
+          }
         },
         "name": "petalSpread"
       },
@@ -73431,7 +73519,11 @@
         "ui": {
           "label": "speed",
           "control": "slider",
-          "category": "animation"
+          "category": "animation",
+          "enabledBy": {
+            "param": "motion",
+            "gt": 0
+          }
         },
         "name": "speed"
       },
@@ -73460,7 +73552,19 @@
         "ui": {
           "label": "flowers",
           "control": "color",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "flowers",
+                "gt": 0
+              },
+              {
+                "param": "sourceColor",
+                "lt": 1
+              }
+            ]
+          }
         },
         "name": "flowerColor"
       },
@@ -73475,7 +73579,11 @@
         "ui": {
           "label": "leaves",
           "control": "color",
-          "category": "color"
+          "category": "color",
+          "enabledBy": {
+            "param": "sourceColor",
+            "lt": 1
+          }
         },
         "name": "leafColor"
       },
@@ -75885,7 +75993,11 @@
         "ui": {
           "label": "smoothing",
           "control": "slider",
-          "category": "general"
+          "category": "general",
+          "enabledBy": {
+            "param": "normalStrength",
+            "gt": 0
+          }
         },
         "name": "smoothing"
       },
@@ -76039,7 +76151,11 @@
         "ui": {
           "label": "height map",
           "category": "input",
-          "control": "surface"
+          "control": "surface",
+          "enabledBy": {
+            "param": "normalStrength",
+            "gt": 0
+          }
         },
         "name": "heightTex",
         "uniform": "heightTex"
@@ -76145,8 +76261,16 @@
                 "gt": 0
               },
               {
-                "param": "mode",
-                "eq": 1
+                "and": [
+                  {
+                    "param": "mode",
+                    "eq": 1
+                  },
+                  {
+                    "param": "edgeStrength",
+                    "gt": 0
+                  }
+                ]
               }
             ]
           }
@@ -76693,7 +76817,11 @@
         "randMax": 5,
         "ui": {
           "label": "scale",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "displacement",
+            "gt": 0
+          }
         },
         "name": "freq"
       },
@@ -76706,7 +76834,11 @@
         "step": 1,
         "ui": {
           "label": "octaves",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "displacement",
+            "gt": 0
+          }
         },
         "name": "octaves"
       },
@@ -76733,7 +76865,11 @@
         "zero": 0,
         "ui": {
           "label": "speed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "displacement",
+            "gt": 0
+          }
         },
         "name": "speed"
       },
@@ -76745,7 +76881,11 @@
         "max": 100,
         "ui": {
           "label": "seed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "displacement",
+            "gt": 0
+          }
         },
         "name": "seed"
       },
@@ -76760,7 +76900,11 @@
         },
         "ui": {
           "label": "wrap",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "displacement",
+            "gt": 0
+          }
         },
         "name": "wrap"
       },
@@ -82043,7 +82187,11 @@
         "ui": {
           "label": "matte color",
           "control": "color",
-          "category": "background"
+          "category": "background",
+          "enabledBy": {
+            "param": "matteOpacity",
+            "gt": 0
+          }
         },
         "name": "matteColor"
       },
@@ -82911,7 +83059,11 @@
         "max": 5,
         "ui": {
           "label": "scale",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "strength",
+            "gt": 0
+          }
         },
         "name": "scale"
       },
@@ -82923,7 +83075,19 @@
         "max": 100,
         "ui": {
           "label": "seed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "strength",
+                "gt": 0
+              },
+              {
+                "param": "scale",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "seed"
       },
@@ -82935,7 +83099,19 @@
         "max": 5,
         "ui": {
           "label": "speed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "strength",
+                "gt": 0
+              },
+              {
+                "param": "scale",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "speed"
       },
@@ -82950,7 +83126,19 @@
         },
         "ui": {
           "label": "wrap",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "and": [
+              {
+                "param": "strength",
+                "gt": 0
+              },
+              {
+                "param": "scale",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "wrap"
       },
@@ -217457,7 +217645,19 @@
         "max": 1,
         "ui": {
           "label": "light direction",
-          "control": "vector3"
+          "control": "vector3",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "diffuseIntensity",
+                "gt": 0
+              },
+              {
+                "param": "specularIntensity",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "lightDirection"
       },

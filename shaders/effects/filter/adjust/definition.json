@@ -34,7 +34,11 @@
             "ui": {
                 "label": "hue rotation",
                 "control": "slider",
-                "category": "hue / saturation"
+                "category": "hue / saturation",
+                "enabledBy": {
+                    "param": "saturation",
+                    "gt": 0
+                }
             }
         },
         "hueRange": {
@@ -46,7 +50,11 @@
             "ui": {
                 "label": "hue range",
                 "control": "slider",
-                "category": "hue / saturation"
+                "category": "hue / saturation",
+                "enabledBy": {
+                    "param": "saturation",
+                    "gt": 0
+                }
             }
         },
         "saturation": {

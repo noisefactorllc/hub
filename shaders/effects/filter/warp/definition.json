@@ -33,7 +33,11 @@
             "max": 5,
             "ui": {
                 "label": "scale",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "strength",
+                    "gt": 0
+                }
             }
         },
         "seed": {
@@ -44,7 +48,19 @@
             "max": 100,
             "ui": {
                 "label": "seed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "strength",
+                            "gt": 0
+                        },
+                        {
+                            "param": "scale",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "speed": {
@@ -55,7 +71,19 @@
             "max": 5,
             "ui": {
                 "label": "speed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "strength",
+                            "gt": 0
+                        },
+                        {
+                            "param": "scale",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "wrap": {
@@ -69,7 +97,19 @@
             },
             "ui": {
                 "label": "wrap",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "strength",
+                            "gt": 0
+                        },
+                        {
+                            "param": "scale",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "antialias": {

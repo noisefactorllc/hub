@@ -33,7 +33,11 @@
             "ui": {
                 "label": "smoothing",
                 "control": "slider",
-                "category": "general"
+                "category": "general",
+                "enabledBy": {
+                    "param": "normalStrength",
+                    "gt": 0
+                }
             }
         },
         "diffuseColor": {
@@ -177,7 +181,11 @@
             "ui": {
                 "label": "height map",
                 "category": "input",
-                "control": "surface"
+                "control": "surface",
+                "enabledBy": {
+                    "param": "normalStrength",
+                    "gt": 0
+                }
             }
         }
     },

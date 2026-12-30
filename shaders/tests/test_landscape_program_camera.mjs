@@ -130,7 +130,10 @@ check('the definition carries Section 7\'s inputs and none of the eight 1.x cont
     assert.deepEqual(g.viewMode.choices, { ortho: 1, perspective: 2 })
     assert.equal(g.viewMode.default, 1)
     for (const name of ['rotation', 'translation']) assert.equal(g[name].ui.enabledBy, undefined, `${name} has no gate`)
-    assert.ok(Object.values(g).every(spec => spec.ui?.enabledBy === undefined), 'no input has a gate')
+    assert.deepEqual(Object.keys(g).filter(name => g[name].ui?.enabledBy), ['lightDirection'])
+    assert.deepEqual(g.lightDirection.ui.enabledBy, {
+        or: [{ param: 'diffuseIntensity', gt: 0 }, { param: 'specularIntensity', gt: 0 }],
+    })
 })
 
 check('the default rotation turns the isometric view direction to +Z and its up to +Y', () => {

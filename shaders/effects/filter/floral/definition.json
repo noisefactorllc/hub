@@ -82,7 +82,11 @@
             "step": 0.01,
             "ui": {
                 "label": "petal spread",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "flowers",
+                    "gt": 0
+                }
             }
         },
         "leafWidth": {
@@ -131,7 +135,11 @@
             "ui": {
                 "label": "speed",
                 "control": "slider",
-                "category": "animation"
+                "category": "animation",
+                "enabledBy": {
+                    "param": "motion",
+                    "gt": 0
+                }
             }
         },
         "sourceColor": {
@@ -158,7 +166,19 @@
             "ui": {
                 "label": "flowers",
                 "control": "color",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "flowers",
+                            "gt": 0
+                        },
+                        {
+                            "param": "sourceColor",
+                            "lt": 1
+                        }
+                    ]
+                }
             }
         },
         "leafColor": {
@@ -172,7 +192,11 @@
             "ui": {
                 "label": "leaves",
                 "control": "color",
-                "category": "color"
+                "category": "color",
+                "enabledBy": {
+                    "param": "sourceColor",
+                    "lt": 1
+                }
             }
         },
         "stemColor": {

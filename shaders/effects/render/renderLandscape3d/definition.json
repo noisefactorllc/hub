@@ -85,7 +85,19 @@
       "max": 1,
       "ui": {
         "label": "light direction",
-        "control": "vector3"
+        "control": "vector3",
+        "enabledBy": {
+          "or": [
+            {
+              "param": "diffuseIntensity",
+              "gt": 0
+            },
+            {
+              "param": "specularIntensity",
+              "gt": 0
+            }
+          ]
+        }
       }
     },
     "ambient": {

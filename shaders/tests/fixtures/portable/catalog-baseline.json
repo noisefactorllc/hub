@@ -117012,7 +117012,11 @@
             "ui": {
               "label": "hue rotation",
               "control": "slider",
-              "category": "hue / saturation"
+              "category": "hue / saturation",
+              "enabledBy": {
+                "param": "saturation",
+                "gt": 0
+              }
             }
           },
           "hueRange": {
@@ -117024,7 +117028,11 @@
             "ui": {
               "label": "hue range",
               "control": "slider",
-              "category": "hue / saturation"
+              "category": "hue / saturation",
+              "enabledBy": {
+                "param": "saturation",
+                "gt": 0
+              }
             }
           },
           "saturation": {
@@ -117180,7 +117188,11 @@
             "step": 0.05,
             "ui": {
               "label": "threshold",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "intensity",
+                "gt": 0
+              }
             }
           },
           "softKnee": {
@@ -117192,7 +117204,11 @@
             "step": 0.01,
             "ui": {
               "label": "soft knee",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "intensity",
+                "gt": 0
+              }
             }
           },
           "intensity": {
@@ -117217,7 +117233,11 @@
             "step": 1,
             "ui": {
               "label": "radius",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "intensity",
+                "gt": 0
+              }
             }
           },
           "taps": {
@@ -117229,7 +117249,11 @@
             "step": 1,
             "ui": {
               "label": "taps",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "intensity",
+                "gt": 0
+              }
             }
           },
           "tint": {
@@ -117242,7 +117266,11 @@
             "uniform": "tint",
             "ui": {
               "label": "tint",
-              "control": "color"
+              "control": "color",
+              "enabledBy": {
+                "param": "intensity",
+                "gt": 0
+              }
             }
           }
         },
@@ -117770,7 +117798,11 @@
             "ui": {
               "label": "light dir",
               "control": "vector3",
-              "category": "shading"
+              "category": "shading",
+              "enabledBy": {
+                "param": "strength",
+                "gt": 0
+              }
             }
           },
           "strength": {
@@ -117938,7 +117970,11 @@
             "max": 360,
             "ui": {
               "label": "refract dir",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "amount",
+                "gt": 0
+              }
             }
           },
           "wrap": {
@@ -117951,7 +117987,11 @@
             },
             "ui": {
               "label": "wrap",
-              "control": "dropdown"
+              "control": "dropdown",
+              "enabledBy": {
+                "param": "amount",
+                "gt": 0
+              }
             }
           },
           "speed": {
@@ -117963,7 +118003,11 @@
             "zero": 0,
             "ui": {
               "label": "speed",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "amount",
+                "gt": 0
+              }
             }
           },
           "shape": {
@@ -117981,7 +118025,11 @@
             "ui": {
               "label": "shape",
               "control": "dropdown",
-              "category": "cells"
+              "category": "cells",
+              "enabledBy": {
+                "param": "amount",
+                "gt": 0
+              }
             }
           },
           "scale": {
@@ -117993,7 +118041,11 @@
             "ui": {
               "label": "scale",
               "control": "slider",
-              "category": "cells"
+              "category": "cells",
+              "enabledBy": {
+                "param": "amount",
+                "gt": 0
+              }
             }
           },
           "cellScale": {
@@ -118005,7 +118057,11 @@
             "ui": {
               "label": "cell scale",
               "control": "slider",
-              "category": "cells"
+              "category": "cells",
+              "enabledBy": {
+                "param": "amount",
+                "gt": 0
+              }
             }
           },
           "smooth": {
@@ -118017,7 +118073,11 @@
             "ui": {
               "label": "cell smooth",
               "control": "slider",
-              "category": "cells"
+              "category": "cells",
+              "enabledBy": {
+                "param": "amount",
+                "gt": 0
+              }
             }
           },
           "variation": {
@@ -118029,7 +118089,11 @@
             "ui": {
               "label": "cell variation",
               "control": "slider",
-              "category": "cells"
+              "category": "cells",
+              "enabledBy": {
+                "param": "amount",
+                "gt": 0
+              }
             }
           },
           "seed": {
@@ -118041,7 +118105,11 @@
             "ui": {
               "label": "seed",
               "control": "slider",
-              "category": "cells"
+              "category": "cells",
+              "enabledBy": {
+                "param": "amount",
+                "gt": 0
+              }
             }
           },
           "kernel": {
@@ -118860,7 +118928,11 @@
             "uniform": "replaceColor",
             "ui": {
               "label": "replace color",
-              "control": "color"
+              "control": "color",
+              "enabledBy": {
+                "param": "colorMix",
+                "gt": 0
+              }
             }
           },
           "sensitivity": {
@@ -119888,7 +119960,11 @@
             "max": 180,
             "ui": {
               "label": "direction",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "displacement",
+                "gt": 0
+              }
             }
           },
           "seed": {
@@ -119900,7 +119976,11 @@
             "step": 1,
             "ui": {
               "label": "seed",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "displacement",
+                "gt": 0
+              }
             }
           },
           "speed": {
@@ -119912,7 +119992,11 @@
             "step": 0.1,
             "ui": {
               "label": "speed",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "displacement",
+                "gt": 0
+              }
             }
           }
         },
@@ -121652,7 +121736,11 @@
             "step": 0.01,
             "ui": {
               "label": "petal spread",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "flowers",
+                "gt": 0
+              }
             }
           },
           "leafWidth": {
@@ -121701,7 +121789,11 @@
             "ui": {
               "label": "speed",
               "control": "slider",
-              "category": "animation"
+              "category": "animation",
+              "enabledBy": {
+                "param": "motion",
+                "gt": 0
+              }
             }
           },
           "sourceColor": {
@@ -121728,7 +121820,19 @@
             "ui": {
               "label": "flowers",
               "control": "color",
-              "category": "color"
+              "category": "color",
+              "enabledBy": {
+                "and": [
+                  {
+                    "param": "flowers",
+                    "gt": 0
+                  },
+                  {
+                    "param": "sourceColor",
+                    "lt": 1
+                  }
+                ]
+              }
             }
           },
           "leafColor": {
@@ -121742,7 +121846,11 @@
             "ui": {
               "label": "leaves",
               "control": "color",
-              "category": "color"
+              "category": "color",
+              "enabledBy": {
+                "param": "sourceColor",
+                "lt": 1
+              }
             }
           },
           "stemColor": {
@@ -125138,7 +125246,11 @@
             "ui": {
               "label": "smoothing",
               "control": "slider",
-              "category": "general"
+              "category": "general",
+              "enabledBy": {
+                "param": "normalStrength",
+                "gt": 0
+              }
             }
           },
           "diffuseColor": {
@@ -125282,7 +125394,11 @@
             "ui": {
               "label": "height map",
               "category": "input",
-              "control": "surface"
+              "control": "surface",
+              "enabledBy": {
+                "param": "normalStrength",
+                "gt": 0
+              }
             }
           }
         },
@@ -125449,8 +125565,16 @@
                     "gt": 0
                   },
                   {
-                    "param": "mode",
-                    "eq": 1
+                    "and": [
+                      {
+                        "param": "mode",
+                        "eq": 1
+                      },
+                      {
+                        "param": "edgeStrength",
+                        "gt": 0
+                      }
+                    ]
                   }
                 ]
               }
@@ -126452,7 +126576,11 @@
             "randMax": 5,
             "ui": {
               "label": "scale",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "displacement",
+                "gt": 0
+              }
             }
           },
           "octaves": {
@@ -126464,7 +126592,11 @@
             "step": 1,
             "ui": {
               "label": "octaves",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "displacement",
+                "gt": 0
+              }
             }
           },
           "displacement": {
@@ -126489,7 +126621,11 @@
             "zero": 0,
             "ui": {
               "label": "speed",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "displacement",
+                "gt": 0
+              }
             }
           },
           "seed": {
@@ -126500,7 +126636,11 @@
             "max": 100,
             "ui": {
               "label": "seed",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "displacement",
+                "gt": 0
+              }
             }
           },
           "wrap": {
@@ -126514,7 +126654,11 @@
             },
             "ui": {
               "label": "wrap",
-              "control": "dropdown"
+              "control": "dropdown",
+              "enabledBy": {
+                "param": "displacement",
+                "gt": 0
+              }
             }
           },
           "antialias": {
@@ -134801,7 +134945,11 @@
             "ui": {
               "label": "matte color",
               "control": "color",
-              "category": "background"
+              "category": "background",
+              "enabledBy": {
+                "param": "matteOpacity",
+                "gt": 0
+              }
             }
           },
           "matteOpacity": {
@@ -136241,7 +136389,11 @@
             "max": 5,
             "ui": {
               "label": "scale",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "param": "strength",
+                "gt": 0
+              }
             }
           },
           "seed": {
@@ -136252,7 +136404,19 @@
             "max": 100,
             "ui": {
               "label": "seed",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "and": [
+                  {
+                    "param": "strength",
+                    "gt": 0
+                  },
+                  {
+                    "param": "scale",
+                    "gt": 0
+                  }
+                ]
+              }
             }
           },
           "speed": {
@@ -136263,7 +136427,19 @@
             "max": 5,
             "ui": {
               "label": "speed",
-              "control": "slider"
+              "control": "slider",
+              "enabledBy": {
+                "and": [
+                  {
+                    "param": "strength",
+                    "gt": 0
+                  },
+                  {
+                    "param": "scale",
+                    "gt": 0
+                  }
+                ]
+              }
             }
           },
           "wrap": {
@@ -136277,7 +136453,19 @@
             },
             "ui": {
               "label": "wrap",
-              "control": "dropdown"
+              "control": "dropdown",
+              "enabledBy": {
+                "and": [
+                  {
+                    "param": "strength",
+                    "gt": 0
+                  },
+                  {
+                    "param": "scale",
+                    "gt": 0
+                  }
+                ]
+              }
             }
           },
           "antialias": {
@@ -301305,7 +301493,19 @@
             "max": 1,
             "ui": {
               "label": "light direction",
-              "control": "vector3"
+              "control": "vector3",
+              "enabledBy": {
+                "or": [
+                  {
+                    "param": "diffuseIntensity",
+                    "gt": 0
+                  },
+                  {
+                    "param": "specularIntensity",
+                    "gt": 0
+                  }
+                ]
+              }
             }
           },
           "ambient": {

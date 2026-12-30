@@ -18,7 +18,11 @@
             "step": 0.05,
             "ui": {
                 "label": "threshold",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "intensity",
+                    "gt": 0
+                }
             }
         },
         "softKnee": {
@@ -30,7 +34,11 @@
             "step": 0.01,
             "ui": {
                 "label": "soft knee",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "intensity",
+                    "gt": 0
+                }
             }
         },
         "intensity": {
@@ -55,7 +63,11 @@
             "step": 1,
             "ui": {
                 "label": "radius",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "intensity",
+                    "gt": 0
+                }
             }
         },
         "taps": {
@@ -67,7 +79,11 @@
             "step": 1,
             "ui": {
                 "label": "taps",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "intensity",
+                    "gt": 0
+                }
             }
         },
         "tint": {
@@ -80,7 +96,11 @@
             "uniform": "tint",
             "ui": {
                 "label": "tint",
-                "control": "color"
+                "control": "color",
+                "enabledBy": {
+                    "param": "intensity",
+                    "gt": 0
+                }
             }
         }
     },

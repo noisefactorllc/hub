@@ -34,7 +34,7 @@ assert.deepEqual(definition.globals.edgeStrength.ui.enabledBy,
 assert.deepEqual(definition.globals.edgeColor.ui.enabledBy, {
     or: [
         { param: 'borderWidth', gt: 0 },
-        { param: 'mode', eq: 1 },
+        { and: [{ param: 'mode', eq: 1 }, { param: 'edgeStrength', gt: 0 }] },
     ],
 })
 

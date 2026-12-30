@@ -23,7 +23,11 @@
             "randMax": 5,
             "ui": {
                 "label": "scale",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "displacement",
+                    "gt": 0
+                }
             }
         },
         "octaves": {
@@ -35,7 +39,11 @@
             "step": 1,
             "ui": {
                 "label": "octaves",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "displacement",
+                    "gt": 0
+                }
             }
         },
         "displacement": {
@@ -60,7 +68,11 @@
             "zero": 0,
             "ui": {
                 "label": "speed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "displacement",
+                    "gt": 0
+                }
             }
         },
         "seed": {
@@ -71,7 +83,11 @@
             "max": 100,
             "ui": {
                 "label": "seed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "displacement",
+                    "gt": 0
+                }
             }
         },
         "wrap": {
@@ -85,7 +101,11 @@
             },
             "ui": {
                 "label": "wrap",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "param": "displacement",
+                    "gt": 0
+                }
             }
         },
         "antialias": {

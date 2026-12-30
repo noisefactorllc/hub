@@ -64,7 +64,10 @@ assert.deepEqual(oilPaint.globals.seed.ui.enabledBy, { param: 'mode', eq: 5 })
 const lowPoly = await load('lowPoly')
 assert.deepEqual(lowPoly.globals.edgeStrength.ui.enabledBy, { param: 'mode', neq: 0 })
 assert.deepEqual(lowPoly.globals.edgeColor.ui.enabledBy, {
-    or: [{ param: 'borderWidth', gt: 0 }, { param: 'mode', eq: 1 }],
+    or: [
+        { param: 'borderWidth', gt: 0 },
+        { and: [{ param: 'mode', eq: 1 }, { param: 'edgeStrength', gt: 0 }] },
+    ],
 })
 
 const edge = await load('edge')
@@ -245,5 +248,32 @@ check('classicNoisedeck/bitEffects', 'baseHueRange', { mode: 1, maskColorScheme:
 check('classicNoisedeck/bitEffects', 'baseHueRange', { mode: 1, maskColorScheme: 1 }, true)
 check('classicNoisedeck/fractal', 'paletteOffset', { colorMode: 4 }, true)
 check('classicNoisedeck/fractal', 'paletteOffset', { colorMode: 6 }, false)
+check('render/renderLandscape3d', 'lightDirection', { diffuseIntensity: 0, specularIntensity: 0 }, false)
+check('render/renderLandscape3d', 'lightDirection', { diffuseIntensity: 0, specularIntensity: 1 }, true)
+check('filter/floral', 'speed', { motion: 0 }, false)
+check('filter/floral', 'petalSpread', { flowers: 0 }, false)
+check('filter/floral', 'flowerColor', { flowers: 0, sourceColor: driven }, false)
+check('filter/floral', 'flowerColor', { flowers: 0.5, sourceColor: 1 }, false)
+check('filter/floral', 'flowerColor', { flowers: 0.5, sourceColor: 0.5 }, true)
+check('filter/floral', 'leafColor', { sourceColor: 1 }, false)
+check('filter/floral', 'stemColor', { sourceColor: 1 }, true)
+check('filter/text', 'matteColor', { matteOpacity: 0 }, false)
+check('filter/celShading', 'lightDirection', { strength: 0 }, false)
+check('filter/celShading', 'lightDirection', { strength: driven }, true)
+check('filter/colorReplace', 'replaceColor', { colorMix: 0 }, false)
+check('filter/colorReplace', 'replaceAlpha', { colorMix: 0 }, true)
+check('filter/lowPoly', 'edgeColor', { mode: 1, edgeStrength: 0, borderWidth: 0 }, false)
+check('filter/lowPoly', 'edgeColor', { mode: 0, edgeStrength: 0, borderWidth: 1 }, true)
+check('filter/lowPoly', 'edgeColor', { mode: 1, edgeStrength: 0.5, borderWidth: 0 }, true)
+check('filter/lighting', 'heightTex', { normalStrength: 0 }, false)
+check('filter/lighting', 'refraction', { normalStrength: 0 }, true)
+check('filter/adjust', 'hueRange', { saturation: 0 }, false)
+check('filter/bloom', 'tint', { intensity: 0 }, false)
+check('filter/cellRefract', 'direction', { amount: 0 }, false)
+check('filter/cellRefract', 'effectWidth', { amount: 0, kernel: 100 }, true)
+check('filter/degauss', 'direction', { displacement: 0 }, false)
+check('filter/warp', 'speed', { strength: 50, scale: 0 }, false)
+check('filter/warp', 'speed', { strength: 50, scale: 1 }, true)
+check('filter/octaveWarp', 'octaves', { displacement: 0 }, false)
 
 console.log('mode-dependent UI controls: ok')

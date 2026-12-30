@@ -104,7 +104,11 @@
             "ui": {
                 "label": "matte color",
                 "control": "color",
-                "category": "background"
+                "category": "background",
+                "enabledBy": {
+                    "param": "matteOpacity",
+                    "gt": 0
+                }
             }
         },
         "matteOpacity": {

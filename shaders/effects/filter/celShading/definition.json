@@ -111,7 +111,11 @@
             "ui": {
                 "label": "light dir",
                 "control": "vector3",
-                "category": "shading"
+                "category": "shading",
+                "enabledBy": {
+                    "param": "strength",
+                    "gt": 0
+                }
             }
         },
         "strength": {
