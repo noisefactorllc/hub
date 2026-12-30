@@ -1,5 +1,4 @@
 // Kernel convolution pass - applies K(r) gaussian shell kernel to density field
-// Standard binding order: sampler(0), texture(1), uniforms(2)
 
 struct Uniforms {
     resolution: vec2f,
@@ -8,9 +7,8 @@ struct Uniforms {
     searchRadius: f32,
 }
 
-@group(0) @binding(0) var densitySampler: sampler;
-@group(0) @binding(1) var densityTex: texture_2d<f32>;
-@group(0) @binding(2) var<uniform> uniforms: Uniforms;
+@group(0) @binding(0) var densityTex: texture_2d<f32>;
+@group(0) @binding(1) var<uniform> uniforms: Uniforms;
 
 const EPSILON: f32 = 0.0001;
 const PI: f32 = 3.14159265359;
@@ -23,11 +21,8 @@ fn kernel(r: f32, mu: f32, sigma: f32) -> f32 {
 
 @fragment
 fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
-    // Use the actual density texture size, not output resolution
-    let densityDims = textureDimensions(densityTex, 0);
-    let densitySize = vec2f(f32(densityDims.x), f32(densityDims.y));
-    let uv = fragCoord.xy / densitySize;
-    let texelSize = 1.0 / densitySize;
+    let size = vec2i(textureDimensions(densityTex, 0));
+    let center = vec2i(fragCoord.xy);
 
     // Compute kernel weight for normalization
     var wK: f32 = 0.0;
@@ -39,27 +34,32 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
     }
     wK = 1.0 / max(wK * 2.0 * PI, EPSILON);
 
-    // Accumulate kernel-weighted density from neighbors
+    // The circular shell has the same weight at reflected offsets.
+    // Walk each quadrant together, counting each axis only once.
     var U = vec3f(0.0);
-    let iRadius = i32(ceil(uniforms.searchRadius));
-
-    for (var dy: i32 = -iRadius; dy <= iRadius; dy++) {
-        for (var dx: i32 = -iRadius; dx <= iRadius; dx++) {
-            let r = length(vec2f(f32(dx), f32(dy)));
-
-            // Skip if outside search radius
-            if (r > uniforms.searchRadius) {
-                continue;
+    let radius = i32(floor(uniforms.searchRadius));
+    var lo = center;
+    var hi = center;
+    for (var dy = 0; dy <= radius; dy++) {
+        let y2 = f32(dy * dy);
+        let span = i32(sqrt(max(0.0, uniforms.searchRadius * uniforms.searchRadius - y2)));
+        lo.x = center.x;
+        hi.x = center.x;
+        var axis = textureLoad(densityTex, lo, 0).rgb;
+        if (dy > 0) { axis += textureLoad(densityTex, hi, 0).rgb; }
+        U += axis * (kernel(f32(dy), uniforms.muK, uniforms.sigmaK) * wK);
+        for (var dx = 1; dx <= span; dx++) {
+            lo.x = select(lo.x - 1, size.x - 1, lo.x == 0);
+            hi.x = select(hi.x + 1, 0, hi.x + 1 == size.x);
+            var density = textureLoad(densityTex, lo, 0).rgb + textureLoad(densityTex, vec2i(hi.x, lo.y), 0).rgb;
+            if (dy > 0) {
+                density += textureLoad(densityTex, vec2i(lo.x, hi.y), 0).rgb + textureLoad(densityTex, hi, 0).rgb;
             }
-
-            // Sample density at neighbor (wrap around edges)
-            let sampleUV = fract(uv + vec2f(f32(dx), f32(dy)) * texelSize);
-            let density = textureSampleLevel(densityTex, densitySampler, sampleUV, 0.0).rgb;
-
-            // Apply kernel weight
-            let kVal = kernel(r, uniforms.muK, uniforms.sigmaK) * wK;
-            U += density * kVal;
+            let r = sqrt(f32(dx * dx) + y2);
+            U += density * (kernel(r, uniforms.muK, uniforms.sigmaK) * wK);
         }
+        lo.y = select(lo.y - 1, size.y - 1, lo.y == 0);
+        hi.y = select(hi.y + 1, 0, hi.y + 1 == size.y);
     }
 
     // Keep narrow shell peaks finite in the half-float field.

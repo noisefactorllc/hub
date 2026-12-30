@@ -1,5 +1,6 @@
 #version 300 es
 precision highp float;
+precision highp int;
 precision highp sampler2D;
 
 // Kernel convolution pass
@@ -25,10 +26,8 @@ float kernel(float r, float mu, float sigma) {
 }
 
 void main() {
-    // Use the actual density texture size, not output resolution
-    vec2 densitySize = vec2(textureSize(densityTex, 0));
-    vec2 uv = gl_FragCoord.xy / densitySize;
-    vec2 texelSize = 1.0 / densitySize;
+    ivec2 size = textureSize(densityTex, 0);
+    ivec2 center = ivec2(gl_FragCoord.xy);
 
     // Compute kernel weight for normalization
     // Integrate K(r) * r over [0, searchRadius]
@@ -41,25 +40,32 @@ void main() {
     }
     wK = 1.0 / max(wK * 2.0 * PI, EPSILON);
 
-    // Accumulate kernel-weighted density from neighbors
+    // The circular shell has the same weight at reflected offsets.
+    // Walk each quadrant together, counting each axis only once.
     vec3 U = vec3(0.0);
-    int iRadius = int(ceil(searchRadius));
-
-    for (int dy = -iRadius; dy <= iRadius; dy++) {
-        for (int dx = -iRadius; dx <= iRadius; dx++) {
-            float r = length(vec2(float(dx), float(dy)));
-
-            // Skip if outside search radius
-            if (r > searchRadius) continue;
-
-            // Sample density at neighbor (wrap around edges)
-            vec2 sampleUV = fract(uv + vec2(float(dx), float(dy)) * texelSize);
-            vec3 density = texture(densityTex, sampleUV).rgb;
-
-            // Apply kernel weight
-            float kVal = kernel(r, muK, sigmaK) * wK;
-            U += density * kVal;
+    int radius = int(floor(searchRadius));
+    ivec2 lo = center;
+    ivec2 hi = center;
+    for (int dy = 0; dy <= radius; dy++) {
+        float y2 = float(dy * dy);
+        int span = int(sqrt(max(0.0, searchRadius * searchRadius - y2)));
+        lo.x = center.x;
+        hi.x = center.x;
+        vec3 axis = texelFetch(densityTex, lo, 0).rgb;
+        if (dy > 0) { axis += texelFetch(densityTex, hi, 0).rgb; }
+        U += axis * (kernel(float(dy), muK, sigmaK) * wK);
+        for (int dx = 1; dx <= span; dx++) {
+            lo.x = lo.x == 0 ? size.x - 1 : lo.x - 1;
+            hi.x = hi.x + 1 == size.x ? 0 : hi.x + 1;
+            vec3 density = texelFetch(densityTex, lo, 0).rgb + texelFetch(densityTex, ivec2(hi.x, lo.y), 0).rgb;
+            if (dy > 0) {
+                density += texelFetch(densityTex, ivec2(lo.x, hi.y), 0).rgb + texelFetch(densityTex, hi, 0).rgb;
+            }
+            float r = sqrt(float(dx * dx) + y2);
+            U += density * (kernel(r, muK, sigmaK) * wK);
         }
+        lo.y = lo.y == 0 ? size.y - 1 : lo.y - 1;
+        hi.y = hi.y + 1 == size.y ? 0 : hi.y + 1;
     }
 
     // Keep narrow shell peaks finite in the half-float field.
