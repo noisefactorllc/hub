@@ -110,7 +110,14 @@ function dependencyValues(condition, globals) {
     if ('neq' in condition) return { [condition.param]: choices.find(value => value !== condition.neq) ?? condition.neq + 1 }
     if ('in' in condition) return { [condition.param]: condition.in[0] }
     if ('notIn' in condition) return { [condition.param]: choices.find(value => !condition.notIn.includes(value)) ?? 0 }
-    if ('gt' in condition) return { [condition.param]: choices.find(value => value > condition.gt) ?? condition.gt + 1 }
+    if ('gt' in condition) {
+        // Prefer an active authored default. A value just above zero can
+        // quantize a dependent control's response away in the rendered frame.
+        const value = control.default > condition.gt
+            ? control.default
+            : choices.find(value => value > condition.gt) ?? condition.gt + 1
+        return { [condition.param]: value }
+    }
     throw new Error(`Unsupported enabledBy condition: ${JSON.stringify(condition)}`)
 }
 
