@@ -1858,13 +1858,16 @@ test('migrate, writeMigrationDirective, formatNumber, and rotationMatrix validat
     }
 
     // 4. rotationMatrix validates a 3-element numeric vector cleanly
-    for (const badVec of [null, undefined, '000', {}, [0, 0], [0, 0, 0, 0], new DataView(new ArrayBuffer(12))]) {
+    for (const badVec of [
+        null, undefined, '000', {}, [0, 0], [0, 0, 0, 0], new DataView(new ArrayBuffer(12)),
+        new BigInt64Array([0n, 0n, 0n]), new BigUint64Array([0n, 0n, 0n]),
+    ]) {
         assert.throws(() => rotationMatrix(badVec), TypeError)
     }
     const sparse = new Array(3)
     sparse[0] = 0
     sparse[2] = 0
-    for (const badComp of [[0, NaN, 0], [0, Infinity, 0], [0, -Infinity, 0], [0, '0', 0], [0, Symbol('d'), 0], sparse, new BigInt64Array([0n, 0n, 0n])]) {
+    for (const badComp of [[0, NaN, 0], [0, Infinity, 0], [0, -Infinity, 0], [0, '0', 0], [0, Symbol('d'), 0], [0, 0n, 0], sparse]) {
         assert.throws(() => rotationMatrix(badComp), RangeError)
     }
     const idArr = rotationMatrix([0, 0, 0])
