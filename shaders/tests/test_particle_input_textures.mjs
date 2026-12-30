@@ -461,12 +461,41 @@ test('paced height grid queues only the seed and final draws when trail persiste
 test('a force modifier only integrates fresh velocity once per emitter step', () => {
     const graph = compileGraph([
         'search synth, points, render',
-        'noise(seed: 2).pointsEmit(depth: 0.8).flow().physical().physical().pointsRender()',
+        'noise(seed: 2).pointsEmit(depth: 0.8).flow().pointsRender().physical().pointsRender().physical().pointsRender()',
         ' .pointsEmit(depth: 0.6).physical().pointsRender().write(o0)',
         'render(o0)'
     ].join('\n'))
     const forces = graph.passes.filter(p => p.effectFunc === 'physical' && p.outputs.outXYZ)
     assert.deepEqual(forces.map(p => p.uniforms.particleAdvanced), [1, 1, 0])
+})
+
+test('a composed force group applies displacement once from the preceding writer', () => {
+    for (const [placement, advanced] of [['', 0], ['heightGrid().', 1]]) {
+        const { passes } = compileGraph([
+            'search synth, points, render',
+            `noise(seed: 2).pointsEmit(depth: 0.8).${placement}flow().physical().physical().pointsRender()`,
+            ' .pointsEmit(depth: 0.6).physical().pointsRender().write(o0)',
+            'render(o0)'
+        ].join('\n'))
+        const emitters = passes.filter(p => p.effectFunc === 'pointsEmit' && p.outputs.outXYZ)
+        const forces = passes.filter(p => p.effectFunc === 'physical' && p.outputs.outXYZ)
+        assert.deepEqual(forces.map(p => p.uniforms.particleAdvanced), [advanced, advanced, 0])
+        assert.equal(forces[2].inputs.velTex, emitters[1].outputs.outVel)
+
+        // Parallel candidates consume the same input. Only a preceding placement has already moved it.
+        const candidates = passes.filter(p => p.motionWeight)
+        assert.deepEqual(candidates.map(p => p.effectFunc), ['flow', 'physical', 'physical'])
+        for (const p of candidates) {
+            assert.equal(p.uniforms.particleAdvanced, advanced)
+            assert.equal(p.inputs.velTex, emitters[0].outputs.outVel)
+            assert.notEqual(p.outputs.outVel, p.inputs.velTex)
+        }
+        const merges = passes.filter(p => p.program === 'pointMotion')
+        assert.deepEqual(merges.map(p => p.uniforms.alreadyAdvanced), [advanced, advanced])
+        assert.deepEqual(merges.map(p => p.uniforms.finalStep), [0, 1])
+        assert.equal(merges[1].outputs.outXYZ, emitters[0].outputs.outXYZ)
+        assert.equal(merges[1].outputs.outVel, emitters[0].outputs.outVel)
+    }
 })
 
 test('live emission depth follows its owner through behavior, sort and draw without crossing emitters', () => {
