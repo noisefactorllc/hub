@@ -66,7 +66,7 @@ async function checkPointVolumes(page, backend, baseUrl) {
         const r = window.camCheck
         const behaviors = ['flow', 'hydraulic', 'physarum', 'dla', 'heightGrid', 'flock',
             'lenia', 'life', 'physical', 'attractor', 'buddhabrot']
-        await r.loadEffects(['synth3d/noise3d', ...behaviors.map(name => 'points/' + name)])
+        await r.loadEffects(['synth/solid', 'synth3d/noise3d', ...behaviors.map(name => 'points/' + name)])
 
         async function run(chain, { depth = 0.8, layout = 'grid', stored = false, pan = 0, scale = 3, maps = false } = {}) {
             const source = `noise3d(volumeSize: x16, scale: ${scale})` + (stored ? '.write3d(vol0, geo0)\nread3d(vol0, geo0)' : '')
@@ -148,7 +148,17 @@ render(o0)`)
             }
             checks.push({ name, error, compared, spread, moving, wrong, mean: mean / compared, center: state.center })
         }
-        const mapped = await run('.heightGrid(heightTex: read(o1), diffuseTex: read(o1))', { maps: true })
+        const grid = '.heightGrid(gridScale: 40)'
+        const placed = await run(grid)
+        const inert = await run(grid + '.physical(energy: 0, drag: 0)')
+        for (let i = 0; i < placed.xyz.length; i += 4) {
+            const value = sample(placed.xyz[i], placed.xyz[i + 1], placed.xyz[i + 2] / 0.8 + 0.5)
+            if (Math.abs(placed.rgba[i] - 255 * value) > 1) throw new Error('scaled grid sampled outside its particle XYZ')
+        }
+        if (placed.xyz.some((v, i) => v !== inert.xyz[i]) || placed.rgba.some((v, i) => v !== inert.rgba[i])) {
+            throw new Error('neutral physical step changed volume-colored grid particles')
+        }
+        const mapped = await run('.heightGrid(gridScale: 40, heightTex: read(o1), diffuseTex: read(o1))', { maps: true })
         for (let i = 0; i < mapped.xyz.length; i += 4) {
             if (Math.abs(mapped.xyz[i + 1] - (0.5 + 0.2126 * 20 / 80)) > 1e-5 ||
                 mapped.rgba[i] !== 255 || mapped.rgba[i + 1] !== 0 || mapped.rgba[i + 2] !== 0) {
@@ -445,6 +455,8 @@ try {
                     }
                     if (width === SIZES[0][0] && program.name === 'orthographic') {
                         await checkPointPlanes(page, backend, width)
+                    }
+                    if (width !== height && program.name === 'orthographic') {
                         await checkPointVolumes(page, backend, baseUrl)
                     }
                     assert.deepEqual(errors, [], `${backend} ${width}x${height} ${program.name}: browser errors`)

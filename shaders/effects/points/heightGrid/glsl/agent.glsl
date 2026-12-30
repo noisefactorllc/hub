@@ -55,8 +55,9 @@ void main() {
     // byte and the sampled 8-bit value round-trips exactly.
     vec4 color = texture(diffuseTex, uv);
     if (diffuseActive < 0.5 && hasPointVolume()) {
-        if (particleDepth > 0.0) { source.y += point.y / 80.0; }
-        color = pointVolume(source).color;
+        // Downstream behaviors sample the published position in the emitter frame.
+        vec3 uvw = particleDepth > 0.0 || particleNormalize != 0 ? pointUVW(frame, particleDepth) : source;
+        color = pointVolume(uvw).color;
     }
     outRGBA = nmExtendedColor ? color : floor(color * 255.0 + 0.5) / 255.0;
 }

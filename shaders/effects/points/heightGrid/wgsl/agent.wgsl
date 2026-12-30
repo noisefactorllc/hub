@@ -43,17 +43,6 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     // scales the spacing between image rows along Z, leaving X spacing
     // and height-map elevation along Y unchanged.
     let gridDepth = u.gridScale * u.aspectInv;
-    // The rgba8 state texture's float-to-unorm8 rounding of the 127.5 halfway
-    // value differs per driver (measured 128 on SwiftShader, 127 on ANGLE
-    // D3D11). Quantize to the state grid here with the deterministic
-    // round-half-up idiom, so every driver stores the same byte and the
-    // sampled 8-bit value round-trips exactly.
-    var color = textureSampleLevel(diffuseTex, diffuseSampler, imageUV, 0.0);
-    if (u.diffuseActive < 0.5 && hasPointVolume()) {
-        if (u.particleDepth > 0.0) { source.y += (elevation * u.heightScale + u.heightOffset) / 80.0; }
-        color = pointVolume(source).color;
-    }
-    let diffuse = select(floor(color * 255.0 + 0.5) / 255.0, color, nmExtendedColor);
     // The image's top row lies at -Z, so a view from above along -Y with
     // screen right on +X shows the image as authored, not mirrored.
     let point = vec3f((uv.x - 0.5) * u.gridScale, elevation * u.heightScale + u.heightOffset, (0.5 - uv.y) * gridDepth);
@@ -61,6 +50,18 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     if (u.particleNormalize != 0 && u.particleDepth <= 0.0) {
         frame = vec3f((uv - 0.5) * (u.gridScale / 80.0) + 0.5, 0.0);
     }
+    // The rgba8 state texture's float-to-unorm8 rounding of the 127.5 halfway
+    // value differs per driver (measured 128 on SwiftShader, 127 on ANGLE
+    // D3D11). Quantize to the state grid here with the deterministic
+    // round-half-up idiom, so every driver stores the same byte and the
+    // sampled 8-bit value round-trips exactly.
+    var color = textureSampleLevel(diffuseTex, diffuseSampler, imageUV, 0.0);
+    if (u.diffuseActive < 0.5 && hasPointVolume()) {
+        // Downstream behaviors sample the published position in the emitter frame.
+        let uvw = select(source, pointUVW(frame, u.particleDepth), u.particleDepth > 0.0 || u.particleNormalize != 0);
+        color = pointVolume(uvw).color;
+    }
+    let diffuse = select(floor(color * 255.0 + 0.5) / 255.0, color, nmExtendedColor);
     return Outputs(
         vec4f(frame, textureLoad(xyzTex, coord, 0).w),
         vec4f(0.0, 0.0, 0.0, textureLoad(velTex, coord, 0).w),
