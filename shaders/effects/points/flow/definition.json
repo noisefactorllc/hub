@@ -4,6 +4,10 @@
     "name": "Flow",
     "namespace": "points",
     "func": "flow",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Agent-based luminosity flow field with behaviors",
     "tags": [
         "sim"
@@ -148,7 +152,8 @@
                 "inputTex": "inputTex",
                 "heightTex": "heightTex",
                 "diffuseTex": "diffuseTex",
-                "baseColorTex": "global_flow_base_color"
+                "baseColorTex": "global_flow_base_color",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "diffuseActive": "diffuseActive",

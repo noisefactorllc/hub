@@ -26,6 +26,8 @@ uniform sampler2D velTex;
 uniform sampler2D rgbaTex;
 uniform sampler2D inputTex;  // Chained input for coloring agents
 uniform sampler2D diffuseTex;
+uniform sampler2D inputTex3d;
+#include "shared/pointVolume.glsl"
 
 // Outputs (MRT)
 layout(location = 0) out vec4 outXYZ;
@@ -147,7 +149,7 @@ void main() {
     if (!needsRespawn) {
         outXYZ = vec4(pPos.xyz, alive);
         outVel = pVel;
-        outRGBA = pCol;
+        outRGBA = diffuseActive > 0.5 ? pCol : pointColor(pPos.xyz, particleDepth, pCol);
         return;
     }
 
@@ -156,6 +158,14 @@ void main() {
     vec3 newPos = vec3(0.0);
     if (particleDepth > 0.0) {
         vec3 p = volumePosition(agentSeed - uint(seed), cycle);
+        // Weight random births by volume density without moving authored layouts.
+        if (layoutMode == 0 && hasPointVolume()) {
+            uint key = hash_uint(agentSeed ^ cycle ^ 0x8da6b343u);
+            vec3 alt = vec3(hash(key), hash(key + 1u), hash(key + 2u));
+            float a = max(0.0, pointDensity(pointVolume(p + vec3(0.5)).color));
+            float b = max(0.0, pointDensity(pointVolume(alt).color));
+            if (hash(key + 3u) * (a + b) < b) { p = alt - vec3(0.5); }
+        }
         newPos = vec3(p.xy + 0.5, p.z * particleDepth);
     } else if (layoutMode == 0) { // Random
         newPos = vec3(rnd, 0.0);
@@ -196,13 +206,15 @@ void main() {
         ivec2 dDims = textureSize(diffuseTex, 0);
         ivec2 dCoord = clamp(ivec2(newPos.xy * vec2(dDims)), ivec2(0), dDims - 1);
         sampledCol = texelFetch(diffuseTex, dCoord, 0);
+    } else if (hasPointVolume()) {
+        sampledCol = pointVolume(pointUVW(newPos, particleDepth)).color;
     } else {
         ivec2 texDims = textureSize(inputTex, 0);
         ivec2 texCoord = clamp(ivec2(newPos.xy * vec2(texDims)), ivec2(0), texDims - 1);
         sampledCol = texelFetch(inputTex, texCoord, 0);
     }
     // Use sampled color when diffuseTex is active or chained input has content (alpha > 0), otherwise white
-    vec4 newCol = (diffuseActive > 0.5 || sampledCol.a > 0.0) ? sampledCol : vec4(1.0);
+    vec4 newCol = (diffuseActive > 0.5 || hasPointVolume() || sampledCol.a > 0.0) ? sampledCol : vec4(1.0);
     
     // Adding one preserves the warning and marks a birth for the whole tick.
     float variation = hash((agentSeed + 101u) ^ cycle) - 0.5;

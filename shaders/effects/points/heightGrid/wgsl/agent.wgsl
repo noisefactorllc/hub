@@ -1,6 +1,8 @@
 const nmExtendedColor: bool = false;
 struct Uniforms {
     particleDepth: f32,
+    fieldActive: f32,
+    diffuseActive: f32,
     particleNormalize: i32,
     gridScale: f32,
     heightScale: f32,
@@ -19,6 +21,8 @@ struct Outputs {
 @group(0) @binding(4) var heightSampler: sampler;
 @group(0) @binding(5) var diffuseTex: texture_2d<f32>;
 @group(0) @binding(6) var diffuseSampler: sampler;
+@group(0) @binding(7) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 // MRT state update, with the same slot identity as pointsEmit on each backend.
 @fragment
@@ -28,7 +32,12 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     let uv = (vec2f(coord) + 0.5) / vec2f(stateSize);
     // Match the surface texel coordinates to the particle slot coordinates.
     let imageUV = uv;
-    let heightColor = textureSampleLevel(heightTex, heightSampler, imageUV, 0.0).rgb;
+    // A volume supplies the XZ plane through its center. The flat layout
+    // reads the XY plane through the same center.
+    var source = vec3f(uv, 0.5);
+    if (u.particleDepth > 0.0) { source = vec3f(uv.x, 0.5, 1.0 - uv.y); }
+    var heightColor = textureSampleLevel(heightTex, heightSampler, imageUV, 0.0).rgb;
+    if (u.fieldActive < 0.5 && hasPointVolume()) { heightColor = pointVolume(source).color.rgb; }
     let elevation = dot(heightColor, vec3f(0.2126, 0.7152, 0.0722));
     // The base grid follows the frame aspect. A positive emitter depth
     // scales the spacing between image rows along Z, leaving X spacing
@@ -39,7 +48,11 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     // D3D11). Quantize to the state grid here with the deterministic
     // round-half-up idiom, so every driver stores the same byte and the
     // sampled 8-bit value round-trips exactly.
-    let color = textureSampleLevel(diffuseTex, diffuseSampler, imageUV, 0.0);
+    var color = textureSampleLevel(diffuseTex, diffuseSampler, imageUV, 0.0);
+    if (u.diffuseActive < 0.5 && hasPointVolume()) {
+        if (u.particleDepth > 0.0) { source.y += (elevation * u.heightScale + u.heightOffset) / 80.0; }
+        color = pointVolume(source).color;
+    }
     let diffuse = select(floor(color * 255.0 + 0.5) / 255.0, color, nmExtendedColor);
     // The image's top row lies at -Z, so a view from above along -Y with
     // screen right on +X shows the image as authored, not mirrored.

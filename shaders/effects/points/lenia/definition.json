@@ -4,6 +4,10 @@
     "name": "Lenia",
     "namespace": "points",
     "func": "lenia",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Particle Lenia artificial life simulation",
     "tags": [
         "sim"
@@ -180,7 +184,8 @@
                 "diffuseTex": "diffuseTex",
                 "baseColorTex": "global_lenia_base_color",
                 "inputTex": "inputTex",
-                "fieldTex": "global_lenia_field"
+                "fieldTex": "global_lenia_field",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "diffuseActive": "diffuseActive",

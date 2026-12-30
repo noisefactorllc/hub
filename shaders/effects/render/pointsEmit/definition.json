@@ -4,6 +4,10 @@
     "name": "Points Emit",
     "namespace": "render",
     "func": "pointsEmit",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Initialize and maintain agent state for particle systems",
     "tags": [
         "agents"
@@ -151,7 +155,8 @@
                 "velTex": "global_vel",
                 "rgbaTex": "global_rgba",
                 "inputTex": "inputTex",
-                "diffuseTex": "diffuseTex"
+                "diffuseTex": "diffuseTex",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "layoutMode": "layout",

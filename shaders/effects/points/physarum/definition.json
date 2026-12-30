@@ -4,6 +4,10 @@
     "name": "Physarum",
     "namespace": "points",
     "func": "physarum",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Physarum slime mold simulation",
     "tags": [
         "sim"
@@ -170,7 +174,8 @@
                 "inputTex": "inputTex",
                 "heightTex": "heightTex",
                 "diffuseTex": "diffuseTex",
-                "baseColorTex": "global_physarum_base_color"
+                "baseColorTex": "global_physarum_base_color",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "diffuseActive": "diffuseActive",

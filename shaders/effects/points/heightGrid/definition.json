@@ -4,6 +4,10 @@
   "name": "Height Grid",
   "namespace": "points",
   "func": "heightGrid",
+  "includes": [
+    "shared/pointVolume.glsl",
+    "shared/pointVolume.wgsl"
+  ],
   "description": "Arrange every particle in a landscape grid with separate height and diffuse surfaces",
   "tags": [
     "agents"
@@ -12,6 +16,7 @@
     "heightTex": {
       "type": "surface",
       "default": "inputTex",
+      "colorModeUniform": "fieldActive",
       "unset": "chain",
       "ui": {
         "label": "height map",
@@ -22,6 +27,7 @@
     "diffuseTex": {
       "type": "surface",
       "default": "inputTex",
+      "colorModeUniform": "diffuseActive",
       "unset": "chain",
       "ui": {
         "label": "diffuse map",
@@ -86,7 +92,8 @@
         "xyzTex": "global_xyz",
         "velTex": "global_vel",
         "heightTex": "heightTex",
-        "diffuseTex": "diffuseTex"
+        "diffuseTex": "diffuseTex",
+        "inputTex3d": "inputTex3d"
       },
       "uniforms": {
         "gridScale": "gridScale",

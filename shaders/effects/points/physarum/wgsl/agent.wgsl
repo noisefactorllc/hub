@@ -48,6 +48,8 @@ fn keptBaseColor(base: vec4f) -> vec4f {
 @group(0) @binding(12) var heightTex: texture_2d<f32>;
 @group(0) @binding(10) var inputSampler: sampler;
 @group(0) @binding(13) var heightSampler: sampler;
+@group(0) @binding(15) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 struct Outputs {
     @location(0) outXYZ: vec4f,
@@ -68,7 +70,10 @@ fn luminance(color: vec3f) -> f32 {
     return dot(color, vec3f(0.2126, 0.7152, 0.0722));
 }
 
-fn fieldValue(uv: vec2f) -> f32 {
+fn fieldValue(uv: vec2f, z: f32) -> f32 {
+    if (u.fieldActive < 0.5 && hasPointVolume()) {
+        return pointDensity(pointVolume(vec3f(uv, fract(z + 0.5))).color);
+    }
     if (u.fieldActive > 0.5) {
         return luminance(textureSampleLevel(heightTex, heightSampler, uv, 0.0).rgb);
     }
@@ -85,7 +90,7 @@ fn sense(pos: vec3f, weight: f32) -> f32 {
         signal += 0.9 * dot(trail.gb, vec2f(cos(phase), sin(phase)));
     }
     if (weight > 0.0) {
-        signal += fieldValue(uv) * weight * 0.05;
+        signal += fieldValue(uv, pos.z) * weight * 0.05;
     }
     return signal;
 }
@@ -169,7 +174,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
 
     var speedScale = 1.0;
     if (weight > 0.0) {
-        let brightness = clamp(fieldValue(pos.xy), 0.0, 1.0);
+        let brightness = clamp(fieldValue(pos.xy, pos.z), 0.0, 1.0);
         speedScale = mix(1.0, mix(1.8, 0.35, brightness), weight);
     }
     let direction = forward * cos(turn) + tangent * sin(turn);
@@ -183,7 +188,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     return Outputs(
         vec4f(newXY, newZ, xyz.w),
         vec4f(velocity, vel.w),
-        select(base, selectedDiffuse(newXY), u.diffuseActive > 0.5),
+        select(pointColor(vec3f(newXY, newZ), u.particleDepth, base), selectedDiffuse(newXY), u.diffuseActive > 0.5),
         keptBaseColor(base)
     );
 }

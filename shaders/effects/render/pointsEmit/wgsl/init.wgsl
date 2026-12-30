@@ -20,6 +20,8 @@ struct Uniforms {
 @group(0) @binding(3) var rgbaTex: texture_2d<f32>;
 @group(0) @binding(4) var inputTex: texture_2d<f32>;
 @group(0) @binding(5) var diffuseTex: texture_2d<f32>;
+@group(0) @binding(6) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 struct Outputs {
     @location(0) outXYZ: vec4<f32>,
@@ -138,14 +140,24 @@ fn main(@builtin(position) coord: vec4<f32>) -> Outputs {
     let alive = 0.5 + 0.5 * min(incoming, outgoing);
 
     if (!needsRespawn) {
-        return Outputs(vec4f(pPos.xyz, alive), pVel, pCol);
+        var color = pCol;
+        if (u.diffuseActive < 0.5) { color = pointColor(pPos.xyz, u.particleDepth, pCol); }
+        return Outputs(vec4f(pPos.xyz, alive), pVel, color);
     }
 
     let cycle = select(u32(fract(u.time) * 16777216.0), 0u, u.resetState != 0u || u.particleDepth <= 0.0);
     let rnd = hash2(agentSeed);
     var newPos = vec3f(0.0);
     if (u.particleDepth > 0.0) {
-        let p = volumePosition(agentSeed - u32(u.seed), cycle);
+        var p = volumePosition(agentSeed - u32(u.seed), cycle);
+        // Weight random births by volume density without moving authored layouts.
+        if (u.layoutMode == 0 && hasPointVolume()) {
+            let key = hash_uint(agentSeed ^ cycle ^ 0x8da6b343u);
+            let alt = vec3f(hash(key), hash(key + 1u), hash(key + 2u));
+            let a = max(0.0, pointDensity(pointVolume(p + vec3f(0.5)).color));
+            let b = max(0.0, pointDensity(pointVolume(alt).color));
+            if (hash(key + 3u) * (a + b) < b) { p = alt - vec3f(0.5); }
+        }
         newPos = vec3f(p.xy + vec2f(0.5), p.z * u.particleDepth);
     } else if (u.layoutMode == 0) { // Random
         newPos = vec3<f32>(rnd, 0.0);
@@ -186,13 +198,15 @@ fn main(@builtin(position) coord: vec4<f32>) -> Outputs {
         let dDims = textureDimensions(diffuseTex);
         let dCoord = clamp(vec2<i32>(newPos.xy * vec2<f32>(dDims)), vec2<i32>(0), vec2<i32>(dDims) - vec2<i32>(1));
         sampledCol = textureLoad(diffuseTex, dCoord, 0);
+    } else if (hasPointVolume()) {
+        sampledCol = pointVolume(pointUVW(newPos, u.particleDepth)).color;
     } else {
         let texDims = textureDimensions(inputTex);
         let texCoord = clamp(vec2i(newPos.xy * vec2f(texDims)), vec2i(0), vec2i(texDims) - vec2i(1));
         sampledCol = textureLoad(inputTex, texCoord, 0);
     }
     // Use sampled color when diffuseTex is active or chained input has content (alpha > 0), otherwise white
-    let newCol = select(vec4<f32>(1.0), sampledCol, u.diffuseActive > 0.5 || sampledCol.a > 0.0);
+    let newCol = select(vec4<f32>(1.0), sampledCol, u.diffuseActive > 0.5 || hasPointVolume() || sampledCol.a > 0.0);
     
     // Adding one preserves the warning and marks a birth for the whole tick.
     let variation = hash((agentSeed + 101u) ^ cycle) - 0.5;

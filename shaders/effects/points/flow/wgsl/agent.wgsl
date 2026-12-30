@@ -32,6 +32,8 @@ struct Outputs {
 @group(0) @binding(5) var rgbaTex: texture_2d<f32>;
 @group(0) @binding(6) var diffuseTex: texture_2d<f32>;
 @group(0) @binding(8) var baseColorTex: texture_2d<f32>;
+@group(0) @binding(9) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 fn selectedDiffuse(uv: vec2f) -> vec4f {
     let size = textureDimensions(diffuseTex, 0);
@@ -147,13 +149,24 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
         return Outputs(xyz, vel, rgba, keptBaseColor(base));
     }
     
-    // Sample input texture at current position for flow direction
-    let texSize = select(textureDimensions(inputTex, 0), textureDimensions(heightTex, 0), u.fieldActive > 0.5);
-    var texCoord = vec2i(i32(px * f32(texSize.x)), i32(py * f32(texSize.y)));
-    texCoord = clamp(texCoord, vec2i(0), vec2i(texSize) - vec2i(1));
-    let texel = select(textureLoad(inputTex, texCoord, 0), textureLoad(heightTex, texCoord, 0), u.fieldActive > 0.5);
-    let inputLuma = oklab_l(texel.rgb);
-    
+    let volumeField = u.fieldActive < 0.5 && hasPointVolume();
+    var inputLuma: f32;
+    var tilt = 0.0;
+    if (volumeField) {
+        let field = pointVolume(pointUVW(xyz.xyz, u.particleDepth));
+        inputLuma = oklab_l(field.color.rgb);
+        if (u.particleDepth > 0.0) {
+            let rise = field.slope.z / u.particleDepth;
+            tilt = asin(clamp(rise / max(length(vec3f(field.slope.xy, rise)), 1e-6), -1.0, 1.0));
+        }
+    } else {
+        let texSize = select(textureDimensions(inputTex, 0), textureDimensions(heightTex, 0), u.fieldActive > 0.5);
+        var texCoord = vec2i(i32(px * f32(texSize.x)), i32(py * f32(texSize.y)));
+        texCoord = clamp(texCoord, vec2i(0), vec2i(texSize) - vec2i(1));
+        let texel = select(textureLoad(inputTex, texCoord, 0), textureLoad(heightTex, texCoord, 0), u.fieldActive > 0.5);
+        inputLuma = oklab_l(texel.rgb);
+    }
+
     // inputWeight controls how much the input texture influences flow direction
     let weightBlend = clamp(u.inputWeight * 0.01, 0.0, 1.0);
     let indexValue = mix(0.5, inputLuma, weightBlend);
@@ -177,10 +190,12 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     let devFactor = 1.0 + strideRand * 2.0 * u.strideDeviation;
     let actualStride = max(0.0001, (u.stride * 0.1) * scale * devFactor / max(u.resolution.x, u.resolution.y));
     
-    // Bend streamlines through the field. The phase is continuous across
-    // the depth seam and the elevation preserves the chosen stride.
     var direction = vec3f(sin(finalAngle), cos(finalAngle), 0.0);
-    if (u.particleDepth > 0.0) {
+    if (volumeField && u.particleDepth > 0.0) {
+        var pitch = tilt * weightBlend * min(u.kink, 1.0);
+        if (u.quantize > 0.5) { pitch = round(pitch); }
+        direction = vec3f(direction.xy * cos(pitch), sin(pitch));
+    } else if (u.particleDepth > 0.0) {
         let phase = TAU * (xyz.z / u.particleDepth + u.time);
         let yaw = finalAngle + 0.85 * sin(phase);
         let pitch = 0.82 * sin(TAU * (px + py - u.time) + finalAngle) + 0.31 * cos(phase - finalAngle);
@@ -193,5 +208,5 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     }
     // Publish pre-wrap motion in normalized units per simulation second.
     return Outputs(vec4f(nextPos, xyz.w), vec4f(displacement * 60.0, vel.w),
-        select(base, selectedDiffuse(nextPos.xy), u.diffuseActive > 0.5), keptBaseColor(base));
+        select(pointColor(nextPos, u.particleDepth, base), selectedDiffuse(nextPos.xy), u.diffuseActive > 0.5), keptBaseColor(base));
 }

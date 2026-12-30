@@ -36,6 +36,8 @@ uniform sampler2D dataTex;     // [typeId, mass, neighborX, neighborY] - interna
 uniform sampler2D forceMatrix; // [strength, prefDist, curveShape, 1]
 uniform sampler2D baseColorTex; // Birth color preserved across frames
 uniform sampler2D diffuseTex;
+uniform sampler2D inputTex3d;
+#include "shared/pointVolume.glsl"
 
 // Output state (MRT with 4 outputs)
 layout(location = 0) out vec4 outXYZ;
@@ -307,7 +309,7 @@ void main() {
         newVel = vel.xyz;
     }
 
-    vec4 color = texelFetch(baseColorTex, coord, 0);
+    vec4 color = pointColor(pos, particleDepth, texelFetch(baseColorTex, coord, 0));
     if (diffuseActive > 0.5) {
         color = texture(diffuseTex, pos.xy);
     } else if (useTypeColor) {

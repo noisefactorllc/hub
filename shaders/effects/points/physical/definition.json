@@ -4,6 +4,10 @@
     "name": "Physical",
     "namespace": "points",
     "func": "physical",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Physics-based particle simulation with wind and gravity forces",
     "tags": [
         "sim"
@@ -153,7 +157,8 @@
                 "rgbaTex": "global_rgba",
                 "diffuseTex": "diffuseTex",
                 "baseColorTex": "global_physical_base_color",
-                "inputTex": "inputTex"
+                "inputTex": "inputTex",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "diffuseActive": "diffuseActive",

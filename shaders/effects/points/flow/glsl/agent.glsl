@@ -40,6 +40,8 @@ vec4 selectedDiffuse(vec2 uv) {
 }
 
 uniform sampler2D baseColorTex;  // Agent color kept while a diffuse map is active
+uniform sampler2D inputTex3d;
+#include "shared/pointVolume.glsl"
 layout(location = 3) out vec4 outBaseColor;
 
 // The agent's color without a diffuse map. baseColorTex keeps it (alpha > 0)
@@ -153,13 +155,24 @@ void main() {
         return;
     }
     
-    // Sample input texture at current position for flow direction
-    ivec2 texSize = fieldActive > 0.5 ? textureSize(heightTex, 0) : textureSize(inputTex, 0);
-    ivec2 texCoord = ivec2(px * float(texSize.x), py * float(texSize.y));
-    texCoord = clamp(texCoord, ivec2(0), texSize - 1);
-    vec4 texel = fieldActive > 0.5 ? texelFetch(heightTex, texCoord, 0) : texelFetch(inputTex, texCoord, 0);
-    float inputLuma = oklab_l(texel.rgb);
-    
+    bool volumeField = fieldActive < 0.5 && hasPointVolume();
+    float inputLuma;
+    float tilt = 0.0;
+    if (volumeField) {
+        PointVolume field = pointVolume(pointUVW(xyz.xyz, particleDepth));
+        inputLuma = oklab_l(field.color.rgb);
+        if (particleDepth > 0.0) {
+            float rise = field.slope.z / particleDepth;
+            tilt = asin(clamp(rise / max(length(vec3(field.slope.xy, rise)), 1e-6), -1.0, 1.0));
+        }
+    } else {
+        ivec2 texSize = fieldActive > 0.5 ? textureSize(heightTex, 0) : textureSize(inputTex, 0);
+        ivec2 texCoord = ivec2(px * float(texSize.x), py * float(texSize.y));
+        texCoord = clamp(texCoord, ivec2(0), texSize - 1);
+        vec4 texel = fieldActive > 0.5 ? texelFetch(heightTex, texCoord, 0) : texelFetch(inputTex, texCoord, 0);
+        inputLuma = oklab_l(texel.rgb);
+    }
+
     // inputWeight controls how much the input texture influences flow direction
     float weightBlend = clamp(inputWeight * 0.01, 0.0, 1.0);
     float indexValue = mix(0.5, inputLuma, weightBlend);
@@ -184,10 +197,12 @@ void main() {
     float devFactor = 1.0 + strideRand * 2.0 * strideDeviation;
     float actualStride = max(0.0001, (stride * 0.1) * scale * devFactor / max(resolution.x, resolution.y));
     
-    // Bend streamlines through the field. The phase is continuous across
-    // the depth seam and the elevation preserves the chosen stride.
     vec3 direction = vec3(sin(finalAngle), cos(finalAngle), 0.0);
-    if (particleDepth > 0.0) {
+    if (volumeField && particleDepth > 0.0) {
+        float pitch = tilt * weightBlend * min(kink, 1.0);
+        if (quantize > 0.5) { pitch = round(pitch); }
+        direction = vec3(direction.xy * cos(pitch), sin(pitch));
+    } else if (particleDepth > 0.0) {
         float phase = TAU * (xyz.z / particleDepth + time);
         float yaw = finalAngle + 0.85 * sin(phase);
         float pitch = 0.82 * sin(TAU * (px + py - time) + finalAngle) + 0.31 * cos(phase - finalAngle);
@@ -201,6 +216,6 @@ void main() {
     // Publish pre-wrap motion in normalized units per simulation second.
     outXYZ = vec4(nextPos, xyz.w);
     outVel = vec4(displacement * 60.0, vel.w);
-    outRGBA = diffuseActive > 0.5 ? selectedDiffuse(nextPos.xy) : base;
+    outRGBA = diffuseActive > 0.5 ? selectedDiffuse(nextPos.xy) : pointColor(nextPos, particleDepth, base);
     outBaseColor = keptBaseColor(base);
 }

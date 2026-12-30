@@ -41,6 +41,8 @@ fn keptBaseColor(base: vec4f) -> vec4f {
 @group(0) @binding(3) var fieldSampler: sampler;
 @group(0) @binding(4) var fieldTex: texture_2d<f32>;
 @group(0) @binding(5) var<uniform> uniforms: Uniforms;
+@group(0) @binding(8) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 const TAU: f32 = 6.28318530718;
 
@@ -125,7 +127,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> FragmentOutput {
     return FragmentOutput(
         vec4f(newXY, newZ, xyz.w),
         vec4f(velocity, vel.w),
-        select(base, selectedDiffuse(newXY), uniforms.diffuseActive > 0.5),
+        select(pointColor(vec3f(newXY, newZ), uniforms.particleDepth, base), selectedDiffuse(newXY), uniforms.diffuseActive > 0.5),
         keptBaseColor(base)
     );
 }

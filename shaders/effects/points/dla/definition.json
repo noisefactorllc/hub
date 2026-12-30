@@ -4,6 +4,10 @@
     "name": "Dla",
     "namespace": "points",
     "func": "dla",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Diffusion-limited aggregation",
     "tags": [
         "sim"
@@ -264,7 +268,8 @@
                 "reachTex": "global_dla_reach",
                 "velTex": "global_vel",
                 "inputTex": "inputTex",
-                "heightTex": "heightTex"
+                "heightTex": "heightTex",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "cellSpacing": "padding",
@@ -334,7 +339,8 @@
                 "reachTex": "global_dla_reach",
                 "velTex": "global_vel",
                 "inputTex": "inputTex",
-                "heightTex": "heightTex"
+                "heightTex": "heightTex",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "cellSpacing": "padding",
@@ -420,7 +426,8 @@
                 "reachTex": "global_dla_reach",
                 "velTex": "global_vel",
                 "inputTex": "inputTex",
-                "heightTex": "heightTex"
+                "heightTex": "heightTex",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "cellSpacing": "padding",
@@ -518,7 +525,8 @@
                 "reachTex": "global_dla_reach",
                 "velTex": "global_vel",
                 "inputTex": "inputTex",
-                "heightTex": "heightTex"
+                "heightTex": "heightTex",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "cellSpacing": "padding",
@@ -560,7 +568,8 @@
                 "heightTex": "heightTex",
                 "diffuseTex": "diffuseTex",
                 "baseColorTex": "global_dla_base_color",
-                "walkTex": "global_dla_walk"
+                "walkTex": "global_dla_walk",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "diffuseActive": "diffuseActive",

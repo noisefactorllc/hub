@@ -4,6 +4,10 @@
     "name": "Attractor",
     "namespace": "points",
     "func": "attractor",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Strange attractors: chaotic dynamic systems visualization",
     "tags": [
         "sim"
@@ -76,7 +80,8 @@
                 "velTex": "global_vel",
                 "rgbaTex": "global_rgba",
                 "diffuseTex": "diffuseTex",
-                "baseColorTex": "global_attractor_base_color"
+                "baseColorTex": "global_attractor_base_color",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "diffuseActive": "diffuseActive",

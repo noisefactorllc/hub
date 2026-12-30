@@ -12,6 +12,8 @@ uniform sampler2D heightTex;
 uniform sampler2D diffuseTex;
 uniform sampler2D baseColorTex;
 uniform sampler2D walkTex;
+uniform sampler2D inputTex3d;
+#include "shared/pointVolume.glsl"
 uniform float particleDepth;
 uniform int cellSpacing;
 uniform float fieldActive;
@@ -118,7 +120,7 @@ void main() {
     // opacity and contact age. Never feed presentation back into the walk.
     vec4 base = texelFetch(baseColorTex, slot, 0);
     if (particleReset != 0 || xyz.w > 1.5 || base.a == 0.0) { base = texelFetch(rgbaTex, slot, 0); }
-    vec4 color = base;
+    vec4 color = pointColor(nextXYZ.xyz, particleDepth, base);
     if (diffuseActive > 0.5) {
         ivec2 size = ivec2(textureSize(diffuseTex, 0));
         color = texelFetch(diffuseTex, min(ivec2(p.xy * vec2(size)), size - ivec2(1)), 0);

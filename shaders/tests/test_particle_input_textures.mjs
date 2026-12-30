@@ -38,13 +38,45 @@ await load('synth', 'solid', true)
 await load('synth', 'noise', true)
 await load('synth', 'perlin', true)
 await load('synth', 'polygon', true)
+await load('synth3d', 'noise3d', true)
 await load('render', 'pointsEmit')
 await load('render', 'pointsRender')
 await load('render', 'pointsBillboardRender')
-for (const name of ['heightGrid', 'flow', 'hydraulic', 'dla', 'physarum', 'life',
-    'flock', 'physical', 'attractor', 'buddhabrot', 'lenia']) {
+const behaviors = ['heightGrid', 'flow', 'hydraulic', 'dla', 'physarum', 'life',
+    'flock', 'physical', 'attractor', 'buddhabrot', 'lenia']
+for (const name of behaviors) {
     await load('points', name)
 }
+
+test('point simulation reads the upstream volume through direct and stored chains', () => {
+    for (const source of ['noise3d(volumeSize: x16)', 'noise3d(volumeSize: x32).write3d(vol0, geo0)\nread3d(vol0, geo0)']) {
+        for (const name of behaviors) {
+            const graph = compileGraph(`search synth3d, render, points
+${source}.pointsEmit(depth: 0.8).${name}().pointsRender(viewMode: perspective).write(o0)
+render(o0)`)
+            const volume = source.includes('read3d') ? 'global_vol0' : graph.passes[0].outputs.color
+            const updates = graph.passes.filter(p => p.outputs.outXYZ || p.program.endsWith('_walk'))
+            assert.ok(updates.some(p => p.effectFunc === 'pointsEmit'))
+            assert.ok(updates.some(p => p.effectFunc === name))
+            for (const pass of updates) assert.equal(pass.inputs.inputTex3d, volume, `${name}: ${pass.program}`)
+        }
+    }
+})
+
+test('explicit surfaces override each volume channel independently', () => {
+    for (const name of ['heightGrid', 'flow', 'hydraulic', 'physarum', 'dla']) {
+        for (const key of ['heightTex', 'diffuseTex']) {
+            const graph = compileGraph(`search synth, synth3d, points, render
+solid().write(o1)
+noise3d().pointsEmit(depth: 1, ${key}: read(o1)).${name}().pointsRender().write(o0)
+render(o0)`)
+            const agent = graph.passes.find(p => p.effectFunc === name && p.outputs.outXYZ)
+            assert.equal(agent.inputs[key], 'global_o1', name)
+            assert.equal(agent.uniforms.fieldActive, Number(key === 'heightTex'), name)
+            assert.equal(agent.uniforms.diffuseActive, Number(key === 'diffuseTex'), name)
+        }
+    }
+})
 
 function agentPass(effect, params = '') {
     const prefix = params ? 'noise(seed: 1).write(o1)\n' : ''

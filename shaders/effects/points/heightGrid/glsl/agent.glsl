@@ -5,12 +5,16 @@ precision highp sampler2D;
 precision highp int;
 
 uniform float particleDepth;
+uniform float fieldActive;
+uniform float diffuseActive;
 uniform int particleNormalize;
 
 uniform sampler2D xyzTex;
 uniform sampler2D velTex;
 uniform sampler2D heightTex;
 uniform sampler2D diffuseTex;
+uniform sampler2D inputTex3d;
+#include "shared/pointVolume.glsl"
 uniform float gridScale;
 uniform float heightScale;
 uniform float heightOffset;
@@ -25,7 +29,11 @@ void main() {
     ivec2 stateSize = textureSize(xyzTex, 0);
     // pointsEmit allocates a square state texture: one grid vertex per slot.
     vec2 uv = (vec2(coord) + 0.5) / vec2(stateSize);
+    // A volume supplies the XZ plane through its center. The flat layout
+    // reads the XY plane through the same center.
+    vec3 source = particleDepth > 0.0 ? vec3(uv.x, 0.5, 1.0 - uv.y) : vec3(uv, 0.5);
     vec3 heightColor = texture(heightTex, uv).rgb;
+    if (fieldActive < 0.5 && hasPointVolume()) { heightColor = pointVolume(source).color.rgb; }
     float elevation = dot(heightColor, vec3(0.2126, 0.7152, 0.0722));
     // The base grid follows the frame aspect. A positive emitter depth
     // scales the spacing between image rows along Z, leaving X spacing
@@ -45,5 +53,10 @@ void main() {
     // SwiftShader, 127 on ANGLE D3D11). Quantize to the state grid here with
     // the deterministic round-half-up idiom, so every driver stores the same
     // byte and the sampled 8-bit value round-trips exactly.
-    outRGBA = nmExtendedColor ? texture(diffuseTex, uv) : floor(texture(diffuseTex, uv) * 255.0 + 0.5) / 255.0;
+    vec4 color = texture(diffuseTex, uv);
+    if (diffuseActive < 0.5 && hasPointVolume()) {
+        if (particleDepth > 0.0) { source.y += point.y / 80.0; }
+        color = pointVolume(source).color;
+    }
+    outRGBA = nmExtendedColor ? color : floor(color * 255.0 + 0.5) / 255.0;
 }

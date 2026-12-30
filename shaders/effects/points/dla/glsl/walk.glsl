@@ -9,6 +9,8 @@ uniform sampler2D reachTex;
 uniform sampler2D velTex;
 uniform sampler2D inputTex;
 uniform sampler2D heightTex;
+uniform sampler2D inputTex3d;
+#include "shared/pointVolume.glsl"
 uniform float particleDepth;
 uniform int cellSpacing;
 uniform float fieldActive;
@@ -144,7 +146,14 @@ void main() {
     if (dims.z > 1) { jump.z = offsetFor(key + 2u, radius); }
 
     // A selected field biases the walk without changing the contact rule.
-    if (inputWeight > 0.0) {
+    if (inputWeight > 0.0 && fieldActive < 0.5 && hasPointVolume()) {
+        vec3 slope = pointVolume((vec3(cell) + 0.5) / vec3(dims)).slope;
+        if (dims.z == 1) { slope.z = 0.0; }
+        if (length(slope) > 1e-6) {
+            vec3 bias = normalize(slope) * float(radius);
+            jump = ivec3(floor(mix(vec3(jump), bias, inputWeight * 0.01) + 0.5));
+        }
+    } else if (inputWeight > 0.0) {
         float level = heightAt((vec2(cell.xy) + vec2(0.5)) / vec2(dims.xy));
         float weight = inputWeight * 0.01;
         float angle = level * 6.28318530718;

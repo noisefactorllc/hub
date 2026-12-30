@@ -37,6 +37,8 @@ vec4 selectedDiffuse(vec2 uv) {
 }
 
 uniform sampler2D baseColorTex;  // Agent color kept while a diffuse map is active
+uniform sampler2D inputTex3d;
+#include "shared/pointVolume.glsl"
 layout(location = 3) out vec4 outBaseColor;
 
 // The agent's color without a diffuse map. baseColorTex keeps it (alpha > 0)
@@ -65,7 +67,10 @@ float luminance(vec3 color) {
     return dot(color, vec3(0.2126, 0.7152, 0.0722));
 }
 
-float fieldValue(vec2 uv) {
+float fieldValue(vec2 uv, float z) {
+    if (fieldActive < 0.5 && hasPointVolume()) {
+        return pointDensity(pointVolume(vec3(uv, fract(z + 0.5))).color);
+    }
     if (fieldActive > 0.5) {
         return luminance(textureLod(heightTex, uv, 0.0).rgb);
     }
@@ -82,7 +87,7 @@ float sense(vec3 pos, float weight) {
         signal += 0.9 * dot(trail.gb, vec2(cos(phase), sin(phase)));
     }
     if (weight > 0.0) {
-        signal += fieldValue(uv) * weight * 0.05;
+        signal += fieldValue(uv, pos.z) * weight * 0.05;
     }
     return signal;
 }
@@ -165,7 +170,7 @@ void main() {
 
     float speedScale = 1.0;
     if (weight > 0.0) {
-        float brightness = clamp(fieldValue(pos.xy), 0.0, 1.0);
+        float brightness = clamp(fieldValue(pos.xy, pos.z), 0.0, 1.0);
         speedScale = mix(1.0, mix(1.8, 0.35, brightness), weight);
     }
     vec3 direction = forward * cos(turn) + tangent * sin(turn);
@@ -178,6 +183,6 @@ void main() {
     vec3 velocity = vec3(delta.xy, delta.z * depth) * 60.0;
     outXYZ = vec4(newXY, newZ, xyz.w);
     outVel = vec4(velocity, vel.w);
-    outRGBA = diffuseActive > 0.5 ? selectedDiffuse(newXY) : base;
+    outRGBA = diffuseActive > 0.5 ? selectedDiffuse(newXY) : pointColor(vec3(newXY, newZ), particleDepth, base);
     outBaseColor = keptBaseColor(base);
 }

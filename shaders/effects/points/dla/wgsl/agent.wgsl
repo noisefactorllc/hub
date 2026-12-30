@@ -17,6 +17,8 @@ struct Uniforms {
 @group(0) @binding(7) var diffuseTex: texture_2d<f32>;
 @group(0) @binding(8) var baseColorTex: texture_2d<f32>;
 @group(0) @binding(9) var walkTex: texture_2d<f32>;
+@group(0) @binding(10) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 // Preserve the canvas aspect and the cell budget as the source gains depth.
 // Pack more Z layers at production sizes to avoid stretching the branches.
@@ -121,7 +123,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     // opacity and contact age. Never feed presentation back into the walk.
     var base: vec4f = textureLoad(baseColorTex, slot, 0);
     if (u.particleReset != 0 || xyz.w > 1.5 || base.a == 0.0) { base = textureLoad(rgbaTex, slot, 0); }
-    var color: vec4f = base;
+    var color = pointColor(nextXYZ.xyz, u.particleDepth, base);
     if (u.diffuseActive > 0.5) {
         let size = vec2i(textureDimensions(diffuseTex));
         color = textureLoad(diffuseTex, min(vec2i(p.xy * vec2f(size)), size - vec2i(1)), 0);

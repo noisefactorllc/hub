@@ -4,6 +4,10 @@
     "name": "Life",
     "namespace": "points",
     "func": "life",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Type-based attraction/repulsion particle simulation",
     "tags": [
         "sim"
@@ -204,7 +208,8 @@
                 "dataTex": "global_life_data",
                 "forceMatrix": "forceMatrix",
                 "baseColorTex": "global_life_base_color",
-                "diffuseTex": "diffuseTex"
+                "diffuseTex": "diffuseTex",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "diffuseActive": "diffuseActive",

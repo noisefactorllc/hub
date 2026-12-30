@@ -4,6 +4,10 @@
     "name": "Buddhabrot",
     "namespace": "points",
     "func": "buddhabrot",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Buddhabrot fractal via progressive orbit accumulation",
     "tags": [
         "fractal",
@@ -143,7 +147,8 @@
                 "rgbaTex": "global_rgba",
                 "diffuseTex": "diffuseTex",
                 "baseColorTex": "global_buddhabrot_base_color",
-                "orbitTex": "global_zState"
+                "orbitTex": "global_zState",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "diffuseActive": "diffuseActive",

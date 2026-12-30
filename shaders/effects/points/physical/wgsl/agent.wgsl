@@ -26,6 +26,8 @@ struct Outputs {
 @group(0) @binding(3) var rgbaTex: texture_2d<f32>;
 @group(0) @binding(4) var diffuseTex: texture_2d<f32>;
 @group(0) @binding(5) var baseColorTex: texture_2d<f32>;
+@group(0) @binding(6) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 fn selectedDiffuse(uv: vec2f) -> vec4f {
     let size = textureDimensions(diffuseTex, 0);
@@ -102,7 +104,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     // Preserve its frame and lifecycle when this modifier adds no motion.
     if (u.particleAdvanced != 0 && u.drag == 0.0 &&
         (u.energy == 0.0 || (u.wind == 0.0 && u.gravity == 0.0 && u.wander == 0.0))) {
-        return Outputs(xyz, vel, select(base, selectedDiffuse(xyz.xy), u.diffuseActive > 0.5), keptBaseColor(base));
+        return Outputs(xyz, vel, select(pointColor(xyz.xyz, u.particleDepth, base), selectedDiffuse(xyz.xy), u.diffuseActive > 0.5), keptBaseColor(base));
     }
 
     // Integrate one fixed tick. Shared velocity is in normalized units per
@@ -135,5 +137,5 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     let outside = nextPos.x < 0.0 || nextPos.x > 1.0 || nextPos.y < 0.0 || nextPos.y > 1.0
         || (u.particleDepth > 0.0 && abs(nextPos.z) > u.particleDepth * 0.5);
     return Outputs(vec4f(nextPos, select(xyz.w, 0.0, outside)), vec4f(stepVelocity * 60.0, vel.w),
-        select(base, selectedDiffuse(nextPos.xy), u.diffuseActive > 0.5), keptBaseColor(base));
+        select(pointColor(nextPos, u.particleDepth, base), selectedDiffuse(nextPos.xy), u.diffuseActive > 0.5), keptBaseColor(base));
 }

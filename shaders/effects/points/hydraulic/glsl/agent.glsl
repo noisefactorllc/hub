@@ -39,6 +39,8 @@ vec4 selectedDiffuse(vec2 uv) {
 }
 
 uniform sampler2D baseColorTex;  // Agent color kept while a diffuse map is active
+uniform sampler2D inputTex3d;
+#include "shared/pointVolume.glsl"
 layout(location = 3) out vec4 outBaseColor;
 
 // The agent's color without a diffuse map. baseColorTex keeps it (alpha > 0)
@@ -135,28 +137,42 @@ void main() {
     if (particleAdvanced != 0 && inputWeight <= 0.0) {
         outXYZ = xyz;
         outVel = vel;
-        outRGBA = diffuseActive > 0.5 ? selectedDiffuse(xyz.xy) : base;
+        outRGBA = diffuseActive > 0.5 ? selectedDiffuse(xyz.xy) : pointColor(xyz.xyz, particleDepth, base);
         outBaseColor = keptBaseColor(base);
         return;
     }
 
-    ivec2 dims = fieldActive > 0.5 ? textureSize(heightTex, 0) : textureSize(inputTex, 0);
-    // Differentiate bilinear height at texel centers in the source's
-    // coordinates. The downhill step itself is measured in output pixels.
-    vec2 p = xyz.xy * vec2(dims) - vec2(0.5);
-    ivec2 q = ivec2(floor(p));
-    vec2 f = fract(p);
-    float c00 = luminance_at(q.x, q.y, dims.x, dims.y);
-    float c10 = luminance_at(q.x + 1, q.y, dims.x, dims.y);
-    float c01 = luminance_at(q.x, q.y + 1, dims.x, dims.y);
-    float c11 = luminance_at(q.x + 1, q.y + 1, dims.x, dims.y);
+    bool volumeField = fieldActive < 0.5 && hasPointVolume();
+    vec3 dir = vec3(0.0);
+    float relief = 0.0;
+    if (volumeField) {
+        dir = -pointVolume(pointUVW(xyz.xyz, particleDepth)).slope;
+        if (particleDepth > 0.0) {
+            dir.z /= particleDepth;
+        } else {
+            dir.z = 0.0;
+        }
+    } else {
+        ivec2 dims = fieldActive > 0.5 ? textureSize(heightTex, 0) : textureSize(inputTex, 0);
+        // Differentiate bilinear height at texel centers in the source's
+        // coordinates. The downhill step itself is measured in output pixels.
+        vec2 p = xyz.xy * vec2(dims) - vec2(0.5);
+        ivec2 q = ivec2(floor(p));
+        vec2 f = fract(p);
+        float c00 = luminance_at(q.x, q.y, dims.x, dims.y);
+        float c10 = luminance_at(q.x + 1, q.y, dims.x, dims.y);
+        float c01 = luminance_at(q.x, q.y + 1, dims.x, dims.y);
+        float c11 = luminance_at(q.x + 1, q.y + 1, dims.x, dims.y);
 
-    vec2 slope = vec2(mix(c00 - c10, c01 - c11, f.y), mix(c00 - c01, c10 - c11, f.x));
-    slope *= vec2(dims) / resolution;
-    if (inverse > 0.5) { slope = -slope; }
-    vec2 dir = slope / max(length(slope), 0.000001);
+        vec2 slope = vec2(mix(c00 - c10, c01 - c11, f.y), mix(c00 - c01, c10 - c11, f.x));
+        slope *= vec2(dims) / resolution;
+        dir = vec3(slope, 0.0);
+        relief = mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
+    }
+    if (inverse > 0.5) { dir = -dir; }
+    dir = dir / max(length(dir), 0.000001);
     if (quantize > 0.5) {
-        dir = floor(dir + vec2(0.5));
+        dir = floor(dir + vec3(0.5));
         dir = dir / max(1.0, length(dir));
     }
 
@@ -165,16 +181,19 @@ void main() {
     // that the upstream solver has not already integrated this tick.
     vec3 incoming = vel.xyz / 60.0;
     vec3 consumed = particleAdvanced != 0 ? incoming : vec3(0.0);
-    vec2 travel = mix(incoming.xy, dir * (0.1 * stride) / resolution, response);
+    vec2 travel = mix(incoming.xy, dir.xy * (0.1 * stride) / resolution, response);
     float dz = 0.0;
     float nextZ = xyz.z;
     if (particleDepth > 0.0) {
-        // Approach the sampled relief with inertia, keeping a thin
-        // distribution around the surface instead of snapping to it.
-        float relief = mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
-        float level = (0.86 * (relief - 0.5) + 0.12 * vel.w) * particleDepth;
-        float speed = stride * 0.1 / max(resolution.x, resolution.y);
-        dz = mix(incoming.z, clamp((level - xyz.z) * 0.15, -speed, speed), response);
+        if (volumeField) {
+            dz = mix(incoming.z, dir.z * (0.1 * stride) / max(resolution.x, resolution.y), response);
+        } else {
+            // Approach the sampled relief with inertia, keeping a thin
+            // distribution around the surface instead of snapping to it.
+            float level = (0.86 * (relief - 0.5) + 0.12 * vel.w) * particleDepth;
+            float speed = stride * 0.1 / max(resolution.x, resolution.y);
+            dz = mix(incoming.z, clamp((level - xyz.z) * 0.15, -speed, speed), response);
+        }
         float startZ = xyz.z - consumed.z;
         dz = clamp(dz, -particleDepth * 0.5 - startZ, particleDepth * 0.5 - startZ);
         nextZ = startZ + dz;
@@ -184,6 +203,6 @@ void main() {
     vec3 nextPos = vec3(fract(xyz.xy + (travel - consumed.xy)), nextZ);
     outXYZ = vec4(nextPos, xyz.w);
     outVel = vec4(vec3(travel, dz) * 60.0, vel.w);
-    outRGBA = diffuseActive > 0.5 ? selectedDiffuse(nextPos.xy) : base;
+    outRGBA = diffuseActive > 0.5 ? selectedDiffuse(nextPos.xy) : pointColor(nextPos, particleDepth, base);
     outBaseColor = keptBaseColor(base);
 }

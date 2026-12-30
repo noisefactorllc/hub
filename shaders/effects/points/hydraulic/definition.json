@@ -4,6 +4,10 @@
     "name": "Hydraulic",
     "namespace": "points",
     "func": "hydraulic",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Hydraulic erosion flow simulation (gradient descent)",
     "tags": [
         "sim"
@@ -113,7 +117,8 @@
                 "inputTex": "inputTex",
                 "heightTex": "heightTex",
                 "diffuseTex": "diffuseTex",
-                "baseColorTex": "global_hydraulic_base_color"
+                "baseColorTex": "global_hydraulic_base_color",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "diffuseActive": "diffuseActive",

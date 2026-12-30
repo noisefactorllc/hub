@@ -34,6 +34,8 @@ struct Outputs {
 @group(0) @binding(5) var rgbaTex: texture_2d<f32>;
 @group(0) @binding(6) var diffuseTex: texture_2d<f32>;
 @group(0) @binding(7) var baseColorTex: texture_2d<f32>;
+@group(0) @binding(8) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 fn selectedDiffuse(uv: vec2f) -> vec4f {
     let size = textureDimensions(diffuseTex, 0);
@@ -286,5 +288,5 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
         newPos.z = 0.0;
         newVel.z = 0.0;
     }
-    return Outputs(vec4f(newPos, xyz.w), vec4f(newVel, vel.w), select(base, selectedDiffuse(newPos.xy), u.diffuseActive > 0.5), keptBaseColor(base));
+    return Outputs(vec4f(newPos, xyz.w), vec4f(newVel, vel.w), select(pointColor(newPos, u.particleDepth, base), selectedDiffuse(newPos.xy), u.diffuseActive > 0.5), keptBaseColor(base));
 }

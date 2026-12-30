@@ -60,6 +60,117 @@ if (recordExpected) {
     assert.equal(backendArg, null, '--record-expected requires both webgl2 and webgpu backends')
 }
 
+async function checkPointVolumes(page, backend, baseUrl) {
+    const results = await page.evaluate(async baseUrl => {
+        const { readRawRgbaTexture } = await import(baseUrl + '/shaders/src/runtime/point-resource.js')
+        const r = window.camCheck
+        const behaviors = ['flow', 'hydraulic', 'physarum', 'dla', 'heightGrid', 'flock',
+            'lenia', 'life', 'physical', 'attractor', 'buddhabrot']
+        await r.loadEffects(['synth3d/noise3d', ...behaviors.map(name => 'points/' + name)])
+
+        async function run(chain, { depth = 0.8, layout = 'grid', stored = false, pan = 0, scale = 3, maps = false } = {}) {
+            const source = `noise3d(volumeSize: x16, scale: ${scale})` + (stored ? '.write3d(vol0, geo0)\nread3d(vol0, geo0)' : '')
+            const override = maps ? 'solid(color: #ff0000).write(o1)\n' : ''
+            await r.compile(`search synth, synth3d, render, points
+${override}${source}.pointsEmit(stateSize: x64, layout: ${layout}, seed: 7, depth: ${depth})${chain}
+    .pointsRender(viewMode: perspective, matteOpacity: 0, intensity: 0, inputIntensity: 0, density: 100).write(o0)
+render(o0)`)
+            r.stop()
+            r.camera = { pos: [pan, 0, 2], target: [pan, 0, 0], up: [0, 1, 0], height: 2, fov: 60 }
+            const p = r.pipeline
+            p.resetSimulation()
+            await r.render(0)
+            await p.backend.device?.queue.onSubmittedWorkDone()
+            const emit = p.graph.passes.find(pass => pass.effectFunc === 'pointsEmit' && pass.outputs.outXYZ)
+            const raw = key => readRawRgbaTexture(p.backend, p.surfaces.get(key).read)
+            const state = async key => (await raw(emit.outputs[key].slice('global_'.length))).data
+            const image = await p.backend.readPixels(p.surfaces.get('o0').read)
+            let count = 0, sum = 0
+            for (let i = 0; i < image.data.length; i += 4) {
+                if (image.data[i] > 0) {
+                    count++
+                    sum += (i / 4) % image.width
+                }
+            }
+            return { xyz: await state('outXYZ'), rgba: await state('outRGBA'), vel: await state('outVel'),
+                volume: stored ? await raw('vol0') : null, center: sum / count / image.width }
+        }
+
+        const birth = await run('', { stored: true })
+        const { data, width: n, height } = birth.volume
+        if (n !== 16 || height !== n * n) throw new Error('unexpected volume layout')
+        // Interpolate independently from the actual atlas written by the generator.
+        function sample(x, y, z) {
+            const axes = [x, y, z].map(v => Math.max(0, Math.min(1, v)) * (n - 1))
+            const lower = axes.map(Math.floor)
+            let result = 0
+            for (let corner = 0; corner < 8; corner++) {
+                let weight = 1, index = 0
+                for (let axis = 0; axis < 3; axis++) {
+                    const bit = (corner >> axis) & 1
+                    const fraction = axes[axis] - lower[axis]
+                    weight *= bit ? fraction : 1 - fraction
+                    index += Math.min(n - 1, lower[axis] + bit) * n ** axis
+                }
+                result += weight * data[4 * index]
+            }
+            return result
+        }
+
+        const checks = []
+        for (const name of ['birth', 'flat', 'random', ...behaviors]) {
+            const args = ['physarum', 'dla'].includes(name) ? 'inputWeight: 100' : ''
+            const state = name === 'birth' ? birth : name === 'flat' ? await run('', { depth: 0 })
+                : name === 'random' ? await run('', { layout: 'random' }) : await run(`.${name}(${args})`)
+            let error = 0, compared = 0, moving = 0, wrong = 0, spread = 0, mean = 0
+            const { xyz, rgba, vel } = state
+            if (name === 'dla' || name === 'physarum') {
+                const varied = await run(`.${name}(${args})`, { scale: 7 })
+                if (!vel.some((v, i) => i % 4 === 2 && Math.abs(v - varied.vel[i]) > 1e-5)) {
+                    throw new Error(name + ' ignored changes to the volume when steering in Z')
+                }
+            }
+            for (let i = 0; i < xyz.length; i += 4) {
+                if (xyz[i + 3] < 0.5) continue
+                const z = xyz[i + 2]
+                spread = Math.max(spread, Math.abs(z))
+                const value = sample(xyz[i], xyz[i + 1], z / 0.8 + 0.5)
+                mean += value
+                // DLA attenuates walkers and shades attached branches.
+                if (name !== 'dla') error = Math.max(error, Math.abs(rgba[i] - 255 * value))
+                compared++
+                if (name !== 'flow' && name !== 'hydraulic') continue
+                const x = birth.xyz[i], y = birth.xyz[i + 1], h = birth.xyz[i + 2] / 0.8 + 0.5
+                const slope = sample(x, y, h + 0.001) - sample(x, y, h - 0.001)
+                if (Math.abs(slope) < 0.0001) continue
+                moving++
+                if (vel[i + 2] * slope * (name === 'flow' ? 1 : -1) <= 0) wrong++
+            }
+            checks.push({ name, error, compared, spread, moving, wrong, mean: mean / compared, center: state.center })
+        }
+        const mapped = await run('.heightGrid(heightTex: read(o1), diffuseTex: read(o1))', { maps: true })
+        for (let i = 0; i < mapped.xyz.length; i += 4) {
+            if (Math.abs(mapped.xyz[i + 1] - (0.5 + 0.2126 * 20 / 80)) > 1e-5 ||
+                mapped.rgba[i] !== 255 || mapped.rgba[i + 1] !== 0 || mapped.rgba[i + 2] !== 0) {
+                throw new Error('volume replaced an explicit height or diffuse map')
+            }
+        }
+        const moved = await run('.flow().physical()', { pan: 0.25 })
+        const fixed = await run('.flow().physical()')
+        return { checks, shift: fixed.center - moved.center }
+    }, baseUrl)
+    for (const item of results.checks) {
+        const detail = backend + ' ' + JSON.stringify(item)
+        assert.ok(item.compared > 0 && Number.isFinite(item.center), detail)
+        assert.ok(item.name === 'flat' ? item.spread === 0 : item.spread > 0.05, detail)
+        assert.ok(item.error <= 1, detail)
+        if (['flow', 'hydraulic'].includes(item.name)) assert.ok(item.moving > 1000 && item.wrong === 0, detail)
+    }
+    const mean = name => results.checks.find(row => row.name === name).mean
+    assert.ok(mean('random') > mean('birth') + 0.01, backend + ' random births must favor denser voxels')
+    assert.ok(results.shift > 0.04, backend + ' composed points must follow the program camera')
+}
+
 async function checkPointPlanes(page, backend, width) {
     const results = await page.evaluate(async () => {
         const r = window.camCheck
@@ -334,6 +445,7 @@ try {
                     }
                     if (width === SIZES[0][0] && program.name === 'orthographic') {
                         await checkPointPlanes(page, backend, width)
+                        await checkPointVolumes(page, backend, baseUrl)
                     }
                     assert.deepEqual(errors, [], `${backend} ${width}x${height} ${program.name}: browser errors`)
                     console.log(`PASS ${backend} ${width}x${height} ${program.name}: all ${Object.keys(program.markers).length} renderers track all ${PATH.length} camera poses within ${TOLERANCE} px`)

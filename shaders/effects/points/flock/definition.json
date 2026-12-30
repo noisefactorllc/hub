@@ -4,6 +4,10 @@
     "name": "Flock",
     "namespace": "points",
     "func": "flock",
+    "includes": [
+        "shared/pointVolume.glsl",
+        "shared/pointVolume.wgsl"
+    ],
     "description": "Boids flocking in a plane or volume",
     "tags": [
         "sim"
@@ -190,7 +194,8 @@
                 "rgbaTex": "global_rgba",
                 "diffuseTex": "diffuseTex",
                 "baseColorTex": "global_flock_base_color",
-                "inputTex": "inputTex"
+                "inputTex": "inputTex",
+                "inputTex3d": "inputTex3d"
             },
             "uniforms": {
                 "diffuseActive": "diffuseActive",

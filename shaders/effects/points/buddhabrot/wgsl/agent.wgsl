@@ -15,6 +15,8 @@ struct Uniforms {
 @group(0) @binding(6) var diffuseTex: texture_2d<f32>;
 @group(0) @binding(8) var orbitTex: texture_2d<f32>;
 @group(0) @binding(7) var baseColorTex: texture_2d<f32>;
+@group(0) @binding(9) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 fn selectedDiffuse(uv: vec2f) -> vec4f {
     let size = textureDimensions(diffuseTex, 0);
@@ -72,5 +74,5 @@ fn main(@builtin(position) fragCoord: vec4<f32>) -> Outputs {
     let base = select(baseColor(coord, col), birth, progress == 1.0);
     let tint = selectedDiffuse(screen);
     return Outputs(vec4f(screen, depth, pos.w), rest,
-        select(base, vec4f(tint.rgb * select(0.03, 1.0, u.particleDepth > 0.0), select(1.0, tint.a, u.particleDepth > 0.0)), u.diffuseActive > 0.5), keptBaseColor(base));
+        select(pointColor(vec3f(screen, depth), u.particleDepth, base), vec4f(tint.rgb * select(0.03, 1.0, u.particleDepth > 0.0), select(1.0, tint.a, u.particleDepth > 0.0)), u.diffuseActive > 0.5), keptBaseColor(base));
 }

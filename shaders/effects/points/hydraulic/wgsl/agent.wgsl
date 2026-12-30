@@ -31,6 +31,8 @@ struct Outputs {
 @group(0) @binding(5) var rgbaTex: texture_2d<f32>;
 @group(0) @binding(6) var diffuseTex: texture_2d<f32>;
 @group(0) @binding(8) var baseColorTex: texture_2d<f32>;
+@group(0) @binding(9) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 fn selectedDiffuse(uv: vec2f) -> vec4f {
     let size = textureDimensions(diffuseTex, 0);
@@ -126,26 +128,40 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
 
     // Preserve a neutral modifier exactly, including wrapped positions.
     if (u.particleAdvanced != 0 && u.inputWeight <= 0.0) {
-        return Outputs(xyz, vel, select(base, selectedDiffuse(xyz.xy), u.diffuseActive > 0.5), keptBaseColor(base));
+        return Outputs(xyz, vel, select(pointColor(xyz.xyz, u.particleDepth, base), selectedDiffuse(xyz.xy), u.diffuseActive > 0.5), keptBaseColor(base));
     }
 
-    let dims = vec2i(select(textureDimensions(inputTex), textureDimensions(heightTex), u.fieldActive > 0.5));
-    // Differentiate bilinear height at texel centers in the source's
-    // coordinates. The downhill step itself is measured in output pixels.
-    let p = xyz.xy * vec2f(dims) - vec2f(0.5);
-    let q = vec2i(floor(p));
-    let f = fract(p);
-    let c00 = luminance_at(q.x, q.y, dims.x, dims.y);
-    let c10 = luminance_at(q.x + 1, q.y, dims.x, dims.y);
-    let c01 = luminance_at(q.x, q.y + 1, dims.x, dims.y);
-    let c11 = luminance_at(q.x + 1, q.y + 1, dims.x, dims.y);
+    let volumeField = u.fieldActive < 0.5 && hasPointVolume();
+    var dir = vec3f(0.0);
+    var relief = 0.0;
+    if (volumeField) {
+        dir = -pointVolume(pointUVW(xyz.xyz, u.particleDepth)).slope;
+        if (u.particleDepth > 0.0) {
+            dir.z /= u.particleDepth;
+        } else {
+            dir.z = 0.0;
+        }
+    } else {
+        let dims = vec2i(select(textureDimensions(inputTex), textureDimensions(heightTex), u.fieldActive > 0.5));
+        // Differentiate bilinear height at texel centers in the source's
+        // coordinates. The downhill step itself is measured in output pixels.
+        let p = xyz.xy * vec2f(dims) - vec2f(0.5);
+        let q = vec2i(floor(p));
+        let f = fract(p);
+        let c00 = luminance_at(q.x, q.y, dims.x, dims.y);
+        let c10 = luminance_at(q.x + 1, q.y, dims.x, dims.y);
+        let c01 = luminance_at(q.x, q.y + 1, dims.x, dims.y);
+        let c11 = luminance_at(q.x + 1, q.y + 1, dims.x, dims.y);
 
-    var slope = vec2f(mix(c00 - c10, c01 - c11, f.y), mix(c00 - c01, c10 - c11, f.x));
-    slope *= vec2f(dims) / u.resolution;
-    if (u.inverse > 0.5) { slope = -slope; }
-    var dir = slope / max(length(slope), 0.000001);
+        var slope = vec2f(mix(c00 - c10, c01 - c11, f.y), mix(c00 - c01, c10 - c11, f.x));
+        slope *= vec2f(dims) / u.resolution;
+        dir = vec3f(slope, 0.0);
+        relief = mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
+    }
+    if (u.inverse > 0.5) { dir = -dir; }
+    dir = dir / max(length(dir), 0.000001);
     if (u.quantize > 0.5) {
-        dir = floor(dir + vec2f(0.5));
+        dir = floor(dir + vec3f(0.5));
         dir = dir / max(1.0, length(dir));
     }
 
@@ -154,16 +170,19 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     // that the upstream solver has not already integrated this tick.
     let incoming = vel.xyz / 60.0;
     let consumed = select(vec3f(0.0), incoming, u.particleAdvanced != 0);
-    let travel = mix(incoming.xy, dir * (0.1 * u.stride) / u.resolution, response);
+    let travel = mix(incoming.xy, dir.xy * (0.1 * u.stride) / u.resolution, response);
     var dz = 0.0f;
     var nextZ = xyz.z;
     if (u.particleDepth > 0.0) {
-        // Approach the sampled relief with inertia, keeping a thin
-        // distribution around the surface instead of snapping to it.
-        let relief = mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
-        let level = (0.86 * (relief - 0.5) + 0.12 * vel.w) * u.particleDepth;
-        let speed = u.stride * 0.1 / max(u.resolution.x, u.resolution.y);
-        dz = mix(incoming.z, clamp((level - xyz.z) * 0.15, -speed, speed), response);
+        if (volumeField) {
+            dz = mix(incoming.z, dir.z * (0.1 * u.stride) / max(u.resolution.x, u.resolution.y), response);
+        } else {
+            // Approach the sampled relief with inertia, keeping a thin
+            // distribution around the surface instead of snapping to it.
+            let level = (0.86 * (relief - 0.5) + 0.12 * vel.w) * u.particleDepth;
+            let speed = u.stride * 0.1 / max(u.resolution.x, u.resolution.y);
+            dz = mix(incoming.z, clamp((level - xyz.z) * 0.15, -speed, speed), response);
+        }
         let startZ = xyz.z - consumed.z;
         dz = clamp(dz, -u.particleDepth * 0.5 - startZ, u.particleDepth * 0.5 - startZ);
         nextZ = startZ + dz;
@@ -172,5 +191,5 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     }
     let nextPos = vec3f(fract(xyz.xy + (travel - consumed.xy)), nextZ);
     return Outputs(vec4f(nextPos, xyz.w), vec4f(vec3f(travel, dz) * 60.0, vel.w),
-        select(base, selectedDiffuse(nextPos.xy), u.diffuseActive > 0.5), keptBaseColor(base));
+        select(pointColor(nextPos, u.particleDepth, base), selectedDiffuse(nextPos.xy), u.diffuseActive > 0.5), keptBaseColor(base));
 }

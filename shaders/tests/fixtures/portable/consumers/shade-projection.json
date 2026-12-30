@@ -212331,7 +212331,8 @@
           "velTex": "global_vel",
           "rgbaTex": "global_rgba",
           "diffuseTex": "diffuseTex",
-          "baseColorTex": "global_attractor_base_color"
+          "baseColorTex": "global_attractor_base_color",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "diffuseActive": "diffuseActive",
@@ -212528,7 +212529,8 @@
           "rgbaTex": "global_rgba",
           "diffuseTex": "diffuseTex",
           "baseColorTex": "global_buddhabrot_base_color",
-          "orbitTex": "global_zState"
+          "orbitTex": "global_zState",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "diffuseActive": "diffuseActive",
@@ -212872,7 +212874,8 @@
           "reachTex": "global_dla_reach",
           "velTex": "global_vel",
           "inputTex": "inputTex",
-          "heightTex": "heightTex"
+          "heightTex": "heightTex",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "cellSpacing": "padding",
@@ -212945,7 +212948,8 @@
           "reachTex": "global_dla_reach",
           "velTex": "global_vel",
           "inputTex": "inputTex",
-          "heightTex": "heightTex"
+          "heightTex": "heightTex",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "cellSpacing": "padding",
@@ -213034,7 +213038,8 @@
           "reachTex": "global_dla_reach",
           "velTex": "global_vel",
           "inputTex": "inputTex",
-          "heightTex": "heightTex"
+          "heightTex": "heightTex",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "cellSpacing": "padding",
@@ -213135,7 +213140,8 @@
           "reachTex": "global_dla_reach",
           "velTex": "global_vel",
           "inputTex": "inputTex",
-          "heightTex": "heightTex"
+          "heightTex": "heightTex",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "cellSpacing": "padding",
@@ -213178,7 +213184,8 @@
           "heightTex": "heightTex",
           "diffuseTex": "diffuseTex",
           "baseColorTex": "global_dla_base_color",
-          "walkTex": "global_dla_walk"
+          "walkTex": "global_dla_walk",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "diffuseActive": "diffuseActive",
@@ -213454,7 +213461,8 @@
           "rgbaTex": "global_rgba",
           "diffuseTex": "diffuseTex",
           "baseColorTex": "global_flock_base_color",
-          "inputTex": "inputTex"
+          "inputTex": "inputTex",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "diffuseActive": "diffuseActive",
@@ -213665,7 +213673,8 @@
           "inputTex": "inputTex",
           "heightTex": "heightTex",
           "diffuseTex": "diffuseTex",
-          "baseColorTex": "global_flow_base_color"
+          "baseColorTex": "global_flow_base_color",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "diffuseActive": "diffuseActive",
@@ -213726,6 +213735,7 @@
       "heightTex": {
         "type": "surface",
         "default": "inputTex",
+        "colorModeUniform": "fieldActive",
         "unset": "chain",
         "ui": {
           "label": "height map",
@@ -213738,6 +213748,7 @@
       "diffuseTex": {
         "type": "surface",
         "default": "inputTex",
+        "colorModeUniform": "diffuseActive",
         "unset": "chain",
         "ui": {
           "label": "diffuse map",
@@ -213808,7 +213819,8 @@
           "xyzTex": "global_xyz",
           "velTex": "global_vel",
           "heightTex": "heightTex",
-          "diffuseTex": "diffuseTex"
+          "diffuseTex": "diffuseTex",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "gridScale": "gridScale",
@@ -213963,7 +213975,8 @@
           "inputTex": "inputTex",
           "heightTex": "heightTex",
           "diffuseTex": "diffuseTex",
-          "baseColorTex": "global_hydraulic_base_color"
+          "baseColorTex": "global_hydraulic_base_color",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "diffuseActive": "diffuseActive",
@@ -214204,7 +214217,8 @@
           "diffuseTex": "diffuseTex",
           "baseColorTex": "global_lenia_base_color",
           "inputTex": "inputTex",
-          "fieldTex": "global_lenia_field"
+          "fieldTex": "global_lenia_field",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "diffuseActive": "diffuseActive",
@@ -214480,7 +214494,8 @@
           "dataTex": "global_life_data",
           "forceMatrix": "forceMatrix",
           "baseColorTex": "global_life_base_color",
-          "diffuseTex": "diffuseTex"
+          "diffuseTex": "diffuseTex",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "diffuseActive": "diffuseActive",
@@ -214733,7 +214748,8 @@
           "inputTex": "inputTex",
           "heightTex": "heightTex",
           "diffuseTex": "diffuseTex",
-          "baseColorTex": "global_physarum_base_color"
+          "baseColorTex": "global_physarum_base_color",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "diffuseActive": "diffuseActive",
@@ -214974,7 +214990,8 @@
           "rgbaTex": "global_rgba",
           "diffuseTex": "diffuseTex",
           "baseColorTex": "global_physical_base_color",
-          "inputTex": "inputTex"
+          "inputTex": "inputTex",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "diffuseActive": "diffuseActive",
@@ -217348,7 +217365,8 @@
           "velTex": "global_vel",
           "rgbaTex": "global_rgba",
           "inputTex": "inputTex",
-          "diffuseTex": "diffuseTex"
+          "diffuseTex": "diffuseTex",
+          "inputTex3d": "inputTex3d"
         },
         "uniforms": {
           "layoutMode": "layout",

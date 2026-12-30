@@ -14,6 +14,8 @@ struct Uniforms {
 @group(0) @binding(4) var velTex: texture_2d<f32>;
 @group(0) @binding(5) var inputTex: texture_2d<f32>;
 @group(0) @binding(6) var heightTex: texture_2d<f32>;
+@group(0) @binding(7) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 // Preserve the canvas aspect and the cell budget as the source gains depth.
 // Pack more Z layers at production sizes to avoid stretching the branches.
@@ -143,7 +145,14 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
     if (dims.z > 1) { jump.z = offsetFor(key + 2u, radius); }
 
     // A selected field biases the walk without changing the contact rule.
-    if (u.inputWeight > 0.0) {
+    if (u.inputWeight > 0.0 && u.fieldActive < 0.5 && hasPointVolume()) {
+        var slope = pointVolume((vec3f(cell) + 0.5) / vec3f(dims)).slope;
+        if (dims.z == 1) { slope.z = 0.0; }
+        if (length(slope) > 1e-6) {
+            let bias = normalize(slope) * f32(radius);
+            jump = vec3i(floor(mix(vec3f(jump), bias, u.inputWeight * 0.01) + 0.5));
+        }
+    } else if (u.inputWeight > 0.0) {
         let level = heightAt((vec2f(cell.xy) + vec2f(0.5)) / vec2f(dims.xy));
         let weight = u.inputWeight * 0.01;
         let angle = level * 6.28318530718;

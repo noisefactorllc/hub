@@ -38,6 +38,8 @@ struct Outputs {
 @group(0) @binding(8) var baseColorTex: texture_2d<f32>;
 @group(0) @binding(9) var inputSampler: sampler;
 @group(0) @binding(10) var diffuseTex: texture_2d<f32>;
+@group(0) @binding(11) var inputTex3d: texture_2d<f32>;
+#include "shared/pointVolume.wgsl"
 
 // === HASH FUNCTIONS ===
 
@@ -379,7 +381,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
         newVel = vel.xyz;
     }
 
-    var color = textureLoad(baseColorTex, coord, 0);
+    var color = pointColor(pos, u.particleDepth, textureLoad(baseColorTex, coord, 0));
     if (u.diffuseActive > 0.5) {
         color = textureSampleLevel(diffuseTex, inputSampler, pos.xy, 0.0);
     } else if (u.useTypeColor != 0) {

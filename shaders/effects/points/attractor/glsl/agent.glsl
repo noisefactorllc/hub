@@ -35,6 +35,8 @@ vec4 selectedDiffuse(vec2 uv) {
 }
 
 uniform sampler2D baseColorTex;  // Agent color kept while a diffuse map is active
+uniform sampler2D inputTex3d;
+#include "shared/pointVolume.glsl"
 layout(location = 3) out vec4 outBaseColor;
 
 // The agent's color without a diffuse map. baseColorTex keeps it (alpha > 0)
@@ -260,8 +262,9 @@ void main() {
     vec3 velocity = (nextPos - pos.xyz) * 60.0;
     if (restart) { velocity = vec3(0.0); }
     vec4 base = pos.w > 1.5 ? col : baseColor(coord, col);
+    vec3 samplePos = normalized ? nextPos : nextPos / 80.0 + vec3(0.5, 0.5, 0.0);
     outXYZ = vec4(nextPos, pos.w);
     outVel = vec4(velocity, vel.w);
-    outRGBA = diffuseActive > 0.5 ? selectedDiffuse(fract(nextPos.xy)) : base;
+    outRGBA = diffuseActive > 0.5 ? selectedDiffuse(fract(nextPos.xy)) : pointColor(samplePos, particleDepth, base);
     outBaseColor = keptBaseColor(base);
 }
