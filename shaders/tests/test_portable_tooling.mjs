@@ -254,19 +254,37 @@ test('the particle effects convert with their deprecated parameter names, which 
         const effectsRoot = path.join(root, 'shaders/effects')
         const ids = ['points/dla', 'points/flow', 'points/physarum']
         const before = {}
+        const { shapes } = baselineExportShapes()
+        const stages = new Map()
         for (const id of ids) {
             const dir = conversionInput(effectsRoot, id)
             const exported = (await import(`${pathToFileURL(path.join(dir, 'definition.js')).href}?${process.hrtime.bigint()}`)).default
             before[id] = definitionSchema(typeof exported === 'function' ? new exported() : exported)
             assert.deepEqual(before[id].paramAliases, { fieldTex: 'heightTex' }, `${id} keeps saved programs that name fieldTex working`)
+            // A legacy JS effect has no package manifest to resolve shared files.
+            // Give it the catalog loader's expanded sources before conversion.
+            const catalog = readDefinitionJson(path.join(EFFECTS_ROOT, id), { catalog: true })
+            assert.deepEqual(catalog.diagnostics, [], id)
+            stages.set(id, catalog.shaders)
+            const { includes, ...definition } = catalog.definition
+            if (includes) {
+                for (const [program, sources] of Object.entries(catalog.shaders)) {
+                    for (const [stage, source] of Object.entries(sources)) {
+                        const ext = { fragment: 'frag', vertex: 'vert' }[stage] ?? stage
+                        const lang = stage === 'wgsl' ? 'wgsl' : 'glsl'
+                        fs.writeFileSync(path.join(dir, lang, `${program}.${ext}`), source)
+                    }
+                }
+                fs.writeFileSync(path.join(dir, 'definition.js'), generateWrapper({ definition, ...shapes.get(id) }))
+            }
         }
-        const { shapes } = baselineExportShapes()
         assert.deepEqual(await convertEffects(ids, { effectsRoot, shapes }), ids)
         for (const id of ids) {
             const dir = path.join(effectsRoot, ...id.split('/'))
             const json = JSON.parse(fs.readFileSync(path.join(dir, 'definition.json'), 'utf8'))
             assert.equal(json.version, 2)
             assert.deepEqual(json.paramAliases, { fieldTex: 'heightTex' }, `${id}: the JSON carries the alias`)
+            assert.deepEqual(readDefinitionJson(dir, { catalog: true }).shaders, stages.get(id), `${id}: converted shader sources`)
             const exported = (await import(`${pathToFileURL(path.join(dir, 'definition.js')).href}?${process.hrtime.bigint()}`)).default
             const expected = structuredClone(before[id])
             for (const tex of Object.values(expected.textures ?? {})) {
