@@ -76,12 +76,14 @@ test('check-scene-composition-surface.mjs guards out-of-bounds Array.prototype f
         else delete Object.prototype.kits
     }
 
-    const custom = runSceneCompositionSurfaceCheck({ feature: 'fog', ports: 'custom-port', kits: 'custom-kit' })
-    assert.deepEqual(custom.errors, [])
-    assert.equal(custom.report.portsScope, 'custom-port')
-    assert.deepEqual(custom.report.maintainedPorts, ['custom-port'])
-    assert.equal(custom.report.kitsScope, 'custom-kit')
-    assert.deepEqual(custom.report.universalKits, ['custom-kit'])
+    const selected = runSceneCompositionSurfaceCheck({ feature: 'fog', ports: 'noisemaker-for-cpp', kits: 'web-esm' })
+    assert.deepEqual(selected.errors, [])
+    assert.equal(selected.report.portsScope, 'noisemaker-for-cpp')
+    assert.deepEqual(selected.report.maintainedPorts, ['noisemaker-for-cpp'])
+    assert.equal(selected.report.kitsScope, 'web-esm')
+    assert.deepEqual(selected.report.universalKits, ['web-esm'])
+    assert.throws(() => runSceneCompositionSurfaceCheck({ feature: 'fog', ports: 'custom-port' }), /Unknown port selector/)
+    assert.throws(() => runSceneCompositionSurfaceCheck({ feature: 'fog', kits: 'custom-kit' }), /Unknown kit selector/)
 })
 
 test('legacy-statesize-ref.mjs rejects non-Map/non-object audit containers, invalid expectedEmitters.stateSize, and blank/non-string emitter nodeId', () => {
