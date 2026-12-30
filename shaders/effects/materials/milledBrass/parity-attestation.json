@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "materials/milledBrass",
-  "sourceHash": "518c11bd8d13960e1f484b59255a5df1270f29e009e9291942f230b21e48732a",
+  "sourceHash": "a054d58d9f01ea1ffb897832de22f62d6fb7e7b30fc15a40f812a7d5c5542351",
   "caseHash": "4ba95c8d35ca584fea4ed69c3f473aeff9e7e12270ac83da825ffc833b4b88e8",
   "resolution": [
     64,
@@ -29,24 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "2c38ebeff72d95c4a3bb71240848c6fec807e7be79002bf44f140edf6aab3ffa",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
-    "differences": [
-      {
-        "x": 45,
-        "y": 5,
-        "channel": 1,
-        "webgl2": 121,
-        "webgpu": 120,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

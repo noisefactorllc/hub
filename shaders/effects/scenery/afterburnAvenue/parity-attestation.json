@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/afterburnAvenue",
-  "sourceHash": "37366f6edeb3afb32f272e0abf5a2ac8a9b0fc53985c81cb217065a137413329",
+  "sourceHash": "40e6cd9290b979141dd33d01682010efae3f63d9699b2b039d6e1921fd5633df",
   "caseHash": "bea0567eb15a1b6e2b4015f8164fc43b11775e04344980717080901a5ee4f4c4",
   "resolution": [
     64,
@@ -29,24 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "4cd2cfd01c7748d712c81847efa0de346cfa8e8d6b10105831a7b6689376f3e3",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
-    "differences": [
-      {
-        "x": 32,
-        "y": 53,
-        "channel": 0,
-        "webgl2": 85,
-        "webgpu": 84,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

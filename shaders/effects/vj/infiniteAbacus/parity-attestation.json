@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "vj/infiniteAbacus",
-  "sourceHash": "b3a085dc9f2e25f708a281643879a32fd52468b69ca559a09589fac6cb8faffd",
+  "sourceHash": "e98e9064174fe899a61b2d69a742e08f379d065a9cfd9a7db82fbf660091ce4f",
   "caseHash": "e6428ee3aeefaa13e8e472005d053d3a6c74dc49101ab18421f0380c4c2ad06d",
   "resolution": [
     64,
@@ -30,14 +30,14 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 1,
-    "meanDiff": 0.0001220703125,
-    "mismatchCount": 2,
-    "mismatchPercent": 0.01220703125
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
   },
   "near": {
     "status": "near",
     "policyHash": "68c83a8f35e882444b6713298037456b43af7b8559b01c7aae7c770ed70810fe",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
         "x": 37,
@@ -45,14 +45,6 @@
         "channel": 0,
         "webgl2": 153,
         "webgpu": 154,
-        "difference": 1
-      },
-      {
-        "x": 33,
-        "y": 39,
-        "channel": 2,
-        "webgl2": 117,
-        "webgpu": 116,
         "difference": 1
       }
     ]

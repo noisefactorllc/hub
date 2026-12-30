@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "vj/velvetAtom",
-  "sourceHash": "9d3248243a6fc8c25af47414471a85952eee80c155bd1159d1ec7cbf203f9968",
+  "sourceHash": "825d8601577a749f6dab23119b18ab928ced43c4bcf516097ffb5e54e2a62fef",
   "caseHash": "20616a30a3d427c38cdb88302375ce0fed805aebf5dbf3d9076b7d119de3d275",
   "resolution": [
     64,
@@ -29,24 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "4531e316364615613fe5dcc73797eb4ef6b4ebff262ad0cf07b8acd9ad8f361b",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
-    "differences": [
-      {
-        "x": 49,
-        "y": 46,
-        "channel": 1,
-        "webgl2": 143,
-        "webgpu": 142,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

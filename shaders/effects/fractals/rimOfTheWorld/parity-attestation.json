@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "fractals/rimOfTheWorld",
-  "sourceHash": "f91fb4d80bd8ba0f346349b5203dbdeabd79dc43bdc3f83d4fc23148c2660164",
+  "sourceHash": "4964ca32fd9de19d70ada4da822d97da7e2b7f6675cf8608fe9f9d32b5630146",
   "caseHash": "0419d8f376eb5839a2cbc8d3a6f73b7ec6296de3de331cdb69432f8cd9a62e96",
   "resolution": [
     64,
@@ -20,7 +20,7 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3573
+      "uniqueColors": 3574
     }
   },
   "execution": {
@@ -30,21 +30,45 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 1,
-    "meanDiff": 0.00018310546875,
-    "mismatchCount": 3,
-    "mismatchPercent": 0.018310546875
+    "meanDiff": 0.00030517578125,
+    "mismatchCount": 5,
+    "mismatchPercent": 0.030517578125
   },
   "near": {
     "status": "near",
     "policyHash": "305d166c8b56275ea87e9a671ea9f2850d793253b7088c46be2df697a5b988a3",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
-        "x": 56,
-        "y": 54,
+        "x": 15,
+        "y": 17,
+        "channel": 0,
+        "webgl2": 128,
+        "webgpu": 129,
+        "difference": 1
+      },
+      {
+        "x": 45,
+        "y": 21,
         "channel": 1,
-        "webgl2": 154,
-        "webgpu": 153,
+        "webgl2": 157,
+        "webgpu": 158,
+        "difference": 1
+      },
+      {
+        "x": 5,
+        "y": 34,
+        "channel": 0,
+        "webgl2": 79,
+        "webgpu": 80,
+        "difference": 1
+      },
+      {
+        "x": 55,
+        "y": 41,
+        "channel": 0,
+        "webgl2": 159,
+        "webgpu": 158,
         "difference": 1
       },
       {
@@ -53,14 +77,6 @@
         "channel": 0,
         "webgl2": 129,
         "webgpu": 130,
-        "difference": 1
-      },
-      {
-        "x": 48,
-        "y": 60,
-        "channel": 2,
-        "webgl2": 50,
-        "webgpu": 51,
         "difference": 1
       }
     ]

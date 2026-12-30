@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "fractals/vesperEngine",
-  "sourceHash": "2cf612bef94bd1ac011a5f32d132804cb35ae9429ed1ebc6719fd7c06f4e386a",
+  "sourceHash": "7378103818b98cf8750353070df7c5875c33d451ab8d7af2601d18af3833254c",
   "caseHash": "6f6d224bef3e0f7c0eed99468cbda8be3fe03d785931fccdb47b763f6cb5cc1c",
   "resolution": [
     64,
@@ -37,7 +37,7 @@
   "near": {
     "status": "near",
     "policyHash": "4e9d3afb964acb0cdd3755d888939cc0fa330b65c87643c2eca75b8da3962d06",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
         "x": 12,
@@ -51,8 +51,8 @@
         "x": 38,
         "y": 59,
         "channel": 0,
-        "webgl2": 220,
-        "webgpu": 219,
+        "webgl2": 219,
+        "webgpu": 220,
         "difference": 1
       }
     ]

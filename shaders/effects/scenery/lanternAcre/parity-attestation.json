@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/lanternAcre",
-  "sourceHash": "0042406a36b7c4ae8f7d7b221949f0a8062cc7d5a4e5369f6fbcb4fafab73731",
+  "sourceHash": "765a9f4f90571dcdba0b57c4353b53fc93c782c531fd84c0a971ab99e311fab0",
   "caseHash": "23af7866369518e68ed405e10b8be77fa4272819c0e5dd46a7d345a0d6d9dd01",
   "resolution": [
     64,
@@ -13,14 +13,14 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3124
+      "uniqueColors": 3128
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3125
+      "uniqueColors": 3128
     }
   },
   "execution": {
@@ -30,61 +30,21 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 1,
-    "meanDiff": 0.0003662109375,
-    "mismatchCount": 6,
-    "mismatchPercent": 0.03662109375
+    "meanDiff": 0.00006103515625,
+    "mismatchCount": 1,
+    "mismatchPercent": 0.006103515625
   },
   "near": {
     "status": "near",
     "policyHash": "b5ed71df68497ba63e054c45b9ad48bd19f417db05b4518cbe003b449fc74b8d",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
-        "x": 23,
-        "y": 12,
-        "channel": 0,
-        "webgl2": 208,
-        "webgpu": 207,
-        "difference": 1
-      },
-      {
-        "x": 50,
-        "y": 33,
-        "channel": 0,
-        "webgl2": 158,
-        "webgpu": 157,
-        "difference": 1
-      },
-      {
-        "x": 50,
-        "y": 33,
+        "x": 6,
+        "y": 3,
         "channel": 1,
-        "webgl2": 90,
-        "webgpu": 89,
-        "difference": 1
-      },
-      {
-        "x": 55,
-        "y": 33,
-        "channel": 1,
-        "webgl2": 51,
-        "webgpu": 52,
-        "difference": 1
-      },
-      {
-        "x": 25,
-        "y": 51,
-        "channel": 2,
-        "webgl2": 119,
-        "webgpu": 120,
-        "difference": 1
-      },
-      {
-        "x": 57,
-        "y": 57,
-        "channel": 1,
-        "webgl2": 44,
-        "webgpu": 43,
+        "webgl2": 70,
+        "webgpu": 71,
         "difference": 1
       }
     ]

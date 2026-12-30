@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "nano/electretCoils",
-  "sourceHash": "829cbe76767d410619627596c78dd81e5912ec2109988a9c242929d7f46d79a2",
+  "sourceHash": "20b6b15056a929c8189b21ebf2ad019726530d29b35e80b96995f0ce5a4ea385",
   "caseHash": "4e276739afb19a989c72c70b36c89809c53b0cf88bd786965734b2ec4e8ef5d6",
   "resolution": [
     64,
@@ -29,24 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "3cfce7f91e1b000f97ff09d2d95805bda94d72fe356fccf2ef835cdc9c58b9af",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
-    "differences": [
-      {
-        "x": 16,
-        "y": 42,
-        "channel": 2,
-        "webgl2": 137,
-        "webgpu": 138,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

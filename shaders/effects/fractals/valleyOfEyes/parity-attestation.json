@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "fractals/valleyOfEyes",
-  "sourceHash": "90a5c6c5a8e842edf6ab626687652fdfc9f2d1ecec858d224773d40eeed67a52",
+  "sourceHash": "4d260ba59d2bbf61095b2497d4e652fc3a6383f6299e6fcf9e757fff0ff46fc2",
   "caseHash": "6bb3183afe957aec9fb172767bed8cb433049fd4850fa450a899d40a0a3db396",
   "resolution": [
     64,
@@ -29,24 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "af39a071a857b04d678b150035f02006132a4012781564152d12be56179a7379",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
-    "differences": [
-      {
-        "x": 51,
-        "y": 44,
-        "channel": 1,
-        "webgl2": 112,
-        "webgpu": 113,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

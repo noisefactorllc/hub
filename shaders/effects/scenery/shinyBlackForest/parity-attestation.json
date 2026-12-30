@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/shinyBlackForest",
-  "sourceHash": "0d58bacbfdf154e7d1953395076d1a25ab28e7e1bd4de898cedf4459114864a1",
+  "sourceHash": "1f6c4cda1123d2bfd23f8c0c28939c38153bd06e27808c7d25277584a22bb172",
   "caseHash": "001392538132820e8f45030897445196a72478fd0a03102d710931c73fd68cac",
   "resolution": [
     64,
@@ -29,24 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "66ca6ba5cca1887b34551d7a731966146c5115c8bb1c33a0f2a2fad19f4b5e6a",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
-    "differences": [
-      {
-        "x": 13,
-        "y": 58,
-        "channel": 1,
-        "webgl2": 101,
-        "webgpu": 100,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

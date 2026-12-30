@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "nano/honeyExine",
-  "sourceHash": "e683de1b01895bcc2c32587e333ee8d9e83cf50ee1a8316005281d171d733142",
+  "sourceHash": "aa672a399cd7670f508077156ac684fcff2dd82f2731607737a92eb0d82c0d67",
   "caseHash": "6e7fb562f352d7d76ef66f128c3bcf8019e2531c4b3228b6243a10d94012a7db",
   "resolution": [
     64,
@@ -29,24 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "3bed8230d52bc2c63a85e857d44debea0a66fb33223f307d52ed451fa76bbcea",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
-    "differences": [
-      {
-        "x": 36,
-        "y": 45,
-        "channel": 0,
-        "webgl2": 64,
-        "webgpu": 63,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

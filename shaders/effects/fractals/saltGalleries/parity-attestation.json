@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "fractals/saltGalleries",
-  "sourceHash": "eec933d8dd2e4a9d974ab682e93ae0cb3db4687b3b389ef4a5f024cca708a27d",
+  "sourceHash": "a7dc3449ddd0378c4676d7c11e7b27ac004ff45923242abae73902f9b1788efd",
   "caseHash": "a7774f8a6c70cfcc8003a5efd410661bcc752942ddb64c316f5deb91d413249c",
   "resolution": [
     64,
@@ -20,7 +20,7 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3241
+      "uniqueColors": 3240
     }
   },
   "execution": {
@@ -30,14 +30,14 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 1,
-    "meanDiff": 0.000244140625,
-    "mismatchCount": 4,
-    "mismatchPercent": 0.0244140625
+    "meanDiff": 0.00018310546875,
+    "mismatchCount": 3,
+    "mismatchPercent": 0.018310546875
   },
   "near": {
     "status": "near",
     "policyHash": "7de59fdd175e7e26a8d9b266be3828442e6431a55798c5159df627a197c4d7c9",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
         "x": 48,
@@ -48,19 +48,11 @@
         "difference": 1
       },
       {
-        "x": 33,
-        "y": 7,
-        "channel": 1,
-        "webgl2": 177,
-        "webgpu": 176,
-        "difference": 1
-      },
-      {
-        "x": 50,
-        "y": 48,
+        "x": 35,
+        "y": 13,
         "channel": 0,
-        "webgl2": 142,
-        "webgpu": 141,
+        "webgl2": 155,
+        "webgpu": 156,
         "difference": 1
       },
       {

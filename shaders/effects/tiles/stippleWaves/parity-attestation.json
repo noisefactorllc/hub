@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "tiles/stippleWaves",
-  "sourceHash": "166c61f8e3ce49ffb582fa33705c2687a1091b9c2ff4e03b582373a972616f33",
+  "sourceHash": "c7a033cabc3109e812136dd418940ee106113a6837b5f64b5d2361e6e33253c9",
   "caseHash": "d7059601b28cc36f66a8e3148ad3a61ff159a5f48b93e8651d350693519a0be8",
   "resolution": [
     64,
@@ -29,24 +29,9 @@
   },
   "parity": {
     "epsilon": 0,
-    "maxDiff": 1,
-    "meanDiff": 0.00006103515625,
-    "mismatchCount": 1,
-    "mismatchPercent": 0.006103515625
-  },
-  "near": {
-    "status": "near",
-    "policyHash": "8b2fa141b85ab15012835db015a3bff691cb025673fd7f4f367cca5f6a631562",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
-    "differences": [
-      {
-        "x": 22,
-        "y": 24,
-        "channel": 0,
-        "webgl2": 86,
-        "webgpu": 87,
-        "difference": 1
-      }
-    ]
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
   }
 }

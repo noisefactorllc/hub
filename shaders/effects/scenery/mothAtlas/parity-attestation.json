@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "scenery/mothAtlas",
-  "sourceHash": "e046f560bfb00004928c6a5ca4b751a0d3769e10ed82d190c09fea231797e5f9",
+  "sourceHash": "4dfc302817451978459e9676e0ad4b8b824e8fe8b50230743314ad47f9bc41e2",
   "caseHash": "dc64b97360457ee0076ab4c4048594ca5be93434792efdbc658cd2758d666702",
   "resolution": [
     64,
@@ -13,14 +13,14 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3682
+      "uniqueColors": 3681
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3682
+      "uniqueColors": 3681
     }
   },
   "execution": {
@@ -30,21 +30,21 @@
   "parity": {
     "epsilon": 0,
     "maxDiff": 1,
-    "meanDiff": 0.000244140625,
-    "mismatchCount": 4,
-    "mismatchPercent": 0.0244140625
+    "meanDiff": 0.00018310546875,
+    "mismatchCount": 3,
+    "mismatchPercent": 0.018310546875
   },
   "near": {
     "status": "near",
     "policyHash": "38a61d944ac19135f7c54961038835c484fad639a8a84979aa64807485ea7bb1",
-    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
     "differences": [
       {
-        "x": 19,
-        "y": 22,
+        "x": 54,
+        "y": 21,
         "channel": 0,
-        "webgl2": 151,
-        "webgpu": 152,
+        "webgl2": 39,
+        "webgpu": 38,
         "difference": 1
       },
       {
@@ -56,19 +56,11 @@
         "difference": 1
       },
       {
-        "x": 7,
-        "y": 36,
-        "channel": 1,
-        "webgl2": 97,
-        "webgpu": 96,
-        "difference": 1
-      },
-      {
-        "x": 38,
+        "x": 48,
         "y": 45,
         "channel": 0,
-        "webgl2": 24,
-        "webgpu": 25,
+        "webgl2": 49,
+        "webgpu": 48,
         "difference": 1
       }
     ]
