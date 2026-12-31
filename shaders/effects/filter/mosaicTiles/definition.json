@@ -131,7 +131,19 @@
             "max": 100,
             "ui": {
                 "label": "seed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "mode",
+                            "eq": 0
+                        },
+                        {
+                            "param": "maxOffset",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         }
     },

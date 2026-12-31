@@ -367,11 +367,7 @@
             "ui": {
                 "label": "input mix",
                 "control": "slider",
-                "category": "input",
-                "enabledBy": {
-                    "param": "seedTex",
-                    "neq": "none"
-                }
+                "category": "input"
             }
         }
     },

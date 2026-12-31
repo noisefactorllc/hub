@@ -21,8 +21,16 @@
                 "control": "slider",
                 "category": "sharpen",
                 "enabledBy": {
-                    "param": "sharpenAmount",
-                    "gt": 0
+                    "and": [
+                        {
+                            "param": "intensity",
+                            "gt": 0
+                        },
+                        {
+                            "param": "sharpenAmount",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -37,7 +45,11 @@
             "ui": {
                 "label": "amount",
                 "control": "slider",
-                "category": "sharpen"
+                "category": "sharpen",
+                "enabledBy": {
+                    "param": "intensity",
+                    "gt": 0
+                }
             }
         },
         "blurRadius": {
@@ -53,8 +65,16 @@
                 "control": "slider",
                 "category": "blur",
                 "enabledBy": {
-                    "param": "blurAmount",
-                    "gt": 0
+                    "and": [
+                        {
+                            "param": "intensity",
+                            "gt": 0
+                        },
+                        {
+                            "param": "blurAmount",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -69,7 +89,11 @@
             "ui": {
                 "label": "amount",
                 "control": "slider",
-                "category": "blur"
+                "category": "blur",
+                "enabledBy": {
+                    "param": "intensity",
+                    "gt": 0
+                }
             }
         },
         "intensity": {

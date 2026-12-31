@@ -51,7 +51,19 @@
             "ui": {
                 "label": "color",
                 "control": "color",
-                "category": "diffuse"
+                "category": "diffuse",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "reflection",
+                            "lt": 100
+                        },
+                        {
+                            "param": "refraction",
+                            "lt": 100
+                        }
+                    ]
+                }
             }
         },
         "specularColor": {
@@ -67,8 +79,20 @@
                 "control": "color",
                 "category": "specular",
                 "enabledBy": {
-                    "param": "specularIntensity",
-                    "gt": 0
+                    "and": [
+                        {
+                            "param": "reflection",
+                            "lt": 100
+                        },
+                        {
+                            "param": "refraction",
+                            "lt": 100
+                        },
+                        {
+                            "param": "specularIntensity",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -83,7 +107,19 @@
             "ui": {
                 "label": "intensity",
                 "control": "slider",
-                "category": "specular"
+                "category": "specular",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "reflection",
+                            "lt": 100
+                        },
+                        {
+                            "param": "refraction",
+                            "lt": 100
+                        }
+                    ]
+                }
             }
         },
         "shininess": {
@@ -98,8 +134,20 @@
                 "control": "slider",
                 "category": "specular",
                 "enabledBy": {
-                    "param": "specularIntensity",
-                    "gt": 0
+                    "and": [
+                        {
+                            "param": "reflection",
+                            "lt": 100
+                        },
+                        {
+                            "param": "refraction",
+                            "lt": 100
+                        },
+                        {
+                            "param": "specularIntensity",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -113,7 +161,19 @@
             "uniform": "ambientColor",
             "ui": {
                 "label": "ambient",
-                "control": "color"
+                "control": "color",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "reflection",
+                            "lt": 100
+                        },
+                        {
+                            "param": "refraction",
+                            "lt": 100
+                        }
+                    ]
+                }
             }
         },
         "lightDirection": {
@@ -127,7 +187,19 @@
             "ui": {
                 "label": "direction",
                 "control": "vector3",
-                "category": "diffuse"
+                "category": "diffuse",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "reflection",
+                            "lt": 100
+                        },
+                        {
+                            "param": "refraction",
+                            "lt": 100
+                        }
+                    ]
+                }
             }
         },
         "reflection": {
@@ -154,7 +226,11 @@
             "randMax": 25,
             "ui": {
                 "label": "refraction",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "reflection",
+                    "lt": 100
+                }
             }
         },
         "aberration": {

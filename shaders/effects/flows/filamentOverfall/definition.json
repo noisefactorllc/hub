@@ -143,7 +143,11 @@
             "ui": {
                 "label": "flow tint",
                 "category": "color",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "diffuseTex",
+                    "eq": "none"
+                }
             }
         },
         "glint": {
@@ -156,7 +160,11 @@
             "ui": {
                 "label": "glints",
                 "category": "visual",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "diffuseTex",
+                    "eq": "none"
+                }
             }
         }
     },

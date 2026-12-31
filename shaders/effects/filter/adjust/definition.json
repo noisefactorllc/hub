@@ -22,7 +22,19 @@
             "ui": {
                 "label": "mode",
                 "control": "dropdown",
-                "category": "colorspace"
+                "category": "colorspace",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "contrast",
+                            "gt": 0
+                        },
+                        {
+                            "param": "brightness",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "rotation": {
@@ -36,8 +48,20 @@
                 "control": "slider",
                 "category": "hue / saturation",
                 "enabledBy": {
-                    "param": "saturation",
-                    "gt": 0
+                    "and": [
+                        {
+                            "param": "contrast",
+                            "gt": 0
+                        },
+                        {
+                            "param": "brightness",
+                            "gt": 0
+                        },
+                        {
+                            "param": "saturation",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -52,8 +76,20 @@
                 "control": "slider",
                 "category": "hue / saturation",
                 "enabledBy": {
-                    "param": "saturation",
-                    "gt": 0
+                    "and": [
+                        {
+                            "param": "contrast",
+                            "gt": 0
+                        },
+                        {
+                            "param": "brightness",
+                            "gt": 0
+                        },
+                        {
+                            "param": "saturation",
+                            "gt": 0
+                        }
+                    ]
                 }
             }
         },
@@ -66,7 +102,19 @@
             "ui": {
                 "label": "saturation",
                 "control": "slider",
-                "category": "hue / saturation"
+                "category": "hue / saturation",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "contrast",
+                            "gt": 0
+                        },
+                        {
+                            "param": "brightness",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "brightness": {
@@ -79,7 +127,11 @@
             "ui": {
                 "label": "brightness",
                 "control": "slider",
-                "category": "brightness / contrast"
+                "category": "brightness / contrast",
+                "enabledBy": {
+                    "param": "contrast",
+                    "gt": 0
+                }
             }
         },
         "contrast": {

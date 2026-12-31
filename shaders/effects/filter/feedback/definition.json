@@ -82,8 +82,16 @@
                 "control": "slider",
                 "category": "transform",
                 "enabledBy": {
-                    "param": "blendMode",
-                    "neq": 100
+                    "and": [
+                        {
+                            "param": "mix",
+                            "gt": 0
+                        },
+                        {
+                            "param": "blendMode",
+                            "neq": 100
+                        }
+                    ]
                 }
             }
         },
@@ -98,8 +106,16 @@
                 "control": "slider",
                 "category": "transform",
                 "enabledBy": {
-                    "param": "blendMode",
-                    "neq": 100
+                    "and": [
+                        {
+                            "param": "mix",
+                            "gt": 0
+                        },
+                        {
+                            "param": "blendMode",
+                            "neq": 100
+                        }
+                    ]
                 }
             }
         },
@@ -112,7 +128,11 @@
             "ui": {
                 "label": "refract a→b",
                 "control": "slider",
-                "category": "refract"
+                "category": "refract",
+                "enabledBy": {
+                    "param": "mix",
+                    "lt": 100
+                }
             }
         },
         "refractBAmt": {
@@ -124,7 +144,11 @@
             "ui": {
                 "label": "refract b→a",
                 "control": "slider",
-                "category": "refract"
+                "category": "refract",
+                "enabledBy": {
+                    "param": "mix",
+                    "gt": 0
+                }
             }
         },
         "refractADir": {
@@ -139,6 +163,10 @@
                 "category": "refract",
                 "enabledBy": {
                     "and": [
+                        {
+                            "param": "mix",
+                            "lt": 100
+                        },
                         {
                             "param": "refractAAmt",
                             "gt": 0
@@ -163,6 +191,10 @@
                 "category": "refract",
                 "enabledBy": {
                     "and": [
+                        {
+                            "param": "mix",
+                            "gt": 0
+                        },
                         {
                             "param": "refractBAmt",
                             "gt": 0
@@ -210,8 +242,16 @@
                 "control": "slider",
                 "category": "lens",
                 "enabledBy": {
-                    "param": "blendMode",
-                    "neq": 100
+                    "and": [
+                        {
+                            "param": "mix",
+                            "gt": 0
+                        },
+                        {
+                            "param": "blendMode",
+                            "neq": 100
+                        }
+                    ]
                 }
             }
         },
@@ -226,8 +266,16 @@
                 "control": "slider",
                 "category": "lens",
                 "enabledBy": {
-                    "param": "blendMode",
-                    "neq": 100
+                    "and": [
+                        {
+                            "param": "mix",
+                            "gt": 0
+                        },
+                        {
+                            "param": "blendMode",
+                            "neq": 100
+                        }
+                    ]
                 }
             }
         },

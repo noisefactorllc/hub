@@ -105,11 +105,7 @@
             "ui": {
                 "label": "input weight",
                 "control": "slider",
-                "category": "input",
-                "enabledBy": {
-                    "param": "seedTex",
-                    "neq": "none"
-                }
+                "category": "input"
             },
             "uniform": "weight"
         },

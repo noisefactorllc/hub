@@ -150,11 +150,7 @@
             "ui": {
                 "label": "input mix",
                 "control": "slider",
-                "category": "input",
-                "enabledBy": {
-                    "param": "forceTex",
-                    "neq": "none"
-                }
+                "category": "input"
             }
         },
         "resetState": {

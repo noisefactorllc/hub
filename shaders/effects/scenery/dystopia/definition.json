@@ -161,7 +161,19 @@
             "ui": {
                 "label": "focus",
                 "control": "slider",
-                "category": "view"
+                "category": "view",
+                "enabledBy": {
+                    "and": [
+                        {
+                            "param": "particles",
+                            "gt": 0
+                        },
+                        {
+                            "param": "aperture",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "aperture": {
@@ -174,7 +186,11 @@
             "ui": {
                 "label": "aperture",
                 "control": "slider",
-                "category": "view"
+                "category": "view",
+                "enabledBy": {
+                    "param": "particles",
+                    "gt": 0
+                }
             }
         },
         "alpha": {

@@ -181,6 +181,16 @@ for (const [id, globals] of catalog) {
         check(id, 'roughness', { outputMode: 3 }, true)
         check(id, 'hueRotation', { outputMode: 1 }, true)
     }
+    if (id.startsWith('flows/')) {
+        for (const name of ['shading', 'glint']) {
+            check(id, name, { diffuseTex: 'none' }, true)
+            check(id, name, { diffuseTex: 'read(o1)' }, false)
+        }
+        if (globals.iterations) {
+            check(id, 'iterations', { motion: 0 }, false)
+            check(id, 'iterations', { motion: 1 }, true)
+        }
+    }
     if (id.startsWith('flows/') && globals.forceTex) {
         for (const name of ['inputDye', 'inputForce']) {
             check(id, name, { motion: 1, forceTex: 'none' }, false)
@@ -215,6 +225,26 @@ check('synth/mandala', 'speed', { animation: 5, layers: 1, twist: 30 }, false)
 check('synth/mandala', 'speed', { animation: 5, layers: 2, twist: 30 }, true)
 check('synth/newton', 'degreeSpeed', { poi: 1, degreeRange: 1 }, false)
 check('synth/newton', 'degreeSpeed', { poi: 0, degreeRange: 1 }, true)
+check('synth/subdivide', 'fill', { mode: 1, inputMix: 100 }, false)
+check('synth/subdivide', 'fill', { mode: 1, inputMix: 50 }, true)
+check('synth/subdivide', 'fill', { mode: 0, inputMix: 50 }, false)
+for (const name of ['mode', 'rotation', 'hueRange', 'saturation']) {
+    check('filter/adjust', name, { brightness: 0 }, false)
+    check('filter/adjust', name, { contrast: 0 }, false)
+    check('filter/adjust', name, { brightness: 1, contrast: 0.5 }, true)
+}
+check('filter/adjust', 'brightness', { contrast: 0 }, false)
+check('filter/adjust', 'brightness', { contrast: 0.5 }, true)
+check('filter/mosaicTiles', 'seed', { mode: 1, maxOffset: 0 }, false)
+check('filter/mosaicTiles', 'seed', { mode: 1, maxOffset: 25 }, true)
+check('filter/mosaicTiles', 'seed', { mode: 0, maxOffset: 0 }, true)
+for (const op of ['sharpen', 'blur']) {
+    for (const name of [op + 'Amount', op + 'Radius']) {
+        check('filter/convolutionFeedback', name, { intensity: 0 }, false)
+        check('filter/convolutionFeedback', name, { intensity: 1 }, true)
+    }
+    check('filter/convolutionFeedback', op + 'Radius', { intensity: 1, [op + 'Amount']: 0 }, false)
+}
 check('synth/subdivide', 'wrap', { colorTex: 'read(o1)', inputMix: 0 }, false)
 for (const oscType of ['oscType.noise1d', 'oscType.noise2d', 5, 6]) {
     check('synth/osc2d', 'seed', { oscType }, true)
@@ -302,7 +332,47 @@ check('classicNoisedeck/lensDistortion', 'aspectLens', { shape: 1, distortion: -
 check('classicNoisedeck/lensDistortion', 'loopScale', { distortion: 0, aberration: 0, speed: 10 }, false)
 check('filter/floral', 'flowerColor', { flowers: 0.5, alpha: 0 }, false)
 check('filter/celShading', 'lightDirection', { mix: 0, strength: driven }, false)
-check('filter/feedback', 'rotation', { blendMode: 100 }, false)
+for (const name of ['scaleAmt', 'rotation', 'aberration', 'distortion']) {
+    check('filter/feedback', name, { mix: 0 }, false)
+    check('filter/feedback', name, { mix: 50 }, true)
+    check('filter/feedback', name, { mix: 50, blendMode: 100 }, false)
+}
+for (const [side, hidden] of [['A', 100], ['B', 0]]) {
+    const amount = `refract${side}Amt`
+    const direction = `refract${side}Dir`
+    for (const name of [amount, direction]) {
+        check('filter/feedback', name, { mix: hidden, [amount]: 1 }, false)
+        check('filter/feedback', name, { mix: 50, [amount]: 1 }, true)
+    }
+    check('filter/feedback', direction, { mix: 50, [amount]: 0 }, false)
+    check('filter/feedback', direction, { mix: 50, [amount]: 1, blendMode: 100 }, false)
+}
+for (const name of ['diffuseColor', 'ambientColor', 'lightDirection', 'specularIntensity', 'specularColor', 'shininess']) {
+    check('filter/lighting', name, { reflection: 100 }, false)
+    check('filter/lighting', name, { refraction: 100 }, false)
+    check('filter/lighting', name, { reflection: 99, refraction: 99 }, true)
+}
+check('filter/lighting', 'refraction', { reflection: 100 }, false)
+for (const name of ['aperture', 'focus']) {
+    check('scenery/dystopia', name, { particles: 0 }, false)
+    check('scenery/dystopia', name, { particles: 1, aperture: 1 }, true)
+}
+check('scenery/dystopia', 'focus', { particles: 1, aperture: 0 }, false)
+for (const animation of [2, 6]) {
+    check('synth/mandala', 'speed', { animation, pulseDepth: 0 }, false)
+    check('synth/mandala', 'speed', { animation, pulseDepth: 0.4 }, true)
+}
+// An unbound input contributes black, so its weight still changes the output.
+for (const [effect, name, source] of [
+    ['mnca', 'weight', 'seedTex'],
+    ['cellularAutomata', 'weight', 'seedTex'],
+    ['navierStokes', 'inputIntensity', 'forceTex'],
+    ['reactionDiffusion', 'inputIntensity', 'seedTex'],
+    ['subdivide', 'inputMix', 'colorTex'],
+]) {
+    check(`synth/${effect}`, name, { [source]: 'none' }, true)
+    check(`synth/${effect}`, name, { [source]: 'read(o1)' }, true)
+}
 for (const id of ['filter/palette', 'filter3d/palette3d']) {
     for (const index of [0, 'palette.none']) {
         check(id, 'alpha', { index }, false)

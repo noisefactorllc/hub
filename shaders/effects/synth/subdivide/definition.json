@@ -88,8 +88,16 @@
                 "label": "fill",
                 "control": "dropdown",
                 "enabledBy": {
-                    "param": "mode",
-                    "neq": 0
+                    "and": [
+                        {
+                            "param": "mode",
+                            "neq": 0
+                        },
+                        {
+                            "param": "inputMix",
+                            "lt": 100
+                        }
+                    ]
                 }
             }
         },
@@ -115,11 +123,7 @@
             "ui": {
                 "label": "input mix",
                 "control": "slider",
-                "category": "input",
-                "enabledBy": {
-                    "param": "colorTex",
-                    "neq": "none"
-                }
+                "category": "input"
             }
         },
         "speed": {
