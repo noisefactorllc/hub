@@ -557,6 +557,9 @@
         "shaders/tests/test_portable_core_guards.mjs": {
             "role": "engine-module"
         },
+        "shaders/tests/test_portable_def_workspace_package_collections.mjs": {
+            "role": "portable-package"
+        },
         "shaders/tests/test_portable_definition.mjs": {
             "role": "portable-package"
         },
@@ -576,6 +579,9 @@
             "role": "comment"
         },
         "shaders/tests/test_portable_package.mjs": {
+            "role": "portable-package"
+        },
+        "shaders/tests/test_portable_package_includes_def_desc_workspace_prototype_slots.mjs": {
             "role": "portable-package"
         },
         "shaders/tests/test_portable_package_render.mjs": {
