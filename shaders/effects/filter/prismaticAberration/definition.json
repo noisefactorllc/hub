@@ -60,7 +60,11 @@
             "max": 100,
             "ui": {
                 "label": "saturation",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "passthru",
+                    "gt": 0
+                }
             }
         },
         "passthru": {

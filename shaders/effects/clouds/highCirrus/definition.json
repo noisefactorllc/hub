@@ -87,7 +87,27 @@
             "ui": {
                 "label": "sun position",
                 "control": "slider",
-                "category": "lighting"
+                "category": "lighting",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "sunPower",
+                            "gt": 0
+                        },
+                        {
+                            "and": [
+                                {
+                                    "param": "skyLight",
+                                    "gt": 0
+                                },
+                                {
+                                    "param": "scattering",
+                                    "gt": 0
+                                }
+                            ]
+                        }
+                    ]
+                }
             }
         },
         "detail": {
@@ -222,7 +242,27 @@
             "ui": {
                 "label": "sun elevation",
                 "control": "slider",
-                "category": "lighting"
+                "category": "lighting",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "sunPower",
+                            "gt": 0
+                        },
+                        {
+                            "and": [
+                                {
+                                    "param": "skyLight",
+                                    "gt": 0
+                                },
+                                {
+                                    "param": "scattering",
+                                    "gt": 0
+                                }
+                            ]
+                        }
+                    ]
+                }
             }
         },
         "sunDisc": {
@@ -307,7 +347,19 @@
             "ui": {
                 "label": "scattering",
                 "control": "slider",
-                "category": "lighting"
+                "category": "lighting",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "sunPower",
+                            "gt": 0
+                        },
+                        {
+                            "param": "skyLight",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "hazeAmount": {

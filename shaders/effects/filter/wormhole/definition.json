@@ -18,7 +18,11 @@
             "step": 0.1,
             "ui": {
                 "label": "kink",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "stride",
+                    "gt": 0
+                }
             }
         },
         "stride": {
@@ -42,7 +46,11 @@
             "step": 1,
             "ui": {
                 "label": "rotation",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "stride",
+                    "gt": 0
+                }
             }
         },
         "wrap": {
@@ -60,7 +68,11 @@
             ],
             "ui": {
                 "label": "wrap",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "param": "stride",
+                    "gt": 0
+                }
             }
         },
         "alpha": {

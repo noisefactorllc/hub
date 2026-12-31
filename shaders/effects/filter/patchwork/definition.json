@@ -41,7 +41,11 @@
             "max": 180,
             "ui": {
                 "label": "light angle",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "relief",
+                    "gt": 0
+                }
             }
         }
     },

@@ -143,7 +143,19 @@
             "ui": {
                 "label": "focus",
                 "control": "slider",
-                "category": "view"
+                "category": "view",
+                "enabledBy": {
+                    "or": [
+                        {
+                            "param": "drift",
+                            "gt": 0
+                        },
+                        {
+                            "param": "aperture",
+                            "gt": 0
+                        }
+                    ]
+                }
             }
         },
         "aperture": {

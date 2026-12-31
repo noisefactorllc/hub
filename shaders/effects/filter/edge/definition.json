@@ -20,7 +20,11 @@
             },
             "ui": {
                 "label": "kernel",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "level": {
@@ -33,8 +37,16 @@
                 "label": "level",
                 "control": "slider",
                 "enabledBy": {
-                    "param": "kernel",
-                    "eq": 2
+                    "and": [
+                        {
+                            "param": "amount",
+                            "gt": 0
+                        },
+                        {
+                            "param": "kernel",
+                            "eq": 2
+                        }
+                    ]
                 }
             }
         },
@@ -50,8 +62,16 @@
                 "label": "contour side",
                 "control": "dropdown",
                 "enabledBy": {
-                    "param": "kernel",
-                    "eq": 2
+                    "and": [
+                        {
+                            "param": "amount",
+                            "gt": 0
+                        },
+                        {
+                            "param": "kernel",
+                            "eq": 2
+                        }
+                    ]
                 }
             }
         },
@@ -67,9 +87,17 @@
                 "label": "size",
                 "control": "dropdown",
                 "enabledBy": {
-                    "param": "kernel",
-                    "notIn": [
-                        2
+                    "and": [
+                        {
+                            "param": "amount",
+                            "gt": 0
+                        },
+                        {
+                            "param": "kernel",
+                            "notIn": [
+                                2
+                            ]
+                        }
                     ]
                 }
             }
@@ -84,7 +112,11 @@
             },
             "ui": {
                 "label": "channel",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "amount": {
@@ -120,7 +152,11 @@
             "max": 100,
             "ui": {
                 "label": "threshold",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "blend": {

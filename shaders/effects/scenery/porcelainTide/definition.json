@@ -145,7 +145,11 @@
             "ui": {
                 "label": "focus",
                 "control": "slider",
-                "category": "view"
+                "category": "view",
+                "enabledBy": {
+                    "param": "spindrift",
+                    "gt": 0
+                }
             }
         },
         "alpha": {

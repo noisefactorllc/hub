@@ -31,7 +31,11 @@
             "randMax": 1,
             "ui": {
                 "label": "speed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "strength",
+                    "neq": 0
+                }
             }
         },
         "rotation": {

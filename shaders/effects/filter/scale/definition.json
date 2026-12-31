@@ -38,7 +38,11 @@
             "max": 1,
             "uniform": "centerX",
             "ui": {
-                "label": "center x"
+                "label": "center x",
+                "enabledBy": {
+                    "param": "x",
+                    "neq": 1
+                }
             }
         },
         "centerY": {
@@ -48,7 +52,11 @@
             "max": 1,
             "uniform": "centerY",
             "ui": {
-                "label": "center y"
+                "label": "center y",
+                "enabledBy": {
+                    "param": "y",
+                    "neq": 1
+                }
             }
         },
         "wrap": {

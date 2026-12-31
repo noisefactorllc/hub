@@ -31,7 +31,11 @@
             "step": 0.5,
             "ui": {
                 "label": "radius",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         },
         "threshold": {
@@ -42,7 +46,11 @@
             "max": 100,
             "ui": {
                 "label": "threshold",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "amount",
+                    "gt": 0
+                }
             }
         }
     },

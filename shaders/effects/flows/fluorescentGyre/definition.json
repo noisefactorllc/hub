@@ -52,7 +52,11 @@
             "ui": {
                 "label": "source width",
                 "category": "agents",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "sourceMix",
+                    "gt": 0
+                }
             }
         },
         "motion": {
@@ -91,7 +95,11 @@
             "ui": {
                 "label": "swirl",
                 "category": "motion",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "coupling",
+                    "gt": 0
+                }
             }
         },
         "coupling": {

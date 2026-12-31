@@ -46423,7 +46423,27 @@
         "ui": {
           "label": "sun position",
           "control": "slider",
-          "category": "lighting"
+          "category": "lighting",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "sunPower",
+                "gt": 0
+              },
+              {
+                "and": [
+                  {
+                    "param": "skyLight",
+                    "gt": 0
+                  },
+                  {
+                    "param": "scattering",
+                    "gt": 0
+                  }
+                ]
+              }
+            ]
+          }
         },
         "name": "sunPosition"
       },
@@ -46567,7 +46587,27 @@
         "ui": {
           "label": "sun elevation",
           "control": "slider",
-          "category": "lighting"
+          "category": "lighting",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "sunPower",
+                "gt": 0
+              },
+              {
+                "and": [
+                  {
+                    "param": "skyLight",
+                    "gt": 0
+                  },
+                  {
+                    "param": "scattering",
+                    "gt": 0
+                  }
+                ]
+              }
+            ]
+          }
         },
         "name": "sunElevation"
       },
@@ -46658,7 +46698,19 @@
         "ui": {
           "label": "scattering",
           "control": "slider",
-          "category": "lighting"
+          "category": "lighting",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "sunPower",
+                "gt": 0
+              },
+              {
+                "param": "skyLight",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "scattering"
       },
@@ -62225,7 +62277,11 @@
         "ui": {
           "label": "sheet lightning",
           "control": "slider",
-          "category": "lighting"
+          "category": "lighting",
+          "enabledBy": {
+            "param": "motion",
+            "gt": 0
+          }
         },
         "name": "lightning"
       },
@@ -62369,7 +62425,27 @@
         "ui": {
           "label": "sun position",
           "control": "slider",
-          "category": "lighting"
+          "category": "lighting",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "sunPower",
+                "gt": 0
+              },
+              {
+                "and": [
+                  {
+                    "param": "skyLight",
+                    "gt": 0
+                  },
+                  {
+                    "param": "scattering",
+                    "gt": 0
+                  }
+                ]
+              }
+            ]
+          }
         },
         "name": "sunPosition"
       },
@@ -62383,7 +62459,27 @@
         "ui": {
           "label": "sun elevation",
           "control": "slider",
-          "category": "lighting"
+          "category": "lighting",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "sunPower",
+                "gt": 0
+              },
+              {
+                "and": [
+                  {
+                    "param": "skyLight",
+                    "gt": 0
+                  },
+                  {
+                    "param": "scattering",
+                    "gt": 0
+                  }
+                ]
+              }
+            ]
+          }
         },
         "name": "sunElevation"
       },
@@ -62474,7 +62570,19 @@
         "ui": {
           "label": "scattering",
           "control": "slider",
-          "category": "lighting"
+          "category": "lighting",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "sunPower",
+                "gt": 0
+              },
+              {
+                "param": "skyLight",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "scattering"
       },
@@ -72969,7 +73077,11 @@
         },
         "ui": {
           "label": "kernel",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "kernel"
       },
@@ -72983,8 +73095,16 @@
           "label": "level",
           "control": "slider",
           "enabledBy": {
-            "param": "kernel",
-            "eq": 2
+            "and": [
+              {
+                "param": "amount",
+                "gt": 0
+              },
+              {
+                "param": "kernel",
+                "eq": 2
+              }
+            ]
           }
         },
         "name": "level"
@@ -73001,8 +73121,16 @@
           "label": "contour side",
           "control": "dropdown",
           "enabledBy": {
-            "param": "kernel",
-            "eq": 2
+            "and": [
+              {
+                "param": "amount",
+                "gt": 0
+              },
+              {
+                "param": "kernel",
+                "eq": 2
+              }
+            ]
           }
         },
         "name": "contourSide"
@@ -73019,9 +73147,17 @@
           "label": "size",
           "control": "dropdown",
           "enabledBy": {
-            "param": "kernel",
-            "notIn": [
-              2
+            "and": [
+              {
+                "param": "amount",
+                "gt": 0
+              },
+              {
+                "param": "kernel",
+                "notIn": [
+                  2
+                ]
+              }
             ]
           }
         },
@@ -73037,7 +73173,11 @@
         },
         "ui": {
           "label": "channel",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "channel"
       },
@@ -73076,7 +73216,11 @@
         "max": 100,
         "ui": {
           "label": "threshold",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "threshold"
       },
@@ -78143,7 +78287,11 @@
         "max": 180,
         "ui": {
           "label": "light angle",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "relief",
+            "gt": 0
+          }
         },
         "name": "lightAngle"
       }
@@ -78800,7 +78948,11 @@
         "max": 20,
         "ui": {
           "label": "ridges",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "ridges"
       },
@@ -78813,7 +78965,11 @@
         "zero": 0,
         "ui": {
           "label": "speed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "speed"
       },
@@ -78828,7 +78984,11 @@
         },
         "ui": {
           "label": "style",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "style",
         "uniform": "style"
@@ -78998,7 +79158,11 @@
         "max": 100,
         "ui": {
           "label": "saturation",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "passthru",
+            "gt": 0
+          }
         },
         "name": "saturation"
       },
@@ -79749,7 +79913,11 @@
         "max": 1,
         "uniform": "centerX",
         "ui": {
-          "label": "center x"
+          "label": "center x",
+          "enabledBy": {
+            "param": "x",
+            "neq": 1
+          }
         },
         "name": "centerX"
       },
@@ -79760,7 +79928,11 @@
         "max": 1,
         "uniform": "centerY",
         "ui": {
-          "label": "center y"
+          "label": "center y",
+          "enabledBy": {
+            "param": "y",
+            "neq": 1
+          }
         },
         "name": "centerY"
       },
@@ -80202,7 +80374,11 @@
         },
         "ui": {
           "label": "curve",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "blend",
+            "gt": 0
+          }
         },
         "name": "curve"
       }
@@ -80900,7 +81076,11 @@
         "randMax": 1,
         "ui": {
           "label": "speed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "strength",
+            "neq": 0
+          }
         },
         "name": "speed"
       },
@@ -83519,7 +83699,11 @@
         "step": 0.5,
         "ui": {
           "label": "radius",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "radius"
       },
@@ -83531,7 +83715,11 @@
         "max": 100,
         "ui": {
           "label": "threshold",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "amount",
+            "gt": 0
+          }
         },
         "name": "threshold"
       }
@@ -83933,7 +84121,11 @@
         "max": 5,
         "ui": {
           "label": "scale",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "strength",
+            "gt": 0
+          }
         },
         "name": "scale"
       },
@@ -83945,7 +84137,11 @@
         "max": 5,
         "ui": {
           "label": "speed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "strength",
+            "gt": 0
+          }
         },
         "name": "speed"
       },
@@ -84022,7 +84218,11 @@
         },
         "ui": {
           "label": "method",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "strength",
+            "gt": 0
+          }
         },
         "name": "method",
         "uniform": "method"
@@ -84037,7 +84237,11 @@
         },
         "ui": {
           "label": "direction",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "strength",
+            "gt": 0
+          }
         },
         "name": "direction"
       },
@@ -84061,7 +84265,11 @@
         "max": 100,
         "ui": {
           "label": "threshold",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "strength",
+            "gt": 0
+          }
         },
         "name": "threshold"
       }
@@ -84099,7 +84307,11 @@
         "zero": 0,
         "ui": {
           "label": "speed",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "range",
+            "gt": 0
+          }
         },
         "name": "speed"
       },
@@ -84174,7 +84386,11 @@
         "step": 0.1,
         "ui": {
           "label": "kink",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "stride",
+            "gt": 0
+          }
         },
         "name": "kink"
       },
@@ -84200,7 +84416,11 @@
         "step": 1,
         "ui": {
           "label": "rotation",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "stride",
+            "gt": 0
+          }
         },
         "name": "rotation"
       },
@@ -84219,7 +84439,11 @@
         ],
         "ui": {
           "label": "wrap",
-          "control": "dropdown"
+          "control": "dropdown",
+          "enabledBy": {
+            "param": "stride",
+            "gt": 0
+          }
         },
         "name": "wrap"
       },
@@ -89318,7 +89542,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -89360,7 +89588,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -89561,7 +89793,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -89603,7 +89839,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -89804,7 +90044,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -89846,7 +90090,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -90047,7 +90295,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -90089,7 +90341,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -90290,7 +90546,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -90332,7 +90592,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -90533,7 +90797,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -90575,7 +90843,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -90776,7 +91048,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -90818,7 +91094,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -91019,7 +91299,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -91061,7 +91345,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -91262,7 +91550,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -91304,7 +91596,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -91505,7 +91801,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -91547,7 +91847,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -91748,7 +92052,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -91790,7 +92098,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -91991,7 +92303,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -92033,7 +92349,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -92234,7 +92554,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -92276,7 +92600,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -92477,7 +92805,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -92519,7 +92851,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -92720,7 +93056,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -92762,7 +93102,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -92963,7 +93307,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -93005,7 +93353,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -93206,7 +93558,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -93248,7 +93604,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -93449,7 +93809,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -93491,7 +93855,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -93692,7 +94060,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -93734,7 +94106,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -93935,7 +94311,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -93977,7 +94357,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -94689,7 +95073,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -94731,7 +95119,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -94932,7 +95324,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -94974,7 +95370,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -95175,7 +95575,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -95217,7 +95621,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -95418,7 +95826,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -95460,7 +95872,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -95661,7 +96077,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -95703,7 +96123,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -95904,7 +96328,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -95946,7 +96374,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -96147,7 +96579,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -96189,7 +96625,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -96390,7 +96830,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -96432,7 +96876,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -96633,7 +97081,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -96675,7 +97127,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -96876,7 +97332,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -96918,7 +97378,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -98093,7 +98557,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -98135,7 +98603,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -99310,7 +99782,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -99352,7 +99828,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -99553,7 +100033,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -99595,7 +100079,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -99796,7 +100284,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -99838,7 +100330,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -100039,7 +100535,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -100081,7 +100581,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -100282,7 +100786,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -100324,7 +100832,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -100525,7 +101037,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -100567,7 +101083,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -100768,7 +101288,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -100810,7 +101334,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -101011,7 +101539,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -101053,7 +101585,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -101254,7 +101790,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -101296,7 +101836,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -101497,7 +102041,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -101539,7 +102087,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -102203,7 +102755,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -102245,7 +102801,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -102446,7 +103006,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -102488,7 +103052,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -102689,7 +103257,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -102731,7 +103303,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -102932,7 +103508,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -102974,7 +103554,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -103175,7 +103759,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -103217,7 +103805,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -103418,7 +104010,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -103460,7 +104056,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -103661,7 +104261,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -103703,7 +104307,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -103904,7 +104512,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -103946,7 +104558,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -104147,7 +104763,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -104189,7 +104809,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -104390,7 +105014,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -104432,7 +105060,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -108625,7 +109257,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -108667,7 +109303,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -108868,7 +109508,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -108910,7 +109554,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -109111,7 +109759,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -109153,7 +109805,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -109354,7 +110010,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -109396,7 +110056,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -109597,7 +110261,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -109639,7 +110307,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -109840,7 +110512,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -109882,7 +110558,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -110083,7 +110763,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -110125,7 +110809,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -110326,7 +111014,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -110368,7 +111060,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -110569,7 +111265,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -110611,7 +111311,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -110812,7 +111516,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -110854,7 +111562,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -113466,7 +114178,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -113508,7 +114224,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -113709,7 +114429,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -113751,7 +114475,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -113952,7 +114680,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -113994,7 +114726,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -114195,7 +114931,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -114237,7 +114977,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -114438,7 +115182,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -114480,7 +115228,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -114681,7 +115433,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -114723,7 +115479,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -114924,7 +115684,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -114966,7 +115730,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -115167,7 +115935,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -115209,7 +115981,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -115410,7 +116186,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -115452,7 +116232,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -115653,7 +116437,11 @@
         "ui": {
           "label": "source width",
           "category": "agents",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "sourceMix",
+            "gt": 0
+          }
         },
         "name": "width"
       },
@@ -115695,7 +116483,11 @@
         "ui": {
           "label": "swirl",
           "category": "motion",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "coupling",
+            "gt": 0
+          }
         },
         "name": "swirl"
       },
@@ -216359,7 +217151,11 @@
         "ui": {
           "label": "sensor angle",
           "control": "slider",
-          "category": "agents"
+          "category": "agents",
+          "enabledBy": {
+            "param": "turnSpeed",
+            "gt": 0
+          }
         },
         "name": "sensorAngle"
       },
@@ -216373,7 +217169,11 @@
         "ui": {
           "label": "sensor dist",
           "control": "slider",
-          "category": "agents"
+          "category": "agents",
+          "enabledBy": {
+            "param": "turnSpeed",
+            "gt": 0
+          }
         },
         "name": "sensorDistance"
       },
@@ -246618,7 +247418,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -248287,7 +249091,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -249488,7 +250296,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -250952,7 +251764,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -252092,7 +252908,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -254014,7 +254834,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -254336,7 +255160,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "rain",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -254859,7 +255687,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -255191,7 +256023,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -256022,7 +256858,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "snow",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -256801,7 +257641,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -257584,7 +258428,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -257940,7 +258788,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "flurries",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -258628,7 +259480,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -258946,7 +259802,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -259685,7 +260545,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -263072,7 +263936,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -263505,7 +264373,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -264179,7 +265051,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -266433,7 +267309,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "dustfall",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -266849,7 +267729,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -267954,7 +268838,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -268767,7 +269655,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "rain",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -269047,7 +269939,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -270087,7 +270983,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -270397,7 +271297,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -271115,7 +272019,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -272130,7 +273038,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "debris",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -272867,7 +273779,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "spindrift",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -273142,7 +274058,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -273475,7 +274395,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -273926,7 +274850,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -275117,7 +276045,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "cutting",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -275390,7 +276322,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "needles",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -276156,7 +277092,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -276415,7 +277355,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -277376,7 +278320,11 @@
         "ui": {
           "label": "current",
           "control": "slider",
-          "category": "motion"
+          "category": "motion",
+          "enabledBy": {
+            "param": "spores",
+            "gt": 0
+          }
         },
         "name": "current"
       },
@@ -277403,7 +278351,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "spores",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -277458,7 +278410,11 @@
         "uniform": "trailIntensity",
         "ui": {
           "label": "trail intensity",
-          "control": "slider"
+          "control": "slider",
+          "enabledBy": {
+            "param": "spores",
+            "gt": 0
+          }
         },
         "name": "trailIntensity"
       },
@@ -277807,7 +278763,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -278376,7 +279336,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -279045,7 +280009,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -281111,7 +282079,19 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "or": [
+              {
+                "param": "drift",
+                "gt": 0
+              },
+              {
+                "param": "aperture",
+                "gt": 0
+              }
+            ]
+          }
         },
         "name": "focus"
       },
@@ -281518,7 +282498,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "petals",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -281805,7 +282789,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "snow",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -282143,7 +283131,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "motes",
+            "gt": 0
+          }
         },
         "name": "focus"
       },
@@ -332476,7 +333468,11 @@
         "ui": {
           "label": "focus",
           "control": "slider",
-          "category": "view"
+          "category": "view",
+          "enabledBy": {
+            "param": "aperture",
+            "gt": 0
+          }
         },
         "name": "focus"
       },

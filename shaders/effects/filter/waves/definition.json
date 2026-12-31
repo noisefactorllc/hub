@@ -29,7 +29,11 @@
             "max": 5,
             "ui": {
                 "label": "scale",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "strength",
+                    "gt": 0
+                }
             }
         },
         "speed": {
@@ -40,7 +44,11 @@
             "max": 5,
             "ui": {
                 "label": "speed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "strength",
+                    "gt": 0
+                }
             }
         },
         "wrap": {

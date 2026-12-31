@@ -78,9 +78,9 @@ assert.deepEqual(lowPoly.globals.edgeColor.ui.enabledBy, {
 
 const edge = await load('edge')
 for (const control of ['level', 'contourSide']) {
-    assert.deepEqual(edge.globals[control].ui.enabledBy, { param: 'kernel', eq: 2 })
+    assert.deepEqual(edge.globals[control].ui.enabledBy, { and: [{ param: 'amount', gt: 0 }, { param: 'kernel', eq: 2 } ] })
 }
-assert.deepEqual(edge.globals.size.ui.enabledBy, { param: 'kernel', notIn: [2] })
+assert.deepEqual(edge.globals.size.ui.enabledBy, { and: [{ param: 'amount', gt: 0 }, { param: 'kernel', notIn: [2] } ] })
 
 const emboss = await load('emboss')
 assert.deepEqual(emboss.globals.amount.ui.enabledBy, { param: 'style', eq: 0 })
@@ -127,7 +127,10 @@ function samples(spec) {
     if (spec.type === 'int') {
         return Array.from({ length: spec.max - spec.min + 1 }, (_, index) => spec.min + index)
     }
-    return [...new Set([spec.min, spec.default, spec.max, ...(spec.min < 0 && spec.max > 0 ? [0] : [])])]
+    const values = new Set([spec.min, spec.default, spec.max])
+    if (spec.min < 0 && spec.max > 0) values.add(0)
+    if (Number.isFinite(spec.zero) && spec.min <= spec.zero && spec.zero <= spec.max) values.add(spec.zero)
+    return [...values]
 }
 
 function checkReachable(id, globals, name, gate) {
@@ -415,6 +418,63 @@ for (const name of ['aperture', 'focus']) {
     check('scenery/dystopia', name, { particles: 1, aperture: 1 }, true)
 }
 check('scenery/dystopia', 'focus', { particles: 1, aperture: 0 }, false)
+
+// These scenes only use focus to spread light from the named layer.
+const focusLayers = {
+    motes: [
+        'aeolianFurnace', 'anemoneVault', 'basaltOrgan', 'blueHourLaundry', 'canyonMonastery',
+        'cloudOssuary', 'cobaltProcession', 'copperwood', 'dragonsBlood', 'ferryNine',
+        'glacierCrevasse', 'glasshouseRain', 'graniteLock', 'kilnHeart', 'lakeOfBells', 'lastRelay',
+        'marigoldStairs', 'moonQuarry', 'nightExchange', 'ochreMonsoon', 'orchidEbb',
+        'palouse', 'radiolarianTide', 'rainvault', 'redLibrary', 'saltCathedral',
+        'saltMeridian', 'singingLoess', 'siroccoSteps', 'sunkenAqueduct', 'whiteTraverse',
+    ],
+    rain: ['cobaltDrydock', 'neonNarrows'],
+    snow: ['crownOfWinter', 'whaleFall'],
+    spores: ['shinyBlackForest'],
+    spindrift: ['porcelainTide'],
+    dustfall: ['magnetarCairn'],
+    flurries: ['frostGeyser'],
+    debris: ['periapsis'],
+    petals: ['vermilionPassage'],
+    needles: ['saffronLine'],
+    cutting: ['rustedChoir'],
+}
+for (const [layer, scenes] of Object.entries(focusLayers)) {
+    for (const scene of scenes) {
+        const id = 'scenery/' + scene
+        const amount = catalog.get(id)[layer]
+        check(id, 'focus', { [layer]: 0 }, false)
+        check(id, 'focus', { [layer]: amount.step }, true)
+        check(id, 'focus', { [layer]: driven }, true)
+        check(id, layer, { [layer]: 0 }, true)
+    }
+}
+for (const control of ['current', 'trailIntensity']) {
+    check('scenery/shinyBlackForest', control, { spores: 0 }, false)
+    check('scenery/shinyBlackForest', control, { spores: 1, trailIntensity: 0 }, true)
+    check('scenery/shinyBlackForest', control, { spores: driven }, true)
+}
+check('scenery/shinyBlackForest', 'focus', { spores: 1, trailIntensity: 0 }, true)
+check('scenery/underCap', 'focus', { drift: 0, aperture: 0 }, false)
+check('scenery/underCap', 'focus', { drift: 1, aperture: 0 }, true)
+check('scenery/underCap', 'focus', { drift: 0, aperture: 1 }, true)
+check('scenery/underCap', 'focus', { drift: 0, aperture: driven }, true)
+check('wacky/velvetSprings', 'focus', { aperture: 0 }, false)
+check('wacky/velvetSprings', 'focus', { aperture: 1 }, true)
+check('wacky/velvetSprings', 'focus', { aperture: driven }, true)
+check('wacky/velvetSprings', 'aperture', { aperture: 0 }, true)
+
+// Scene depth, static poses and surface color remain editable independently.
+for (const scene of ['blackMillet', 'glasswingPrairie', 'kilnAlley', 'longJune']) {
+    check('scenery/' + scene, 'focus', { motes: 0 }, true)
+}
+check('scenery/afterburnAvenue', 'focus', { rain: 0 }, true)
+check('scenery/bambooMonsoon', 'focus', { rain: 0 }, true)
+check('tiles/abaloneSteps', 'phase', { motion: 0 }, true)
+check('wacky/berrySplash', 'swirl', { motion: 0 }, true)
+check('vj/afterimageCourt', 'hue', { glow: 0 }, true)
+
 for (const animation of [2, 6]) {
     check('synth/mandala', 'speed', { animation, pulseDepth: 0 }, false)
     check('synth/mandala', 'speed', { animation, pulseDepth: 0.4 }, true)
@@ -457,5 +517,96 @@ for (const id of ['render/renderLandscape3d', 'render/meshRender', 'synth/media'
 }
 check('classicNoisedeck/shapes3d', 'bgColor', { bgAlpha: 0 }, true)
 check('synth/polygon', 'fgColor', { fgAlpha: 0, bgAlpha: 1 }, false)
+
+// Sky illumination can bounce through the solar shadow field even with no direct sunlight.
+for (const id of ['clouds/stormAnvil', 'clouds/highCirrus']) {
+    check(id, 'scattering', { sunPower: 0, skyLight: 0 }, false)
+    check(id, 'scattering', { sunPower: 0, skyLight: 0.5 }, true)
+    check(id, 'scattering', { sunPower: 1, skyLight: 0 }, true)
+    check(id, 'scattering', { sunPower: 0, skyLight: driven }, true)
+    for (const name of ['sunPosition', 'sunElevation']) {
+        check(id, name, { sunPower: 0, skyLight: 0, scattering: driven }, false)
+        check(id, name, { sunPower: 0, skyLight: 1, scattering: 0 }, false)
+        check(id, name, { sunPower: 0, skyLight: 1, scattering: 0.4 }, true)
+        check(id, name, { sunPower: 0, skyLight: driven, scattering: 1 }, true)
+        check(id, name, { sunPower: 1, skyLight: 0, scattering: 0 }, true)
+    }
+    check(id, 'skyTint', { sunPower: 0, skyLight: 0 }, true)
+}
+check('clouds/stormAnvil', 'lightning', { motion: 0 }, false)
+check('clouds/stormAnvil', 'lightning', { motion: 0.5 }, true)
+check('clouds/stormAnvil', 'lightning', { motion: driven }, true)
+check('clouds/stormAnvil', 'windShear', { motion: 0 }, true)
+check('clouds/stormAnvil', 'phase', { motion: 0 }, true)
+
+for (const [effect, driver, names] of [
+    ['spiral', 'strength', ['speed']],
+    ['waves', 'strength', ['scale', 'speed']],
+    ['pondRipples', 'amount', ['ridges', 'speed', 'style']],
+    ['wobble', 'range', ['speed']],
+    ['patchwork', 'relief', ['lightAngle']],
+    ['wind', 'strength', ['method', 'direction', 'threshold']],
+    ['unsharpMask', 'amount', ['threshold', 'radius']],
+]) {
+    for (const name of names) {
+        check('filter/' + effect, name, { [driver]: 0 }, false)
+        check('filter/' + effect, name, { [driver]: 1 }, true)
+        check('filter/' + effect, name, { [driver]: driven }, true)
+    }
+}
+check('filter/spiral', 'speed', { strength: -20 }, true)
+check('filter/patchwork', 'squareSize', { relief: 0 }, true)
+check('filter/waves', 'antialias', { strength: 0 }, true)
+
+// The fluid solvers also use width and swirl when initializing their fields.
+for (const [id, globals] of catalog) {
+    if (!id.startsWith('flows/')) continue
+    check(id, 'width', { sourceMix: 0 }, Boolean(globals.iterations))
+    check(id, 'swirl', { coupling: 0 }, Boolean(globals.iterations))
+    check(id, 'width', { sourceMix: 0.5, coupling: 0 }, true)
+    check(id, 'swirl', { sourceMix: 0, coupling: 0.5 }, true)
+    check(id, 'width', { sourceMix: driven }, true)
+    check(id, 'swirl', { coupling: driven }, true)
+    check(id, 'jitter', { sourceMix: 0, coupling: 0 }, true)
+}
+
+// Turning through a zero angle leaves propulsion and field weighting active.
+for (const name of ['sensorAngle', 'sensorDistance']) {
+    check('points/physarum', name, { turnSpeed: 0 }, false)
+    check('points/physarum', name, { turnSpeed: 0.5 }, true)
+    check('points/physarum', name, { turnSpeed: driven }, true)
+}
+check('points/physarum', 'inputWeight', { turnSpeed: 0 }, true)
+check('points/physarum', 'moveSpeed', { turnSpeed: 0 }, true)
+
+for (const [name, axis, other] of [['centerX', 'x', 'y'], ['centerY', 'y', 'x']]) {
+    check('filter/scale', name, { [axis]: 1, [other]: 0.5 }, false)
+    check('filter/scale', name, { [axis]: 0.5, [other]: 1 }, true)
+    check('filter/scale', name, { [axis]: 1.5, [other]: 1 }, true)
+    check('filter/scale', name, { [axis]: driven }, true)
+}
+for (const [id, driver, names] of [
+    ['filter/wormhole', 'stride', ['kink', 'rotation', 'wrap']],
+    ['filter/prismaticAberration', 'passthru', ['saturation']],
+    ['filter/seamless', 'blend', ['curve']],
+]) {
+    for (const name of names) {
+        check(id, name, { [driver]: 0 }, false)
+        check(id, name, { [driver]: 0.5 }, true)
+        check(id, name, { [driver]: driven }, true)
+    }
+}
+check('filter/prismaticAberration', 'hueRotation', { passthru: 0 }, true)
+check('filter/seamless', 'repeat', { blend: 0 }, true)
+for (const kernel of [0, 1, 2]) {
+    for (const name of ['kernel', 'channel', 'threshold', 'size', 'level', 'contourSide']) {
+        const active = name === 'size' ? kernel !== 2 : ['level', 'contourSide'].includes(name) ? kernel === 2 : true
+        check('filter/edge', name, { amount: 0, kernel }, false)
+        check('filter/edge', name, { amount: 50, kernel }, active)
+        check('filter/edge', name, { amount: driven, kernel }, active)
+    }
+}
+check('filter/edge', 'invert', { amount: 0 }, true)
+check('filter/edge', 'blend', { amount: 0 }, true)
 
 console.log('mode-dependent UI controls: ok')

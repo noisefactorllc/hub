@@ -75,7 +75,11 @@
             "ui": {
                 "label": "sensor angle",
                 "control": "slider",
-                "category": "agents"
+                "category": "agents",
+                "enabledBy": {
+                    "param": "turnSpeed",
+                    "gt": 0
+                }
             }
         },
         "sensorDistance": {
@@ -88,7 +92,11 @@
             "ui": {
                 "label": "sensor dist",
                 "control": "slider",
-                "category": "agents"
+                "category": "agents",
+                "enabledBy": {
+                    "param": "turnSpeed",
+                    "gt": 0
+                }
             }
         },
         "inputWeight": {

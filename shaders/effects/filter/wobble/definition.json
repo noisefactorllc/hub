@@ -23,7 +23,11 @@
             "zero": 0,
             "ui": {
                 "label": "speed",
-                "control": "slider"
+                "control": "slider",
+                "enabledBy": {
+                    "param": "range",
+                    "gt": 0
+                }
             }
         },
         "range": {

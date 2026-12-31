@@ -48,7 +48,11 @@
             },
             "ui": {
                 "label": "curve",
-                "control": "dropdown"
+                "control": "dropdown",
+                "enabledBy": {
+                    "param": "blend",
+                    "gt": 0
+                }
             }
         }
     },

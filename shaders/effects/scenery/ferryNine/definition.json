@@ -83,7 +83,11 @@
             "ui": {
                 "label": "focus",
                 "control": "slider",
-                "category": "view"
+                "category": "view",
+                "enabledBy": {
+                    "param": "motes",
+                    "gt": 0
+                }
             }
         },
         "traffic": {
