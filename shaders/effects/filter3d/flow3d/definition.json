@@ -50,7 +50,23 @@
                 "checker": 11,
                 "corners": 12,
                 "image": 13
-            }
+            },
+            "displayOrder": [
+                "bars",
+                "border",
+                "center",
+                "checker",
+                "clusters",
+                "corners",
+                "cross",
+                "grid",
+                "image",
+                "radial",
+                "random",
+                "ring",
+                "spiral",
+                "wave"
+            ]
         },
         "seed": {
             "type": "int",
