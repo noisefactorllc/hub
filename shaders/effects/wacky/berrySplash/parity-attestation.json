@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "effect": "wacky/berrySplash",
+  "sourceHash": "74e7c99578a929036c96ea0b4ba0f49a4db724f5d14f4db75407f94eb95f9fa0",
+  "caseHash": "7997f8b664e1bffe2c7124dcbd24db73d96de76849cb309d89256875b92d91b5",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3186
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3186
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 1,
+    "webgpuTargetPasses": 1
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
+  }
+}

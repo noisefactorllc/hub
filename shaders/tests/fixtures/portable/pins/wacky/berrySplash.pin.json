@@ -1,0 +1,37 @@
+{
+  "case": "shaders/tests/fixtures/portable/render-cases.json#wacky/berrySplash",
+  "resolution": [
+    64,
+    64
+  ],
+  "baselines": {
+    "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)": {
+      "webgl2": {
+        "surface": "global_o0_write",
+        "width": 64,
+        "height": 64,
+        "nonzeroRgbPixels": 4096,
+        "uniqueColors": 3186,
+        "alpha": [
+          255,
+          255
+        ],
+        "readbackOrder": "top-down",
+        "sha256": "799ccfe8e9789d507fdca92c7e0fd7ef69a150b820e60c84fb1f3636d60191e9"
+      },
+      "webgpu": {
+        "surface": "global_o0_write",
+        "width": 64,
+        "height": 64,
+        "nonzeroRgbPixels": 4096,
+        "uniqueColors": 3186,
+        "alpha": [
+          255,
+          255
+        ],
+        "readbackOrder": "top-down",
+        "sha256": "799ccfe8e9789d507fdca92c7e0fd7ef69a150b820e60c84fb1f3636d60191e9"
+      }
+    }
+  }
+}

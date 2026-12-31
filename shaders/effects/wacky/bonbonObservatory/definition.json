@@ -1,0 +1,129 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Bonbon Observatory",
+    "func": "bonbonObservatory",
+    "namespace": "wacky",
+    "description": "Drift between candy observatories with arched windows, little fruit mascots and curling garden leaves.",
+    "starter": true,
+    "tags": [
+        "3d",
+        "geometric"
+    ],
+    "globals": {
+        "zoom": {
+            "type": "float",
+            "min": 0.55,
+            "max": 1.65,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "zoom",
+            "ui": {
+                "label": "zoom",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "phase": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "step": 0.001,
+            "uniform": "phase",
+            "ui": {
+                "label": "phase",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.55,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "gloss": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.8,
+            "step": 0.001,
+            "uniform": "gloss",
+            "ui": {
+                "label": "gloss",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "cheeks": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.59,
+            "step": 0.001,
+            "uniform": "cheeks",
+            "ui": {
+                "label": "blush",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "sprinkles": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.55,
+            "step": 0.001,
+            "uniform": "sprinkles",
+            "ui": {
+                "label": "sprinkles",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "passes": {
+        "scene": {
+            "program": "synthBonbonObservatory",
+            "inputs": {
+                "inputTex": "inputTex"
+            },
+            "outputs": {
+                "fragColor": "outputTex"
+            },
+            "blend": false
+        }
+    },
+    "defaultProgram": "search wacky\n\nbonbonObservatory().write(o0)\nrender(o0)",
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The observatory, its balconies and the garden share a perspective camera.",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "feature": "effects.spatialCamera"
+}

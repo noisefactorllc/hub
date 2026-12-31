@@ -1,0 +1,116 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Rainbow Run",
+    "func": "rainbowRun",
+    "namespace": "wacky",
+    "description": "Wander a river of liquid sherbet through a valley of glossy sweets, rainbow gates and bouncing candy creatures.",
+    "starter": true,
+    "tags": [
+        "3d",
+        "geometric"
+    ],
+    "globals": {
+        "travel": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.55,
+            "uniform": "travel",
+            "ui": {
+                "label": "travel",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "bend": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.7,
+            "uniform": "bend",
+            "ui": {
+                "label": "river bend",
+                "control": "slider",
+                "category": "shape"
+            }
+        },
+        "archHeight": {
+            "type": "float",
+            "min": 0.35,
+            "max": 1.4,
+            "step": 0.01,
+            "default": 1,
+            "uniform": "archHeight",
+            "ui": {
+                "label": "arch height",
+                "control": "slider",
+                "category": "shape"
+            }
+        },
+        "bounce": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.6,
+            "uniform": "bounce",
+            "ui": {
+                "label": "bounce",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "gloss": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.8,
+            "uniform": "gloss",
+            "ui": {
+                "label": "gloss",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 1,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "passes": {
+        "scene": {
+            "program": "synthRainbowRun",
+            "inputs": {
+                "inputTex": "inputTex"
+            },
+            "outputs": {
+                "fragColor": "outputTex"
+            },
+            "blend": false
+        }
+    },
+    "defaultProgram": "search wacky\n\nrainbowRun().write(o0)\nrender(o0)",
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The river and its banks meet at a single vanishing point.",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "feature": "effects.spatialCamera"
+}

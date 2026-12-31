@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "effect": "wacky/taffyPlaza",
+  "sourceHash": "40ba3c60ed0e96b8288becea60345813adbe7aca31853803b7e6149430c4f06a",
+  "caseHash": "c9c7f919400626e46766d6727fd258a2db95a1998df7c22b79a92ca5be405d30",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3679
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3679
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 1,
+    "webgpuTargetPasses": 1
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
+  }
+}

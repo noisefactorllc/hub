@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "effect": "wacky/monsterPlayroom",
+  "sourceHash": "bbfb43dae0f2e128c9a57daf92d906db41f852508a3ee742c69e08e9d682d0b2",
+  "caseHash": "6c19a59410d793a3f0dcbd0229f335e7aafc20d3d5a393c46359008ce4251209",
+  "resolution": [
+    64,
+    64
+  ],
+  "frames": {
+    "webgl2": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3917
+    },
+    "webgpu": {
+      "width": 64,
+      "height": 64,
+      "nonzeroRgbPixels": 4096,
+      "nonzeroAlphaPixels": 4096,
+      "uniqueColors": 3917
+    }
+  },
+  "execution": {
+    "webgl2TargetPasses": 1,
+    "webgpuTargetPasses": 1
+  },
+  "parity": {
+    "epsilon": 0,
+    "maxDiff": 0,
+    "meanDiff": 0,
+    "mismatchCount": 0,
+    "mismatchPercent": 0
+  }
+}

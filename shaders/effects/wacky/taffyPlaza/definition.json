@@ -1,0 +1,129 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Taffy Plaza",
+    "func": "taffyPlaza",
+    "namespace": "wacky",
+    "description": "Float between golden sweets and glossy spun-sugar columns above a rippling pool of liquid candy.",
+    "starter": true,
+    "tags": [
+        "3d",
+        "geometric"
+    ],
+    "globals": {
+        "zoom": {
+            "type": "float",
+            "min": 0.55,
+            "max": 1.65,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "zoom",
+            "ui": {
+                "label": "zoom",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "phase": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "step": 0.001,
+            "uniform": "phase",
+            "ui": {
+                "label": "phase",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.55,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "gloss": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.8,
+            "step": 0.001,
+            "uniform": "gloss",
+            "ui": {
+                "label": "gloss",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "marbling": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.7,
+            "step": 0.001,
+            "uniform": "marbling",
+            "ui": {
+                "label": "marbling",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "ripples": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.6,
+            "step": 0.001,
+            "uniform": "ripples",
+            "ui": {
+                "label": "ripples",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "passes": {
+        "scene": {
+            "program": "synthTaffyPlaza",
+            "inputs": {
+                "inputTex": "inputTex"
+            },
+            "outputs": {
+                "fragColor": "outputTex"
+            },
+            "blend": false
+        }
+    },
+    "defaultProgram": "search wacky\n\ntaffyPlaza().write(o0)\nrender(o0)",
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The sweets and their reflections share a perspective camera.",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "feature": "effects.spatialCamera"
+}

@@ -1,0 +1,116 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Sugarglass Pass",
+    "func": "sugarglassPass",
+    "namespace": "wacky",
+    "description": "Fly between wide-eyed glass sweets and striped toffee spires as a spun rainbow river catches the first light.",
+    "starter": true,
+    "tags": [
+        "3d",
+        "geometric"
+    ],
+    "globals": {
+        "travel": {
+            "type": "float",
+            "min": 0.1,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.62,
+            "uniform": "travel",
+            "ui": {
+                "label": "flight length",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "archHeight": {
+            "type": "float",
+            "min": 0.56,
+            "max": 1.48,
+            "step": 0.01,
+            "default": 1,
+            "uniform": "archHeight",
+            "ui": {
+                "label": "bridge height",
+                "control": "slider",
+                "category": "shape"
+            }
+        },
+        "wake": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.73,
+            "uniform": "wake",
+            "ui": {
+                "label": "river waves",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "dawn": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.84,
+            "uniform": "dawn",
+            "ui": {
+                "label": "sunrise",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "gloss": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.8,
+            "uniform": "gloss",
+            "ui": {
+                "label": "gloss",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 1,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "passes": {
+        "scene": {
+            "program": "synthSugarglassPass",
+            "inputs": {
+                "inputTex": "inputTex"
+            },
+            "outputs": {
+                "fragColor": "outputTex"
+            },
+            "blend": false
+        }
+    },
+    "defaultProgram": "search wacky\n\nsugarglassPass().write(o0)\nrender(o0)",
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The pools, spires and bridges share one perspective camera.",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "feature": "effects.spatialCamera"
+}

@@ -1,0 +1,129 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Gumdrop Citadel",
+    "func": "gumdropCitadel",
+    "namespace": "wacky",
+    "description": "Track past crowded towers of lacquered sugar, with confetti glazed onto their candy domes and spires.",
+    "starter": true,
+    "tags": [
+        "3d",
+        "geometric"
+    ],
+    "globals": {
+        "zoom": {
+            "type": "float",
+            "min": 0.55,
+            "max": 1.65,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "zoom",
+            "ui": {
+                "label": "zoom",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "phase": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "step": 0.001,
+            "uniform": "phase",
+            "ui": {
+                "label": "phase",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "drift": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.55,
+            "step": 0.001,
+            "uniform": "drift",
+            "ui": {
+                "label": "drift",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "gloss": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.8,
+            "step": 0.001,
+            "uniform": "gloss",
+            "ui": {
+                "label": "gloss",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "spires": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.53,
+            "step": 0.001,
+            "uniform": "spires",
+            "ui": {
+                "label": "spire height",
+                "control": "slider",
+                "category": "shape"
+            }
+        },
+        "sprinkles": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.66,
+            "step": 0.001,
+            "uniform": "sprinkles",
+            "ui": {
+                "label": "sprinkles",
+                "control": "slider",
+                "category": "color"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "passes": {
+        "scene": {
+            "program": "synthGumdropCitadel",
+            "inputs": {
+                "inputTex": "inputTex"
+            },
+            "outputs": {
+                "fragColor": "outputTex"
+            },
+            "blend": false
+        }
+    },
+    "defaultProgram": "search wacky\n\ngumdropCitadel().write(o0)\nrender(o0)",
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The towers fill a perspective view.",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "feature": "effects.spatialCamera"
+}

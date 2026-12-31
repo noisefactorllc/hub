@@ -216,7 +216,7 @@ export function collectionAdditions(root, commit, differences) {
     if (hub && !added.length) {
         added = [registeredProcessor(root, commit)]
     } else {
-        assert.ok(added.length && added.every(id => /^(abstract|clouds|flows|fractals|materials|nano|retro|scenery|tiles|vj)\//.test(id)), 'expected only collection additions')
+        assert.ok(added.length && added.every(id => /^(abstract|clouds|flows|fractals|materials|nano|retro|scenery|tiles|vj|wacky)\//.test(id)), 'expected only collection additions')
     }
     const recorded = []
     for (let i = 0; i < differences.length; i++) {

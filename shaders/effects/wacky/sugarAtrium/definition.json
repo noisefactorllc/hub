@@ -1,0 +1,116 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Sugar Atrium",
+    "func": "sugarAtrium",
+    "namespace": "wacky",
+    "description": "Glass drops descend beside a rose-colored goblet as bright sweets roll across rose quartz tiles.",
+    "starter": true,
+    "tags": [
+        "3d",
+        "geometric"
+    ],
+    "globals": {
+        "zoom": {
+            "type": "float",
+            "min": 0.62,
+            "max": 1.5,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "zoom",
+            "ui": {
+                "label": "zoom",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "phase": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "step": 0.001,
+            "uniform": "phase",
+            "ui": {
+                "label": "phase",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "flow": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.61,
+            "step": 0.001,
+            "uniform": "flow",
+            "ui": {
+                "label": "flow",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "glassiness": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.72,
+            "step": 0.001,
+            "uniform": "glassiness",
+            "ui": {
+                "label": "glassiness",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "gloss": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.88,
+            "step": 0.001,
+            "uniform": "gloss",
+            "ui": {
+                "label": "gloss",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "passes": {
+        "scene": {
+            "program": "synthSugarAtrium",
+            "inputs": {
+                "inputTex": "inputTex"
+            },
+            "outputs": {
+                "fragColor": "outputTex"
+            },
+            "blend": false
+        }
+    },
+    "defaultProgram": "search wacky\n\nsugarAtrium().write(o0)\nrender(o0)",
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The ribbed glass hall and its reflections share a single camera.",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "feature": "effects.spatialCamera"
+}

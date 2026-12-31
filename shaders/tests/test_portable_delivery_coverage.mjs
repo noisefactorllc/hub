@@ -41,7 +41,7 @@ test('both cores exercise the pinned 2.x programs and the current Hub programs',
         'tiles/staggeredSpheres': 'tiles/sphereStrings',
     })
     const hubAdded = new Set(JSON.parse(fs.readFileSync(new URL('./fixtures/portable/delivery-migrations.json', import.meta.url), 'utf8')).hubAdditions ?? [])
-    assert.deepEqual(introducedIds, Object.keys(cases).filter(id => !referenceIds.includes(id) && (hubAdded.has(id) || /^(abstract|filter3d|clouds|flows|fractals|materials|nano|retro|scenery)\//.test(id))).sort())
+    assert.deepEqual(introducedIds, Object.keys(cases).filter(id => !referenceIds.includes(id) && (hubAdded.has(id) || /^(abstract|filter3d|clouds|flows|fractals|materials|nano|retro|scenery|wacky)\//.test(id))).sort())
     assert.deepEqual(caseIds.reference.map(id => targetFor('reference', id)).sort(), referenceIds)
     assert.deepEqual(caseIds.candidate, Object.keys(cases).sort())
     for (const id of introducedIds) assert.throws(() => caseFor('reference', id), /unknown/)

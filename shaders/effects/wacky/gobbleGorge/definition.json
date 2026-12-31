@@ -1,0 +1,116 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Gobble Gorge",
+    "func": "gobbleGorge",
+    "namespace": "wacky",
+    "description": "Follow a foaming turquoise river beneath a rope bridge and a great, wide-eyed creature with golden jaws.",
+    "starter": true,
+    "tags": [
+        "3d",
+        "geometric"
+    ],
+    "globals": {
+        "zoom": {
+            "type": "float",
+            "min": 0.62,
+            "max": 1.5,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "zoom",
+            "ui": {
+                "label": "zoom",
+                "control": "slider",
+                "category": "view"
+            }
+        },
+        "phase": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "step": 0.001,
+            "uniform": "phase",
+            "ui": {
+                "label": "phase",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "irisSize": {
+            "type": "float",
+            "min": 0.42,
+            "max": 1.34,
+            "default": 1.02,
+            "step": 0.001,
+            "uniform": "irisSize",
+            "ui": {
+                "label": "iris size",
+                "control": "slider",
+                "category": "shape"
+            }
+        },
+        "foam": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.86,
+            "step": 0.001,
+            "uniform": "foam",
+            "ui": {
+                "label": "foam",
+                "control": "slider",
+                "category": "shape"
+            }
+        },
+        "gloss": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.88,
+            "step": 0.001,
+            "uniform": "gloss",
+            "ui": {
+                "label": "gloss",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "passes": {
+        "scene": {
+            "program": "synthGobbleGorge",
+            "inputs": {
+                "inputTex": "inputTex"
+            },
+            "outputs": {
+                "fragColor": "outputTex"
+            },
+            "blend": false
+        }
+    },
+    "defaultProgram": "search wacky\n\ngobbleGorge().write(o0)\nrender(o0)",
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The bridge, river and moss-covered gorge share a single camera.",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "feature": "effects.spatialCamera"
+}

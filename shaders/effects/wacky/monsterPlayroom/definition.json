@@ -1,0 +1,116 @@
+{
+    "format": "noisemaker-portable-effect",
+    "version": 2,
+    "name": "Monster Playroom",
+    "func": "monsterPlayroom",
+    "namespace": "wacky",
+    "description": "A parade of tiny monsters tumbles between towering toys, a glowing rainbow and a liquid chrome floor.",
+    "starter": true,
+    "tags": [
+        "3d",
+        "geometric"
+    ],
+    "globals": {
+        "tide": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.74,
+            "uniform": "tide",
+            "ui": {
+                "label": "liquid waves",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "bounce": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.61,
+            "uniform": "bounce",
+            "ui": {
+                "label": "bounce",
+                "control": "slider",
+                "category": "motion"
+            }
+        },
+        "mirror": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.88,
+            "uniform": "mirror",
+            "ui": {
+                "label": "reflections",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "neon": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.8,
+            "uniform": "neon",
+            "ui": {
+                "label": "neon lighting",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "gloss": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.8,
+            "uniform": "gloss",
+            "ui": {
+                "label": "gloss",
+                "control": "slider",
+                "category": "lighting"
+            }
+        },
+        "alpha": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 1,
+            "uniform": "alpha",
+            "ui": {
+                "label": "alpha",
+                "control": "slider",
+                "category": "color"
+            }
+        }
+    },
+    "passes": {
+        "scene": {
+            "program": "synthMonsterPlayroom",
+            "inputs": {
+                "inputTex": "inputTex"
+            },
+            "outputs": {
+                "fragColor": "outputTex"
+            },
+            "blend": false
+        }
+    },
+    "defaultProgram": "search wacky\n\nmonsterPlayroom().write(o0)\nrender(o0)",
+    "loopLevel": "exact",
+    "tiling": "none",
+    "tilingReason": "The two murals meet at the corner behind the toys.",
+    "capabilities": [
+        {
+            "id": "noisemaker/program-camera",
+            "version": 1
+        }
+    ],
+    "feature": "effects.spatialCamera"
+}

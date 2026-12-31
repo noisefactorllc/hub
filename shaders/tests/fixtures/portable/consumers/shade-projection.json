@@ -325085,5 +325085,3552 @@
     },
     "defaultProgram": "search vj\n\nwovenDiamond(\n    zoom: audio(band: low, min: 0.30232558, max: 0.36744186),\n    phase: audio(band: mid, min: 0, max: 0.025),\n    glow: audio(band: high, min: 0.65, max: 1)\n).write(o0)\nrender(o0)",
     "format": "json"
+  },
+  "wacky/berrySplash": {
+    "func": "berrySplash",
+    "name": "Berry Splash",
+    "namespace": "wacky",
+    "description": "A startled berry peers through glazed tarts, scattered jelly buttons and a stream of transparent candy bubbles.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 2,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "rotation": {
+        "type": "float",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "uniform": "rotation",
+        "ui": {
+          "label": "rotation",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "rotation"
+      },
+      "motion": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "motion",
+        "ui": {
+          "label": "motion",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "motion"
+      },
+      "swirl": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "swirl",
+        "ui": {
+          "label": "swirl",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "swirl"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthBerrySplash",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nberrySplash().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/bonbonObservatory": {
+    "func": "bonbonObservatory",
+    "name": "Bonbon Observatory",
+    "namespace": "wacky",
+    "description": "Drift between candy observatories with arched windows, little fruit mascots and curling garden leaves.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 1.65,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "drift": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.001,
+        "uniform": "drift",
+        "ui": {
+          "label": "drift",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "drift"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.8,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "cheeks": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.59,
+        "step": 0.001,
+        "uniform": "cheeks",
+        "ui": {
+          "label": "blush",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "cheeks"
+      },
+      "sprinkles": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.001,
+        "uniform": "sprinkles",
+        "ui": {
+          "label": "sprinkles",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "sprinkles"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthBonbonObservatory",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nbonbonObservatory().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/candyCurrent": {
+    "func": "candyCurrent",
+    "name": "Candy Current",
+    "namespace": "wacky",
+    "description": "Marbled drops of turquoise, pink and tangerine drift across a pool of molten candy.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 2,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "rotation": {
+        "type": "float",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "uniform": "rotation",
+        "ui": {
+          "label": "rotation",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "rotation"
+      },
+      "motion": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "motion",
+        "ui": {
+          "label": "motion",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "motion"
+      },
+      "swirl": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "swirl",
+        "ui": {
+          "label": "swirl",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "swirl"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthCandyCurrent",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\ncandyCurrent().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/candyTelevision": {
+    "func": "candyTelevision",
+    "name": "Candy Television",
+    "namespace": "wacky",
+    "description": "A sleepy puppy and a mint rabbit watch candy drift past a retro television tuned to an endless sunset.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "current": {
+        "type": "float",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.64,
+        "uniform": "current",
+        "ui": {
+          "label": "track length",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "current"
+      },
+      "bounce": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.62,
+        "uniform": "bounce",
+        "ui": {
+          "label": "bounce",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "bounce"
+      },
+      "mirror": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.79,
+        "uniform": "mirror",
+        "ui": {
+          "label": "reflections",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "mirror"
+      },
+      "broadcast": {
+        "type": "float",
+        "min": 0.11,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.92,
+        "uniform": "broadcast",
+        "ui": {
+          "label": "screen glow",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "broadcast"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.8,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthCandyTelevision",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\ncandyTelevision().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/confettiLake": {
+    "func": "confettiLake",
+    "name": "Confetti Lake",
+    "namespace": "wacky",
+    "description": "Glossy jelly lozenges, striped buttons and sugar sprinkles slide over a dark raspberry glaze.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 2,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "rotation": {
+        "type": "float",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "uniform": "rotation",
+        "ui": {
+          "label": "rotation",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "rotation"
+      },
+      "motion": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "motion",
+        "ui": {
+          "label": "motion",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "motion"
+      },
+      "swirl": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "swirl",
+        "ui": {
+          "label": "swirl",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "swirl"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthConfettiLake",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nconfettiLake().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/fondantAvenue": {
+    "func": "fondantAvenue",
+    "name": "Fondant Avenue",
+    "namespace": "wacky",
+    "description": "Glide past candy storefronts and drifting balloons reflected in a glossy pink avenue.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 1.65,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "drift": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.001,
+        "uniform": "drift",
+        "ui": {
+          "label": "drift",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "drift"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.8,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "balloons": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.5,
+        "step": 0.001,
+        "uniform": "balloons",
+        "ui": {
+          "label": "balloon size",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "balloons"
+      },
+      "ripples": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.51,
+        "step": 0.001,
+        "uniform": "ripples",
+        "ui": {
+          "label": "ripples",
+          "control": "slider",
+          "category": "surface"
+        },
+        "name": "ripples"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthFondantAvenue",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nfondantAvenue().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/glazeFountain": {
+    "func": "glazeFountain",
+    "name": "Glaze Fountain",
+    "namespace": "wacky",
+    "description": "A turquoise pilot perches on a flowing pink confection built of stacked saucers and shimmering glass stems.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 2,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "rotation": {
+        "type": "float",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "uniform": "rotation",
+        "ui": {
+          "label": "rotation",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "rotation"
+      },
+      "motion": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "motion",
+        "ui": {
+          "label": "motion",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "motion"
+      },
+      "swirl": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "swirl",
+        "ui": {
+          "label": "swirl",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "swirl"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthGlazeFountain",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nglazeFountain().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/gobbleGorge": {
+    "func": "gobbleGorge",
+    "name": "Gobble Gorge",
+    "namespace": "wacky",
+    "description": "Follow a foaming turquoise river beneath a rope bridge and a great, wide-eyed creature with golden jaws.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.62,
+        "max": 1.5,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "irisSize": {
+        "type": "float",
+        "min": 0.42,
+        "max": 1.34,
+        "default": 1.02,
+        "step": 0.001,
+        "uniform": "irisSize",
+        "ui": {
+          "label": "iris size",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "irisSize"
+      },
+      "foam": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.86,
+        "step": 0.001,
+        "uniform": "foam",
+        "ui": {
+          "label": "foam",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "foam"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.88,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthGobbleGorge",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\ngobbleGorge().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/gumballBoulevard": {
+    "func": "gumballBoulevard",
+    "name": "Gumball Boulevard",
+    "namespace": "wacky",
+    "description": "Glide past bright toy bears, glass arcades and lacquered fruit reflected in a rainbow boulevard.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.67,
+        "uniform": "travel",
+        "ui": {
+          "label": "flight length",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "travel"
+      },
+      "bounce": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.55,
+        "uniform": "bounce",
+        "ui": {
+          "label": "bounce",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "bounce"
+      },
+      "mirror": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.81,
+        "uniform": "mirror",
+        "ui": {
+          "label": "reflections",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "mirror"
+      },
+      "sun": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.86,
+        "uniform": "sun",
+        "ui": {
+          "label": "sunlight",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "sun"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.8,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthGumballBoulevard",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\ngumballBoulevard().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/gumdropCitadel": {
+    "func": "gumdropCitadel",
+    "name": "Gumdrop Citadel",
+    "namespace": "wacky",
+    "description": "Track past crowded towers of lacquered sugar, with confetti glazed onto their candy domes and spires.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 1.65,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "drift": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.001,
+        "uniform": "drift",
+        "ui": {
+          "label": "drift",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "drift"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.8,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "spires": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.53,
+        "step": 0.001,
+        "uniform": "spires",
+        "ui": {
+          "label": "spire height",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "spires"
+      },
+      "sprinkles": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.66,
+        "step": 0.001,
+        "uniform": "sprinkles",
+        "ui": {
+          "label": "sprinkles",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "sprinkles"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthGumdropCitadel",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\ngumdropCitadel().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/heartTwist": {
+    "func": "heartTwist",
+    "name": "Heart Twist",
+    "namespace": "wacky",
+    "description": "A glossy helix of turquoise and golden fondant carries molded hearts and stars past the camera.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 2,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "rotation": {
+        "type": "float",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "uniform": "rotation",
+        "ui": {
+          "label": "rotation",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "rotation"
+      },
+      "motion": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "motion",
+        "ui": {
+          "label": "motion",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "motion"
+      },
+      "swirl": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "swirl",
+        "ui": {
+          "label": "swirl",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "swirl"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthHeartTwist",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nheartTwist().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/jellyPromenade": {
+    "func": "jellyPromenade",
+    "name": "Jelly Promenade",
+    "namespace": "wacky",
+    "description": "Skim a polished candy promenade among glass spires, jelly domes and tumbling fruit drops.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 1.65,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "drift": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.001,
+        "uniform": "drift",
+        "ui": {
+          "label": "drift",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "drift"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.8,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "squash": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.54,
+        "step": 0.001,
+        "uniform": "squash",
+        "ui": {
+          "label": "squash",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "squash"
+      },
+      "ripples": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.42,
+        "step": 0.001,
+        "uniform": "ripples",
+        "ui": {
+          "label": "ripples",
+          "control": "slider",
+          "category": "surface"
+        },
+        "name": "ripples"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthJellyPromenade",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\njellyPromenade().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/mallowFriends": {
+    "func": "mallowFriends",
+    "name": "Mallow Friends",
+    "namespace": "wacky",
+    "description": "A tiny bear in a bubblegum hood carries a sleeping friend through rising candy beads.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 2,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "rotation": {
+        "type": "float",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "uniform": "rotation",
+        "ui": {
+          "label": "rotation",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "rotation"
+      },
+      "motion": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "motion",
+        "ui": {
+          "label": "motion",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "motion"
+      },
+      "swirl": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "swirl",
+        "ui": {
+          "label": "swirl",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "swirl"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthMallowFriends",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nmallowFriends().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/moltenTruffle": {
+    "func": "moltenTruffle",
+    "name": "Molten Truffle",
+    "namespace": "wacky",
+    "description": "Turquoise, orange and ultramarine truffles ride a shifting pool of ribboned fruit syrup.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 2,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "rotation": {
+        "type": "float",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "uniform": "rotation",
+        "ui": {
+          "label": "rotation",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "rotation"
+      },
+      "motion": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "motion",
+        "ui": {
+          "label": "motion",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "motion"
+      },
+      "swirl": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "swirl",
+        "ui": {
+          "label": "swirl",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "swirl"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthMoltenTruffle",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nmoltenTruffle().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/monsterPlayroom": {
+    "func": "monsterPlayroom",
+    "name": "Monster Playroom",
+    "namespace": "wacky",
+    "description": "A parade of tiny monsters tumbles between towering toys, a glowing rainbow and a liquid chrome floor.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "tide": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.74,
+        "uniform": "tide",
+        "ui": {
+          "label": "liquid waves",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "tide"
+      },
+      "bounce": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.61,
+        "uniform": "bounce",
+        "ui": {
+          "label": "bounce",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "bounce"
+      },
+      "mirror": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "mirror",
+        "ui": {
+          "label": "reflections",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "mirror"
+      },
+      "neon": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.8,
+        "uniform": "neon",
+        "ui": {
+          "label": "neon lighting",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "neon"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.8,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthMonsterPlayroom",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nmonsterPlayroom().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/opticOrchard": {
+    "func": "opticOrchard",
+    "name": "Optic Orchard",
+    "namespace": "wacky",
+    "description": "Watch glass eyes peer between striped tendrils as tiny creatures sail past the foot of a coral bank.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.62,
+        "max": 1.5,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "pupilSize": {
+        "type": "float",
+        "min": 0.45,
+        "max": 1.31,
+        "default": 0.97,
+        "step": 0.001,
+        "uniform": "pupilSize",
+        "ui": {
+          "label": "iris size",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "pupilSize"
+      },
+      "striping": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.72,
+        "step": 0.001,
+        "uniform": "striping",
+        "ui": {
+          "label": "striping",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "striping"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.85,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthOpticOrchard",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nopticOrchard().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/peachFizz": {
+    "func": "peachFizz",
+    "name": "Peach Fizz",
+    "namespace": "wacky",
+    "description": "Drift forward through a cloud of fizzy rose bubbles, tiny golden pearls and floating peach drops.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 2,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "rotation": {
+        "type": "float",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "uniform": "rotation",
+        "ui": {
+          "label": "rotation",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "rotation"
+      },
+      "motion": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "motion",
+        "ui": {
+          "label": "motion",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "motion"
+      },
+      "swirl": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "swirl",
+        "ui": {
+          "label": "swirl",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "swirl"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthPeachFizz",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\npeachFizz().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/pralineChute": {
+    "func": "pralineChute",
+    "name": "Praline Chute",
+    "namespace": "wacky",
+    "description": "A forward run through a kaleidoscope of marbled fruit drops and translucent violet shells.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 2,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "rotation": {
+        "type": "float",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "uniform": "rotation",
+        "ui": {
+          "label": "rotation",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "rotation"
+      },
+      "motion": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "motion",
+        "ui": {
+          "label": "motion",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "motion"
+      },
+      "swirl": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "swirl",
+        "ui": {
+          "label": "swirl",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "swirl"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthPralineChute",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\npralineChute().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/prismPrize": {
+    "func": "prismPrize",
+    "name": "Prism Prize",
+    "namespace": "wacky",
+    "description": "Jewel drops tumble over a rainbow prize booth where golden-haired dolls and bright balloon animals shine in a mirror.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "cascade": {
+        "type": "float",
+        "min": 0.34,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.81,
+        "uniform": "cascade",
+        "ui": {
+          "label": "cascade height",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "cascade"
+      },
+      "bounce": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.38,
+        "uniform": "bounce",
+        "ui": {
+          "label": "bounce",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "bounce"
+      },
+      "mirror": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.81,
+        "uniform": "mirror",
+        "ui": {
+          "label": "reflections",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "mirror"
+      },
+      "glitter": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.7,
+        "uniform": "glitter",
+        "ui": {
+          "label": "glitter",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "glitter"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.8,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthPrismPrize",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nprismPrize().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/rainbowRun": {
+    "func": "rainbowRun",
+    "name": "Rainbow Run",
+    "namespace": "wacky",
+    "description": "Wander a river of liquid sherbet through a valley of glossy sweets, rainbow gates and bouncing candy creatures.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.55,
+        "uniform": "travel",
+        "ui": {
+          "label": "travel",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "travel"
+      },
+      "bend": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.7,
+        "uniform": "bend",
+        "ui": {
+          "label": "river bend",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "bend"
+      },
+      "archHeight": {
+        "type": "float",
+        "min": 0.35,
+        "max": 1.4,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "archHeight",
+        "ui": {
+          "label": "arch height",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "archHeight"
+      },
+      "bounce": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.6,
+        "uniform": "bounce",
+        "ui": {
+          "label": "bounce",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "bounce"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.8,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthRainbowRun",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nrainbowRun().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/sherbetCanal": {
+    "func": "sherbetCanal",
+    "name": "Sherbet Canal",
+    "namespace": "wacky",
+    "description": "Follow a winding rose canal beneath hovering striped bonbons, stone arches and sugared eaves.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 1.65,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "drift": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.001,
+        "uniform": "drift",
+        "ui": {
+          "label": "drift",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "drift"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.8,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "rings": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.52,
+        "step": 0.001,
+        "uniform": "rings",
+        "ui": {
+          "label": "ring width",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "rings"
+      },
+      "ripples": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.7,
+        "step": 0.001,
+        "uniform": "ripples",
+        "ui": {
+          "label": "ripples",
+          "control": "slider",
+          "category": "surface"
+        },
+        "name": "ripples"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthSherbetCanal",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nsherbetCanal().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/sorbetGrove": {
+    "func": "sorbetGrove",
+    "name": "Sorbet Grove",
+    "namespace": "wacky",
+    "description": "Glide through a spun-sugar forest of fluted chrome stems as a flower unfurls among banks of cotton candy.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 1.65,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "drift": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.001,
+        "uniform": "drift",
+        "ui": {
+          "label": "drift",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "drift"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.8,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "petals": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.65,
+        "step": 0.001,
+        "uniform": "petals",
+        "ui": {
+          "label": "petal spread",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "petals"
+      },
+      "breeze": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.58,
+        "step": 0.001,
+        "uniform": "breeze",
+        "ui": {
+          "label": "breeze",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "breeze"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthSorbetGrove",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nsorbetGrove().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/starstepParade": {
+    "func": "starstepParade",
+    "name": "Starstep Parade",
+    "namespace": "wacky",
+    "description": "A blue-haired doll leads a glowing stairway parade beneath ribbons of candy and drifting golden stars.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "march": {
+        "type": "float",
+        "min": 0.25,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.7,
+        "uniform": "march",
+        "ui": {
+          "label": "step length",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "march"
+      },
+      "bounce": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.64,
+        "uniform": "bounce",
+        "ui": {
+          "label": "bounce",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "bounce"
+      },
+      "glow": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "glow",
+        "ui": {
+          "label": "starlight",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "glow"
+      },
+      "arch": {
+        "type": "float",
+        "min": 0.65,
+        "max": 1.38,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "arch",
+        "ui": {
+          "label": "rainbow height",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "arch"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.8,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthStarstepParade",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nstarstepParade().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/sugarAtrium": {
+    "func": "sugarAtrium",
+    "name": "Sugar Atrium",
+    "namespace": "wacky",
+    "description": "Glass drops descend beside a rose-colored goblet as bright sweets roll across rose quartz tiles.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.62,
+        "max": 1.5,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "flow": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.61,
+        "step": 0.001,
+        "uniform": "flow",
+        "ui": {
+          "label": "flow",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "flow"
+      },
+      "glassiness": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.72,
+        "step": 0.001,
+        "uniform": "glassiness",
+        "ui": {
+          "label": "glassiness",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "glassiness"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.88,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthSugarAtrium",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nsugarAtrium().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/sugarglassPass": {
+    "func": "sugarglassPass",
+    "name": "Sugarglass Pass",
+    "namespace": "wacky",
+    "description": "Fly between wide-eyed glass sweets and striped toffee spires as a spun rainbow river catches the first light.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "travel": {
+        "type": "float",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.62,
+        "uniform": "travel",
+        "ui": {
+          "label": "flight length",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "travel"
+      },
+      "archHeight": {
+        "type": "float",
+        "min": 0.56,
+        "max": 1.48,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "archHeight",
+        "ui": {
+          "label": "bridge height",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "archHeight"
+      },
+      "wake": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.73,
+        "uniform": "wake",
+        "ui": {
+          "label": "river waves",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "wake"
+      },
+      "dawn": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.84,
+        "uniform": "dawn",
+        "ui": {
+          "label": "sunrise",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "dawn"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.8,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthSugarglassPass",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nsugarglassPass().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/sugarlandExpress": {
+    "func": "sugarlandExpress",
+    "name": "Sugarland Express",
+    "namespace": "wacky",
+    "description": "Follow a striped railway through a sunlit kingdom of lollipops and sugared hills.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 1.65,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "drift": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.001,
+        "uniform": "drift",
+        "ui": {
+          "label": "drift",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "drift"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.8,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "candy": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.58,
+        "step": 0.001,
+        "uniform": "candy",
+        "ui": {
+          "label": "candy size",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "candy"
+      },
+      "sunlight": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.62,
+        "step": 0.001,
+        "uniform": "sunlight",
+        "ui": {
+          "label": "sunlight",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "sunlight"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthSugarlandExpress",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nsugarlandExpress().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/sunnyScoop": {
+    "func": "sunnyScoop",
+    "name": "Sunny Scoop",
+    "namespace": "wacky",
+    "description": "A grinning citrus balloon in a crown of whipped sugar floats above a pool of pink lemonade.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "color"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 2,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "rotation": {
+        "type": "float",
+        "min": -180,
+        "max": 180,
+        "step": 1,
+        "default": 0,
+        "uniform": "rotation",
+        "ui": {
+          "label": "rotation",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "rotation"
+      },
+      "motion": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "motion",
+        "ui": {
+          "label": "motion",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "motion"
+      },
+      "swirl": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.78,
+        "uniform": "swirl",
+        "ui": {
+          "label": "swirl",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "swirl"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.88,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthSunnyScoop",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nsunnyScoop().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/taffyPlaza": {
+    "func": "taffyPlaza",
+    "name": "Taffy Plaza",
+    "namespace": "wacky",
+    "description": "Float between golden sweets and glossy spun-sugar columns above a rippling pool of liquid candy.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.55,
+        "max": 1.65,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "drift": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.55,
+        "step": 0.001,
+        "uniform": "drift",
+        "ui": {
+          "label": "drift",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "drift"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.8,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "marbling": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.7,
+        "step": 0.001,
+        "uniform": "marbling",
+        "ui": {
+          "label": "marbling",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "marbling"
+      },
+      "ripples": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.6,
+        "step": 0.001,
+        "uniform": "ripples",
+        "ui": {
+          "label": "ripples",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "ripples"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthTaffyPlaza",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\ntaffyPlaza().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/velvetSprings": {
+    "func": "velvetSprings",
+    "name": "Velvet Springs",
+    "namespace": "wacky",
+    "description": "Glide through a valley of fluted porcelain springs, concentric glass nodules and gilt pearls.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "zoom": {
+        "type": "float",
+        "min": 0.62,
+        "max": 1.5,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "zoom",
+        "ui": {
+          "label": "zoom",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "zoom"
+      },
+      "phase": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "step": 0.001,
+        "uniform": "phase",
+        "ui": {
+          "label": "phase",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "phase"
+      },
+      "altitude": {
+        "type": "float",
+        "min": 2.83,
+        "max": 5.46,
+        "default": 4.18,
+        "step": 0.001,
+        "uniform": "altitude",
+        "ui": {
+          "label": "altitude",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "altitude"
+      },
+      "vegetation": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.77,
+        "step": 0.001,
+        "uniform": "vegetation",
+        "ui": {
+          "label": "growth",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "vegetation"
+      },
+      "focus": {
+        "type": "float",
+        "min": 2,
+        "max": 10,
+        "default": 4.49,
+        "step": 0.001,
+        "uniform": "focus",
+        "ui": {
+          "label": "focus",
+          "control": "slider",
+          "category": "view"
+        },
+        "name": "focus"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 0.93,
+        "step": 0.001,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "step": 0.001,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      },
+      "aperture": {
+        "type": "float",
+        "default": 0.68,
+        "min": 0,
+        "max": 1,
+        "step": 0.001,
+        "uniform": "aperture",
+        "ui": {
+          "control": "slider",
+          "category": "view",
+          "label": "aperture"
+        },
+        "name": "aperture"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthVelvetSprings",
+        "inputs": {},
+        "outputs": {
+          "fragColor": "exposure"
+        },
+        "blend": false,
+        "name": "scene"
+      },
+      {
+        "program": "lens",
+        "inputs": {
+          "exposureTex": "exposure",
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "lens"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "textures": {
+      "exposure": {
+        "width": "screen",
+        "height": "screen",
+        "format": "rgba16f"
+      }
+    },
+    "defaultProgram": "search wacky\n\nvelvetSprings().write(o0)\nrender(o0)",
+    "format": "json"
+  },
+  "wacky/wideEyedWonder": {
+    "func": "wideEyedWonder",
+    "name": "Wide Eyed Wonder",
+    "namespace": "wacky",
+    "description": "A velvet kitten watches a procession of one-eyed toys cross a neon tabletop under a rainbow.",
+    "starter": true,
+    "tags": [
+      "3d",
+      "geometric"
+    ],
+    "globals": {
+      "stride": {
+        "type": "float",
+        "min": 0.12,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.71,
+        "uniform": "stride",
+        "ui": {
+          "label": "parade length",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "stride"
+      },
+      "bounce": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.36,
+        "uniform": "bounce",
+        "ui": {
+          "label": "bounce",
+          "control": "slider",
+          "category": "motion"
+        },
+        "name": "bounce"
+      },
+      "gaze": {
+        "type": "float",
+        "min": 0.47,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.84,
+        "uniform": "gaze",
+        "ui": {
+          "label": "eye size",
+          "control": "slider",
+          "category": "shape"
+        },
+        "name": "gaze"
+      },
+      "neon": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.72,
+        "uniform": "neon",
+        "ui": {
+          "label": "neon lighting",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "neon"
+      },
+      "gloss": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.8,
+        "uniform": "gloss",
+        "ui": {
+          "label": "gloss",
+          "control": "slider",
+          "category": "lighting"
+        },
+        "name": "gloss"
+      },
+      "alpha": {
+        "type": "float",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1,
+        "uniform": "alpha",
+        "ui": {
+          "label": "alpha",
+          "control": "slider",
+          "category": "color"
+        },
+        "name": "alpha"
+      }
+    },
+    "passes": [
+      {
+        "program": "synthWideEyedWonder",
+        "inputs": {
+          "inputTex": "inputTex"
+        },
+        "outputs": {
+          "fragColor": "outputTex"
+        },
+        "blend": false,
+        "name": "scene"
+      }
+    ],
+    "feature": "effects.spatialCamera",
+    "defaultProgram": "search wacky\n\nwideEyedWonder().write(o0)\nrender(o0)",
+    "format": "json"
   }
 }
