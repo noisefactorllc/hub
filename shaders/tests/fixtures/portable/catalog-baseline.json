@@ -1233,6 +1233,7 @@
     "wacky/mallowFriends",
     "wacky/moltenTruffle",
     "wacky/monsterPlayroom",
+    "wacky/neonCatCafe",
     "wacky/opticOrchard",
     "wacky/peachFizz",
     "wacky/pralineChute",
@@ -29612,6 +29613,12 @@
       "reason": "Added in Hub with the wacky collection, which this engine commit registers."
     },
     {
+      "effectId": "wacky/neonCatCafe",
+      "change": "added",
+      "commit": "1d34072f58f2d2d8f428f11fbbd6484a27ded6a3",
+      "reason": "Added in Hub with the wacky collection, which this engine commit registers."
+    },
+    {
       "effectId": "wacky/opticOrchard",
       "change": "added",
       "commit": "1d34072f58f2d2d8f428f11fbbd6484a27ded6a3",
@@ -34613,6 +34620,10 @@
     ],
     [
       "wacky/monsterPlayroom",
+      "instance"
+    ],
+    [
+      "wacky/neonCatCafe",
       "instance"
     ],
     [
@@ -449256,6 +449267,230 @@
         "loopLevel": "exact",
         "tiling": "none",
         "tilingReason": "The two murals meet at the corner behind the toys.",
+        "feature": "effects.spatialCamera"
+      }
+    },
+    "wacky/neonCatCafe": {
+      "id": "wacky/neonCatCafe",
+      "namespace": {
+        "directory": "wacky",
+        "declared": "wacky"
+      },
+      "func": "neonCatCafe",
+      "starter": {
+        "manifest": true,
+        "loader": true
+      },
+      "derived": {
+        "hasTexSurfaceParam": false,
+        "hasExplicitTexParam": false,
+        "needsInputTex3d": false,
+        "is3dGenerator": false,
+        "is3dProcessor": false,
+        "volGeoParams": {
+          "volParam": null,
+          "geoParam": null
+        }
+      },
+      "classes": [
+        "",
+        "Effect"
+      ],
+      "customMethods": [
+        {
+          "class": "",
+          "methods": [
+            "onUpdate"
+          ]
+        }
+      ],
+      "passOrder": [
+        [
+          "scene",
+          "synthNeonCatCafe",
+          null
+        ]
+      ],
+      "ephemeral": {
+        "state": [],
+        "uniforms": []
+      },
+      "manifest": {
+        "description": "Grinning neon cats watch coffee and cherry cakes ride a glowing belt through an after-hours cafe.",
+        "glsl": {
+          "synthNeonCatCafe": "combined"
+        },
+        "starter": true,
+        "tags": [
+          "3d",
+          "geometric"
+        ],
+        "wgsl": {
+          "synthNeonCatCafe": 1
+        }
+      },
+      "attachments": [
+        "definition.js",
+        "glsl/synthNeonCatCafe.glsl",
+        "wgsl/synthNeonCatCafe.wgsl"
+      ],
+      "definition": {
+        "name": "Neon Cat Cafe",
+        "func": "neonCatCafe",
+        "namespace": "wacky",
+        "description": "Grinning neon cats watch coffee and cherry cakes ride a glowing belt through an after-hours cafe.",
+        "tags": [
+          "3d",
+          "geometric"
+        ],
+        "globals": {
+          "zoom": {
+            "type": "float",
+            "min": 0.55,
+            "max": 1.65,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "zoom",
+            "ui": {
+              "label": "zoom",
+              "control": "slider",
+              "category": "view"
+            }
+          },
+          "phase": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "step": 0.001,
+            "uniform": "phase",
+            "ui": {
+              "label": "phase",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "speed": {
+            "type": "int",
+            "min": 0,
+            "max": 4,
+            "default": 1,
+            "uniform": "speed",
+            "ui": {
+              "label": "speed",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "gaze": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.6,
+            "step": 0.001,
+            "uniform": "gaze",
+            "ui": {
+              "label": "gaze",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "pulse": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.4,
+            "step": 0.001,
+            "uniform": "pulse",
+            "ui": {
+              "label": "pulse",
+              "control": "slider",
+              "category": "motion"
+            }
+          },
+          "treats": {
+            "type": "float",
+            "min": 0.5,
+            "max": 1.3,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "treats",
+            "ui": {
+              "label": "treat size",
+              "control": "slider",
+              "category": "shape"
+            }
+          },
+          "glow": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.6,
+            "step": 0.001,
+            "uniform": "glow",
+            "ui": {
+              "label": "neon glow",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "mirror": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0.75,
+            "step": 0.001,
+            "uniform": "mirror",
+            "ui": {
+              "label": "reflections",
+              "control": "slider",
+              "category": "lighting"
+            }
+          },
+          "hue": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "step": 0.001,
+            "uniform": "hue",
+            "ui": {
+              "label": "hue",
+              "control": "slider",
+              "category": "color"
+            }
+          },
+          "alpha": {
+            "type": "float",
+            "min": 0,
+            "max": 1,
+            "default": 1,
+            "step": 0.001,
+            "uniform": "alpha",
+            "ui": {
+              "label": "alpha",
+              "control": "slider",
+              "category": "color"
+            }
+          }
+        },
+        "passes": [
+          {
+            "name": "scene",
+            "program": "synthNeonCatCafe",
+            "inputs": {
+              "inputTex": "inputTex"
+            },
+            "outputs": {
+              "fragColor": "outputTex"
+            },
+            "blend": false
+          }
+        ],
+        "defaultProgram": "search wacky\n\nneonCatCafe().write(o0)\nrender(o0)",
+        "loopLevel": "exact",
+        "tiling": "none",
+        "tilingReason": "The belt leads through a perspective cafe.",
         "feature": "effects.spatialCamera"
       }
     },

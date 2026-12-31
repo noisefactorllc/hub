@@ -1128,6 +1128,7 @@
       "wacky/mallowFriends",
       "wacky/moltenTruffle",
       "wacky/monsterPlayroom",
+      "wacky/neonCatCafe",
       "wacky/opticOrchard",
       "wacky/peachFizz",
       "wacky/pralineChute",
@@ -1505,7 +1506,8 @@
         "synth3d/heightmap3d",
         "synth3d/noise3d",
         "synth3d/reactionDiffusion3d",
-        "synth3d/shape3d"
+        "synth3d/shape3d",
+        "wacky/neonCatCafe"
       ],
       "floatHashEffects": [
         "classicNoisedeck/bitEffects",
@@ -4443,6 +4445,10 @@
         {
           "effectId": "synth3d/shape3d",
           "param": "volumeSize"
+        },
+        {
+          "effectId": "wacky/neonCatCafe",
+          "param": "speed"
         }
       ]
     },
@@ -5675,6 +5681,7 @@
       "wacky/mallowFriends",
       "wacky/moltenTruffle",
       "wacky/monsterPlayroom",
+      "wacky/neonCatCafe",
       "wacky/opticOrchard",
       "wacky/peachFizz",
       "wacky/pralineChute",
@@ -6654,6 +6661,7 @@
       "wacky/mallowFriends",
       "wacky/moltenTruffle",
       "wacky/monsterPlayroom",
+      "wacky/neonCatCafe",
       "wacky/opticOrchard",
       "wacky/peachFizz",
       "wacky/pralineChute",
@@ -9279,6 +9287,7 @@
       "wacky/mallowFriends",
       "wacky/moltenTruffle",
       "wacky/monsterPlayroom",
+      "wacky/neonCatCafe",
       "wacky/opticOrchard",
       "wacky/peachFizz",
       "wacky/pralineChute",
