@@ -2396,7 +2396,19 @@
         },
         {
           "effectId": "filter3d/flow3d",
+          "param": "layout"
+        },
+        {
+          "effectId": "filter3d/flow3d",
+          "param": "layoutCount"
+        },
+        {
+          "effectId": "filter3d/flow3d",
           "param": "lifetime"
+        },
+        {
+          "effectId": "filter3d/flow3d",
+          "param": "seed"
         },
         {
           "effectId": "filter3d/flow3d",
@@ -3580,6 +3592,10 @@
         },
         {
           "effectId": "points/attractor",
+          "param": "seed"
+        },
+        {
+          "effectId": "points/attractor",
           "param": "stateSize"
         },
         {
@@ -3604,6 +3620,14 @@
         },
         {
           "effectId": "points/dla",
+          "param": "anchorCount"
+        },
+        {
+          "effectId": "points/dla",
+          "param": "anchorLayout"
+        },
+        {
+          "effectId": "points/dla",
           "param": "inputWeight"
         },
         {
@@ -3613,6 +3637,10 @@
         {
           "effectId": "points/dla",
           "param": "padding"
+        },
+        {
+          "effectId": "points/dla",
+          "param": "seed"
         },
         {
           "effectId": "points/dla",
@@ -3696,6 +3724,14 @@
         },
         {
           "effectId": "points/life",
+          "param": "seed"
+        },
+        {
+          "effectId": "points/life",
+          "param": "speciesLayout"
+        },
+        {
+          "effectId": "points/life",
           "param": "stateSize"
         },
         {
@@ -3745,6 +3781,10 @@
         {
           "effectId": "render/pointsEmit",
           "param": "layout"
+        },
+        {
+          "effectId": "render/pointsEmit",
+          "param": "layoutCount"
         },
         {
           "effectId": "render/pointsEmit",
@@ -3861,6 +3901,14 @@
         {
           "effectId": "synth/cell",
           "param": "speed"
+        },
+        {
+          "effectId": "synth/cellularAutomata",
+          "param": "layout"
+        },
+        {
+          "effectId": "synth/cellularAutomata",
+          "param": "layoutCount"
         },
         {
           "effectId": "synth/cellularAutomata",
@@ -4004,6 +4052,14 @@
         },
         {
           "effectId": "synth/mnca",
+          "param": "layout"
+        },
+        {
+          "effectId": "synth/mnca",
+          "param": "layoutCount"
+        },
+        {
+          "effectId": "synth/mnca",
           "param": "seed"
         },
         {
@@ -4057,6 +4113,14 @@
         {
           "effectId": "synth/navierStokes",
           "param": "iterations"
+        },
+        {
+          "effectId": "synth/navierStokes",
+          "param": "layout"
+        },
+        {
+          "effectId": "synth/navierStokes",
+          "param": "layoutCount"
         },
         {
           "effectId": "synth/navierStokes",
@@ -4169,6 +4233,14 @@
         {
           "effectId": "synth/reactionDiffusion",
           "param": "iterations"
+        },
+        {
+          "effectId": "synth/reactionDiffusion",
+          "param": "layout"
+        },
+        {
+          "effectId": "synth/reactionDiffusion",
+          "param": "layoutCount"
         },
         {
           "effectId": "synth/reactionDiffusion",
@@ -4328,6 +4400,14 @@
         },
         {
           "effectId": "synth3d/cellularAutomata3d",
+          "param": "layout"
+        },
+        {
+          "effectId": "synth3d/cellularAutomata3d",
+          "param": "layoutCount"
+        },
+        {
+          "effectId": "synth3d/cellularAutomata3d",
           "param": "neighborMode"
         },
         {
@@ -4409,6 +4489,14 @@
         {
           "effectId": "synth3d/reactionDiffusion3d",
           "param": "iterations"
+        },
+        {
+          "effectId": "synth3d/reactionDiffusion3d",
+          "param": "layout"
+        },
+        {
+          "effectId": "synth3d/reactionDiffusion3d",
+          "param": "layoutCount"
         },
         {
           "effectId": "synth3d/reactionDiffusion3d",
@@ -7932,6 +8020,7 @@
         "filter/refract",
         "filter/texture",
         "filter3d/blendMode3d",
+        "filter3d/flow3d",
         "filter3d/palette3d",
         "mixer/blendMode",
         "mixer/centerMask",
@@ -7939,14 +8028,20 @@
         "mixer/compose",
         "mixer/composite",
         "mixer/patternMix",
+        "points/dla",
+        "render/pointsEmit",
         "synth/cellularAutomata",
         "synth/julia",
         "synth/mandelbrot",
         "synth/media",
+        "synth/mnca",
+        "synth/navierStokes",
         "synth/noise",
         "synth/pattern",
+        "synth/reactionDiffusion",
         "synth/shape",
         "synth3d/cellularAutomata3d",
+        "synth3d/reactionDiffusion3d",
         "synth3d/shape3d"
       ],
       "params": [
@@ -8071,6 +8166,11 @@
           "choiceCount": 16
         },
         {
+          "effectId": "filter3d/flow3d",
+          "param": "layout",
+          "choiceCount": 14
+        },
+        {
           "effectId": "filter3d/palette3d",
           "param": "index",
           "choiceCount": 56
@@ -8106,6 +8206,21 @@
           "choiceCount": 9
         },
         {
+          "effectId": "points/dla",
+          "param": "anchorLayout",
+          "choiceCount": 12
+        },
+        {
+          "effectId": "render/pointsEmit",
+          "param": "layout",
+          "choiceCount": 14
+        },
+        {
+          "effectId": "synth/cellularAutomata",
+          "param": "layout",
+          "choiceCount": 14
+        },
+        {
           "effectId": "synth/cellularAutomata",
           "param": "ruleIndex",
           "choiceCount": 18
@@ -8131,6 +8246,16 @@
           "choiceCount": 9
         },
         {
+          "effectId": "synth/mnca",
+          "param": "layout",
+          "choiceCount": 14
+        },
+        {
+          "effectId": "synth/navierStokes",
+          "param": "layout",
+          "choiceCount": 14
+        },
+        {
           "effectId": "synth/noise",
           "param": "loopOffset",
           "choiceCount": 17
@@ -8146,6 +8271,11 @@
           "choiceCount": 12
         },
         {
+          "effectId": "synth/reactionDiffusion",
+          "param": "layout",
+          "choiceCount": 14
+        },
+        {
           "effectId": "synth/shape",
           "param": "loopAOffset",
           "choiceCount": 25
@@ -8157,8 +8287,18 @@
         },
         {
           "effectId": "synth3d/cellularAutomata3d",
+          "param": "layout",
+          "choiceCount": 14
+        },
+        {
+          "effectId": "synth3d/cellularAutomata3d",
           "param": "ruleIndex",
           "choiceCount": 11
+        },
+        {
+          "effectId": "synth3d/reactionDiffusion3d",
+          "param": "layout",
+          "choiceCount": 14
         },
         {
           "effectId": "synth3d/shape3d",

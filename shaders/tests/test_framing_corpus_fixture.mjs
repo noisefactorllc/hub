@@ -492,6 +492,7 @@ test('runIsolatedCase releases every compiled WebGL2 program handle, loses GL co
             getShaderParameter(shader, status) { return status === this.COMPILE_STATUS },
             createProgram() { const handle = ++serial; livePrograms.add(handle); return handle },
             attachShader() {},
+            detachShader() {},
             bindAttribLocation() {},
             linkProgram() {},
             getProgramParameter() { return true },
