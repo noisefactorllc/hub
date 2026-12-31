@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "flows/fluorescentColumn",
-  "sourceHash": "a9300278ec6f2bff982475885b4d0b16d6b2679efc2e119c5dfd9d1d4048199a",
+  "sourceHash": "b4ead3327d0048f7f632f2f9db81f06d1499493f50736f04df4ea0396f7df8cf",
   "caseHash": "3696cf3b4a82ddf1ed5fe734016324b2eb8fd74596e67def9693f56f2aa1be20",
   "resolution": [
     64,
@@ -11,16 +11,16 @@
     "webgl2": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4086,
+      "nonzeroRgbPixels": 4083,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3530
+      "uniqueColors": 3544
     },
     "webgpu": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4086,
+      "nonzeroRgbPixels": 4083,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3530
+      "uniqueColors": 3544
     }
   },
   "execution": {

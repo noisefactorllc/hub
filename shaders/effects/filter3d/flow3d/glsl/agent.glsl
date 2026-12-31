@@ -1,6 +1,11 @@
 #version 300 es
 precision highp float;
 precision highp int;
+precision highp sampler2D;
+
+#include "shared/hash.glsl"
+#include "shared/spawn.glsl"
+
 /*
  * Flow3D agent pass - Direct and faithful port of nu/flow agent.glsl to 3D
  * 
@@ -30,6 +35,17 @@ uniform float time;
 uniform float lifetime;
 uniform float density;
 uniform int volumeSize;
+uniform int seed;
+uniform bool resetState;
+uniform int layoutMode;
+uniform float layoutScale;
+uniform float layoutSpread;
+uniform int layoutCount;
+uniform float layoutRotation;
+uniform float layoutOffsetX;
+uniform float layoutOffsetY;
+uniform float layoutOffsetZ;
+uniform float layoutJitter;
 
 layout(location = 0) out vec4 outState1;
 layout(location = 1) out vec4 outState2;
@@ -38,20 +54,6 @@ layout(location = 2) out vec4 outState3;
 const float TAU = 6.283185307179586;
 const float PI = 3.141592653589793;
 const float RIGHT_ANGLE = 1.5707963267948966;
-
-uint hash_uint(uint seed) {
-    uint state = seed * 747796405u + 2891336453u;
-    uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
-    return (word >> 22u) ^ word;
-}
-
-float hash(uint seed) {
-    return float(hash_uint(seed)) / 4294967295.0;
-}
-
-vec3 hash3(uint seed) {
-    return vec3(hash(seed), hash(seed + 1u), hash(seed + 2u));
-}
 
 float wrap_float(float value, float size) {
     if (size <= 0.0) return 0.0;
@@ -78,6 +80,30 @@ ivec2 atlasTexel(ivec3 p, int volSize) {
 vec4 sampleVoxel(ivec3 voxel, int volSize) {
     ivec3 clamped = clamp(voxel, ivec3(0), ivec3(volSize - 1));
     return texelFetch(mixerTex, atlasTexel(clamped, volSize), 0);
+}
+
+// Select a luminance-weighted voxel only at birth. A dark volume keeps the
+// same seeded random position as an unwired input.
+vec3 birthPosition(uint slot, uint total, uint birthSeed) {
+    NmSpawn s = NmSpawn(layoutMode == 13 ? 0 : layoutMode, layoutScale, layoutSpread, layoutCount,
+        layoutRotation, vec3(layoutOffsetX, layoutOffsetY, layoutOffsetZ), layoutJitter, nm_seed_u32(seed));
+    vec3 pos = nm_spawn_birth(slot, total, s, true, birthSeed);
+    ivec2 dims = textureSize(mixerTex, 0);
+    if (layoutMode == 13 && dims.x > 1 && dims.y == dims.x * dims.x) {
+        float sum = 0.0;
+        for (uint i = 0u; i < 16u; ++i) {
+            uint key = nm_hash_uvec3(uvec3(slot, birthSeed, i));
+            vec3 probe = nm_spawn_draw(key);
+            vec3 rgb = sampleVoxel(ivec3(probe * float(dims.x)), dims.x).rgb;
+            // Integer luma keeps the reservoir weights exact on both backends.
+            vec3 bytes = floor(clamp(rgb, 0.0, 1.0) * 255.0 + 0.5);
+            float w = dot(bytes, vec3(77.0, 150.0, 29.0));
+            sum += w;
+            if (nm_rand_f32(key, 3u) * sum < w) { pos = probe; }
+        }
+    }
+    // A half float just below the atlas edge must stay inside the last voxel.
+    return clamp(pos, vec3(0.0), vec3(1.0 - 1.0 / 2048.0));
 }
 
 // sRGB to linear conversion
@@ -156,6 +182,16 @@ void main() {
     int volSize = volumeSize;
     float volSizeF = float(volSize);
     
+    // Match the active prefix consumed by the deposit pass.
+    int totalAgents = min(width * height, int(float(max(width, height)) * density * 0.2));
+    int agentIndex = coord.x + coord.y * width;
+    if (agentIndex >= totalAgents) {
+        outState1 = vec4(0.0);
+        outState2 = vec4(0.0);
+        outState3 = vec4(0.0);
+        return;
+    }
+
     // Read current agent state
     vec4 state1 = texelFetch(stateTex1, coord, 0);  // x, y, z, rotRand
     vec4 state2 = texelFetch(stateTex2, coord, 0);  // r, g, b, seed
@@ -173,68 +209,21 @@ void main() {
     float initialized = state3.y;
     float strideRand = state3.z;  // Per-agent random [-0.5, 0.5] for stride variation
     
-    uint agentSeed = uint(coord.x + coord.y * width);
-    uint baseSeed = agentSeed + uint(time * 1000.0);
-    
-    int totalAgents = width * height;
-    int agentIndex = coord.x + coord.y * width;
-    
-    // Check if this agent needs initialization
-    if (initialized < 0.5) {
-        // Initialize agent at random 3D position within volume
-        vec3 pos = hash3(agentSeed);
-        flow_x = pos.x * volSizeF;
-        flow_y = pos.y * volSizeF;
-        flow_z = pos.z * volSizeF;
-        
-        // Store per-agent random [0,1] for rotation variation
-        rotRand = hash(agentSeed + 200u);
-        
-        // Store per-agent random value for stride deviation
-        strideRand = hash(agentSeed + 300u) - 0.5;  // Range [-0.5, 0.5]
-        
-        // Sample color from input 3D volume
-        int xi = wrap_int(int(flow_x), volSize);
-        int yi = wrap_int(int(flow_y), volSize);
-        int zi = wrap_int(int(flow_z), volSize);
-        vec4 inputColor = sampleVoxel(ivec3(xi, yi, zi), volSize);
-        cr = inputColor.r;
-        cg = inputColor.g;
-        cb = inputColor.b;
-        
-        seed_f = float(agentSeed);
-        age = 0.0;
-        initialized = 1.0;
+    bool first = resetState || initialized < 0.5;
+    float phase = float(agentIndex) / float(totalAgents);
+    if (first || (lifetime > 0.0 && age + phase * lifetime >= lifetime)) {
+        uint slot = uint(agentIndex);
+        uint birthSeed = nm_seed_u32(seed);
+        if (!first) { birthSeed = nm_hash_uvec2(uvec2(birthSeed, uint(time * 1000.0))); }
+        uint key = nm_hash_uvec2(uvec2(slot, birthSeed));
+        vec3 pos = birthPosition(slot, uint(totalAgents), birthSeed) * volSizeF;
+        vec3 color = sampleVoxel(ivec3(pos), volSize).rgb;
+        outState1 = vec4(pos, nm_rand_f32(key, 0u));
+        outState2 = vec4(color, nm_rand_f32(key, 1u));
+        outState3 = vec4(0.0, 1.0, nm_rand_f32(key, 2u) - 0.5, 0.0);
+        return;
     }
-    
-    // Check for respawn based on lifetime
-    float agentPhase = float(agentIndex) / float(max(totalAgents, 1));
-    float staggeredAge = age + agentPhase * lifetime;
-    
-    bool shouldRespawn = lifetime > 0.0 && staggeredAge >= lifetime;
-    
-    if (shouldRespawn) {
-        // Respawn at new random location
-        vec3 pos = hash3(baseSeed);
-        flow_x = pos.x * volSizeF;
-        flow_y = pos.y * volSizeF;
-        flow_z = pos.z * volSizeF;
-        
-        // New random for rotation variation
-        rotRand = hash(baseSeed + 200u);
-        
-        // Sample new color from input 3D volume
-        int xi = wrap_int(int(flow_x), volSize);
-        int yi = wrap_int(int(flow_y), volSize);
-        int zi = wrap_int(int(flow_z), volSize);
-        vec4 inputColor = sampleVoxel(ivec3(xi, yi, zi), volSize);
-        cr = inputColor.r;
-        cg = inputColor.g;
-        cb = inputColor.b;
-        
-        age = 0.0;
-    }
-    
+
     // Sample input texture at current position for flow direction
     // This is THE KEY: luminance of input determines agent direction
     int xi = wrap_int(int(flow_x), volSize);
@@ -244,7 +233,7 @@ void main() {
     float indexValue = oklab_l(texel.rgb);
     
     // Compute rotation bias based on BEHAVIOR compile-time define
-    float baseHeading = hash(0u) * TAU;
+    float baseHeading = nm_hash_to_unorm(nm_hash_u32(0u)) * TAU;
     float rotationBias = computeRotationBias(baseHeading, rotRand, time, agentIndex, totalAgents);
     
     // For 3D: azimuth angle (XY plane) - direct extension of 2D angle

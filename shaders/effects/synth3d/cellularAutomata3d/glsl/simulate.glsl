@@ -6,7 +6,11 @@
 
 #version 300 es
 precision highp float;
+precision highp int;
+precision highp sampler2D;
 
+#include "shared/hash.glsl"
+#include "shared/spawn.glsl"
 
 uniform float time;
 uniform int seed;
@@ -18,23 +22,22 @@ uniform float density;
 uniform float weight;
 uniform int colorMode;
 uniform bool resetState;
+uniform int layoutMode;
+uniform float layoutScale;
+uniform float layoutSpread;
+uniform int layoutCount;
+uniform float layoutRotation;
+uniform float layoutOffsetX;
+uniform float layoutOffsetY;
+uniform float layoutOffsetZ;
+uniform float layoutJitter;
+uniform int seedVolActive;
+uniform int seedGeoActive;
+uniform sampler2D seedGeoTex;
 uniform sampler2D stateTex;
 uniform sampler2D seedTex;  // 3D input volume atlas (inputTex3d)
 
 out vec4 fragColor;
-
-// Integer-lattice random value in [0, 1), from the shared cell hash.
-// The cell coordinate and the seed are integers, so both backends agree bit for bit.
-uint cellHashU32(uint u) {
-    uint state = u * 747796405u + 2891336453u;
-    uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
-    return (word >> 22u) ^ word;
-}
-
-float cellRandom(ivec3 cell) {
-    uint h = cellHashU32(uint(cell.x) ^ cellHashU32(uint(cell.y) ^ cellHashU32(uint(cell.z) ^ cellHashU32(uint(seed)))));
-    return float(h >> 8u) * (1.0 / 16777216.0);
-}
 
 // Helper to convert 3D voxel coords to 2D atlas texel coords
 ivec2 atlasTexel(ivec3 p, int volSize) {
@@ -52,9 +55,36 @@ vec4 sampleState(ivec3 voxel, int volSize) {
     return texelFetch(stateTex, atlasTexel(voxel, volSize), 0);
 }
 
-// Sample seed texture at voxel coordinate (for inputTex3d seeding)
-vec4 sampleSeed(ivec3 voxel, int volSize) {
-    return texelFetch(seedTex, atlasTexel(voxel, volSize), 0);
+// Decode the source atlas at its own resolution, including smaller seed volumes.
+ivec2 seedCoord(vec3 uv, int size) {
+    ivec3 cell = min(ivec3(uv * float(size)), ivec3(size - 1));
+    return ivec2(cell.x, cell.y + cell.z * size);
+}
+
+float seedWeight(vec3 uv) {
+    if (seedVolActive != 0) {
+        ivec2 sz = textureSize(seedTex, 0);
+        if (sz.x > 1 && sz.y == sz.x * sz.x) {
+            vec3 rgb = texelFetch(seedTex, seedCoord(uv, sz.x), 0).rgb;
+            return clamp(dot(rgb, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
+        }
+    }
+    if (seedGeoActive != 0) {
+        ivec2 sz = textureSize(seedGeoTex, 0);
+        if (sz.x > 1 && sz.y == sz.x * sz.x) {
+            return clamp(texelFetch(seedGeoTex, seedCoord(uv, sz.x), 0).a, 0.0, 1.0);
+        }
+    }
+    return 1.0;
+}
+
+float initialDensity(ivec3 voxel, int size) {
+    vec3 uv = (vec3(voxel) + 0.5) / float(size);
+    NmSpawn s = NmSpawn(layoutMode, layoutScale, layoutSpread, layoutCount, layoutRotation,
+        vec3(layoutOffsetX, layoutOffsetY, layoutOffsetZ), layoutJitter, nm_seed_u32(seed));
+    float mask = layoutMode == 13 ? seedWeight(uv) : nm_spawn_mask_3d(uv, vec3(1.0 / float(size)), s);
+    float draw = nm_hash_to_unorm(nm_cell_hash3(voxel, nm_seed_u32(seed)));
+    return step(1.0 - mask * (density * 0.01), draw);
 }
 
 // The state keeps alive in red and age in green. render3d reads density from
@@ -151,7 +181,6 @@ bool shouldSurvive(int n, int rule) {
 
 void main() {
     int volSize = volumeSize;
-    float volSizeF = float(volSize);
     
     // Decode voxel position from atlas
     ivec2 pixelCoord = ivec2(gl_FragCoord.xy);
@@ -175,39 +204,10 @@ void main() {
     bool bufferIsEmpty = (state.r == 0.0 && state.g == 0.0 && state.b == 0.0 && state.a == 0.0);
     
     if (bufferIsEmpty || resetState) {
-        // Check if we have input from seedTex (inputTex3d)
-        vec4 seedVal = sampleSeed(voxel, volSize);
-        bool hasSeedInput = (seedVal.r > 0.0 || seedVal.g > 0.0 || seedVal.b > 0.0);
-        
-        if (hasSeedInput) {
-            // Use seed texture luminance to determine initial alive state
-            float lum = 0.299 * seedVal.r + 0.587 * seedVal.g + 0.114 * seedVal.b;
-            alive = lum > 0.5 ? 1.0 : 0.0;
-            age = 0.0;
-        } else {
-            // Initialize with random sparse distribution
-            vec3 p = vec3(float(x), float(y), float(z));
-            float h = cellRandom(ivec3(x, y, z));
-            float threshold = density * 0.01;
-            
-            // Seed a sphere in the center plus random cells
-            vec3 center = vec3(volSizeF * 0.5);
-            float dist = length(p - center);
-            float radius = volSizeF * 0.15;
-            
-            if (h < threshold || dist < radius) {
-                alive = 1.0;
-                age = 0.0;
-            } else {
-                alive = 0.0;
-                age = 0.0;
-            }
-        }
-        
-        fragColor = packState(alive, age);
+        fragColor = packState(initialDensity(voxel, volSize), 0.0);
         return;
     }
-    
+
     // Count neighbors based on neighborhood mode
     int neighbors;
     if (neighborMode == 0) {
@@ -247,7 +247,8 @@ void main() {
     
     // Apply input weight blending from seedTex (inputTex3d)
     if (weight > 0.0) {
-        vec4 seedVal = sampleSeed(voxel, volSize);
+        ivec2 coord = atlasTexel(voxel, volSize);
+        vec4 seedVal = all(lessThan(coord, textureSize(seedTex, 0))) ? texelFetch(seedTex, coord, 0) : vec4(0.0);
         float seedLum = 0.299 * seedVal.r + 0.587 * seedVal.g + 0.114 * seedVal.b;
         finalAlive = mix(finalAlive, seedLum, weight * 0.01);
     }

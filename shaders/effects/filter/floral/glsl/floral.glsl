@@ -134,14 +134,21 @@ float vine(vec2 p, vec2 a, vec2 b, vec2 c) {
     return length(a - p + t * (2.0 * ab + t * bend));
 }
 
-float inset(float strength, float stroke, float aa) {
-    float taper = smoothstep(0.08, 0.92, strength);
-    return (stroke + aa) * (1.0 - taper);
+// Fade a weak branch at printable width instead of thinning it to a hairline.
+float branchDistance(float d, float strength, float width, float stroke, float aa) {
+    float coverage = smoothstep(0.08, 0.60, strength);
+    float radius = width * stroke * (0.7 + 0.3 * coverage);
+    return stroke + max(d - radius, aa * (1.0 - 2.0 * coverage));
+}
+
+float attach(float path, float d, float coverage, float stroke, float aa) {
+    float joined = smin(path, d, stroke * 0.5 * coverage);
+    return min(path, max(joined, stroke + aa * (1.0 - 2.0 * coverage)));
 }
 
 float arm(vec2 p, vec2 knot, vec2 j, vec2 fork, float strength, float stroke, float aa) {
     if (strength <= 0.08) { return 2.0; }
-    return vine(p, knot, 0.5 * (knot + j), fork) + inset(strength, stroke, aa);
+    return branchDistance(vine(p, knot, 0.5 * (knot + j), fork), strength, 1.0, stroke, aa);
 }
 
 float junction(vec2 p, uint a, uint b, uint c, float u, float v, float w, vec3 weights, float stroke, float aa) {
@@ -173,8 +180,9 @@ float junction(vec2 p, uint a, uint b, uint c, float u, float v, float w, vec3 w
     float da = arm(p, ab, j, fork, u, stroke, aa);
     float db = arm(p, ac, j, fork, v, stroke, aa);
     float dc = arm(p, bc, j, fork, w, stroke, aa);
-    float fillet = stroke * 0.42;
-    return smin(smin(da, db, fillet), dc, fillet);
+    float coverage = smoothstep(0.08, 0.60, max(u, max(v, w)));
+    float fillet = stroke * 0.42 * coverage;
+    return max(smin(smin(da, db, fillet), dc, fillet), stroke + aa * (1.0 - 2.0 * coverage));
 }
 
 // An asymmetric, pointed blade with a tapered midrib that stops before the tip.
@@ -247,7 +255,7 @@ float blossom(vec2 p, float spread, float variation, float aa) {
     }
 
     float calyx = length((p - vec2(0.0, 0.03)) * vec2(1.25, 1.55)) - 0.095;
-    mask = max(mask, ink(max(calyx, -p.y), aa));
+    mask = max(mask, ink(calyx, aa));
     return mask;
 }
 
@@ -348,110 +356,122 @@ vec4 garden(vec2 xy, vec4 srcPixel, ivec2 texSize) {
         float toneNorm = clamp((lifted - max(baseThresh, 0.0) * 0.55) / max(1.0 - max(baseThresh, 0.0) * 0.55, 0.15), 0.0, 1.0);
         float sprout = awake * (0.45 + 0.55 * smoothstep(0.04, 0.55, toneNorm));
 
-        if (choice >= flowers + 0.33 * (1.0 - flowers)) {
-            // Leaf cells (~60-67% of all cells) sit freely inside their cell
-            // without a stalk, skipping the 6-neighbor attachment search.
-            float leafRoom = max(0.415 + 0.5 * power - stroke, 0.0);
-            if (leafRoom > 0.05) {
-                float growth = smoothstep(0.02, 0.65, toneNorm);
-                float reach = min((0.365 + 0.025 * variation) * sprout, leafRoom * 0.92);
-                if (dot(q, q) < (reach + aa) * (reach + aa)) {
-                    float leafAngle = 3.14159 * float((key >> 16u) & 255u) / 127.5 + 0.17 * wave;
-                    vec2 leaf = turn(q, leafAngle);
-                    float wScale = min(leafWidth * (0.54 + 0.46 * growth) * reach, leafRoom * 0.94);
-                    float curl = (0.085 * variation + 0.052 * wave) * min(sprout, leafRoom / 0.38);
-                    mask = blade(leaf, reach, wScale, curl, aa);
-                }
-            }
-        } else {
-            // Flower and bud cells run the hash-only 6-neighbor search to pick
-            // their seed-stable stalk attachment side and inscribed room.
-            vec2 axis = vec2(0.0, 1.0);
-            float best = -1.0;
-            ivec2 bestId = id;
-            uint bestKey = key;
-            float safeRoom = 0.52;
-            float keyFullWeight = weight(key, 1.0);
-            ivec2 stepId = ivec2(1, 0);
-            for (int i = 0; i < 6; i++) {
-                ivec2 nId = id + stepId;
-                uint nextKey = site(nId);
-                float maxNw = weight(nextKey, 1.0);
-                float conservativeReach = 0.5 + 0.5 * (power - maxNw);
-                float wallMargin = (key % 3u != nextKey % 3u) ? (stroke + 0.028) : 0.024;
-                safeRoom = min(safeRoom, conservativeReach - wallMargin);
+        // Choose the same attachment in every triangle that meets this site.
+        float walls[6];
+        vec2 axis = vec2(0.0, 1.0);
+        float best = -1.0;
+        ivec2 bestId = id;
+        uint bestKey = key;
+        float safeRoom = 0.52;
+        float keyFullWeight = weight(key, 1.0);
+        ivec2 stepId = ivec2(1, 0);
+        for (int i = 0; i < 6; i++) {
+            ivec2 nId = id + stepId;
+            uint nextKey = site(nId);
+            float maxNw = weight(nextKey, 1.0);
+            float conservativeReach = 0.5 + 0.5 * (power - maxNw);
+            walls[i] = conservativeReach - (stroke + 0.028);
+            safeRoom = min(safeRoom, walls[i]);
 
-                float score = 0.5 + 0.5 * (keyFullWeight - maxNw) + 0.26 * nm_hash_to_unorm(nm_hash_u32(nextKey));
-                if (key % 3u != nextKey % 3u && score > best) {
-                    best = score;
-                    bestId = nId;
-                    bestKey = nextKey;
-                    axis = -vec2(float(stepId.x) + 0.5 * float(stepId.y), H * float(stepId.y));
-                }
-                stepId = ivec2(-stepId.y, stepId.x + stepId.y);
+            float score = 0.5 + 0.5 * (keyFullWeight - maxNw) + 0.26 * nm_hash_to_unorm(nm_hash_u32(nextKey));
+            if (key % 3u != nextKey % 3u && score > best) {
+                best = score;
+                bestId = nId;
+                bestKey = nextKey;
+                axis = -vec2(float(stepId.x) + 0.5 * float(stepId.y), H * float(stepId.y));
             }
-            safeRoom = max(safeRoom, 0.0);
+            stepId = ivec2(-stepId.y, stepId.x + stepId.y);
+        }
+        safeRoom = max(safeRoom, 0.0);
 
-            if (safeRoom > 0.05) {
-                if (best < 0.0) {
-                    if (choice < flowers) { pigment = flowerColor; }
-                    float fit = min(sprout, safeRoom / 0.34);
-                    if (dot(q, q) < (0.55 * fit + aa) * (0.55 * fit + aa)) {
-                        vec2 loose = turn(q, 3.1 * variation + 0.15 * wave);
-                        float fallen = petalLocal(loose / max(fit, 0.001) + vec2(0.0, 0.24), 0.0, 0.50, 0.15, 0.03);
-                        mask = ink(fallen * fit, aa);
-                    }
+        if (safeRoom > 0.05) {
+            if (best < 0.0) {
+                if (choice < flowers) { pigment = flowerColor; }
+                float fit = min(sprout, safeRoom / 0.34);
+                if (dot(q, q) < (0.55 * fit + aa) * (0.55 * fit + aa)) {
+                    vec2 loose = turn(q, 3.1 * variation + 0.15 * wave);
+                    float fallen = petalLocal(loose / max(fit, 0.001) + vec2(0.0, 0.24), 0.0, 0.50, 0.15, 0.03);
+                    mask = ink(fallen * fit, aa);
+                }
+            } else {
+                float root;
+                float connection;
+                if (bestId == nb1Id) {
+                    root = reach1;
+                    connection = nb1Edge;
+                } else if (bestId == nb2Id) {
+                    root = reach2;
+                    connection = nb2Edge;
                 } else {
-                    float root;
-                    float connection;
-                    if (bestId == nb1Id) {
-                        root = reach1;
-                        connection = nb1Edge;
-                    } else if (bestId == nb2Id) {
-                        root = reach2;
-                        connection = nb2Edge;
+                    float bLight = siteLight(bestId, unit, halfRes, texScale, maxPx);
+                    root = 0.5 + 0.5 * (power - weight(bestKey, bLight));
+                    connection = linkStrength(ownRegion, region(bestKey, bLight));
+                }
+                float shoot = sprout * smoothstep(0.08, 0.60, connection);
+                if (shoot > 0.08) {
+                    vec2 uv = vec2(dot(q, vec2(axis.y, -axis.x)), dot(q, axis));
+                    vec2 start = vec2(0.0, -root);
+                    float strength = min(connection, sprout);
+                    float joinCoverage = smoothstep(0.08, 0.60, strength);
+                    if (choice >= flowers + 0.33 * (1.0 - flowers)) {
+                        float lean = 0.32 * variation + 0.17 * wave;
+                        float growth = smoothstep(0.02, 0.65, toneNorm);
+                        float reach = min((0.365 + 0.025 * variation) * sprout, safeRoom * 0.93);
+                        float curl = (0.085 * variation + 0.052 * wave) * min(sprout, safeRoom / 0.38);
+                        float bladeWidth = min(leafWidth * (0.54 + 0.46 * growth) * reach, (0.98 * safeRoom - abs(curl)) / 0.56);
+                        // Meet the blade just inside its base, below the cut of the vein.
+                        vec2 endPoint = turn(vec2(0.1719 * curl, -0.91 * reach), -lean);
+                        vec2 bend = mix(start, endPoint, 0.5) + vec2(0.07 * root * variation, 0.0);
+                        float d = vine(uv, start, bend, endPoint);
+                        path = attach(path, branchDistance(d, strength, 0.72, stroke, aa), joinCoverage, stroke, aa);
+                        mask = blade(turn(uv, lean), reach, bladeWidth, curl, aa) * shoot;
+                    } else if (choice < flowers) {
+                        float opening = smoothstep(0.14 + 0.10 * variation, 0.78 + 0.10 * variation, toneNorm);
+                        vec2 base = mix(start, vec2(0.0, -safeRoom * 0.46), shoot);
+                        float spread = petalSpread * (0.28 + 0.72 * opening) * (0.93 + 0.24 * variation + 0.15 * wave);
+                        float lean = 0.16 * variation + 0.09 * wave;
+                        // Fit the central petal and fan against each wall in the direction of growth.
+                        vec2 forwardDir = turn(axis, -lean);
+                        vec2 centerDir = turn(axis, -lean - 0.055 * variation);
+                        float wing = max(0.13, 0.68 * spread + 0.055);
+                        float wingCos = cos(wing);
+                        float wingSin = sin(wing);
+                        float size = shoot * (0.46 + 0.54 * opening);
+                        vec2 normal = vec2(1.0, 0.0);
+                        for (int i = 0; i < 6; i++) {
+                            float along = dot(normal, forwardDir);
+                            float across = abs(dot(normal, vec2(forwardDir.y, -forwardDir.x)));
+                            float support = along >= wingCos ? 1.0 : max(0.0, along * wingCos + across * wingSin);
+                            float extent = max(mix(0.195, 0.888, max(0.0, dot(normal, centerDir))), mix(0.22, 0.796, support));
+                            size = min(size, (walls[i] - dot(normal, axis) * base.y) / extent);
+                            normal = turnCS(normal, 0.5, H);
+                        }
+                        size = max(0.001, size);
+                        vec2 endPoint = base + turn(vec2(0.0, 0.045 * size), -lean);
+                        vec2 bend = mix(start, base, 0.5) + vec2(0.09 * root * variation * shoot, 0.0);
+                        float d = vine(uv, start, bend, endPoint);
+                        path = attach(path, branchDistance(d, strength, 1.0, stroke, aa), joinCoverage, stroke, aa);
+                        vec2 dv = uv - base;
+                        float bound = size * 0.94 + aa;
+                        if (dot(dv, dv) < bound * bound && size > 0.001) {
+                            mask = blossom(turn(dv, lean) / size, spread, variation, aa / size);
+                        }
+                        pigment = flowerColor;
                     } else {
-                        float bLight = siteLight(bestId, unit, halfRes, texScale, maxPx);
-                        root = 0.5 + 0.5 * (power - weight(bestKey, bLight));
-                        connection = linkStrength(ownRegion, region(bestKey, bLight));
-                    }
-                    float shoot = sprout * smoothstep(0.08, 0.60, connection);
-                    if (shoot > 0.08) {
-                        vec2 uv = vec2(dot(q, vec2(axis.y, -axis.x)), dot(q, axis));
-                        vec2 start = vec2(0.0, -root);
-                        if (choice < flowers) {
-                            float opening = smoothstep(0.14 + 0.10 * variation, 0.78 + 0.10 * variation, toneNorm);
-                            vec2 base = mix(start, vec2(0.0, -safeRoom * 0.46), shoot);
-                            float stalkD = vine(uv, start, mix(start, base, 0.5), base + vec2(0.0, 0.03 * shoot)) + inset(min(connection, sprout), stroke, aa);
-                            path = smin(path, stalkD, stroke * 0.50);
+                        vec2 tipTarget = vec2(0.14 * safeRoom * variation + 0.06 * safeRoom * wave, 0.02 * safeRoom);
+                        vec2 tip = mix(start, tipTarget, shoot);
+                        vec2 ctrl = mix(start, tip, 0.5) + vec2(0.05 * safeRoom * variation, 0.0);
+                        float stalkD = branchDistance(vine(uv, start, ctrl, tip), strength, 1.0, stroke, aa);
+                        path = attach(path, stalkD, joinCoverage, stroke, aa);
 
-                            float spread = petalSpread * (0.28 + 0.72 * opening) * (0.93 + 0.24 * variation + 0.15 * wave);
-                            float rawSize = shoot * (0.46 + 0.54 * opening);
-                            float maxFit = min(safeRoom * 1.54, safeRoom / max(0.54 * max(spread, 0.65), 0.34));
-                            float size = max(0.001, min(rawSize, maxFit));
-                            vec2 dv = uv - base;
-                            float bound = size * 0.94 + aa;
-                            if (dot(dv, dv) < bound * bound) {
-                                vec2 flower = turn(dv, 0.16 * variation + 0.09 * wave);
-                                mask = blossom(flower / size, spread, variation, aa / size);
-                            }
-                            pigment = flowerColor;
-                        } else {
-                            vec2 tipTarget = vec2(0.14 * safeRoom * variation + 0.06 * safeRoom * wave, 0.02 * safeRoom);
-                            vec2 tip = mix(start, tipTarget, shoot);
-                            vec2 ctrl = mix(start, tip, 0.5) + vec2(0.05 * safeRoom * variation, 0.0);
-                            float stalkD = vine(uv, start, ctrl, tip) + inset(min(connection, sprout), stroke, aa);
-                            path = smin(path, stalkD, stroke * 0.50);
-
-                            float budR = min(0.18, safeRoom * 0.52) * shoot;
-                            vec2 dv = uv - tip;
-                            float bound = budR * 1.35 + aa;
-                            if (dot(dv, dv) < bound * bound) {
-                                vec2 bud = turn(dv, 0.45 * variation + 0.18 * wave);
-                                float shell = length(bud * vec2(1.22, 0.92)) - budR;
-                                float split = abs(abs(bud.x) - 0.56 * budR + 0.26 * min(bud.y, 0.0)) - 0.068 * budR;
-                                mask = ink(max(shell, min(-split, 0.08 * budR - bud.y)), aa);
-                            }
+                        float budR = min(0.18, safeRoom * 0.52) * shoot;
+                        vec2 dv = uv - tip;
+                        float bound = budR * 1.35 + aa;
+                        if (dot(dv, dv) < bound * bound) {
+                            vec2 bud = turn(dv, 0.45 * variation + 0.18 * wave);
+                            float shell = length(bud * vec2(1.22, 0.92)) - budR;
+                            float split = abs(abs(bud.x) - 0.56 * budR + 0.26 * min(bud.y, 0.0)) - 0.068 * budR;
+                            mask = ink(max(shell, min(-split, 0.08 * budR - bud.y)), aa);
                         }
                     }
                 }

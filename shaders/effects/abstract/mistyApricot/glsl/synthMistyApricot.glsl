@@ -30,73 +30,13 @@ const float TAU = 6.28318530718;
 vec2 abRotate(vec2 u,float a){
     return cos(a)*u+sin(a)*vec2(-u.y,u.x);
 }
-// Preserve the original lattice phases with Q24 fixed-point products.
-// Split the operands so both backends need only unsigned 32-bit arithmetic.
-uint phaseProduct(uint a, uint b) {
-    uint ah = a >> 16u;
-    uint bh = b >> 16u;
-    uint al = a & 65535u;
-    uint bl = b & 65535u;
-    // Overflow in the final mix discards only whole cycles.
-    return ((ah * bh) << 8u) + ((ah * bl + al * bh + ((al * bl) >> 16u) + 128u) >> 8u);
-}
-
-float phaseMix(uvec3 p) {
-    uvec3 q = p.yzx + uvec3(657163520u);
-    uint d = phaseProduct(p.x, q.x) + phaseProduct(p.y, q.y) + phaseProduct(p.z, q.z);
-    return float(phaseProduct(p.x + p.y + d + d, p.z + d) & 16777215u) / 16777216.0;
-}
-
-uvec3 latticePhase(ivec2 cell) {
-    uvec3 key = uvec3(13837848u, 13824426u, 13059385u);
-    uvec3 r = uvec3(cell.xyx) * key;
-    // Retain the original phase spacing farther from the image center.
-    uvec3 mask = (uvec3(abs(cell.xyx)) * (key >> uvec3(8u))) >> uvec3(16u);
-    mask |= mask >> uvec3(1u);
-    mask |= mask >> uvec3(2u);
-    mask |= mask >> uvec3(4u);
-    mask |= mask >> uvec3(8u);
-    uvec3 odd = min(min(mask, r & (mask + uvec3(1u))), uvec3(1u));
-    r = (r + (mask >> uvec3(1u)) + odd) & ~mask;
-    return ((r + uvec3(3u) + ((r >> uvec3(3u)) & uvec3(1u))) >> uvec3(3u)) & uvec3(16777215u);
-}
-
-float abHash(ivec2 cell) {
-    return phaseMix(latticePhase(cell));
-}
-float abNoise(vec2 p){
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f*f*f*(f*(f*6.0-vec2(15.0))+vec2(10.0));
-    uvec3 loPhase = latticePhase(ivec2(i));
-    uvec3 hiPhase = latticePhase(ivec2(i) + ivec2(1));
-    float a = mix(phaseMix(loPhase),phaseMix(uvec3(hiPhase.x, loPhase.y, hiPhase.z)),u.x);
-    float b = mix(phaseMix(uvec3(loPhase.x, hiPhase.y, loPhase.z)),phaseMix(hiPhase),u.x);
-    return mix(a,b,u.y);
-}
-float abCloud(vec2 p){
-    vec2 u = abRotate(p*2.12,0.72)+vec2(3.7,8.1);
-    vec2 v = abRotate(u*2.07,-0.43)+vec2(8.6,4.3);
-    return abNoise(p)*0.537+abNoise(u)*0.267+abNoise(v)*0.131+abNoise(v*2.11)*0.065;
-}
+#include "shared/hash.glsl"
+#include "shared/abstractField.glsl"
 vec2 abCurl(vec2 p,float a){
     vec2 flow = vec2(0.43*cos(2.0*a-1.8*p.y),0.62*sin(a+0.9*p.x));
     float x = abCloud(p+flow*0.54+vec2(11.4,3.7));
     float y = abCloud(abRotate(p,1.81)-flow*0.46);
     return vec2(y-0.5,0.5-x);
-}
-float abFog(vec2 p,float a){
-    vec2 f = p;
-    float strength = 0.5;
-    float total = 0.0;
-    for(int j=0;j<5;j++){
-        float k = float(j);
-        f += 0.66*vec2(cos(f.y+a+k),sin(f.x-2.0*a+k+0.36*sin(a-k)));
-        total += strength*abNoise(f+vec2(4.51,1.59));
-        strength *= 0.51;
-        f = abRotate(f*2.07,0.82);
-    }
-    return total;
 }
 float abVelvet(float h,float widthV){
     float v = h/max(0.00001,widthV);
@@ -158,12 +98,8 @@ vec4 scene(vec2 p,float cyclePhase){
         float energy = 1.13000*abPulse(rel);
         ink = abGlow(ink,D,energy,0.38000);
     }
-    float luminanceV = 0.56+0.77*lighting;
-    float grain = (abHash(ivec2(floor(p*fullResolution.y)))-0.5)*0.006*detail;
-    vec3 col = max(ink.rgb*luminanceV,vec3(0.0));
-    if (nmExtendedColor) { return vec4(max(vec3(0.0), pow(vec3(1.0)-exp(-1.57*col),vec3(0.53)) + nmHighlight(1.57 * col) + vec3(grain)), clamp(ink.w,0.06,0.98)); }
-    col = pow(vec3(1.0)-exp(-1.57*col),vec3(0.53));
-    return vec4(clamp(col+vec3(grain),vec3(0.0),vec3(1.0)),clamp(ink.w,0.06,0.98));
+    float luminanceV = (1.0605+0.77*(lighting-0.65)) * (1.0 + (lighting-0.65)*0.55*(0.5-ink.w));
+    return abExpose(ink, luminanceV, p);
 }
 
 bool rigChanged() {
@@ -188,13 +124,13 @@ vec3 projectPlane(vec2 plane) {
 
 vec4 renderAt(vec2 coord) {
     float theta = rotation * PI / 180.0;
-    float t = TAU * fract(motion == 0.0 ? phase : time + phase);
     vec2 delta = coord - 0.5 * fullResolution;
     if (rigChanged()) {
         delta = projectPlane(delta / fullResolution.y).xy * fullResolution.y;
     }
     vec2 uv = delta / (fullResolution.y * zoom);
     vec2 p = cos(theta) * uv + sin(theta) * vec2(-uv.y, uv.x);
+    float t = abClock(p);
     vec4 outColor = scene(p, t);
     if (rigChanged()) {
         outColor.rgb *= projectPlane((coord - 0.5 * fullResolution) / fullResolution.y).z;

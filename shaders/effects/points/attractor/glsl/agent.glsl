@@ -7,13 +7,14 @@ uniform float particleDepth;
 uniform int particleNormalize;
 
 // Standard uniforms
-uniform float time;
+uniform int frame;
 uniform vec2 resolution;
 uniform int seed;
 
 // Effect parameters
 uniform int attractor;
 uniform float speed;
+uniform float startSpread;
 
 // Input textures
 uniform sampler2D xyzTex;
@@ -50,16 +51,8 @@ vec4 keptBaseColor(vec4 base) {
     return diffuseActive > 0.5 ? vec4(base.rgb, max(base.a, 1.0 / 255.0)) : vec4(0.0);
 }
 
-// Integer-based hash for cross-platform determinism
-uint hash_uint(uint seed) {
-    uint state = seed * 747796405u + 2891336453u;
-    uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
-    return (word >> 22u) ^ word;
-}
-
-float hash(uint seed) {
-    return float(hash_uint(seed)) / 4294967295.0;
-}
+#include "shared/hash.glsl"
+#include "shared/spawn.glsl"
 
 // Lorenz attractor (classic butterfly)
 vec3 lorenz(vec3 p) {
@@ -169,8 +162,6 @@ void main() {
     vec4 vel = texelFetch(velTex, coord, 0);
     vec4 col = texelFetch(rgbaTex, coord, 0);
     
-    uint agentSeed = uint(coord.x + coord.y * stateSize) + uint(seed);
-    
     if (pos.w < 0.5) {
         outXYZ = pos;
         outVel = vel;
@@ -185,79 +176,69 @@ void main() {
     bool normalized = volume || particleNormalize != 0;
     float dt = speed * 0.01;
     bool restart = pos.w > 1.5;
-    vec3 nextPos;
-    if (normalized || attractor != 0) {
-        vec3 center;
-        float span;
-        vec3 origin;
-        vec3 extent;
-        if (attractor == 0) { // Lorenz
-            center = vec3(0.0, 0.0, 25.0);
-            span = 65.0;
-            origin = center;
-            extent = vec3(20.0, 20.0, 30.0);
-        } else if (attractor == 1) { // Rossler
-            center = vec3(0.0, 0.0, 10.0);
-            span = 40.0;
-            origin = vec3(0.0, 0.0, 2.0);
-            extent = vec3(16.0, 16.0, 4.0);
-        } else if (attractor == 2) { // Aizawa
-            center = vec3(0.0, 0.0, 0.5);
-            span = 4.0;
-            origin = center;
-            extent = vec3(1.4, 1.4, 1.4);
-        } else if (attractor == 3) { // Thomas
-            center = vec3(0.0, 0.0, 0.0);
-            span = 10.0;
-            origin = center;
-            extent = vec3(7.0, 7.0, 7.0);
-        } else if (attractor == 4) { // Halvorsen
-            center = vec3(-2.0, -2.0, -2.0);
-            span = 24.0;
-            origin = vec3(-1.0, -1.0, -1.0);
-            extent = vec3(5.0, 5.0, 5.0);
-        } else if (attractor == 5) { // Chen
-            center = vec3(0.0, 0.0, 26.0);
-            span = 78.0;
-            origin = vec3(0.0, 0.0, 25.0);
-            extent = vec3(20.0, 20.0, 30.0);
-        } else { // Dadras
-            center = vec3(0.0, 0.0, 0.0);
-            span = 36.0;
-            origin = center;
-            extent = vec3(7.0, 7.0, 7.0);
-        }
-        vec3 offset = normalized ? vec3(0.5, 0.5, 0.0) : vec3(0.0);
-        vec3 unit = normalized ? vec3(1.0, 1.0, volume ? particleDepth : 1.0) : vec3(80.0);
-        vec3 local = (pos.xyz - offset) / unit;
-        vec3 p;
-        if (restart) {
-            if (volume) {
-                p = origin + local * extent;
-            } else {
-                uint key = agentSeed + uint(fract(time) * 1000.0);
-                p = origin + (vec3(hash(key), hash(key + 1u), hash(key + 2u)) - vec3(0.5)) * extent;
-            }
-        } else {
-            // Midpoint integration keeps the fast attractors stable.
-            vec3 previous = center + local * span;
-            vec3 mid = previous + derivative(previous, attractor) * (dt * 0.5);
-            p = previous + derivative(mid, attractor) * dt;
-        }
-        if (!(length(p - center) <= 2.0 * span)) {
-            uint key = agentSeed + uint(fract(time) * 1000.0);
-            p = origin + (vec3(hash(key), hash(key + 1u), hash(key + 2u)) - vec3(0.5)) * extent;
-            restart = true;
-        }
-        nextPos = offset + (p - center) / span * unit;
-    } else {
-        nextPos = pos.xyz + derivative(pos.xyz, attractor) * dt;
-        restart = restart || !(length(nextPos) <= 1000.0);
-        if (restart) {
-            uint key = agentSeed + uint(fract(time) * 1000.0);
-            nextPos = vec3((hash(key) - 0.5) * 20.0, (hash(key + 1u) - 0.5) * 20.0, hash(key + 2u) * 30.0 + 10.0);
-        }
+    vec3 center;
+    float span;
+    vec3 origin;
+    vec3 extent;
+    if (attractor == 0) { // Lorenz
+        center = vec3(0.0, 0.0, 25.0);
+        span = 65.0;
+        origin = center;
+        extent = vec3(20.0, 20.0, 30.0);
+    } else if (attractor == 1) { // Rossler
+        center = vec3(0.0, 0.0, 10.0);
+        span = 40.0;
+        origin = vec3(0.0, 0.0, 2.0);
+        extent = vec3(16.0, 16.0, 4.0);
+    } else if (attractor == 2) { // Aizawa
+        center = vec3(0.0, 0.0, 0.5);
+        span = 4.0;
+        origin = center;
+        extent = vec3(1.4, 1.4, 1.4);
+    } else if (attractor == 3) { // Thomas
+        center = vec3(0.0, 0.0, 0.0);
+        span = 10.0;
+        origin = center;
+        extent = vec3(7.0, 7.0, 7.0);
+    } else if (attractor == 4) { // Halvorsen
+        center = vec3(-2.0, -2.0, -2.0);
+        span = 24.0;
+        origin = vec3(-1.0, -1.0, -1.0);
+        extent = vec3(5.0, 5.0, 5.0);
+    } else if (attractor == 5) { // Chen
+        center = vec3(0.0, 0.0, 26.0);
+        span = 78.0;
+        origin = vec3(0.0, 0.0, 25.0);
+        extent = vec3(20.0, 20.0, 30.0);
+    } else { // Dadras
+        center = vec3(0.0, 0.0, 0.0);
+        span = 36.0;
+        origin = center;
+        extent = vec3(7.0, 7.0, 7.0);
     }
+    vec3 offset = normalized ? vec3(0.5, 0.5, 0.0) : vec3(0.0);
+    vec3 unit = normalized ? vec3(1.0, 1.0, volume ? particleDepth : 1.0) : vec3(80.0);
+    bool nativeLorenz = !normalized && attractor == 0;
+    vec3 p;
+    if (restart) {
+        // Birth coordinates are in emitter space even on direct camera draws.
+        vec3 birth = vec3(pos.xy - 0.5, volume ? pos.z / particleDepth : 0.0);
+        p = origin + birth * extent * startSpread;
+    } else if (nativeLorenz) {
+        p = pos.xyz + derivative(pos.xyz, attractor) * dt;
+    } else {
+        vec3 previous = center + (pos.xyz - offset) / unit * span;
+        vec3 mid = previous + derivative(previous, attractor) * (dt * 0.5);
+        p = previous + derivative(mid, attractor) * dt;
+    }
+    if (!(nativeLorenz ? length(p) <= 1000.0 : length(p - center) <= 2.0 * span)) {
+        uint slot = uint(coord.x + coord.y * stateSize);
+        uint key = nm_hash_uvec3(uvec3(slot, uint(seed), uint(frame)));
+        vec3 respawn = nm_spawn_draw(key);
+        p = origin + (respawn - 0.5) * extent * startSpread;
+        restart = true;
+    }
+    vec3 nextPos = nativeLorenz ? p : offset + (p - center) / span * unit;
     if (!volume && normalized) { nextPos.z = 0.0; }
     vec3 velocity = (nextPos - pos.xyz) * 60.0;
     if (restart) { velocity = vec3(0.0); }

@@ -90,7 +90,7 @@ fn renderAt(coord: vec2f) -> vec4f {
     let uv = delta / (fullResolution.y * zoom);
     let theta = rotation * PI / 180.0;
     let p = cos(theta) * uv + sin(theta) * vec2f(-uv.y, uv.x);
-    let t = TAU * fract(select(time + phase, phase, motion == 0.0));
+    let t = TAU * fract(select(fract(time) + phase, phase, motion == 0.0));
     return scene(p, t);
 }
 

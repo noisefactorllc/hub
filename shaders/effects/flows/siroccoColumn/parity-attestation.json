@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "flows/siroccoColumn",
-  "sourceHash": "74ce0d882ef61da89234a5ed605fd463ddb561a5d3e26d6ab45914f20b06e0b9",
+  "sourceHash": "e40dce805e30ec8f69f6c97407e01f040ffc091d8dc9de52f122e8b793b21afb",
   "caseHash": "3be1cdc05c9347e8c9856ba7fccaaa73a73001f8e2d820422caf9def1d291d27",
   "resolution": [
     64,
@@ -11,16 +11,16 @@
     "webgl2": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4082,
+      "nonzeroRgbPixels": 4083,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3522
+      "uniqueColors": 3505
     },
     "webgpu": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4082,
+      "nonzeroRgbPixels": 4083,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3522
+      "uniqueColors": 3505
     }
   },
   "execution": {

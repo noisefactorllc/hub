@@ -148,7 +148,7 @@ vec3 projectPlane(vec2 plane) {
 
 vec4 renderAt(vec2 coord) {
     float theta = rotation * PI / 180.0;
-    float t = TAU * fract(motion == 0.0 ? phase : time + phase);
+    float t = TAU * fract(motion == 0.0 ? phase : fract(time) + phase);
     vec2 delta = coord - 0.5 * fullResolution;
     if (rigChanged()) {
         delta = projectPlane(delta / fullResolution.y).xy * fullResolution.y;

@@ -2,8 +2,7 @@
 
 /*
  * Navier-Stokes external-force / source pass.
- * On first frame or reset: seeds the velocity field with several coherent vortex blobs (curl
- * potential) and matching dye spots. With an input texture, the luminance gradient drives a
+ * On first frame or reset, initialize velocity and dye from the layout or image. With an input texture, the luminance gradient drives a
  * continuous force and brightness contributes dye. State is stored in rgba16f, so velocity in
  * R,G is float — no encoding roundtrip — which avoids the precision-loss noise that bites at 8-bit.
  */
@@ -12,9 +11,19 @@ precision highp float;
 precision highp int;
 
 #include "shared/hash.glsl"
+#include "shared/spawn.glsl"
 
 uniform vec2 resolution;
 uniform int seed;
+uniform int layoutMode;
+uniform float layoutScale;
+uniform float layoutSpread;
+uniform int layoutCount;
+uniform float layoutRotation;
+uniform float layoutOffsetX;
+uniform float layoutOffsetY;
+uniform float layoutJitter;
+uniform float seedActive;
 uniform float speed;
 uniform float inputForce;
 uniform float inputDye;
@@ -24,8 +33,6 @@ uniform sampler2D bufTex;
 uniform sampler2D inputTex;
 
 out vec4 fragColor;
-
-#define NUM_INIT_VORTICES 9
 
 float lum(vec3 c) {
     return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
@@ -42,26 +49,18 @@ void main() {
     // We detect this and seed initial conditions on the first frame OR when the user hits reset.
     bool bufferEmpty = (prev.a == 0.0);
     if (resetState || bufferEmpty) {
-        vec2 vel = vec2(0.0);
-        float dye = 0.0;
-        uint seedU = nm_seed_u32(seed);
-        for (int i = 0; i < NUM_INIT_VORTICES; i++) {
-            uint baseIdx = uint(i) * 4u;
-            vec2 c = vec2(nm_rand_f32(seedU, baseIdx), nm_rand_f32(seedU, baseIdx + 1u));
-            float sign = nm_rand_f32(seedU, baseIdx + 2u) > 0.5 ? 1.0 : -1.0;
-            float radius = 0.10 + 0.06 * nm_rand_f32(seedU, baseIdx + 3u);
-
-            vec2 d = uv - c;
-            float r2 = dot(d, d);
-            float falloff = exp(-r2 / (2.0 * radius * radius));
-            // Tangential velocity: rotate radial vector 90 degrees, scale by Gaussian envelope.
-            // The 12.0 sets the angular speed — enough that vortices visibly rotate at default dt.
-            vec2 tangent = vec2(-d.y, d.x);
-            vel += tangent * sign * falloff * 12.0;
-            dye += falloff;
+        int mode = layoutMode == 13 && seedActive < 0.5 ? 0 : layoutMode;
+        NmSpawn spawn = NmSpawn(mode, layoutScale, layoutSpread, layoutCount,
+            layoutRotation, vec3(layoutOffsetX, layoutOffsetY, 0.0), layoutJitter, nm_seed_u32(seed));
+        vec2 cellSize = 1.0 / vec2(texSize);
+        if (mode == 13) {
+            float dye = clamp(lum(textureLod(inputTex, uv, 0.0).rgb), 0.0, 1.0);
+            float right = clamp(lum(textureLod(inputTex, uv + vec2(cellSize.x, 0.0), 0.0).rgb), 0.0, 1.0);
+            float up = clamp(lum(textureLod(inputTex, uv + vec2(0.0, cellSize.y), 0.0).rgb), 0.0, 1.0);
+            fragColor = vec4(right - dye, up - dye, dye, 1.0);
+        } else {
+            fragColor = vec4(nm_spawn_fluid_2d(uv, cellSize, spawn), 1.0);
         }
-        // A=1.0 marks "buffer has been initialized" — distinguishes initialized-but-quiet from empty.
-        fragColor = vec4(vel, clamp(dye, 0.0, 1.0), 1.0);
         return;
     }
 

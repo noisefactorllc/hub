@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "flows/cloudLoom",
-  "sourceHash": "f5fdb2f9088485adbc9f0396e5996e5d6f4002e3b0ebe034a1bc11a9545bcb39",
+  "sourceHash": "883dc1e4be4fa921de65e48ea0c389493a03b4127ebc7f45a07dbb10aefa5c16",
   "caseHash": "a4c8bac07d6c2f5aab23b62fbf634bede3d0466d4ddb0a8b6a0c5e3035110f6c",
   "resolution": [
     64,
@@ -11,16 +11,16 @@
     "webgl2": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4082,
+      "nonzeroRgbPixels": 4083,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3406
+      "uniqueColors": 3399
     },
     "webgpu": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4082,
+      "nonzeroRgbPixels": 4083,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3406
+      "uniqueColors": 3399
     }
   },
   "execution": {

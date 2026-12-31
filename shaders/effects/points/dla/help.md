@@ -4,7 +4,7 @@ Diffusion-limited aggregation
 
 ## Description
 
-Walkers start on a lattice at positions supplied by pointsEmit. Each iteration fixes walkers that touch the cluster, extends the neighborhood, then moves the survivors. A cell accepts a single particle even if several walkers arrive at once. Far from growth, walkers take larger steps. Near a branch, they move at most one cell along each axis.
+Walkers start on a lattice at positions supplied by pointsEmit. Choose an anchor layout to place the stationary roots independently of the free walkers. Each iteration fixes walkers that touch the cluster, extends the neighborhood, then moves the survivors. A cell accepts a single particle even if several walkers arrive at once. Far from growth, walkers take larger steps. Near a branch, they move at most one cell along each axis.
 
 Set depth on pointsEmit for a volume. Walkers can then attach across layers. Spare emitter slots trace the bonds between attached particles. A larger pool gives the renderer finer connections without adding walkers. Both renderers see the same stationary branches and faint moving grains. The renderer controls projection, focus and blending. With decay and both emitter and walker attrition at zero, a finite population can finish growing. Emitter attrition replaces attached particles as well as walkers. Raise attrition to recycle walkers or decay to shed older contacts.
 
@@ -15,6 +15,11 @@ Set depth on pointsEmit for a volume. Walkers can then attach across layers. Spa
 | heightTex | surface | none | - | Bias field, defaulting to the chained input |
 | diffuseTex | surface | none | - | Color sampled at the current position. None keeps the birth color |
 | stateSize | int | 256 | - | Inherited from pointsEmit |
+| anchorLayout | int | emitter | emitter/center/ring/border/bars/cross/clusters/radial/grid/corners/wave/image | Starting pattern for the roots. Image favors bright regions of the diffuse map and falls back to emitter positions |
+| anchorScale | float | 0.5 | 0.05-1 | Size of the root pattern |
+| anchorCount | int | 5 | 1-16 | Root groups for the selected pattern. Anchor density sets the number of roots in each group |
+| anchorRotation | float | 0 | -180-180 | Rotate the pattern around the center in degrees |
+| seed | int | 1 | 1-100 | Repeatable root samples and walker steps |
 | anchorDensity | float | 0.01 | 0.01-5 | Seed density relative to lattice height |
 | stride | int | 8 | 1-50 | Maximum displacement per axis outside the expanded neighborhood |
 | inputWeight | int | 0 | 0-100 | Field influence on the walk. Zero gives unbiased diffusion |

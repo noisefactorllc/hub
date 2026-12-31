@@ -17,6 +17,8 @@ uniform float fieldActive;
 uniform int stride;
 uniform float inputWeight;
 uniform float attrition;
+uniform int seed;
+#include "shared/hash.glsl"
 
 out vec4 fragColor;
 // Preserve the canvas aspect and the cell budget as the source gains depth.
@@ -140,8 +142,8 @@ void main() {
     int radius = (nearCluster(cell, dims) ? 1 : stride);
     ivec2 pool = ivec2(textureSize(walkTex, 0));
     uint id = uint(slot.x + slot.y * pool.x);
-    uint seed = uint(clamp(texelFetch(velTex, slot, 0).w + 0.5, 0.0, 1.0) * 65535.0);
-    uint key = mixBits(id ^ (seed * 0x9e3779b9u)) ^ (uint(max(1.0, state.w)) * 0x85ebca6bu);
+    uint variation = uint(clamp(texelFetch(velTex, slot, 0).w + 0.5, 0.0, 1.0) * 65535.0);
+    uint key = nm_hash_uvec3(uvec3(id, variation, uint(seed))) ^ (uint(max(1.0, state.w)) * 0x85ebca6bu);
     ivec3 jump = ivec3(offsetFor(key, radius), offsetFor(key + 1u, radius), 0);
     if (dims.z > 1) { jump.z = offsetFor(key + 2u, radius); }
 

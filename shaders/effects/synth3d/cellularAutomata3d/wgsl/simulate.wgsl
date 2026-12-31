@@ -5,30 +5,35 @@
  */
 
 
-@group(0) @binding(0) var<uniform> volumeSize: i32;
-@group(0) @binding(1) var<uniform> seed: i32;
-@group(0) @binding(2) var<uniform> ruleIndex: i32;
-@group(0) @binding(3) var<uniform> neighborMode: i32;
-@group(0) @binding(4) var<uniform> speed: f32;
-@group(0) @binding(5) var<uniform> density: f32;
-@group(0) @binding(6) var<uniform> weight: f32;
-@group(0) @binding(7) var<uniform> resetState: i32;
-@group(0) @binding(8) var stateTex: texture_2d<f32>;
-@group(0) @binding(9) var seedTex: texture_2d<f32>;  // 3D input volume atlas (inputTex3d)
-@group(0) @binding(10) var<uniform> colorMode: i32;
+#include "shared/hash.wgsl"
+#include "shared/spawn.wgsl"
 
-// Integer-lattice random value in [0, 1), from the shared cell hash.
-// The cell coordinate and the seed are integers, so both backends agree bit for bit.
-fn cellHashU32(u: u32) -> u32 {
-    let state = u * 747796405u + 2891336453u;
-    let word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
-    return (word >> 22u) ^ word;
+struct Uniforms {
+    volumeSize: i32,
+    seed: i32,
+    ruleIndex: i32,
+    neighborMode: i32,
+    speed: f32,
+    density: f32,
+    weight: f32,
+    resetState: i32,
+    colorMode: i32,
+    layoutMode: i32,
+    layoutScale: f32,
+    layoutSpread: f32,
+    layoutCount: i32,
+    layoutRotation: f32,
+    layoutOffsetX: f32,
+    layoutOffsetY: f32,
+    layoutOffsetZ: f32,
+    layoutJitter: f32,
+    seedVolActive: i32,
+    seedGeoActive: i32,
 }
-
-fn cellRandom(cell: vec3<i32>) -> f32 {
-    let h = cellHashU32(bitcast<u32>(cell.x) ^ cellHashU32(bitcast<u32>(cell.y) ^ cellHashU32(bitcast<u32>(cell.z) ^ cellHashU32(bitcast<u32>(seed)))));
-    return f32(h >> 8u) * (1.0 / 16777216.0);
-}
+@group(0) @binding(0) var<uniform> u: Uniforms;
+@group(0) @binding(1) var stateTex: texture_2d<f32>;
+@group(0) @binding(2) var seedTex: texture_2d<f32>;
+@group(0) @binding(3) var seedGeoTex: texture_2d<f32>;
 
 // Helper to convert 3D voxel coords to 2D atlas texel coords with wrapping
 fn atlasTexel(p: vec3<i32>, volSize: i32) -> vec2<i32> {
@@ -46,9 +51,41 @@ fn sampleState(voxel: vec3<i32>, volSize: i32) -> vec4<f32> {
     return textureLoad(stateTex, atlasTexel(voxel, volSize), 0);
 }
 
-// Sample seed texture at voxel coordinate (for inputTex3d seeding)
-fn sampleSeed(voxel: vec3<i32>, volSize: i32) -> vec4<f32> {
-    return textureLoad(seedTex, atlasTexel(voxel, volSize), 0);
+// Decode the source atlas at its own resolution, including smaller seed volumes.
+fn seedCoord(uv: vec3f, size: i32) -> vec2i {
+    let cell = min(vec3i(uv * f32(size)), vec3i(size - 1));
+    return vec2i(cell.x, cell.y + cell.z * size);
+}
+
+fn seedWeight(uv: vec3f) -> f32 {
+    if (u.seedVolActive != 0) {
+        let sz = vec2i(textureDimensions(seedTex, 0));
+        if (sz.x > 1 && sz.y == sz.x * sz.x) {
+            let rgb = textureLoad(seedTex, seedCoord(uv, sz.x), 0).rgb;
+            return clamp(dot(rgb, vec3f(0.299, 0.587, 0.114)), 0.0, 1.0);
+        }
+    }
+    if (u.seedGeoActive != 0) {
+        let sz = vec2i(textureDimensions(seedGeoTex, 0));
+        if (sz.x > 1 && sz.y == sz.x * sz.x) {
+            return clamp(textureLoad(seedGeoTex, seedCoord(uv, sz.x), 0).a, 0.0, 1.0);
+        }
+    }
+    return 1.0;
+}
+
+fn initialDensity(voxel: vec3i, size: i32) -> f32 {
+    let uv = (vec3f(voxel) + 0.5) / f32(size);
+    let s = NmSpawn(u.layoutMode, u.layoutScale, u.layoutSpread, u.layoutCount, u.layoutRotation,
+        vec3f(u.layoutOffsetX, u.layoutOffsetY, u.layoutOffsetZ), u.layoutJitter, nm_seed_u32(u.seed));
+    var mask: f32;
+    if (u.layoutMode == 13) {
+        mask = seedWeight(uv);
+    } else {
+        mask = nm_spawn_mask_3d(uv, vec3f(1.0 / f32(size)), s);
+    }
+    let draw = nm_hash_to_unorm(nm_cell_hash3(voxel, nm_seed_u32(u.seed)));
+    return step(1.0 - mask * (u.density * 0.01), draw);
 }
 
 // The state keeps alive in red and age in green. render3d reads density from
@@ -56,7 +93,7 @@ fn sampleSeed(voxel: vec3<i32>, volSize: i32) -> vec4<f32> {
 // every channel, and age keeps the age in green and shades young cells red and
 // older cells toward yellow.
 fn packState(alive: f32, age: f32) -> vec4<f32> {
-    if (colorMode == 1) {
+    if (u.colorMode == 1) {
         return vec4<f32>(alive, age, 0.0, 1.0);
     }
     return vec4<f32>(alive, alive, alive, 1.0);
@@ -131,8 +168,7 @@ fn shouldSurvive(n: i32, rule: i32) -> bool {
 
 @fragment
 fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
-    let volSize = volumeSize;
-    let volSizeF = f32(volSize);
+    let volSize = u.volumeSize;
     
     // Decode voxel position from atlas
     let pixelCoord = vec2<i32>(position.xy);
@@ -154,46 +190,13 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     // Self-initialization or reset: detect empty buffer (first frame) or reset button
     let bufferIsEmpty = (state.r == 0.0 && state.g == 0.0 && state.b == 0.0 && state.a == 0.0);
     
-    if (bufferIsEmpty || resetState != 0) {
-        // Check if we have input from seedTex (inputTex3d)
-        let seedVal = sampleSeed(voxel, volSize);
-        let hasSeedInput = (seedVal.r > 0.0 || seedVal.g > 0.0 || seedVal.b > 0.0);
-        
-        if (hasSeedInput) {
-            // Use seed texture luminance to determine initial alive state
-            let lum = 0.299 * seedVal.r + 0.587 * seedVal.g + 0.114 * seedVal.b;
-            if (lum > 0.5) {
-                alive = 1.0;
-            } else {
-                alive = 0.0;
-            }
-            age = 0.0;
-        } else {
-            // Initialize with random sparse distribution
-            let p = vec3<f32>(f32(x), f32(y), f32(z));
-            let h = cellRandom(vec3<i32>(x, y, z));
-            let thresh = density * 0.01;
-            
-            // Seed a sphere in the center plus random cells
-            let center = vec3<f32>(volSizeF * 0.5);
-            let dist = length(p - center);
-            let radius = volSizeF * 0.15;
-            
-            if (h < thresh || dist < radius) {
-                alive = 1.0;
-                age = 0.0;
-            } else {
-                alive = 0.0;
-                age = 0.0;
-            }
-        }
-        
-        return packState(alive, age);
+    if (bufferIsEmpty || u.resetState != 0) {
+        return packState(initialDensity(voxel, volSize), 0.0);
     }
-    
+
     // Count neighbors based on neighborhood mode
     var neighbors: i32;
-    if (neighborMode == 0) {
+    if (u.neighborMode == 0) {
         neighbors = countMooreNeighbors(voxel, volSize);
     } else {
         neighbors = countVonNeumannNeighbors(voxel, volSize);
@@ -205,7 +208,7 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     
     if (alive > 0.5) {
         // Cell is alive - check survival
-        if (shouldSurvive(neighbors, ruleIndex)) {
+        if (shouldSurvive(neighbors, u.ruleIndex)) {
             newAlive = 1.0;
             newAge = min(age + 0.01, 1.0);  // Age increases while alive
         } else {
@@ -214,7 +217,7 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
         }
     } else {
         // Cell is dead - check birth
-        if (shouldBeBorn(neighbors, ruleIndex)) {
+        if (shouldBeBorn(neighbors, u.ruleIndex)) {
             newAlive = 1.0;
             newAge = 0.0;
         } else {
@@ -224,15 +227,19 @@ fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     }
     
     // Speed control - interpolate between states
-    let animSpeed = speed * 0.01;
+    let animSpeed = u.speed * 0.01;
     var finalAlive = mix(alive, newAlive, animSpeed);
     let finalAge = mix(age, newAge, animSpeed);
     
     // Apply input weight blending from seedTex (inputTex3d)
-    if (weight > 0.0) {
-        let seedVal = sampleSeed(voxel, volSize);
+    if (u.weight > 0.0) {
+        let coord = atlasTexel(voxel, volSize);
+        var seedVal = vec4f(0.0);
+        if (all(coord < vec2i(textureDimensions(seedTex, 0)))) {
+            seedVal = textureLoad(seedTex, coord, 0);
+        }
         let seedLum = 0.299 * seedVal.r + 0.587 * seedVal.g + 0.114 * seedVal.b;
-        finalAlive = mix(finalAlive, seedLum, weight * 0.01);
+        finalAlive = mix(finalAlive, seedLum, u.weight * 0.01);
     }
     
     return packState(finalAlive, finalAge);

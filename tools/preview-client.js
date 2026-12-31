@@ -3,7 +3,7 @@ import {CanvasRenderer, normalizePortableDefinition, fileMapFromZip, loadPortabl
   defaultCapabilityRegistry} from './shaders/src/index.js'
 import {CATALOG_CONTEXT} from './shaders/src/portable/instantiate.js'
 import {programCameraProvider} from './shaders/src/portable/providers/program-camera.js'
-import {extractEffectNamesFromDsl} from './demo/shaders/lib/demo-ui.js'
+import {extractEffectNamesFromDsl,UIController} from './demo/shaders/lib/demo-ui.js'
 import {ProgramState} from './demo/shaders/lib/program-state.js'
 
 if (!defaultCapabilityRegistry.get(programCameraProvider.id,programCameraProvider.version)) {
@@ -47,5 +47,5 @@ export async function createPreview(canvas,basePath,resolveMember,preferWebGPU=f
     await renderer.pipeline.whenAsyncInitsSettled?.()
     return ids
   }
-  return {api:{ProgramState},renderer,compile}
+  return {api:{ProgramState,evaluateEnableCondition:UIController.evaluateEnableCondition},renderer,compile}
 }

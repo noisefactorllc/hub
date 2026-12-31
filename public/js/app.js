@@ -259,6 +259,17 @@ function controls(state,entry) {
   const step=state.getStructure().find(s=>s.effectKey===entry.id.replace('/','.'))
   const key='step_'+step?.stepIndex
   const globals=state.getEffectDef(key)?.globals || {}
+  const fields=[]
+  const evaluate=engine.api.evaluateEnableCondition
+  function refresh() {
+    // Earlier preview clients do not expose control conditions.
+    if(!evaluate || !state.getControlValues)return
+    const values=state.getControlValues(key)
+    for(const field of fields) {
+      field.disabled=state.isControlActiveInChain?.(key,field.name)===false ||
+        !evaluate(globals[field.name].ui?.enabledBy,values)
+    }
+  }
   for(const [name,spec] of Object.entries(globals)) {
     const value=state.getValue(key,name)
     if(name.startsWith('_') || spec.ui?.hidden || spec.ui?.control===false || spec.ui?.control==='button' || value==null)continue
@@ -289,11 +300,13 @@ function controls(state,entry) {
       field.addEventListener('input',()=>{output.textContent=parse()})
     } else continue
     field.name=name
+    fields.push(field)
     field.setAttribute('aria-label',spec.ui?.label||name)
     field.addEventListener('input',()=>{
-      if(session?.state!==state)return
+      if(field.disabled || session?.state!==state)return
       state.setValue(key,name,parse())
       if(session?.state!==state)return
+      refresh()
       session.dsl=state.toDsl()
       if(tab==='DSL')showCode()
       if(paused)engine.renderer.render(engine.renderer.lastTime)
@@ -301,6 +314,7 @@ function controls(state,entry) {
     label.append(field)
     params.append(label)
   }
+  refresh()
   if(!params.children.length)params.textContent='No adjustable parameters'
 }
 function showCode() {

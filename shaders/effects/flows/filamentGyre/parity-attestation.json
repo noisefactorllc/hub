@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "flows/filamentGyre",
-  "sourceHash": "94a01392b6efb246193976670f69caa87df3b6f96cdbda7f9aee59f204d58d92",
+  "sourceHash": "3a0c722fecc718b3413186e94d79f49180963007ac8db09153010f73ae417034",
   "caseHash": "bb7d215406fdfcb8bf2e46425fbd614425d7d6b2fecdacedf8399b76dc699e8f",
   "resolution": [
     64,
@@ -11,16 +11,16 @@
     "webgl2": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4086,
+      "nonzeroRgbPixels": 4083,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3463
+      "uniqueColors": 3478
     },
     "webgpu": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4086,
+      "nonzeroRgbPixels": 4083,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3463
+      "uniqueColors": 3478
     }
   },
   "execution": {

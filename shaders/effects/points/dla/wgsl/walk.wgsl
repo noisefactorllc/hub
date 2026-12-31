@@ -5,6 +5,7 @@ struct Uniforms {
     stride: i32,
     inputWeight: f32,
     attrition: f32,
+    seed: i32,
 }
 
 @group(0) @binding(0) var<uniform> u: Uniforms;
@@ -16,6 +17,7 @@ struct Uniforms {
 @group(0) @binding(6) var heightTex: texture_2d<f32>;
 @group(0) @binding(7) var inputTex3d: texture_2d<f32>;
 #include "shared/pointVolume.wgsl"
+#include "shared/hash.wgsl"
 
 // Preserve the canvas aspect and the cell budget as the source gains depth.
 // Pack more Z layers at production sizes to avoid stretching the branches.
@@ -139,8 +141,8 @@ fn main(@builtin(position) fragCoord: vec4f) -> @location(0) vec4f {
     let radius = select(u.stride, 1, nearCluster(cell, dims));
     let pool = vec2i(textureDimensions(walkTex));
     let id = u32(slot.x + slot.y * pool.x);
-    let seed = u32(clamp(textureLoad(velTex, slot, 0).w + 0.5, 0.0, 1.0) * 65535.0);
-    let key = mixBits(id ^ (seed * 0x9e3779b9u)) ^ (u32(max(1.0, state.w)) * 0x85ebca6bu);
+    let variation = u32(clamp(textureLoad(velTex, slot, 0).w + 0.5, 0.0, 1.0) * 65535.0);
+    let key = nm_hash_uvec3(vec3u(id, variation, u32(u.seed))) ^ (u32(max(1.0, state.w)) * 0x85ebca6bu);
     var jump: vec3i = vec3i(offsetFor(key, radius), offsetFor(key + 1u, radius), 0);
     if (dims.z > 1) { jump.z = offsetFor(key + 2u, radius); }
 

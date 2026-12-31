@@ -4,9 +4,11 @@
 
 @group(0) @binding(0) var sourceTex: texture_2d<f32>;
 @group(0) @binding(1) var<uniform> intensity: f32;
+@group(0) @binding(2) var<uniform> resetState: i32;
 
 @fragment
 fn main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
+    if (resetState != 0) { return vec4f(0.0); }
     let coord = vec2<i32>(position.xy);
     
     // Sample the trail texture directly (no blur)

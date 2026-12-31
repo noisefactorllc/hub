@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "abstract/vortexBloom",
-  "sourceHash": "3b173f6fc57c5c7a5de62ab391dc317a66e444aa9d090c34cb134fb724a7c403",
+  "sourceHash": "89c61fdfccad554b4a7b616b7d05dbfd48113a674f41b02b786c5604b7e5a21c",
   "caseHash": "4aa29ab043b1877c028e14c02e38ba414f399bf44bc3e6514e7704cbc4e79b03",
   "resolution": [
     64,
@@ -13,14 +13,14 @@
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3252
+      "uniqueColors": 3136
     },
     "webgpu": {
       "width": 64,
       "height": 64,
       "nonzeroRgbPixels": 4096,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3252
+      "uniqueColors": 3136
     }
   },
   "execution": {

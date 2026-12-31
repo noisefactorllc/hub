@@ -5,10 +5,12 @@ precision highp float;
 
 uniform sampler2D sourceTex;
 uniform float intensity;
+uniform bool resetState;
 
 out vec4 fragColor;
 
 void main() {
+    if (resetState) { fragColor = vec4(0.0); return; }
     // Use actual texture size, not canvas resolution
     ivec2 texSize = textureSize(sourceTex, 0);
     vec2 uv = gl_FragCoord.xy / vec2(texSize);

@@ -5,11 +5,12 @@ struct Uniforms {
     particleDepth: f32,
     particleNormalize: i32,
     diffuseActive: f32,
-    time: f32,
+    frame: i32,
     resolution: vec2<f32>,
     seed: i32,
     attractor: i32,
     speed: f32,
+    startSpread: f32,
 };
 
 @group(0) @binding(0) var<uniform> u: Uniforms;
@@ -46,16 +47,8 @@ struct Outputs {
     @location(3) baseColor: vec4<f32>,
 };
 
-// Integer-based hash for cross-platform determinism
-fn hash_uint(seed: u32) -> u32 {
-    var state = seed * 747796405u + 2891336453u;
-    let word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
-    return (word >> 22u) ^ word;
-}
-
-fn hash(seed: u32) -> f32 {
-    return f32(hash_uint(seed)) / 4294967295.0;
-}
+#include "shared/hash.wgsl"
+#include "shared/spawn.wgsl"
 
 // Lorenz attractor (classic butterfly)
 fn lorenz(p: vec3<f32>) -> vec3<f32> {
@@ -166,8 +159,6 @@ fn main(@builtin(position) fragCoord: vec4<f32>) -> Outputs {
     let vel = textureLoad(velTex, coord, 0);
     let col = textureLoad(rgbaTex, coord, 0);
     
-    let agentSeed = u32(coord.x + coord.y * stateSize) + u32(u.seed);
-    
     if (pos.w < 0.5) { return Outputs(pos, vel, col, keptBaseColor(baseColor(coord, col))); }
 
     // Integrate in each system's natural units. The common position
@@ -176,79 +167,69 @@ fn main(@builtin(position) fragCoord: vec4<f32>) -> Outputs {
     let normalized = volume || u.particleNormalize != 0;
     let dt = u.speed * 0.01;
     var restart = pos.w > 1.5;
-    var nextPos: vec3f;
-    if (normalized || u.attractor != 0) {
-        var center: vec3f;
-        var span: f32;
-        var origin: vec3f;
-        var extent: vec3f;
-        if (u.attractor == 0) { // Lorenz
-            center = vec3f(0.0, 0.0, 25.0);
-            span = 65.0;
-            origin = center;
-            extent = vec3f(20.0, 20.0, 30.0);
-        } else if (u.attractor == 1) { // Rossler
-            center = vec3f(0.0, 0.0, 10.0);
-            span = 40.0;
-            origin = vec3f(0.0, 0.0, 2.0);
-            extent = vec3f(16.0, 16.0, 4.0);
-        } else if (u.attractor == 2) { // Aizawa
-            center = vec3f(0.0, 0.0, 0.5);
-            span = 4.0;
-            origin = center;
-            extent = vec3f(1.4, 1.4, 1.4);
-        } else if (u.attractor == 3) { // Thomas
-            center = vec3f(0.0, 0.0, 0.0);
-            span = 10.0;
-            origin = center;
-            extent = vec3f(7.0, 7.0, 7.0);
-        } else if (u.attractor == 4) { // Halvorsen
-            center = vec3f(-2.0, -2.0, -2.0);
-            span = 24.0;
-            origin = vec3f(-1.0, -1.0, -1.0);
-            extent = vec3f(5.0, 5.0, 5.0);
-        } else if (u.attractor == 5) { // Chen
-            center = vec3f(0.0, 0.0, 26.0);
-            span = 78.0;
-            origin = vec3f(0.0, 0.0, 25.0);
-            extent = vec3f(20.0, 20.0, 30.0);
-        } else { // Dadras
-            center = vec3f(0.0, 0.0, 0.0);
-            span = 36.0;
-            origin = center;
-            extent = vec3f(7.0, 7.0, 7.0);
-        }
-        let offset = select(vec3f(0.0), vec3f(0.5, 0.5, 0.0), normalized);
-        let unit = select(vec3f(80.0), vec3f(1.0, 1.0, select(1.0, u.particleDepth, volume)), normalized);
-        let local = (pos.xyz - offset) / unit;
-        var p: vec3f;
-        if (restart) {
-            if (volume) {
-                p = origin + local * extent;
-            } else {
-                let key = agentSeed + u32(fract(u.time) * 1000.0);
-                p = origin + (vec3f(hash(key), hash(key + 1u), hash(key + 2u)) - vec3f(0.5)) * extent;
-            }
-        } else {
-            // Midpoint integration keeps the fast attractors stable.
-            let previous = center + local * span;
-            let mid = previous + derivative(previous, u.attractor) * (dt * 0.5);
-            p = previous + derivative(mid, u.attractor) * dt;
-        }
-        if (!(length(p - center) <= 2.0 * span)) {
-            let key = agentSeed + u32(fract(u.time) * 1000.0);
-            p = origin + (vec3f(hash(key), hash(key + 1u), hash(key + 2u)) - vec3f(0.5)) * extent;
-            restart = true;
-        }
-        nextPos = offset + (p - center) / span * unit;
-    } else {
-        nextPos = pos.xyz + derivative(pos.xyz, u.attractor) * dt;
-        restart = restart || !(length(nextPos) <= 1000.0);
-        if (restart) {
-            let key = agentSeed + u32(fract(u.time) * 1000.0);
-            nextPos = vec3f((hash(key) - 0.5) * 20.0, (hash(key + 1u) - 0.5) * 20.0, hash(key + 2u) * 30.0 + 10.0);
-        }
+    var center: vec3f;
+    var span: f32;
+    var origin: vec3f;
+    var extent: vec3f;
+    if (u.attractor == 0) { // Lorenz
+        center = vec3f(0.0, 0.0, 25.0);
+        span = 65.0;
+        origin = center;
+        extent = vec3f(20.0, 20.0, 30.0);
+    } else if (u.attractor == 1) { // Rossler
+        center = vec3f(0.0, 0.0, 10.0);
+        span = 40.0;
+        origin = vec3f(0.0, 0.0, 2.0);
+        extent = vec3f(16.0, 16.0, 4.0);
+    } else if (u.attractor == 2) { // Aizawa
+        center = vec3f(0.0, 0.0, 0.5);
+        span = 4.0;
+        origin = center;
+        extent = vec3f(1.4, 1.4, 1.4);
+    } else if (u.attractor == 3) { // Thomas
+        center = vec3f(0.0, 0.0, 0.0);
+        span = 10.0;
+        origin = center;
+        extent = vec3f(7.0, 7.0, 7.0);
+    } else if (u.attractor == 4) { // Halvorsen
+        center = vec3f(-2.0, -2.0, -2.0);
+        span = 24.0;
+        origin = vec3f(-1.0, -1.0, -1.0);
+        extent = vec3f(5.0, 5.0, 5.0);
+    } else if (u.attractor == 5) { // Chen
+        center = vec3f(0.0, 0.0, 26.0);
+        span = 78.0;
+        origin = vec3f(0.0, 0.0, 25.0);
+        extent = vec3f(20.0, 20.0, 30.0);
+    } else { // Dadras
+        center = vec3f(0.0, 0.0, 0.0);
+        span = 36.0;
+        origin = center;
+        extent = vec3f(7.0, 7.0, 7.0);
     }
+    let offset = select(vec3f(0.0), vec3f(0.5, 0.5, 0.0), normalized);
+    let unit = select(vec3f(80.0), vec3f(1.0, 1.0, select(1.0, u.particleDepth, volume)), normalized);
+    let nativeLorenz = !normalized && u.attractor == 0;
+    var p: vec3f;
+    if (restart) {
+        // Birth coordinates are in emitter space even on direct camera draws.
+        let birth = vec3f(pos.xy - 0.5, select(0.0, pos.z / unit.z, volume));
+        p = origin + birth * extent * u.startSpread;
+    } else if (nativeLorenz) {
+        p = pos.xyz + derivative(pos.xyz, u.attractor) * dt;
+    } else {
+        let previous = center + (pos.xyz - offset) / unit * span;
+        let mid = previous + derivative(previous, u.attractor) * (dt * 0.5);
+        p = previous + derivative(mid, u.attractor) * dt;
+    }
+    if (!select(length(p - center) <= 2.0 * span, length(p) <= 1000.0, nativeLorenz)) {
+        let slot = u32(coord.x + coord.y * stateSize);
+        let key = nm_hash_uvec3(vec3u(slot, u32(u.seed), u32(u.frame)));
+        let respawn = nm_spawn_draw(key);
+        p = origin + (respawn - 0.5) * extent * u.startSpread;
+        restart = true;
+    }
+    var nextPos = select(offset + (p - center) / span * unit, p, nativeLorenz);
     if (!volume && normalized) { nextPos.z = 0.0; }
     var velocity = (nextPos - pos.xyz) * 60.0;
     if (restart) { velocity = vec3f(0.0); }

@@ -9,9 +9,13 @@
  */
 
 #include "shared/hash.wgsl"
+#include "shared/spawn.wgsl"
 
 struct Uniforms {
-    data : array<vec4<f32>, 7>,
+    // data[7] = (layoutMode, layoutScale, layoutSpread, layoutCount)
+    // data[8] = (layoutRotation, layoutOffsetX, layoutOffsetY, layoutJitter)
+    // data[9] = (seedActive, density)
+    data : array<vec4<f32>, 10>,
 };
 
 @group(0) @binding(0) var<uniform> uniforms : Uniforms;
@@ -222,8 +226,21 @@ fn main(@builtin(position) fragCoord: vec4<f32>) -> @location(0) vec4<f32> {
 
     // Initialize when reset button pressed or when buffer is completely empty (first load)
     if (resetState || bufferIsEmpty) {
-        let r: f32 = nm_hash_to_unorm(nm_cell_hash2(base, nm_seed_u32(seed)));
-        let alive: f32 = step(0.5, r);
+        let shape = uniforms.data[7];
+        let transform = uniforms.data[8];
+        let seedActive = uniforms.data[9].x;
+        let mode = select(i32(shape.x), 0, shape.x == 13.0 && seedActive < 0.5);
+        let spawn = NmSpawn(mode, shape.y, shape.z, i32(shape.w),
+            transform.x, vec3<f32>(transform.yz, 0.0), transform.w, nm_seed_u32(seed));
+        let density = uniforms.data[9].y;
+        var mask: f32;
+        if (mode == 13) {
+            mask = clamp(prevLum, 0.0, 1.0);
+        } else {
+            mask = nm_spawn_mask_2d(uv, vec2<f32>(1.0) / texSize, spawn);
+        }
+        let r = nm_hash_to_unorm(nm_cell_hash2(base, spawn.seed));
+        let alive = step(1.0 - mask * (density * 0.01), r);
         return vec4<f32>(alive, alive, alive, 1.0);
     }
 

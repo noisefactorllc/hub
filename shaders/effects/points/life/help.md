@@ -4,7 +4,7 @@ Type-based attraction/repulsion particle simulation
 
 ## Description
 
-Each particle has a type, and type pairs have randomly generated attraction/repulsion forces. Creates emergent self-organizing structures and behaviors.
+Each particle keeps the species assigned at birth as it moves. The force matrix sets attraction and repulsion between species. Adjust the matrix seed separately to change those interactions.
 
 ## Parameters
 
@@ -12,6 +12,9 @@ Each particle has a type, and type pairs have randomly generated attraction/repu
 |-----------|------|---------|-------|-------------|
 | diffuseTex | surface | none | - | Particle color; none keeps each particle's birth color (or type color when useTypeColor is enabled) |
 | stateSize | int | 256 | - | - |
+| speciesLayout | int | random | random/bands/rings/sectors/clusters/checker/gradient/image | Assign types at birth. Image uses diffuse map luminance and falls back to random without a map |
+| speciesRotation | float | 0 | -180-180 | Rotate the assignment pattern around the center in degrees |
+| seed | int | 1 | 1-100 | Seed for species placement, mass and initial motion |
 | typeCount | int | 6 | 2-8 | Types |
 | attractionScale | float | 1 | 0-5 | Attraction |
 | repulsionScale | float | 1 | 0-5 | Repulsion |

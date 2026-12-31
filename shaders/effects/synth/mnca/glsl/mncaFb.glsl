@@ -20,6 +20,16 @@ uniform vec2 resolution;
 uniform float speed;
 uniform float weight;
 uniform int seed;
+uniform int layoutMode;
+uniform float layoutScale;
+uniform float layoutSpread;
+uniform int layoutCount;
+uniform float layoutRotation;
+uniform float layoutOffsetX;
+uniform float layoutOffsetY;
+uniform float layoutJitter;
+uniform float seedActive;
+uniform float density;
 uniform bool resetState;
 
 uniform float n1v1;
@@ -47,6 +57,7 @@ float lum(vec3 color) {
 }
 
 #include "shared/hash.glsl"
+#include "shared/spawn.glsl"
 
 // Neighbourhood 1 = circle with r = 3.
 float neighborsAvgCircle(vec2 uv, vec2 texelSize) {
@@ -126,8 +137,17 @@ void main() {
 
     // Initialize when reset button pressed or when buffer is completely empty (first load)
     if (resetState || bufferIsEmpty) {
-        float r = nm_hash_to_unorm(nm_cell_hash2(ivec2(gl_FragCoord.xy), nm_seed_u32(seed)));
-        float alive = step(0.5, r);
+        int mode = layoutMode == 13 && seedActive < 0.5 ? 0 : layoutMode;
+        NmSpawn spawn = NmSpawn(mode, layoutScale, layoutSpread, layoutCount,
+            layoutRotation, vec3(layoutOffsetX, layoutOffsetY, 0.0), layoutJitter, nm_seed_u32(seed));
+        float mask;
+        if (mode == 13) {
+            mask = clamp(lum(textureLod(seedTex, uv, 0.0).rgb), 0.0, 1.0);
+        } else {
+            mask = nm_spawn_mask_2d(uv, texelSize, spawn);
+        }
+        float r = nm_hash_to_unorm(nm_cell_hash2(ivec2(gl_FragCoord.xy), spawn.seed));
+        float alive = step(1.0 - mask * (density * 0.01), r);
         fragColor = vec4(alive, alive, alive, 1.0);
         return;
     }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "flows/moltenRace",
-  "sourceHash": "c3a56e44f00b14d802cfb7280270c2eacc7f5ab0f81a80d196290404e2457182",
+  "sourceHash": "1e0ce4ac57d3ec7a478459d6d890f6b4ff092d9cfff7fa9f739b69c5a700b530",
   "caseHash": "6f909beefda67e3eb9e3989e49e0f4f6caab81ce35f325ab17ba206565cb1d8a",
   "resolution": [
     64,
@@ -11,16 +11,16 @@
     "webgl2": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4082,
+      "nonzeroRgbPixels": 4081,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3491
+      "uniqueColors": 3498
     },
     "webgpu": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4082,
+      "nonzeroRgbPixels": 4081,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3491
+      "uniqueColors": 3498
     }
   },
   "execution": {

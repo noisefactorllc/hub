@@ -16,6 +16,7 @@ uniform int particleAdvanced;
 
 // Particle Life parameters
 uniform int typeCount;
+uniform int seed;
 uniform float attractionScale;
 uniform float repulsionScale;
 uniform float minRadius;
@@ -45,17 +46,7 @@ layout(location = 1) out vec4 outVel;
 layout(location = 2) out vec4 outRGBA;
 layout(location = 3) out vec4 outData;
 
-// === HASH FUNCTIONS ===
-
-uint hash_uint(uint seed) {
-    uint state = seed * 747796405u + 2891336453u;
-    uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
-    return (word >> 22u) ^ word;
-}
-
-float hash(uint seed) {
-    return float(hash_uint(seed)) / 4294967295.0;
-}
+#include "shared/hash.glsl"
 
 // Type colors (rainbow palette)
 vec3 typeColor(int typeId, int totalTypes) {
@@ -152,12 +143,6 @@ vec3 limitVec(vec3 v, float maxLen) {
     return v;
 }
 
-// A newborn neighbor has no current type in the private state yet.
-// Evaluate the same assignment at both ends of each interaction.
-int birthType(int id, uint epoch) {
-    return min(typeCount - 1, int(hash(uint(id) + epoch + 4u) * float(typeCount)));
-}
-
 void main() {
     ivec2 coord = ivec2(gl_FragCoord.xy);
     ivec2 stateSize = textureSize(xyzTex, 0);
@@ -187,17 +172,15 @@ void main() {
     }
     int id = coord.x + coord.y * stateSize.x;
     int total = stateSize.x * stateSize.y;
-    uint epoch = uint(fract(time) * 1000.0);
     int myType = int(data.x) % typeCount;
     float mass = data.y;
     bool birth = xyz.w > 1.5 || mass == 0.0;
     if (birth) {
-        uint initSeed = uint(id) + epoch;
-        myType = birthType(id, epoch);
-        mass = 0.8 + hash(initSeed + 5u) * 0.4;
+        uint initSeed = nm_hash_uvec2(uvec2(uint(id), uint(seed)));
+        mass = 0.8 + nm_rand_f32(initSeed, 5u) * 0.4;
         if (!advanced && dot(velocity, velocity) == 0.0) {
-            float angle = hash(initSeed + 2u) * 6.28318530718;
-            float speed = hash(initSeed + 3u) * maxSpeed * 0.3;
+            float angle = nm_rand_f32(initSeed, 2u) * 6.28318530718;
+            float speed = nm_rand_f32(initSeed, 3u) * maxSpeed * 0.3;
             float z = volume ? vel.w * 2.0 : 0.0;
             float r = sqrt(max(0.0, 1.0 - z * z));
             velocity = vec3(vec2(cos(angle), sin(angle)) * r, z) * speed;
@@ -246,7 +229,7 @@ void main() {
                         if (offset == 6) { weight = transfer; }
                     }
                     uint sampleSeed = cellSeed * 31u + uint(s);
-                    nextId = int(hash_uint(sampleSeed) % uint(total));
+                    nextId = int(nm_hash_u32(sampleSeed) % uint(total));
                 }
                 if (nextId == id) { continue; }
                 ivec2 other = ivec2(nextId % stateSize.x, nextId / stateSize.x);
@@ -266,9 +249,6 @@ void main() {
                 }
                 vec4 otherData = texelFetch(dataTex, other, 0);
                 int otherType = int(otherData.x) % typeCount;
-                if (otherXyz.w > 1.5 || otherData.y == 0.0) {
-                    otherType = birthType(nextId, epoch);
-                }
                 vec4 params = texelFetch(forceMatrix, ivec2(myType, otherType), 0);
                 float dist = sqrt(distSq);
                 float forceMag = radialForce(dist, params.x, params.y, params.z);

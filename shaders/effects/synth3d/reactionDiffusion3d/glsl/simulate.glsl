@@ -6,7 +6,11 @@
 
 #version 300 es
 precision highp float;
+precision highp int;
+precision highp sampler2D;
 
+#include "shared/hash.glsl"
+#include "shared/spawn.glsl"
 
 uniform float time;
 uniform int seed;
@@ -20,23 +24,23 @@ uniform int iterations;
 uniform int colorMode;
 uniform float weight;
 uniform bool resetState;
+uniform int layoutMode;
+uniform float layoutScale;
+uniform float layoutSpread;
+uniform int layoutCount;
+uniform float layoutRotation;
+uniform float layoutOffsetX;
+uniform float layoutOffsetY;
+uniform float layoutOffsetZ;
+uniform float layoutJitter;
+uniform float density;
+uniform int seedVolActive;
+uniform int seedGeoActive;
+uniform sampler2D seedGeoTex;
 uniform sampler2D stateTex;
 uniform sampler2D seedTex;  // 3D input volume atlas (inputTex3d)
 
 out vec4 fragColor;
-
-// Integer-lattice random value in [0, 1), from the shared cell hash.
-// The cell coordinate and the seed are integers, so both backends agree bit for bit.
-uint cellHashU32(uint u) {
-    uint state = u * 747796405u + 2891336453u;
-    uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
-    return (word >> 22u) ^ word;
-}
-
-float cellRandom(ivec3 cell) {
-    uint h = cellHashU32(uint(cell.x) ^ cellHashU32(uint(cell.y) ^ cellHashU32(uint(cell.z) ^ cellHashU32(uint(seed)))));
-    return float(h >> 8u) * (1.0 / 16777216.0);
-}
 
 // Helper to convert 3D voxel coords to 2D atlas texel coords
 ivec2 atlasTexel(ivec3 p, int volSize) {
@@ -54,9 +58,36 @@ vec4 sampleState(ivec3 voxel, int volSize) {
     return texelFetch(stateTex, atlasTexel(voxel, volSize), 0);
 }
 
-// Sample seed texture at voxel coordinate (for inputTex3d seeding)
-vec4 sampleSeed(ivec3 voxel, int volSize) {
-    return texelFetch(seedTex, atlasTexel(voxel, volSize), 0);
+// Decode the source atlas at its own resolution, including smaller seed volumes.
+ivec2 seedCoord(vec3 uv, int size) {
+    ivec3 cell = min(ivec3(uv * float(size)), ivec3(size - 1));
+    return ivec2(cell.x, cell.y + cell.z * size);
+}
+
+float seedWeight(vec3 uv) {
+    if (seedVolActive != 0) {
+        ivec2 sz = textureSize(seedTex, 0);
+        if (sz.x > 1 && sz.y == sz.x * sz.x) {
+            vec3 rgb = texelFetch(seedTex, seedCoord(uv, sz.x), 0).rgb;
+            return clamp(dot(rgb, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
+        }
+    }
+    if (seedGeoActive != 0) {
+        ivec2 sz = textureSize(seedGeoTex, 0);
+        if (sz.x > 1 && sz.y == sz.x * sz.x) {
+            return clamp(texelFetch(seedGeoTex, seedCoord(uv, sz.x), 0).a, 0.0, 1.0);
+        }
+    }
+    return 1.0;
+}
+
+float initialDensity(ivec3 voxel, int size) {
+    vec3 uv = (vec3(voxel) + 0.5) / float(size);
+    NmSpawn s = NmSpawn(layoutMode, layoutScale, layoutSpread, layoutCount, layoutRotation,
+        vec3(layoutOffsetX, layoutOffsetY, layoutOffsetZ), layoutJitter, nm_seed_u32(seed));
+    float mask = layoutMode == 13 ? seedWeight(uv) : nm_spawn_mask_3d(uv, vec3(1.0 / float(size)), s);
+    float draw = nm_hash_to_unorm(nm_cell_hash3(voxel, nm_seed_u32(seed)));
+    return step(1.0 - mask * (density * 0.01), draw);
 }
 
 // 3D Laplacian using 6-neighbor stencil (face neighbors only)
@@ -105,36 +136,10 @@ void main() {
     bool bufferIsEmpty = (state.r == 0.0 && state.g == 0.0 && state.b == 0.0 && state.a == 0.0);
     
     if (bufferIsEmpty || resetState) {
-        a = 1.0;
-        b = 0.0;
-
-        if (resetState) {
-            // Reset behavior: reseed a 4x4x4 cube at the center of the volume.
-            // For even sizes, this is indices [N/2-2 .. N/2+1] (inclusive).
-            int start = max(0, (volSize / 2) - 2);
-            int end = min(volSize - 1, start + 3);
-            bool inCenterCube = (x >= start && x <= end && y >= start && y <= end && z >= start && z <= end);
-            b = inCenterCube ? 1.0 : 0.0;
-        } else {
-            // First-frame init: if we have input from seedTex (inputTex3d), use it.
-            vec4 seedVal = sampleSeed(voxel, volSize);
-            bool hasSeedInput = (seedVal.r > 0.0 || seedVal.g > 0.0 || seedVal.b > 0.0);
-
-            if (hasSeedInput) {
-                float lum = 0.299 * seedVal.r + 0.587 * seedVal.g + 0.114 * seedVal.b;
-                b = lum > 0.5 ? 1.0 : 0.0;
-            } else {
-                // Fallback: sparse random seeding of B
-                if (cellRandom(ivec3(x, y, z)) > 0.97) {
-                    b = 1.0;
-                }
-            }
-        }
-
-        fragColor = vec4(b, b, b, a);
+        fragColor = vec4(vec3(initialDensity(voxel, volSize)), 1.0);
         return;
     }
-    
+
     // Compute Laplacian for diffusion
     vec2 lap = laplacian3D(voxel, volSize);
     
@@ -158,7 +163,8 @@ void main() {
     
     // Apply input weight blending from seedTex (inputTex3d)
     if (weight > 0.0) {
-        vec4 seedVal = sampleSeed(voxel, volSize);
+        ivec2 coord = atlasTexel(voxel, volSize);
+        vec4 seedVal = all(lessThan(coord, textureSize(seedTex, 0))) ? texelFetch(seedTex, coord, 0) : vec4(0.0);
         float seedLum = 0.299 * seedVal.r + 0.587 * seedVal.g + 0.114 * seedVal.b;
         // Seed influences chemical B (the visible one)
         newB = mix(newB, seedLum, weight * 0.01);
@@ -170,12 +176,11 @@ void main() {
     
     // .r = B (density for render3d), .a = A (simulation state)
     // .rgb = visualization colors, .a = chemical A
-    float density = newB;
     vec3 outRgb;
     if (colorMode == 0) {
-        outRgb = vec3(density);
+        outRgb = vec3(newB);
     } else {
-        outRgb = vec3(density, newA, 1.0 - density);
+        outRgb = vec3(newB, newA, 1.0 - newB);
     }
 
     fragColor = vec4(outRgb, newA);

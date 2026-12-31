@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "flows/labyrinthGas",
-  "sourceHash": "6f4f3087b8cc4680974cf5d6239f2aed6ce7e6777a5736f7a8b9a31a16a465be",
+  "sourceHash": "a20d1f9f81d716a57fba2a29457f9b80f4e02a97a9497b484d3bc7241b246500",
   "caseHash": "33c8566b3236c581e853c0d25a71a8a0cfec9ad65b777ff5a59c1a10d1e2807c",
   "resolution": [
     64,
@@ -11,16 +11,16 @@
     "webgl2": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4081,
+      "nonzeroRgbPixels": 4082,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3454
+      "uniqueColors": 3426
     },
     "webgpu": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4081,
+      "nonzeroRgbPixels": 4082,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3454
+      "uniqueColors": 3426
     }
   },
   "execution": {

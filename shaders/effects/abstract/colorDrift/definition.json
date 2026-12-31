@@ -251,5 +251,9 @@
             "version": 1
         }
     ],
-    "feature": "effects.spatialCamera"
+    "feature": "effects.spatialCamera",
+    "includes": [
+        "shared/abstractLens.glsl",
+        "shared/abstractLens.wgsl"
+    ]
 }

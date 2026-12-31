@@ -5,7 +5,7 @@ Stable-fluids Navier-Stokes solver
 ## Description
 
 2D incompressible fluid simulation using Stam's stable-fluids method. On reset (or first frame),
-the velocity field is seeded with several coherent vortex blobs and matching dye spots; the rest
+the selected layout seeds the velocity and dye fields; the rest
 of the solver evolves them. Each subsequent frame: semi-Lagrangian advect velocity and dye,
 compute divergence, solve a pressure Poisson equation with Jacobi iterations, and subtract the
 pressure gradient so the velocity is divergence-free. Renders the dye channel in monochrome
@@ -24,6 +24,14 @@ pressure gradient so the velocity is divergence-free. Renders the dye channel in
 | velocityDecay | float | 99 | 80-100 | Velocity drag per frame (×0.01) |
 | inputForce | float | 0 | 0-100 | Mix input luminance gradient into velocity |
 | inputDye | float | 0 | 0-100 | Mix input brightness into dye |
-| seed | int | 1 | 1-100 | Random seed |
+| layout | int | random | random/grid/center/ring/clusters/spiral/bars/cross/border/radial/wave/checker/corners/image | Starting pattern. Image samples forceTex at initialization and falls back to random without a source. |
+| seed | int | 1 | 1 to 100 | Repeatable starting sample |
+| layoutScale | float | 0.5 | 0.05 to 1 | Size of the pattern relative to the domain |
+| layoutSpread | float | 0.25 | 0 to 1 | Width of strokes or radius of clusters |
+| layoutCount | int | 5 | 1 to 16 | Repetitions of the pattern or number of random vortices |
+| layoutRotation | float | 0 | -180 to 180 | Rotate about the center in degrees |
+| layoutOffsetX | float | 0 | -0.5 to 0.5 | Shift the center along X in domain units |
+| layoutOffsetY | float | 0 | -0.5 to 0.5 | Shift the center along Y in domain units |
+| layoutJitter | float | 0 | 0 to 1 | Random displacement from the pattern |
 | inputIntensity | float | 0 | 0-100 | Output blend with input texture |
 | resetState | boolean | false | - | Re-stir the fluid |

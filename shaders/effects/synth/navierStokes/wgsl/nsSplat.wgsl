@@ -1,23 +1,25 @@
 /*
  * WGSL Navier-Stokes external-force / source pass.
- * Mirrors glsl/nsSplat.glsl: seeds initial vortices on reset/first frame, applies input-driven
+ * Mirrors glsl/nsSplat.glsl: seeds velocity and dye on reset/first frame, applies input-driven
  * force and dye on subsequent frames. State is rgba16f so velocity is stored unencoded.
  */
 
 #include "shared/hash.wgsl"
+#include "shared/spawn.wgsl"
 
 struct Uniforms {
     // data[0] = (resolution.x, resolution.y, _, seed)
     // data[1] = (speed, inputForce, inputDye, resetState)
-    data : array<vec4<f32>, 2>,
+    // data[2] = (layoutMode, layoutScale, layoutSpread, layoutCount)
+    // data[3] = (layoutRotation, layoutOffsetX, layoutOffsetY, layoutJitter)
+    // data[4] = (seedActive)
+    data : array<vec4<f32>, 5>,
 };
 
 @group(0) @binding(0) var<uniform> uniforms : Uniforms;
 @group(0) @binding(1) var samp : sampler;
 @group(0) @binding(2) var bufTex : texture_2d<f32>;
 @group(0) @binding(3) var inputTex : texture_2d<f32>;
-
-const NUM_INIT_VORTICES : i32 = 9;
 
 fn lum(c: vec3<f32>) -> f32 {
     return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
@@ -42,24 +44,20 @@ fn main(@builtin(position) pos : vec4<f32>) -> @location(0) vec4<f32> {
 
     let bufferEmpty = (prev.a == 0.0);
     if (resetState || bufferEmpty) {
-        var vel = vec2<f32>(0.0);
-        var dye = 0.0;
-        let seedU = nm_seed_u32(seedI);
-        for (var i: i32 = 0; i < NUM_INIT_VORTICES; i = i + 1) {
-            let baseIdx = u32(i) * 4u;
-            let c = vec2<f32>(nm_rand_f32(seedU, baseIdx), nm_rand_f32(seedU, baseIdx + 1u));
-            var sign = -1.0;
-            if (nm_rand_f32(seedU, baseIdx + 2u) > 0.5) { sign = 1.0; }
-            let radius = 0.10 + 0.06 * nm_rand_f32(seedU, baseIdx + 3u);
-
-            let d = uv - c;
-            let r2 = dot(d, d);
-            let falloff = exp(-r2 / (2.0 * radius * radius));
-            let tangent = vec2<f32>(-d.y, d.x);
-            vel = vel + tangent * sign * falloff * 12.0;
-            dye = dye + falloff;
+        let shape = uniforms.data[2];
+        let transform = uniforms.data[3];
+        let seedActive = uniforms.data[4].x;
+        let mode = select(i32(shape.x), 0, shape.x == 13.0 && seedActive < 0.5);
+        let spawn = NmSpawn(mode, shape.y, shape.z, i32(shape.w),
+            transform.x, vec3<f32>(transform.yz, 0.0), transform.w, nm_seed_u32(seedI));
+        let cellSize = vec2<f32>(1.0) / texSize;
+        if (mode == 13) {
+            let dye = clamp(lum(textureSampleLevel(inputTex, samp, uv, 0.0).rgb), 0.0, 1.0);
+            let right = clamp(lum(textureSampleLevel(inputTex, samp, uv + vec2<f32>(cellSize.x, 0.0), 0.0).rgb), 0.0, 1.0);
+            let up = clamp(lum(textureSampleLevel(inputTex, samp, uv + vec2<f32>(0.0, cellSize.y), 0.0).rgb), 0.0, 1.0);
+            return vec4<f32>(right - dye, up - dye, dye, 1.0);
         }
-        return vec4<f32>(vel, clamp(dye, 0.0, 1.0), 1.0);
+        return vec4<f32>(nm_spawn_fluid_2d(uv, cellSize, spawn), 1.0);
     }
 
     var vel = prev.rg;

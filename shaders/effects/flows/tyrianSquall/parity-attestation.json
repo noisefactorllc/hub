@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "effect": "flows/tyrianSquall",
-  "sourceHash": "81c6d62218c335c52527149f549965ebfaa921fb3dc57ffd6726dd7147644035",
+  "sourceHash": "8aa8adcdf82943823561eafe098da593fd2139479793028a8763d7319e75adea",
   "caseHash": "95f9ee72a44847ad329faf8caf431989d1b4c266641e6f66f1138828732b171d",
   "resolution": [
     64,
@@ -11,16 +11,16 @@
     "webgl2": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4080,
+      "nonzeroRgbPixels": 4081,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3283
+      "uniqueColors": 3281
     },
     "webgpu": {
       "width": 64,
       "height": 64,
-      "nonzeroRgbPixels": 4080,
+      "nonzeroRgbPixels": 4081,
       "nonzeroAlphaPixels": 4096,
-      "uniqueColors": 3283
+      "uniqueColors": 3281
     }
   },
   "execution": {

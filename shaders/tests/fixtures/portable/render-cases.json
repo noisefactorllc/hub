@@ -17250,6 +17250,10 @@
         [
           "synth3d.noise3d",
           1
+        ],
+        [
+          "filter3d.flow3d",
+          1
         ]
       ],
       "parameters": [
@@ -39868,7 +39872,11 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
+        ],
+        [
+          "points.attractor",
+          1
         ]
       ],
       "parameters": [
@@ -39929,7 +39937,7 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
         ]
       ],
       "parameters": [
@@ -39990,7 +39998,11 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
+        ],
+        [
+          "points.dla",
+          1
         ]
       ],
       "parameters": [
@@ -40051,7 +40063,7 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
         ]
       ],
       "parameters": [
@@ -40112,7 +40124,7 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
         ]
       ],
       "parameters": [
@@ -40170,7 +40182,7 @@
       "seeds": [
         [
           "render.pointsEmit",
-          0
+          1
         ],
         [
           "render.pointsBillboardRender",
@@ -40240,7 +40252,7 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
         ]
       ],
       "parameters": [
@@ -40301,7 +40313,7 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
         ]
       ],
       "parameters": [
@@ -40362,7 +40374,11 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
+        ],
+        [
+          "points.life",
+          1
         ]
       ],
       "parameters": [
@@ -40423,7 +40439,7 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
         ]
       ],
       "parameters": [
@@ -40484,7 +40500,7 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
         ]
       ],
       "parameters": [
@@ -40830,7 +40846,7 @@
       "seeds": [
         [
           "render.pointsEmit",
-          0
+          1
         ],
         [
           "render.pointsBillboardRender",
@@ -40918,7 +40934,7 @@
         ],
         [
           "render.pointsEmit",
-          0
+          1
         ]
       ],
       "parameters": [
@@ -40978,7 +40994,7 @@
       "seeds": [
         [
           "render.pointsEmit",
-          0
+          1
         ]
       ],
       "parameters": [

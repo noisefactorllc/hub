@@ -14,9 +14,17 @@ This is the starting point for all agent-based effects. It creates and manages t
 | Parameter | Type | Default | Range | Description |
 |-----------|------|---------|-------|-------------|
 | stateSize | int | x256 | x64/x128/x256/x512/x1024/x2048 | State size |
-| layout | int | random | random/grid/center/ring/clusters/spiral | Layout |
 | depth | float | 0 | 0-1 | Set the thickness of a spatial layout relative to its width. Zero keeps the planar layout. |
-| seed | int | 0 | 0-100 | Seed |
+| layout | int | random | random/grid/center/ring/clusters/spiral/bars/cross/border/radial/wave/checker/corners/image | Starting pattern. Image samples diffuseTex, heightTex or the input volume at initialization and falls back to random without a source. |
+| seed | int | 1 | 1 to 100 | Repeatable starting sample |
+| layoutScale | float | 0.5 | 0.05 to 1 | Size of the pattern relative to the domain |
+| layoutSpread | float | 0.25 | 0 to 1 | Width of strokes or radius of clusters |
+| layoutCount | int | 5 | 1 to 16 | Repetitions of the pattern. The default grid uses the full particle lattice. |
+| layoutRotation | float | 0 | -180 to 180 | Rotate about the center in degrees |
+| layoutOffsetX | float | 0 | -0.5 to 0.5 | Shift the center along X in domain units |
+| layoutOffsetY | float | 0 | -0.5 to 0.5 | Shift the center along Y in domain units |
+| layoutOffsetZ | float | 0 | -0.5 to 0.5 | Shift the center along Z in domain units |
+| layoutJitter | float | 0 | 0 to 1 | Random displacement from the pattern |
 | attrition | float | 0 | 0-10 | Chance of replacing each particle per simulation tick, in percent. |
 | fadeIn | float | 0.1 | 0-1 | Seconds for replacement particles to reach full brightness and opacity. |
 | fadeOut | float | 0.13 | 0-1 | Seconds to dim before a scheduled replacement. |
@@ -36,4 +44,4 @@ Agent count by stateSize:
 - 1024 × 1024 = 1,048,576 agents
 - 2048 × 2048 = 4,194,304 agents
 
-After editing `layout`, `depth` or `seed`, fire `resetState` to reseed the pool. Positive depth turns the grid into a lattice, the ring into a torus and the spiral into a helix. The spatial frame spans two world units across. Use `ortho` or `perspective` on either renderer to see its depth. The camera and lens can change without reseeding particles.
+Use `resetState` to repeat the starting pattern. Positive depth turns the grid into a lattice, a single ring into a torus, multiple rings into nested shells and the spiral into a helix. The spatial frame spans two world units across. Use `ortho` or `perspective` on either renderer to see its depth. The camera and lens can change without reseeding particles.

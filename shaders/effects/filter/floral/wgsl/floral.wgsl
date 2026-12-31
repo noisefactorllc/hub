@@ -131,14 +131,21 @@ fn vine(p: vec2f, a: vec2f, b: vec2f, c: vec2f) -> f32 {
     return length(a - p + t * (2.0 * ab + t * bend));
 }
 
-fn inset(strength: f32, stroke: f32, aa: f32) -> f32 {
-    let taper: f32 = smoothstep(0.08, 0.92, strength);
-    return (stroke + aa) * (1.0 - taper);
+// Fade a weak branch at printable width instead of thinning it to a hairline.
+fn branchDistance(d: f32, strength: f32, width: f32, stroke: f32, aa: f32) -> f32 {
+    let coverage: f32 = smoothstep(0.08, 0.60, strength);
+    let radius: f32 = width * stroke * (0.7 + 0.3 * coverage);
+    return stroke + max(d - radius, aa * (1.0 - 2.0 * coverage));
+}
+
+fn attach(path: f32, d: f32, coverage: f32, stroke: f32, aa: f32) -> f32 {
+    let joined: f32 = smin(path, d, stroke * 0.5 * coverage);
+    return min(path, max(joined, stroke + aa * (1.0 - 2.0 * coverage)));
 }
 
 fn arm(p: vec2f, knot: vec2f, j: vec2f, fork: vec2f, strength: f32, stroke: f32, aa: f32) -> f32 {
     if (strength <= 0.08) { return 2.0; }
-    return vine(p, knot, 0.5 * (knot + j), fork) + inset(strength, stroke, aa);
+    return branchDistance(vine(p, knot, 0.5 * (knot + j), fork), strength, 1.0, stroke, aa);
 }
 
 fn junction(p: vec2f, a: u32, b: u32, c: u32, u: f32, v: f32, w: f32, weights: vec3f, stroke: f32, aa: f32) -> f32 {
@@ -170,8 +177,9 @@ fn junction(p: vec2f, a: u32, b: u32, c: u32, u: f32, v: f32, w: f32, weights: v
     let da: f32 = arm(p, ab, j, fork, u, stroke, aa);
     let db: f32 = arm(p, ac, j, fork, v, stroke, aa);
     let dc: f32 = arm(p, bc, j, fork, w, stroke, aa);
-    let fillet: f32 = stroke * 0.42;
-    return smin(smin(da, db, fillet), dc, fillet);
+    let coverage: f32 = smoothstep(0.08, 0.60, max(u, max(v, w)));
+    let fillet: f32 = stroke * 0.42 * coverage;
+    return max(smin(smin(da, db, fillet), dc, fillet), stroke + aa * (1.0 - 2.0 * coverage));
 }
 
 // An asymmetric, pointed blade with a tapered midrib that stops before the tip.
@@ -244,7 +252,7 @@ fn blossom(p: vec2f, spread: f32, variation: f32, aa: f32) -> f32 {
     }
 
     let calyx: f32 = length((p - vec2f(0.0, 0.03)) * vec2f(1.25, 1.55)) - 0.095;
-    mask = max(mask, ink(max(calyx, -p.y), aa));
+    mask = max(mask, ink(calyx, aa));
     return mask;
 }
 
@@ -345,110 +353,122 @@ fn garden(xy: vec2f, srcPixel: vec4f, texSize: vec2i) -> vec4f {
         let toneNorm: f32 = clamp((lifted - max(baseThresh, 0.0) * 0.55) / max(1.0 - max(baseThresh, 0.0) * 0.55, 0.15), 0.0, 1.0);
         let sprout: f32 = awake * (0.45 + 0.55 * smoothstep(0.04, 0.55, toneNorm));
 
-        if (choice >= params.flowers + 0.33 * (1.0 - params.flowers)) {
-            // Leaf cells (~60-67% of all cells) sit freely inside their cell
-            // without a stalk, skipping the 6-neighbor attachment search.
-            let leafRoom: f32 = max(0.415 + 0.5 * power - stroke, 0.0);
-            if (leafRoom > 0.05) {
-                let growth: f32 = smoothstep(0.02, 0.65, toneNorm);
-                let reach: f32 = min((0.365 + 0.025 * variation) * sprout, leafRoom * 0.92);
-                if (dot(q, q) < (reach + aa) * (reach + aa)) {
-                    let leafAngle: f32 = 3.14159 * f32((key >> 16u) & 255u) / 127.5 + 0.17 * wave;
-                    let leaf: vec2f = turn(q, leafAngle);
-                    let wScale: f32 = min(params.leafWidth * (0.54 + 0.46 * growth) * reach, leafRoom * 0.94);
-                    let curl: f32 = (0.085 * variation + 0.052 * wave) * min(sprout, leafRoom / 0.38);
-                    mask = blade(leaf, reach, wScale, curl, aa);
-                }
-            }
-        } else {
-            // Flower and bud cells run the hash-only 6-neighbor search to pick
-            // their seed-stable stalk attachment side and inscribed room.
-            var axis: vec2f = vec2f(0.0, 1.0);
-            var best: f32 = -1.0;
-            var bestId: vec2i = id;
-            var bestKey: u32 = key;
-            var safeRoom: f32 = 0.52;
-            let keyFullWeight: f32 = weight(key, 1.0);
-            var stepId: vec2i = vec2i(1, 0);
-            for (var i: i32 = 0; i < 6; i++) {
-                let nId: vec2i = id + stepId;
-                let nextKey: u32 = site(nId);
-                let maxNw: f32 = weight(nextKey, 1.0);
-                let conservativeReach: f32 = 0.5 + 0.5 * (power - maxNw);
-                let wallMargin: f32 = select(0.024, stroke + 0.028, key % 3u != nextKey % 3u);
-                safeRoom = min(safeRoom, conservativeReach - wallMargin);
+        // Choose the same attachment in every triangle that meets this site.
+        var walls: array<f32, 6>;
+        var axis: vec2f = vec2f(0.0, 1.0);
+        var best: f32 = -1.0;
+        var bestId: vec2i = id;
+        var bestKey: u32 = key;
+        var safeRoom: f32 = 0.52;
+        let keyFullWeight: f32 = weight(key, 1.0);
+        var stepId: vec2i = vec2i(1, 0);
+        for (var i: i32 = 0; i < 6; i++) {
+            let nId: vec2i = id + stepId;
+            let nextKey: u32 = site(nId);
+            let maxNw: f32 = weight(nextKey, 1.0);
+            let conservativeReach: f32 = 0.5 + 0.5 * (power - maxNw);
+            walls[i] = conservativeReach - (stroke + 0.028);
+            safeRoom = min(safeRoom, walls[i]);
 
-                let score: f32 = 0.5 + 0.5 * (keyFullWeight - maxNw) + 0.26 * nm_hash_to_unorm(nm_hash_u32(nextKey));
-                if (key % 3u != nextKey % 3u && score > best) {
-                    best = score;
-                    bestId = nId;
-                    bestKey = nextKey;
-                    axis = -vec2f(f32(stepId.x) + 0.5 * f32(stepId.y), H * f32(stepId.y));
-                }
-                stepId = vec2i(-stepId.y, stepId.x + stepId.y);
+            let score: f32 = 0.5 + 0.5 * (keyFullWeight - maxNw) + 0.26 * nm_hash_to_unorm(nm_hash_u32(nextKey));
+            if (key % 3u != nextKey % 3u && score > best) {
+                best = score;
+                bestId = nId;
+                bestKey = nextKey;
+                axis = -vec2f(f32(stepId.x) + 0.5 * f32(stepId.y), H * f32(stepId.y));
             }
-            safeRoom = max(safeRoom, 0.0);
+            stepId = vec2i(-stepId.y, stepId.x + stepId.y);
+        }
+        safeRoom = max(safeRoom, 0.0);
 
-            if (safeRoom > 0.05) {
-                if (best < 0.0) {
-                    if (choice < params.flowers) { pigment = params.flowerColor; }
-                    let fit: f32 = min(sprout, safeRoom / 0.34);
-                    if (dot(q, q) < (0.55 * fit + aa) * (0.55 * fit + aa)) {
-                        let loose: vec2f = turn(q, 3.1 * variation + 0.15 * wave);
-                        let fallen: f32 = petalLocal(loose / max(fit, 0.001) + vec2f(0.0, 0.24), 0.0, 0.50, 0.15, 0.03);
-                        mask = ink(fallen * fit, aa);
-                    }
+        if (safeRoom > 0.05) {
+            if (best < 0.0) {
+                if (choice < params.flowers) { pigment = params.flowerColor; }
+                let fit: f32 = min(sprout, safeRoom / 0.34);
+                if (dot(q, q) < (0.55 * fit + aa) * (0.55 * fit + aa)) {
+                    let loose: vec2f = turn(q, 3.1 * variation + 0.15 * wave);
+                    let fallen: f32 = petalLocal(loose / max(fit, 0.001) + vec2f(0.0, 0.24), 0.0, 0.50, 0.15, 0.03);
+                    mask = ink(fallen * fit, aa);
+                }
+            } else {
+                var root: f32;
+                var connection: f32;
+                if (all(bestId == nb1Id)) {
+                    root = reach1;
+                    connection = nb1Edge;
+                } else if (all(bestId == nb2Id)) {
+                    root = reach2;
+                    connection = nb2Edge;
                 } else {
-                    var root: f32;
-                    var connection: f32;
-                    if (all(bestId == nb1Id)) {
-                        root = reach1;
-                        connection = nb1Edge;
-                    } else if (all(bestId == nb2Id)) {
-                        root = reach2;
-                        connection = nb2Edge;
+                    let bLight: f32 = siteLight(bestId, unit, halfRes, texScale, maxPx);
+                    root = 0.5 + 0.5 * (power - weight(bestKey, bLight));
+                    connection = linkStrength(ownRegion, region(bestKey, bLight));
+                }
+                let shoot: f32 = sprout * smoothstep(0.08, 0.60, connection);
+                if (shoot > 0.08) {
+                    let uv: vec2f = vec2f(dot(q, vec2f(axis.y, -axis.x)), dot(q, axis));
+                    let start: vec2f = vec2f(0.0, -root);
+                    let strength: f32 = min(connection, sprout);
+                    let joinCoverage: f32 = smoothstep(0.08, 0.60, strength);
+                    if (choice >= params.flowers + 0.33 * (1.0 - params.flowers)) {
+                        let lean: f32 = 0.32 * variation + 0.17 * wave;
+                        let growth: f32 = smoothstep(0.02, 0.65, toneNorm);
+                        let reach: f32 = min((0.365 + 0.025 * variation) * sprout, safeRoom * 0.93);
+                        let curl: f32 = (0.085 * variation + 0.052 * wave) * min(sprout, safeRoom / 0.38);
+                        let bladeWidth: f32 = min(params.leafWidth * (0.54 + 0.46 * growth) * reach, (0.98 * safeRoom - abs(curl)) / 0.56);
+                        // Meet the blade just inside its base, below the cut of the vein.
+                        let endPoint: vec2f = turn(vec2f(0.1719 * curl, -0.91 * reach), -lean);
+                        let bend: vec2f = mix(start, endPoint, 0.5) + vec2f(0.07 * root * variation, 0.0);
+                        let d: f32 = vine(uv, start, bend, endPoint);
+                        path = attach(path, branchDistance(d, strength, 0.72, stroke, aa), joinCoverage, stroke, aa);
+                        mask = blade(turn(uv, lean), reach, bladeWidth, curl, aa) * shoot;
+                    } else if (choice < params.flowers) {
+                        let opening: f32 = smoothstep(0.14 + 0.10 * variation, 0.78 + 0.10 * variation, toneNorm);
+                        let base: vec2f = mix(start, vec2f(0.0, -safeRoom * 0.46), shoot);
+                        let spread: f32 = params.petalSpread * (0.28 + 0.72 * opening) * (0.93 + 0.24 * variation + 0.15 * wave);
+                        let lean: f32 = 0.16 * variation + 0.09 * wave;
+                        // Fit the central petal and fan against each wall in the direction of growth.
+                        let forwardDir: vec2f = turn(axis, -lean);
+                        let centerDir: vec2f = turn(axis, -lean - 0.055 * variation);
+                        let wing: f32 = max(0.13, 0.68 * spread + 0.055);
+                        let wingCos: f32 = cos(wing);
+                        let wingSin: f32 = sin(wing);
+                        var size: f32 = shoot * (0.46 + 0.54 * opening);
+                        var normal: vec2f = vec2f(1.0, 0.0);
+                        for (var i: i32 = 0; i < 6; i++) {
+                            let along: f32 = dot(normal, forwardDir);
+                            let across: f32 = abs(dot(normal, vec2f(forwardDir.y, -forwardDir.x)));
+                            let support: f32 = select(max(0.0, along * wingCos + across * wingSin), 1.0, along >= wingCos);
+                            let extent: f32 = max(mix(0.195, 0.888, max(0.0, dot(normal, centerDir))), mix(0.22, 0.796, support));
+                            size = min(size, (walls[i] - dot(normal, axis) * base.y) / extent);
+                            normal = turnCS(normal, 0.5, H);
+                        }
+                        size = max(0.001, size);
+                        let endPoint: vec2f = base + turn(vec2f(0.0, 0.045 * size), -lean);
+                        let bend: vec2f = mix(start, base, 0.5) + vec2f(0.09 * root * variation * shoot, 0.0);
+                        let d: f32 = vine(uv, start, bend, endPoint);
+                        path = attach(path, branchDistance(d, strength, 1.0, stroke, aa), joinCoverage, stroke, aa);
+                        let dv: vec2f = uv - base;
+                        let bound: f32 = size * 0.94 + aa;
+                        if (dot(dv, dv) < bound * bound && size > 0.001) {
+                            mask = blossom(turn(dv, lean) / size, spread, variation, aa / size);
+                        }
+                        pigment = params.flowerColor;
                     } else {
-                        let bLight: f32 = siteLight(bestId, unit, halfRes, texScale, maxPx);
-                        root = 0.5 + 0.5 * (power - weight(bestKey, bLight));
-                        connection = linkStrength(ownRegion, region(bestKey, bLight));
-                    }
-                    let shoot: f32 = sprout * smoothstep(0.08, 0.60, connection);
-                    if (shoot > 0.08) {
-                        let uv: vec2f = vec2f(dot(q, vec2f(axis.y, -axis.x)), dot(q, axis));
-                        let start: vec2f = vec2f(0.0, -root);
-                        if (choice < params.flowers) {
-                            let opening: f32 = smoothstep(0.14 + 0.10 * variation, 0.78 + 0.10 * variation, toneNorm);
-                            let base: vec2f = mix(start, vec2f(0.0, -safeRoom * 0.46), shoot);
-                            let stalkD: f32 = vine(uv, start, mix(start, base, 0.5), base + vec2f(0.0, 0.03 * shoot)) + inset(min(connection, sprout), stroke, aa);
-                            path = smin(path, stalkD, stroke * 0.50);
+                        let tipTarget: vec2f = vec2f(0.14 * safeRoom * variation + 0.06 * safeRoom * wave, 0.02 * safeRoom);
+                        let tip: vec2f = mix(start, tipTarget, shoot);
+                        let ctrl: vec2f = mix(start, tip, 0.5) + vec2f(0.05 * safeRoom * variation, 0.0);
+                        let stalkD: f32 = branchDistance(vine(uv, start, ctrl, tip), strength, 1.0, stroke, aa);
+                        path = attach(path, stalkD, joinCoverage, stroke, aa);
 
-                            let spread: f32 = params.petalSpread * (0.28 + 0.72 * opening) * (0.93 + 0.24 * variation + 0.15 * wave);
-                            let rawSize: f32 = shoot * (0.46 + 0.54 * opening);
-                            let maxFit: f32 = min(safeRoom * 1.54, safeRoom / max(0.54 * max(spread, 0.65), 0.34));
-                            let size: f32 = max(0.001, min(rawSize, maxFit));
-                            let dv: vec2f = uv - base;
-                            let bound: f32 = size * 0.94 + aa;
-                            if (dot(dv, dv) < bound * bound) {
-                                let flower: vec2f = turn(dv, 0.16 * variation + 0.09 * wave);
-                                mask = blossom(flower / size, spread, variation, aa / size);
-                            }
-                            pigment = params.flowerColor;
-                        } else {
-                            let tipTarget: vec2f = vec2f(0.14 * safeRoom * variation + 0.06 * safeRoom * wave, 0.02 * safeRoom);
-                            let tip: vec2f = mix(start, tipTarget, shoot);
-                            let ctrl: vec2f = mix(start, tip, 0.5) + vec2f(0.05 * safeRoom * variation, 0.0);
-                            let stalkD: f32 = vine(uv, start, ctrl, tip) + inset(min(connection, sprout), stroke, aa);
-                            path = smin(path, stalkD, stroke * 0.50);
-
-                            let budR: f32 = min(0.18, safeRoom * 0.52) * shoot;
-                            let dv: vec2f = uv - tip;
-                            let bound: f32 = budR * 1.35 + aa;
-                            if (dot(dv, dv) < bound * bound) {
-                                let bud: vec2f = turn(dv, 0.45 * variation + 0.18 * wave);
-                                let shell: f32 = length(bud * vec2f(1.22, 0.92)) - budR;
-                                let split: f32 = abs(abs(bud.x) - 0.56 * budR + 0.26 * min(bud.y, 0.0)) - 0.068 * budR;
-                                mask = ink(max(shell, min(-split, 0.08 * budR - bud.y)), aa);
-                            }
+                        let budR: f32 = min(0.18, safeRoom * 0.52) * shoot;
+                        let dv: vec2f = uv - tip;
+                        let bound: f32 = budR * 1.35 + aa;
+                        if (dot(dv, dv) < bound * bound) {
+                            let bud: vec2f = turn(dv, 0.45 * variation + 0.18 * wave);
+                            let shell: f32 = length(bud * vec2f(1.22, 0.92)) - budR;
+                            let split: f32 = abs(abs(bud.x) - 0.56 * budR + 0.26 * min(bud.y, 0.0)) - 0.068 * budR;
+                            mask = ink(max(shell, min(-split, 0.08 * budR - bud.y)), aa);
                         }
                     }
                 }

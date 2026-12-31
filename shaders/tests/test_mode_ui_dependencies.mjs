@@ -152,7 +152,64 @@ function checkReachable(id, globals, name, gate) {
     assert.equal(results.size, 2, `${id}.${name} cannot switch states`)
 }
 
+// Starting controls share the same choice values across the simulation families.
+const startingLayouts = ['random', 'grid', 'center', 'ring', 'clusters', 'spiral', 'bars',
+    'cross', 'border', 'radial', 'wave', 'checker', 'corners', 'image']
+const startingEffects = [
+    'render/pointsEmit', 'filter3d/flow3d', 'synth/cellularAutomata', 'synth/mnca',
+    'synth/reactionDiffusion', 'synth/navierStokes', 'synth3d/cellularAutomata3d', 'synth3d/reactionDiffusion3d',
+]
+for (const id of [...startingEffects, 'points/dla', 'points/life', 'points/attractor']) {
+    const globals = catalog.get(id)
+    const { seed } = globals
+    assert.deepEqual([seed.type, seed.min, seed.default, seed.max, seed.ui.control], ['int', 1, 1, 100, 'slider'], id)
+    assert.equal(seed.ui.category, 'position', id)
+    for (const [key, spec] of Object.entries(globals)) {
+        if (spec.ui?.category === 'position') assert.equal(spec.ui.resetOnChange, true, id + '.' + key)
+    }
+    if (!startingEffects.includes(id)) continue
+    assert.deepEqual(globals.layout.choices, Object.fromEntries(startingLayouts.map((key, i) => [key, i])), id)
+    const fluid = id === 'synth/navierStokes'
+    if (id.startsWith('synth') && !fluid) {
+        assert.equal(globals.density.default, id.includes('reactionDiffusion') ? 5 : 50, id)
+    }
+    for (const [layout, shape] of startingLayouts.entries()) {
+        const structured = !['random', 'image'].includes(shape)
+        for (const key of ['layoutScale', 'layoutOffsetX', 'layoutOffsetY', 'layoutJitter']) {
+            check(id, key, { layout }, structured)
+        }
+        check(id, 'layoutSpread', { layout }, structured && !['grid', 'center', 'checker'].includes(shape))
+        check(id, 'layoutCount', { layout }, (fluid && shape === 'random') ||
+            ['grid', 'ring', 'clusters', 'spiral', 'bars', 'radial', 'wave', 'checker'].includes(shape))
+        check(id, 'layoutRotation', { layout }, structured && !['center', 'ring', 'clusters'].includes(shape))
+        if (id === 'render/pointsEmit') {
+            check(id, 'layoutOffsetZ', { layout, depth: 0 }, false)
+            check(id, 'layoutOffsetZ', { layout, depth: 0.75 }, structured)
+        } else if (id.includes('3d/')) {
+            check(id, 'layoutOffsetZ', { layout }, structured)
+        } else {
+            assert.equal(globals.layoutOffsetZ, undefined, id)
+        }
+    }
+}
+for (const anchorLayout of Object.values(catalog.get('points/dla').anchorLayout.choices)) {
+    check('points/dla', 'anchorScale', { anchorLayout }, anchorLayout > 0 && anchorLayout < 13)
+    check('points/dla', 'anchorCount', { anchorLayout, diffuseTex: 'none' }, anchorLayout >= 0 && anchorLayout !== 13)
+    check('points/dla', 'anchorCount', { anchorLayout, diffuseTex: 'read(o1)' }, anchorLayout >= 0)
+    check('points/dla', 'anchorRotation', { anchorLayout }, [1, 6, 7, 8, 9, 10, 12].includes(anchorLayout))
+}
+for (const speciesLayout of Object.values(catalog.get('points/life').speciesLayout.choices)) {
+    check('points/life', 'speciesRotation', { speciesLayout, diffuseTex: 'none' }, ![0, 2, 13].includes(speciesLayout))
+    check('points/life', 'speciesRotation', { speciesLayout, diffuseTex: 'read(o1)' }, ![0, 2].includes(speciesLayout))
+}
+
 const driven = { type: 'Oscillator', min: 0, max: 1 }
+// Only scheduled replacements have advance warning. A particle can also
+// respawn after dying in a behavior, so fade-in is independent of attrition.
+check('render/pointsEmit', 'fadeOut', { attrition: 0 }, false)
+check('render/pointsEmit', 'fadeOut', { attrition: 0.25 }, true)
+check('render/pointsEmit', 'fadeOut', { attrition: driven }, true)
+check('render/pointsEmit', 'fadeIn', { attrition: 0 }, true)
 for (const [id, globals] of catalog) {
     for (const [name, spec] of Object.entries(globals)) {
         if (spec.ui?.enabledBy) checkReachable(id, globals, name, spec.ui.enabledBy)

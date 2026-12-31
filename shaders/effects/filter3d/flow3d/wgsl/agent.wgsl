@@ -13,39 +13,38 @@ struct Outputs {
     @location(2) outState3: vec4<f32>,
 }
 
-// BEHAVIOR is a compile-time const injected by the runtime via injectDefines
-// (see definition.js `globals.behavior.define`). Same fix as the GLSL
-// backend — emits only one rotation-bias branch per compiled program. The
-// old `behavior` binding at @group(0) @binding(9) is removed.
+#include "shared/hash.wgsl"
+#include "shared/spawn.wgsl"
 
-@group(0) @binding(0) var stateTex1: texture_2d<f32>;
-@group(0) @binding(1) var stateTex2: texture_2d<f32>;
-@group(0) @binding(2) var stateTex3: texture_2d<f32>;
-@group(0) @binding(3) var mixerTex: texture_2d<f32>;
-@group(0) @binding(4) var<uniform> stride: f32;
-@group(0) @binding(5) var<uniform> strideDeviation: f32;
-@group(0) @binding(6) var<uniform> kink: f32;
-@group(0) @binding(7) var<uniform> time: f32;
-@group(0) @binding(8) var<uniform> lifetime: f32;
-@group(0) @binding(10) var<uniform> volumeSize: i32;
+struct Uniforms {
+    stride: f32,
+    strideDeviation: f32,
+    kink: f32,
+    time: f32,
+    lifetime: f32,
+    volumeSize: i32,
+    density: f32,
+    seed: i32,
+    resetState: i32,
+    layoutMode: i32,
+    layoutScale: f32,
+    layoutSpread: f32,
+    layoutCount: i32,
+    layoutRotation: f32,
+    layoutOffsetX: f32,
+    layoutOffsetY: f32,
+    layoutOffsetZ: f32,
+    layoutJitter: f32,
+}
+@group(0) @binding(0) var<uniform> u: Uniforms;
+@group(0) @binding(1) var stateTex1: texture_2d<f32>;
+@group(0) @binding(2) var stateTex2: texture_2d<f32>;
+@group(0) @binding(3) var stateTex3: texture_2d<f32>;
+@group(0) @binding(4) var mixerTex: texture_2d<f32>;
 
 const TAU: f32 = 6.283185307179586;
 const PI: f32 = 3.141592653589793;
 const RIGHT_ANGLE: f32 = 1.5707963267948966;
-
-fn hash_uint(seed: u32) -> u32 {
-    var state = seed * 747796405u + 2891336453u;
-    let word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
-    return (word >> 22u) ^ word;
-}
-
-fn hash(seed: u32) -> f32 {
-    return f32(hash_uint(seed)) / 4294967295.0;
-}
-
-fn hash3(seed: u32) -> vec3<f32> {
-    return vec3<f32>(hash(seed), hash(seed + 1u), hash(seed + 2u));
-}
 
 fn wrap_float(value: f32, size: f32) -> f32 {
     if (size <= 0.0) { return 0.0; }
@@ -72,6 +71,30 @@ fn atlasTexel(p: vec3<i32>, volSize: i32) -> vec2<i32> {
 fn sampleVoxel(voxel: vec3<i32>, volSize: i32) -> vec4<f32> {
     let clamped = clamp(voxel, vec3<i32>(0), vec3<i32>(volSize - 1));
     return textureLoad(mixerTex, atlasTexel(clamped, volSize), 0);
+}
+
+// Select a luminance-weighted voxel only at birth. A dark volume keeps the
+// same seeded random position as an unwired input.
+fn birthPosition(slot: u32, total: u32, birthSeed: u32) -> vec3f {
+    let s = NmSpawn(select(u.layoutMode, 0, u.layoutMode == 13), u.layoutScale, u.layoutSpread, u.layoutCount,
+        u.layoutRotation, vec3f(u.layoutOffsetX, u.layoutOffsetY, u.layoutOffsetZ), u.layoutJitter, nm_seed_u32(u.seed));
+    var pos = nm_spawn_birth(slot, total, s, true, birthSeed);
+    let dims = vec2i(textureDimensions(mixerTex, 0));
+    if (u.layoutMode == 13 && dims.x > 1 && dims.y == dims.x * dims.x) {
+        var sum = 0.0;
+        for (var i = 0u; i < 16u; i++) {
+            let key = nm_hash_uvec3(vec3u(slot, birthSeed, i));
+            let probe = nm_spawn_draw(key);
+            let rgb = sampleVoxel(vec3i(probe * f32(dims.x)), dims.x).rgb;
+            // Integer luma keeps the reservoir weights exact on both backends.
+            let bytes = floor(clamp(rgb, vec3f(0.0), vec3f(1.0)) * 255.0 + 0.5);
+            let w = dot(bytes, vec3f(77.0, 150.0, 29.0));
+            sum += w;
+            if (nm_rand_f32(key, 3u) * sum < w) { pos = probe; }
+        }
+    }
+    // A half float just below the atlas edge must stay inside the last voxel.
+    return clamp(pos, vec3f(0.0), vec3f(1.0 - 1.0 / 2048.0));
 }
 
 fn srgb_to_linear(value: f32) -> f32 {
@@ -142,9 +165,16 @@ fn main(@builtin(position) position: vec4<f32>) -> Outputs {
     let width = i32(stateTexSize.x);
     let height = i32(stateTexSize.y);
     
-    let volSize = volumeSize;
+    let volSize = u.volumeSize;
     let volSizeF = f32(volSize);
     
+    // Match the active prefix consumed by the deposit pass.
+    let totalAgents = min(width * height, i32(f32(max(width, height)) * u.density * 0.2));
+    let agentIndex = coord.x + coord.y * width;
+    if (agentIndex >= totalAgents) {
+        return Outputs(vec4f(0.0), vec4f(0.0), vec4f(0.0));
+    }
+
     let state1 = textureLoad(stateTex1, coord, 0);
     let state2 = textureLoad(stateTex2, coord, 0);
     let state3 = textureLoad(stateTex3, coord, 0);
@@ -161,61 +191,21 @@ fn main(@builtin(position) position: vec4<f32>) -> Outputs {
     var initialized = state3.y;
     var strideRand = state3.z;  // Per-agent random [-0.5, 0.5] for stride variation
     
-    let agentSeed = u32(coord.x + coord.y * width);
-    let baseSeed = agentSeed + u32(time * 1000.0);
-    
-    let totalAgents = width * height;
-    let agentIndex = coord.x + coord.y * width;
-    
-    // Initialize agent if needed
-    if (initialized < 0.5) {
-        let pos = hash3(agentSeed);
-        flow_x = pos.x * volSizeF;
-        flow_y = pos.y * volSizeF;
-        flow_z = pos.z * volSizeF;
-        
-        rotRand = hash(agentSeed + 200u);
-        strideRand = hash(agentSeed + 300u) - 0.5;
-        
-        let xi = wrap_int(i32(flow_x), volSize);
-        let yi = wrap_int(i32(flow_y), volSize);
-        let zi = wrap_int(i32(flow_z), volSize);
-        let inputColor = sampleVoxel(vec3<i32>(xi, yi, zi), volSize);
-        
-        cr = inputColor.r;
-        cg = inputColor.g;
-        cb = inputColor.b;
-        
-        seed_f = f32(agentSeed);
-        age = 0.0;
-        initialized = 1.0;
+    let first = u.resetState != 0 || initialized < 0.5;
+    let phase = f32(agentIndex) / f32(totalAgents);
+    if (first || (u.lifetime > 0.0 && age + phase * u.lifetime >= u.lifetime)) {
+        let slot = u32(agentIndex);
+        var birthSeed = nm_seed_u32(u.seed);
+        if (!first) { birthSeed = nm_hash_uvec2(vec2u(birthSeed, u32(u.time * 1000.0))); }
+        let key = nm_hash_uvec2(vec2u(slot, birthSeed));
+        let pos = birthPosition(slot, u32(totalAgents), birthSeed) * volSizeF;
+        let color = sampleVoxel(vec3i(pos), volSize).rgb;
+        output.outState1 = vec4f(pos, nm_rand_f32(key, 0u));
+        output.outState2 = vec4f(color, nm_rand_f32(key, 1u));
+        output.outState3 = vec4f(0.0, 1.0, nm_rand_f32(key, 2u) - 0.5, 0.0);
+        return output;
     }
-    
-    // Check for respawn
-    let agentPhase = f32(agentIndex) / f32(max(totalAgents, 1));
-    let staggeredAge = age + agentPhase * lifetime;
-    let shouldRespawn = lifetime > 0.0 && staggeredAge >= lifetime;
-    
-    if (shouldRespawn) {
-        let pos = hash3(baseSeed);
-        flow_x = pos.x * volSizeF;
-        flow_y = pos.y * volSizeF;
-        flow_z = pos.z * volSizeF;
-        
-        rotRand = hash(baseSeed + 200u);
-        
-        let xi = wrap_int(i32(flow_x), volSize);
-        let yi = wrap_int(i32(flow_y), volSize);
-        let zi = wrap_int(i32(flow_z), volSize);
-        let inputColor = sampleVoxel(vec3<i32>(xi, yi, zi), volSize);
-        
-        cr = inputColor.r;
-        cg = inputColor.g;
-        cb = inputColor.b;
-        
-        age = 0.0;
-    }
-    
+
     // Sample input texture at current position for flow direction
     let xi = wrap_int(i32(flow_x), volSize);
     let yi = wrap_int(i32(flow_y), volSize);
@@ -224,21 +214,21 @@ fn main(@builtin(position) position: vec4<f32>) -> Outputs {
     
     let indexValue = oklab_l(texel.rgb);
     
-    let baseHeading = hash(0u) * TAU;
-    let rotationBias = computeRotationBias(baseHeading, rotRand, time, agentIndex, totalAgents);
+    let baseHeading = nm_hash_to_unorm(nm_hash_u32(0u)) * TAU;
+    let rotationBias = computeRotationBias(baseHeading, rotRand, u.time, agentIndex, totalAgents);
     
     // For 3D: azimuth angle (XY plane) - direct extension of 2D angle
-    let azimuth = indexValue * TAU * kink + rotationBias;
+    let azimuth = indexValue * TAU * u.kink + rotationBias;
 
     // Elevation: use indexValue to modulate vertical movement
-    let elevation = (indexValue - 0.5) * PI * kink * 0.5;
+    let elevation = (indexValue - 0.5) * PI * u.kink * 0.5;
     
     let cosElev = cos(elevation);
     
     
     let scale = max(volSizeF / 64.0, 1.0);
-    let devFactor = 1.0 + strideRand * 2.0 * strideDeviation;
-    let actualStride = max(0.1, stride * scale * devFactor);
+    let devFactor = 1.0 + strideRand * 2.0 * u.strideDeviation;
+    let actualStride = max(0.1, u.stride * scale * devFactor);
     
     var newX = flow_x + sin(azimuth) * cosElev * actualStride;
     var newY = flow_y + cos(azimuth) * cosElev * actualStride;

@@ -9,6 +9,7 @@ struct Uniforms {
     particleDepth: f32,
     particleAdvanced: i32,
     typeCount: i32,
+    seed: i32,
     attractionScale: f32,
     repulsionScale: f32,
     minRadius: f32,
@@ -41,17 +42,7 @@ struct Outputs {
 @group(0) @binding(11) var inputTex3d: texture_2d<f32>;
 #include "shared/pointVolume.wgsl"
 
-// === HASH FUNCTIONS ===
-
-fn hash_uint(seed: u32) -> u32 {
-    var state = seed * 747796405u + 2891336453u;
-    let word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
-    return (word >> 22u) ^ word;
-}
-
-fn hash(seed: u32) -> f32 {
-    return f32(hash_uint(seed)) / 4294967295.0;
-}
+#include "shared/hash.wgsl"
 
 // Type colors (rainbow palette)
 fn typeColor(typeId: i32, totalTypes: i32) -> vec3f {
@@ -148,18 +139,10 @@ fn limitVec(v: vec3f, maxLen: f32) -> vec3f {
     return v;
 }
 
-// A newborn neighbor has no current type in the private state yet.
-// Evaluate the same assignment at both ends of each interaction.
-fn birthType(id: i32, epoch: u32) -> i32 {
-    return min(u.typeCount - 1, i32(hash(u32(id) + epoch + 4u) * f32(u.typeCount)));
-}
-
 fn addNeighborForce2D(
     pos: vec2f,
     other: vec2i,
-    nextId: i32,
     myType: i32,
-    epoch: u32,
     weight: f32,
     maxRadiusSq: f32,
     totalForce: ptr<function, vec2f>,
@@ -175,10 +158,7 @@ fn addNeighborForce2D(
     if (distSq < 0.00000001 || distSq > maxRadiusSq) { return; }
 
     let otherData = textureLoad(dataTex, other, 0);
-    var otherType = i32(otherData.x) % u.typeCount;
-    if (otherXyz.w > 1.5 || otherData.y == 0.0) {
-        otherType = birthType(nextId, epoch);
-    }
+    let otherType = i32(otherData.x) % u.typeCount;
     let params = textureLoad(forceMatrix, vec2i(myType, otherType), 0);
     let dist = sqrt(distSq);
     let forceMag = radialForce(dist, params.x, params.y, params.z);
@@ -211,17 +191,15 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
     }
     let id = coord.x + coord.y * stateSize.x;
     let total = stateSize.x * stateSize.y;
-    let epoch = u32(fract(u.time) * 1000.0);
-    var myType = i32(data.x) % u.typeCount;
+    let myType = i32(data.x) % u.typeCount;
     var mass = data.y;
     let birth = xyz.w > 1.5 || mass == 0.0;
     if (birth) {
-        let initSeed = u32(id) + epoch;
-        myType = birthType(id, epoch);
-        mass = 0.8 + hash(initSeed + 5u) * 0.4;
+        let initSeed = nm_hash_uvec2(vec2u(u32(id), u32(u.seed)));
+        mass = 0.8 + nm_rand_f32(initSeed, 5u) * 0.4;
         if (!advanced && dot(velocity, velocity) == 0.0) {
-            let angle = hash(initSeed + 2u) * 6.28318530718;
-            let speed = hash(initSeed + 3u) * u.maxSpeed * 0.3;
+            let angle = nm_rand_f32(initSeed, 2u) * 6.28318530718;
+            let speed = nm_rand_f32(initSeed, 3u) * u.maxSpeed * 0.3;
             let z = select(0.0, vel.w * 2.0, volume);
             let r = sqrt(max(0.0, 1.0 - z * z));
             velocity = vec3f(vec2f(cos(angle), sin(angle)) * r, z) * speed;
@@ -272,10 +250,7 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
                         nextNeighbor = vec2f(other + vec2i(1));
                     }
                     let otherData = textureLoad(dataTex, other, 0);
-                    var otherType = i32(otherData.x) % u.typeCount;
-                    if (otherXyz.w > 1.5 || otherData.y == 0.0) {
-                        otherType = birthType(nextId, epoch);
-                    }
+                    let otherType = i32(otherData.x) % u.typeCount;
                     let params = textureLoad(forceMatrix, vec2i(myType, otherType), 0);
                     let dist = sqrt(distSq);
                     let forceMag = radialForce(dist, params.x, params.y, params.z);
@@ -315,11 +290,11 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
                             weight = transfer;
                         }
                         let sampleSeed = cellSeed * 31u + u32(s);
-                        let nextU = hash_uint(sampleSeed) & totalMask;
+                        let nextU = nm_hash_u32(sampleSeed) & totalMask;
                         let nextId = i32(nextU);
                         if (nextId == id) { continue; }
                         let other = vec2i(i32(nextU & sideMask), i32(nextU >> sideShift));
-                        addNeighborForce2D(pos.xy, other, nextId, myType, epoch, weight, maxRadiusSq, &force2);
+                        addNeighborForce2D(pos.xy, other, myType, weight, maxRadiusSq, &force2);
                     }
                 }
             }
@@ -338,10 +313,10 @@ fn main(@builtin(position) fragCoord: vec4f) -> Outputs {
                             weight = transfer;
                         }
                         let sampleSeed = cellSeed * 31u + u32(s);
-                        let nextId = i32(hash_uint(sampleSeed) % totalU);
+                        let nextId = i32(nm_hash_u32(sampleSeed) % totalU);
                         if (nextId == id) { continue; }
                         let other = vec2i(nextId % stateSize.x, nextId / stateSize.x);
-                        addNeighborForce2D(pos.xy, other, nextId, myType, epoch, weight, maxRadiusSq, &force2);
+                        addNeighborForce2D(pos.xy, other, myType, weight, maxRadiusSq, &force2);
                     }
                 }
             }

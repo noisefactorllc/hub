@@ -11,6 +11,16 @@ precision highp int;
 
 uniform float time;
 uniform int seed;
+uniform int layoutMode;
+uniform float layoutScale;
+uniform float layoutSpread;
+uniform int layoutCount;
+uniform float layoutRotation;
+uniform float layoutOffsetX;
+uniform float layoutOffsetY;
+uniform float layoutJitter;
+uniform float seedActive;
+uniform float density;
 uniform vec2 resolution;
 uniform sampler2D bufTex;
 uniform float feed;
@@ -56,10 +66,12 @@ float lum(vec3 color) {
 }
 
 #include "shared/hash.glsl"
+#include "shared/spawn.glsl"
 
 void main() {
     ivec2 texSize = textureSize(bufTex, 0);
-    vec4 tex = texture(bufTex, gl_FragCoord.xy/vec2(texSize));
+    vec2 uv = gl_FragCoord.xy / vec2(texSize);
+    vec4 tex = texture(bufTex, uv);
 	float a = tex.r;
 	float b = tex.g;
 
@@ -68,22 +80,24 @@ void main() {
     bool bufferIsEmpty = (tex.r == 0.0 && tex.g == 0.0 && tex.b == 0.0 && tex.a == 0.0);
     
     if (bufferIsEmpty || resetState) {
-        // Initialize: A=1 everywhere, B=1 at sparse random locations
-        a = 1.0;
-        b = 0.0;
-        if (nm_hash_to_unorm(nm_cell_hash2(ivec2(gl_FragCoord.xy), nm_seed_u32(seed))) > 0.99) {
-            b = 1.0;
+        int mode = layoutMode == 13 && seedActive < 0.5 ? 0 : layoutMode;
+        NmSpawn spawn = NmSpawn(mode, layoutScale, layoutSpread, layoutCount,
+            layoutRotation, vec3(layoutOffsetX, layoutOffsetY, 0.0), layoutJitter, nm_seed_u32(seed));
+        float mask;
+        if (mode == 13) {
+            mask = clamp(lum(textureLod(inputTex, uv, 0.0).rgb), 0.0, 1.0);
+        } else {
+            mask = nm_spawn_mask_2d(uv, 1.0 / vec2(texSize), spawn);
         }
-        // Return initial state without running update step
-        fragColor = vec4(a, b, 0.0, 1.0);
+        float r = nm_hash_to_unorm(nm_cell_hash2(ivec2(gl_FragCoord.xy), spawn.seed));
+        float alive = step(1.0 - mask * (density * 0.01), r);
+        fragColor = vec4(1.0, alive, 0.0, 1.0);
         return;
     }
 
 	vec3 color = lp(bufTex, gl_FragCoord.xy, vec2(texSize));
 
-    vec2 prevFrameCoord = gl_FragCoord.xy/vec2(texSize);
-
-    vec3 prevFrame = texture(inputTex, prevFrameCoord).rgb;
+    vec3 prevFrame = texture(inputTex, uv).rgb;
 
     float prevLum = lum(prevFrame);
 

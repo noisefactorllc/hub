@@ -5,13 +5,17 @@
  */
 
 #include "shared/hash.wgsl"
+#include "shared/spawn.wgsl"
 
 struct Uniforms {
     // data[0] = (resolution.x, resolution.y, time, zoom)
     // data[1] = (feed, kill, rate1, rate2)
     // data[2] = (speed, weight, sourceF, sourceK)
     // data[3] = (sourceR1, sourceR2, resetState, seed)
-    data : array<vec4<f32>, 4>,
+    // data[4] = (layoutMode, layoutScale, layoutSpread, layoutCount)
+    // data[5] = (layoutRotation, layoutOffsetX, layoutOffsetY, layoutJitter)
+    // data[6] = (seedActive, density)
+    data : array<vec4<f32>, 7>,
 };
 @group(0) @binding(0) var<uniform> uniforms : Uniforms;
 @group(0) @binding(1) var samp : sampler;
@@ -51,7 +55,8 @@ fn main(@builtin(position) pos : vec4<f32>) -> @location(0) vec4<f32> {
     let seed = uniforms.data[3].w;
 
     let texSize = vec2<f32>(textureDimensions(bufTex, 0));
-    let tex = textureSampleLevel(bufTex, samp, pos.xy / texSize, 0.0);
+    let uv = pos.xy / texSize;
+    let tex = textureSampleLevel(bufTex, samp, uv, 0.0);
     var a = tex.r;
     var b = tex.g;
 
@@ -60,21 +65,27 @@ fn main(@builtin(position) pos : vec4<f32>) -> @location(0) vec4<f32> {
     let resetState = uniforms.data[3].z > 0.5;
 
     if (bufferIsEmpty || resetState) {
-        // Initialize: A=1 everywhere, B=1 at sparse random locations
-        a = 1.0;
-        b = 0.0;
-        if (nm_hash_to_unorm(nm_cell_hash2(vec2<i32>(i32(pos.x), i32(pos.y)), nm_seed_u32(i32(seed)))) > 0.99) {
-            b = 1.0;
+        let shape = uniforms.data[4];
+        let transform = uniforms.data[5];
+        let seedActive = uniforms.data[6].x;
+        let mode = select(i32(shape.x), 0, shape.x == 13.0 && seedActive < 0.5);
+        let spawn = NmSpawn(mode, shape.y, shape.z, i32(shape.w),
+            transform.x, vec3<f32>(transform.yz, 0.0), transform.w, nm_seed_u32(i32(seed)));
+        let density = uniforms.data[6].y;
+        var mask: f32;
+        if (mode == 13) {
+            mask = clamp(lum(textureSampleLevel(inputTex, samp, uv, 0.0).rgb), 0.0, 1.0);
+        } else {
+            mask = nm_spawn_mask_2d(uv, vec2<f32>(1.0) / texSize, spawn);
         }
-        // Return initial state without running update step
-        return vec4<f32>(a, b, 0.0, 1.0);
+        let r = nm_hash_to_unorm(nm_cell_hash2(vec2<i32>(pos.xy), spawn.seed));
+        let alive = step(1.0 - mask * (density * 0.01), r);
+        return vec4<f32>(1.0, alive, 0.0, 1.0);
     }
 
     var color = lp(bufTex, pos.xy, texSize);
 
-    var prevFrameCoord = pos.xy / texSize;
-
-    let prevFrame = textureSampleLevel(inputTex, samp, prevFrameCoord, 0.0).rgb;
+    let prevFrame = textureSampleLevel(inputTex, samp, uv, 0.0).rgb;
 
     let prevLum = lum(prevFrame);
 
