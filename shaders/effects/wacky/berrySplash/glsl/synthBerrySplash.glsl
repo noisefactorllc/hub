@@ -1229,7 +1229,8 @@ vec3 lacquer(vec3 n0, vec3 rd, vec3 subject, float kind, float wave, float phase
     }
     float shell = 0.52;
     if (skin>=7.0) { shell = 0.88*smoothstep(0.47,0.87,length(subject.xy)); }
-    col = mix(col,sugarGlass(col,rd,n,subject,candy,wave,phase,gloss),shell);
+    // Interpolate from the glass so both backends round the shell blend alike.
+    col = mix(sugarGlass(col,rd,n,subject,candy,wave,phase,gloss),col,1.0-shell);
     float spec = max(0.0,dot(light,r));
     float spec2 = spec*spec;
     float spec4 = spec2*spec2;

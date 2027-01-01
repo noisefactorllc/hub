@@ -83,13 +83,15 @@ void oval(vec3 p,vec3 axes,vec3 paint,float kind) {
     vec3 c = (p-eye)/axes;
     float a = dot(d,d);
     float t = dot(c,d)/a;
-    vec3 q = d*t-c;
-    float h = 1.0-dot(q,q);
+    // Measure the perpendicular distance to the ray without subtracting nearly equal positions.
+    vec3 lateral = cross(c,d);
+    float h = 1.0-dot(lateral,lateral)/a;
     if (h>0.0) {
-        float s = t-sqrt(h/a);
+        float chord = sqrt(h/a);
+        float s = t-chord;
         if (s>0.0001 && s<depth) {
             depth = s;
-            uvw = d*s-c;
+            uvw = cross(lateral,d)/a-d*chord;
             n = normalize(uvw/axes);
             dye = paint;
             finish = kind;

@@ -446,7 +446,9 @@ fn bleachers() {
     for (var i: i32 =0;i<12;i++) {
         var k: f32 = f32(i);
         var side: f32 = 2.0*step(5.5,k)-1.0;
-        var z: f32 = 2.913+2.31*cellValue(k+0.418);
+        // Round the offset before adding the origin. The bound exceeds every cell offset.
+        let offsetZ = min(2.31*cellValue(k+0.418),3.0*resolution.x);
+        var z: f32 = 2.913+offsetZ;
         var h: f32 = 0.47+1.36*cellValue(k+0.83);
         var p: vec3f = vec3f(side*(1.51+1.74*cellValue(k+0.314)),0.0,z);
         pillar(p,h,0.167,palette(k*0.413));

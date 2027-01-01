@@ -580,7 +580,10 @@ fn main(@builtin(position) fragPos: vec4f) -> @location(0) vec4f {
     var lens: vec2f = uv*viewTanHalfFov*2.0;
     var rr_local: vec3f = vec3f(lens,-1.0);
     var rr_dir: vec3f = vec3f(dot(viewMatrix[0].xyz,rr_local),dot(viewMatrix[1].xyz,rr_local),dot(viewMatrix[2].xyz,rr_local));
-    ray = normalize(vec3f(rr_dir.x,0.0,0.0)+rr_dir.y*up-rr_dir.z*ahead);
+    // Round the forward term separately so the camera rotation contracts consistently.
+    let bound = vec3f(resolution.x*1e20);
+    let forward = clamp(rr_dir.z*ahead,-bound,bound);
+    ray = normalize(vec3f(rr_dir.x,0.0,0.0)+rr_dir.y*up-forward);
     depth = 120.0;
     if (ray.y < -0.00001 && eye.y>0.0) { depth = min(depth,-eye.y/ray.y); }
     ground = eye+ray*depth;

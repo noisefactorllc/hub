@@ -79,13 +79,15 @@ fn oval(p: vec3f,axes: vec3f,paint: vec3f,kind: f32) {
     var c: vec3f = (p-eye)/axes;
     var a: f32 = dot(d,d);
     var t: f32 = dot(c,d)/a;
-    var q: vec3f = d*t-c;
-    var h: f32 = 1.0-dot(q,q);
+    // Measure the perpendicular distance to the ray without subtracting nearly equal positions.
+    let lateral = cross(c,d);
+    var h: f32 = 1.0-dot(lateral,lateral)/a;
     if (h>0.0) {
-        var s: f32 = t-sqrt(h/a);
+        let chord = sqrt(h/a);
+        var s: f32 = t-chord;
         if (s>0.0001 && s<depth) {
             depth = s;
-            uvw = d*s-c;
+            uvw = cross(lateral,d)/a-d*chord;
             n = normalize(uvw/axes);
             dye = paint;
             finish = kind;

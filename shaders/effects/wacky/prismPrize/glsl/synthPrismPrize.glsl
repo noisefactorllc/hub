@@ -393,8 +393,9 @@ void prism(vec3 p,float s,vec3 paint) {
         ball(c,s*0.201,palette(0.31*v),7.0);
     }
 }
-float sparkleNoise(vec3 pos) {
-    vec2 q = (pos.xy+pos.z*vec2(0.127,0.271))*91.0;
+// Project directions before applying the sky frequency to keep cell boundaries stable.
+float sparkleNoise(vec3 pos, float scale) {
+    vec2 q = (pos.xy+pos.z*vec2(0.127,0.271))*scale*91.0;
     vec2 p = floor(q);
     vec2 w = fract(q);
     w = w*w*(vec2(3.0)-2.0*w);
@@ -569,7 +570,7 @@ vec3 aurora(vec3 v) {
     float ridge = 0.5+0.5*sin(28.0*v.x+1.51);
     ridge*=ridge;
     ridge*=ridge;
-    return coat+vec3(0.48,0.42,0.39)*ridge+vec3(0.126)*glitter*sparkleNoise(v*2.709);
+    return coat+vec3(0.48,0.42,0.39)*ridge+vec3(0.126)*glitter*sparkleNoise(v,2.709);
 }
 vec3 prizeCoat(vec3 p) {
     vec3 pigment = dye;
@@ -585,12 +586,12 @@ vec3 prizeCoat(vec3 p) {
         if (edge>0.999) { edge=max(abs(uvw.x),abs(uvw.z)); }
         pigment=mix(dye,ink,0.36)+vec3(0.054,0.041,0.156);
         pigment+=vec3(0.671,0.349,0.111)*smoothstep(0.844,0.96,edge);
-        pigment+=glitter*vec3(0.117)*sparkleNoise(4.53*p);
+        pigment+=glitter*vec3(0.117)*sparkleNoise(4.53*p,1.0);
     }
     if (finish==6.0 || finish==7.0) {
         vec3 m = n;
         if (finish==7.0) { m=normalize(mix(n,floor(n*5.0+vec3(0.5))*0.2,0.817)); }
-        vec3 r = reflect(ray,m);
+        vec3 r = normalize(reflect(ray,m));
         vec3 metal = mix(ribbon(dye.x),ribbon(0.241*r.x+0.318*r.z+dye.x),0.337);
         metal *= 0.161+0.747*abs(r.y);
         metal += 0.211*aurora(r)+vec3(0.43,0.077,0.249)*smoothstep(0.139,0.771,-r.y);
@@ -619,11 +620,11 @@ vec3 prizeCoat(vec3 p) {
         float bevel=max(abs(q.x),abs(q.y));
         pigment*=0.81+0.19*smoothstep(0.63,0.91,bevel);
         pigment+=vec3(0.619,0.391,0.119)*(1.0-smoothstep(0.0,0.041,abs(bevel-0.891)));
-        pigment += vec3(0.084,0.064,0.083)+glitter*0.093*vec3(sparkleNoise(p));
+        pigment += vec3(0.084,0.064,0.083)+glitter*0.093*vec3(sparkleNoise(p,1.0));
     }
     if (finish==9.0 && abs(uvw.y)<0.39) { return vec3(0.33,1.39,1.73); }
     vec3 c = plastic(pigment,n,vec3(-0.3070226541,0.8022204834,-0.5120345554),1.149);
-    if (finish==2.0) { c += vec3(0.174)*glitter*sparkleNoise(p); }
+    if (finish==2.0) { c += vec3(0.174)*glitter*sparkleNoise(p,1.0); }
     c+=glints(n,gloss*0.671);
     float bounceLight=0.563+0.437*smoothstep(-0.486,0.547,n.y+0.17);
     return c*bounceLight*mix(0.269,1.0,smoothstep(0.0,0.181,p.y));

@@ -1224,7 +1224,8 @@ fn lacquer(n0: vec3f, rd: vec3f, subject: vec3f, kind: f32, wave: f32, phase: f3
     }
     var shell: f32 = 0.52;
     if (skin>=7.0) { shell = 0.88*smoothstep(0.47,0.87,length(subject.xy)); }
-    col = mix(col,sugarGlass(col,rd,n,subject,candy,wave,phase,gloss),shell);
+    // Interpolate from the glass so both backends round the shell blend alike.
+    col = mix(sugarGlass(col,rd,n,subject,candy,wave,phase,gloss),col,1.0-shell);
     var spec: f32 = max(0.0,dot(light,r));
     var spec2: f32 = spec*spec;
     var spec4: f32 = spec2*spec2;

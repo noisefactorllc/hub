@@ -582,7 +582,10 @@ void main() {
     vec2 lens = uv*viewTanHalfFov*2.0;
     vec3 local = vec3(lens,-1.0);
     vec3 dir = vec3(dot(viewMatrix[0].xyz,local),dot(viewMatrix[1].xyz,local),dot(viewMatrix[2].xyz,local));
-    ray = normalize(vec3(dir.x,0.0,0.0)+dir.y*up-dir.z*ahead);
+    // Round the forward term separately so the camera rotation contracts consistently.
+    vec3 bound = vec3(resolution.x*1e20);
+    vec3 forward = clamp(dir.z*ahead,-bound,bound);
+    ray = normalize(vec3(dir.x,0.0,0.0)+dir.y*up-forward);
     depth = 120.0;
     if (ray.y < -0.00001 && eye.y>0.0) { depth = min(depth,-eye.y/ray.y); }
     ground = eye+ray*depth;
