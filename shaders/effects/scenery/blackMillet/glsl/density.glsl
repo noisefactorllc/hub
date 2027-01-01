@@ -51,7 +51,7 @@ vec4 draw(vec2 pixel) {
     float x = local.x-0.013*sin(15.0*h+t)-0.008*sin(28.0*h-2.0*t);
     float r = length(vec2(x,local.z)*vec2(0.87,1.16));
     float width = 0.075+0.444*h;
-    if (r>1.72*width) { return vec4(0.0); }
+    if (r/width>=1.71 || h>=0.741) { return vec4(0.0); }
     float cycle = 4.53*log(scale/0.143)-3.0*phase;
     int row = int(floor(cycle))+6;
     float mass = -2.0;
@@ -72,6 +72,9 @@ vec4 draw(vec2 pixel) {
         float edge = abs(float(j)-fract(cycle));
         mass = max(mass,d-smoothstep(1.43,2.0,edge)*0.72);
     }
+    // Even with every noise sample at its maximum, the fringe adds
+    // less than 0.175. Empty voxels cannot scatter or cast shadows.
+    if (mass+0.175+0.119*veil-0.069 < -0.004) { return vec4(0.0); }
     vec3 q = vec3(14.72*x+6.0*h,16.0*h-16.0*phase,16.61*local.z);
     float roll = cloudNoise(q+vec3(1.3,0.414,9.9));
     float cap = cloudNoise(q+vec3(0.71*roll));

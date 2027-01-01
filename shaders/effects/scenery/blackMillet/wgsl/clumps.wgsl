@@ -17,29 +17,35 @@ struct Uniforms {
 @group(0) @binding(1) var boundsTex: texture_2d<f32>;
 @group(0) @binding(2) var bristleTex: texture_2d<f32>;
 
-// Mask out whole heads before testing individual kernel hulls. Each
-// channel carries an exact set of candidates on both graphics APIs.
+// Store horizontal and vertical spans separately. Intersecting the two
+// bit sets gives the rectangle test for a tile. Kernel heads occupy the
+// first rows, followed by pages of stalks.
 fn draw(pixel: vec2f) -> vec4f {
-    var x: i32 = i32(pixel.x);
-    var y: i32 = i32(pixel.y);
-    var head: i32 = x/96+12*(y/80);
-    if (head>=140) { return vec4f(0.0); }
-    var stem: i32 = head;
-    if (head>=68) { stem += 172; }
-    var a: vec2f = (vec2f(f32(x%96),f32(y%80))-vec2f(48.0,40.0))/32.0;
-    var b: vec2f = a+vec2f(0.03125);
-    if (a.x< -1.49) { a.x = -100.0; }
-    if (a.y< -1.24) { a.y = -100.0; }
-    if (b.x>1.49) { b.x = 100.0; }
-    if (b.y>1.24) { b.y = 100.0; }
-    var hull: vec4f = textureLoad(boundsTex,vec2i(0,stem*4+1),0);
-    if (a.x>=hull.z || a.y>=hull.w || b.x<=hull.x || b.y<=hull.y) { return vec4f(0.0); }
-    var masks: vec4f = vec4f(0.0);
-    for (var k: i32 = 0; k<3; k++) {
-        var bits: u32 = 0u;
+    let x = i32(pixel.x);
+    let row = i32(pixel.y);
+    let axis = select(1,0,x<96);
+    let cell = x-96*axis;
+    let extent = select(80,96,axis==0);
+    var a = f32(cell-extent/2)/32.0;
+    var b = a+0.03125;
+    if (cell==0) { a = -100.0; }
+    if (cell==extent-1) { b = 100.0; }
+    let kernels = row<140;
+    if (kernels) {
+        let stem = select(row+172,row,row<68);
+        let hull = textureLoad(boundsTex,vec2i(0,stem*4+1),0);
+        if (a>=hull[axis+2] || b<=hull[axis]) { return vec4f(0.0); }
+    }
+    var masks = vec4f(0.0);
+    for (var k: i32 = 0; k<4; k++) {
+        if (kernels && k==3) { break; }
+        var bits = 0u;
         for (var j: i32 = 0; j<24; j++) {
-            var rect: vec4f = textureLoad(bristleTex,vec2i(k*24+j,head),0);
-            if (a.x<rect.z && a.y<rect.w && b.x>rect.x && b.y>rect.y) {
+            let id = k*24+j;
+            var rect: vec4f;
+            if (kernels) { rect = textureLoad(bristleTex,vec2i(id,row),0); }
+            else { rect = textureLoad(boundsTex,vec2i(0,(row-140)*96+id),0); }
+            if (a<rect[axis+2] && b>rect[axis]) {
                 bits = bits | (1u<<u32(j));
             }
         }

@@ -19,29 +19,35 @@ uniform sampler2D boundsTex;
 uniform sampler2D bristleTex;
 out vec4 fragColor;
 
-// Mask out whole heads before testing individual kernel hulls. Each
-// channel carries an exact set of candidates on both graphics APIs.
+// Store horizontal and vertical spans separately. Intersecting the two
+// bit sets gives the rectangle test for a tile. Kernel heads occupy the
+// first rows, followed by pages of stalks.
 vec4 draw(vec2 pixel) {
     int x = int(pixel.x);
-    int y = int(pixel.y);
-    int head = x/96+12*(y/80);
-    if (head>=140) { return vec4(0.0); }
-    int stem = head;
-    if (head>=68) { stem += 172; }
-    vec2 a = (vec2(float(x%96),float(y%80))-vec2(48.0,40.0))/32.0;
-    vec2 b = a+vec2(0.03125);
-    if (a.x< -1.49) { a.x = -100.0; }
-    if (a.y< -1.24) { a.y = -100.0; }
-    if (b.x>1.49) { b.x = 100.0; }
-    if (b.y>1.24) { b.y = 100.0; }
-    vec4 hull = texelFetch(boundsTex,ivec2(0,stem*4+1),0);
-    if (a.x>=hull.z || a.y>=hull.w || b.x<=hull.x || b.y<=hull.y) { return vec4(0.0); }
+    int row = int(pixel.y);
+    int axis = x<96 ? 0 : 1;
+    int cell = x-96*axis;
+    int extent = axis==0 ? 96 : 80;
+    float a = float(cell-extent/2)/32.0;
+    float b = a+0.03125;
+    if (cell==0) { a = -100.0; }
+    if (cell==extent-1) { b = 100.0; }
+    bool kernels = row<140;
+    if (kernels) {
+        int stem = row<68 ? row : row+172;
+        vec4 hull = texelFetch(boundsTex,ivec2(0,stem*4+1),0);
+        if (a>=hull[axis+2] || b<=hull[axis]) { return vec4(0.0); }
+    }
     vec4 masks = vec4(0.0);
-    for (int k = 0; k<3; k++) {
+    for (int k = 0; k<4; k++) {
+        if (kernels && k==3) { break; }
         uint bits = 0u;
         for (int j = 0; j<24; j++) {
-            vec4 rect = texelFetch(bristleTex,ivec2(k*24+j,head),0);
-            if (a.x<rect.z && a.y<rect.w && b.x>rect.x && b.y>rect.y) {
+            int id = k*24+j;
+            vec4 rect;
+            if (kernels) { rect = texelFetch(bristleTex,ivec2(id,row),0); }
+            else { rect = texelFetch(boundsTex,ivec2(0,(row-140)*96+id),0); }
+            if (a<rect[axis+2] && b>rect[axis]) {
                 bits = bits | (1u<<uint(j));
             }
         }

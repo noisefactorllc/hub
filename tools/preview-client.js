@@ -35,7 +35,7 @@ class CollectionRenderer extends CanvasRenderer {
   }
 }
 export async function createPreview(canvas,basePath,resolveMember,preferWebGPU=false) {
-  const renderer=new CollectionRenderer({canvas,width:canvas.width,height:canvas.height,basePath,preferWebGPU,useBundles:true})
+  const renderer=new CollectionRenderer({canvas,width:canvas.width,height:canvas.height,basePath,preferWebGPU,useBundles:true,adaptivePreview:()=>true})
   renderer.resolveMember=resolveMember
   await renderer.loadManifest()
   async function compile(dsl) {

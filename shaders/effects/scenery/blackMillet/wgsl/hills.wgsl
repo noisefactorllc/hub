@@ -101,6 +101,12 @@ fn ridgeCoords(p: vec2f) -> vec2f {
 // saddle on the middle ridge, with folded gullies facing the viewer.
 fn bell(x: f32) -> f32 { return exp(-x*x); }
 fn draw(pixel: vec2f) -> vec4f {
+    // Within this aspect range the authored shot stays inside the front
+    // projection even at maximum pitch, yaw and roll. Keep the surround
+    // for other lenses and whenever the program camera moves.
+    if (pixel.x>=1280.0 && !rigChanged() && uniforms.resolution.y>0.0 &&
+        uniforms.resolution.x>=0.5*uniforms.resolution.y && uniforms.resolution.x<=1.9*uniforms.resolution.y &&
+        abs(uniforms.approach)<=1.0 && abs(uniforms.wind)<=1.0) { return vec4f(0.0); }
     var eye: vec3f = camera();
     var z: f32 = 8.5+(pixel.y-0.5)*0.33;
     var x: f32 = eye.x+(pixel.x-640.0)/424.0*(z-eye.z);

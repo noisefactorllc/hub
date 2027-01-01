@@ -203,6 +203,12 @@ vec4 huskRelief(float u, vec3 axis, vec3 radial, float seed) {
     return crest;
 }
 
+uvec4 candidates(ivec2 tile, int row) {
+    uvec4 x = uvec4(texelFetch(clumpTex,ivec2(tile.x,row),0));
+    uvec4 y = uvec4(texelFetch(clumpTex,ivec2(96+tile.y,row),0));
+    return x & y;
+}
+
 // Solve the closest approach to the arch in the plane normal to the ray.
 // Two subarcs keep both sides of the folded blades reachable.
 vec4 stalks(vec3 eye, vec3 ray, float depth) {
@@ -218,7 +224,15 @@ vec4 stalks(vec3 eye, vec3 ray, float depth) {
     }
     vec4 hit = vec4(depth,-1.0,0.0,0.0);
     float reach = length(eye.xz);
-    for (int g = 0; g<40; g++) {
+    // Preserve page order for closest-hit ties and the distance cutoff.
+    uvec2 pages = uvec2(texelFetch(tilesTex,tile,0).xy);
+    for (int visit = 0; visit<40; visit++) {
+        if ((pages.x | pages.y)==0u) { break; }
+        int halfIndex = pages.x==0u ? 1 : 0;
+        uint activePages = pages[halfIndex];
+        uint nextPage = activePages & (~activePages+1u);
+        pages[halfIndex] = activePages & (activePages-1u);
+        int g = halfIndex*20+int(floatBitsToUint(float(nextPage)) >> 23u)-127;
         if (g<10) {
             float row = floor(1.5*float(g));
             if (ray.z>0.35 && eye.z+hit.x*ray.z<0.391+0.271*row+0.024*row*row) { continue; }
@@ -228,10 +242,9 @@ vec4 stalks(vec3 eye, vec3 ray, float depth) {
             float ring = float((g-10)/2);
             if (reach+hit.x<0.31*ring+0.024*ring*ring-1.15) { break; }
         }
-        vec4 mask = texelFetch(tilesTex,tile+ivec2(96*g,0),0);
-        if (dot(mask,vec4(1.0))<0.5) { continue; }
+        uvec4 mask = candidates(tile,140+g);
         for (int k = 0; k<4; k++) {
-            uint bits = uint(mask[k]);
+            uint bits = mask[k];
             for (int j = 0; j<24; j++) {
                 if (bits==0u) { break; }
                 uint first = bits & (~bits+1u);
@@ -247,9 +260,9 @@ vec4 stalks(vec3 eye, vec3 ray, float depth) {
                 vec3 c = tip.xyz-eye;
                 int stem = grainIndex(id);
                 if (organ==1 && stem>=0) {
-                    vec4 seeds = texelFetch(clumpTex,tile+ivec2((stem%12)*96,(stem/12)*80),0);
+                    uvec4 seeds = candidates(tile,stem);
                     for (int m = 0; m<3; m++) {
-                        uint word = uint(seeds[m]);
+                        uint word = seeds[m];
                         for (int stepIndex = 0; stepIndex<24; stepIndex++) {
                             if (word==0u) { break; }
                             uint lsb = word & (~word+1u);

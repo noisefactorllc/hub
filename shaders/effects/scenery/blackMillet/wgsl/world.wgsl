@@ -200,6 +200,12 @@ fn huskRelief(u: f32, axis: vec3f, radial: vec3f, seed: f32) -> vec4f {
     return crest;
 }
 
+fn candidates(tile: vec2i, row: i32) -> vec4u {
+    let x = vec4u(textureLoad(clumpTex,vec2i(tile.x,row),0));
+    let y = vec4u(textureLoad(clumpTex,vec2i(96+tile.y,row),0));
+    return x & y;
+}
+
 // Solve the closest approach to the arch in the plane normal to the ray.
 // Two subarcs keep both sides of the folded blades reachable.
 fn stalks(eye: vec3f, ray: vec3f, depth: f32) -> vec4f {
@@ -215,7 +221,15 @@ fn stalks(eye: vec3f, ray: vec3f, depth: f32) -> vec4f {
     }
     var hit: vec4f = vec4f(depth,-1.0,0.0,0.0);
     var reach: f32 = length(eye.xz);
-    for (var g: i32 = 0; g<40; g++) {
+    // Preserve page order for closest-hit ties and the distance cutoff.
+    var pages = vec2u(textureLoad(tilesTex,tile,0).xy);
+    for (var visit: i32 = 0; visit<40; visit++) {
+        if ((pages.x | pages.y)==0u) { break; }
+        let halfIndex = select(0,1,pages.x==0u);
+        let activePages = pages[halfIndex];
+        let nextPage = activePages & (~activePages+1u);
+        pages[halfIndex] = activePages & (activePages-1u);
+        let g = halfIndex*20+i32(bitcast<u32>(f32(nextPage)) >> 23u)-127;
         if (g<10) {
             var row: f32 = floor(1.5*f32(g));
             if (ray.z>0.35 && eye.z+hit.x*ray.z<0.391+0.271*row+0.024*row*row) { continue; }
@@ -225,10 +239,9 @@ fn stalks(eye: vec3f, ray: vec3f, depth: f32) -> vec4f {
             var ring: f32 = f32((g-10)/2);
             if (reach+hit.x<0.31*ring+0.024*ring*ring-1.15) { break; }
         }
-        var mask: vec4f = textureLoad(tilesTex,tile+vec2i(96*g,0),0);
-        if (dot(mask,vec4f(1.0))<0.5) { continue; }
+        let mask = candidates(tile,140+g);
         for (var k: i32 = 0; k<4; k++) {
-            var bits: u32 = u32(mask[k]);
+            var bits: u32 = mask[k];
             for (var j: i32 = 0; j<24; j++) {
                 if (bits==0u) { break; }
                 var first: u32 = bits & (~bits+1u);
@@ -244,9 +257,9 @@ fn stalks(eye: vec3f, ray: vec3f, depth: f32) -> vec4f {
                 var c: vec3f = tip.xyz-eye;
                 var stem: i32 = grainIndex(id);
                 if (organ==1 && stem>=0) {
-                    var seeds: vec4f = textureLoad(clumpTex,tile+vec2i((stem%12)*96,(stem/12)*80),0);
+                    let seeds = candidates(tile,stem);
                     for (var m: i32 = 0; m<3; m++) {
-                        var word: u32 = u32(seeds[m]);
+                        var word: u32 = seeds[m];
                         for (var stepIndex: i32 = 0; stepIndex<24; stepIndex++) {
                             if (word==0u) { break; }
                             var lsb: u32 = word & (~word+1u);

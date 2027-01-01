@@ -49,7 +49,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var x: f32 = local.x-0.013*sin(15.0*h+t)-0.008*sin(28.0*h-2.0*t);
     var r: f32 = length(vec2f(x,local.z)*vec2f(0.87,1.16));
     var width: f32 = 0.075+0.444*h;
-    if (r>1.72*width) { return vec4f(0.0); }
+    if (r/width>=1.71 || h>=0.741) { return vec4f(0.0); }
     var cycle: f32 = 4.53*log(scale/0.143)-3.0*phase;
     var row: i32 = i32(floor(cycle))+6;
     var mass: f32 = -2.0;
@@ -70,6 +70,9 @@ fn draw(pixel: vec2f) -> vec4f {
         var edge: f32 = abs(f32(j)-fract(cycle));
         mass = max(mass,d-smoothstep(1.43,2.0,edge)*0.72);
     }
+    // Even with every noise sample at its maximum, the fringe adds
+    // less than 0.175. Empty voxels cannot scatter or cast shadows.
+    if (mass+0.175+0.119*uniforms.veil-0.069 < -0.004) { return vec4f(0.0); }
     var q: vec3f = vec3f(14.72*x+6.0*h,16.0*h-16.0*phase,16.61*local.z);
     var roll: f32 = cloudNoise(q+vec3f(1.3,0.414,9.9));
     var cap: f32 = cloudNoise(q+vec3f(0.71*roll));

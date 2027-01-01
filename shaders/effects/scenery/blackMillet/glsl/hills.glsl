@@ -102,6 +102,12 @@ vec2 ridgeCoords(vec2 p) {
 // saddle on the middle ridge, with folded gullies facing the viewer.
 float bell(float x) { return exp(-x*x); }
 vec4 draw(vec2 pixel) {
+    // Within this aspect range the authored shot stays inside the front
+    // projection even at maximum pitch, yaw and roll. Keep the surround
+    // for other lenses and whenever the program camera moves.
+    if (pixel.x>=1280.0 && !rigChanged() && resolution.y>0.0 &&
+        resolution.x>=0.5*resolution.y && resolution.x<=1.9*resolution.y &&
+        abs(approach)<=1.0 && abs(wind)<=1.0) { return vec4(0.0); }
     vec3 eye = camera();
     float z = 8.5+(pixel.y-0.5)*0.33;
     float x = eye.x+(pixel.x-640.0)/424.0*(z-eye.z);
