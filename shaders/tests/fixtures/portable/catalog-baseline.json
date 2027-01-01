@@ -344212,7 +344212,7 @@
             "format": "rgba32f"
           },
           "_tiles": {
-            "width": 3840,
+            "width": 96,
             "height": 80,
             "format": "rgba32f"
           },
@@ -344265,8 +344265,8 @@
             "format": "rgba32f"
           },
           "_clumps": {
-            "width": 1152,
-            "height": 960,
+            "width": 176,
+            "height": 180,
             "format": "rgba32f"
           },
           "_bristles": {
@@ -344338,7 +344338,7 @@
             "name": "tiles",
             "program": "tiles",
             "inputs": {
-              "boundsTex": "_bounds"
+              "clumpTex": "_clumps"
             },
             "outputs": {
               "color": "_tiles"
