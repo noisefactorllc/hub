@@ -83,7 +83,7 @@ fn land(w: vec3f, t: f32) -> vec3f {
     var d: f32 = mass;
     var sc: f32 = 2.24800;
     var trap: f32 = 0.99;
-    if (mass < sc*0.762) {
+    if (mass < 0.38 || (mass < sc*0.762 && !(form >= 0.0 && detail >= 0.0))) {
         var u: vec3f = q/sc;
 
         for(var j: i32 =0; j<3; j++) {

@@ -88,7 +88,8 @@ vec3 land(vec3 w, float t) {
     float d = mass;
     float sc = 2.24800;
     float trap = 0.99;
-    if (mass < sc*0.762) {
+    float foldLimit = form >= 0.0 && detail >= 0.0 ? 0.38 : sc*0.762;
+    if (mass < foldLimit) {
         vec3 u = q/sc;
 
         for(int j=0; j<3; j++) {
