@@ -209,8 +209,8 @@ vec2 rvSet(vec3 world,float t){
         vec3 w3 = rvRoll(rvTip(w2-vec3(0.0000,(1.03*motion*sin(climb)),0.68*motion*sin(2.0*climb)),0.1600),(bank));
         best = rvJoin(best,vec2((length(w3/vec3(0.2900,0.2900,1.5200))-1.0)*0.2900,4.0000));
         float home4 = clamp(floor(w3.x/1.3200+0.5000+0.5)-0.5000,-0.5000,0.5000);
-        for(int probe4=0;probe4<3;probe4++){
-            float section4 = clamp(home4+float(probe4)-1.0,-0.5000,0.5000);
+        for(int probe4=0;probe4<2;probe4++){
+            float section4 = clamp(home4+float(probe4)*2.0-1.0,-0.5000,0.5000);
             vec3 w4 = w3;
             w4.x -= section4*1.3200;
             vec3 w5 = rvYaw(w4-vec3(0.0000,0.0000,0.0000),(section4*.79));

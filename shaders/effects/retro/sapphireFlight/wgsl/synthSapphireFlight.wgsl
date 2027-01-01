@@ -204,8 +204,8 @@ fn rvSet(world: vec3f, t: f32) -> vec2f {
         var w3: vec3f = rvRoll(rvTip(w2-vec3f(0.0000,(1.03*motion*sin(climb)),0.68*motion*sin(2.0*climb)),0.1600),(bank));
         best = rvJoin(best,vec2f((length(w3/vec3f(0.2900,0.2900,1.5200))-1.0)*0.2900,4.0000));
         var home4: f32 = clamp(floor(w3.x/1.3200+0.5000+0.5)-0.5000,-0.5000,0.5000);
-        for(var probe4: i32 =0;probe4<3;probe4++){
-            var section4: f32 = clamp(home4+f32(probe4)-1.0,-0.5000,0.5000);
+        for(var probe4: i32 =0;probe4<2;probe4++){
+            var section4: f32 = clamp(home4+f32(probe4)*2.0-1.0,-0.5000,0.5000);
             var w4: vec3f = w3;
             w4.x -= section4*1.3200;
             var w5: vec3f = rvYaw(w4-vec3f(0.0000,0.0000,0.0000),(section4*0.79));

@@ -189,8 +189,8 @@ fn rvSet(world: vec3f, t: f32) -> vec2f {
     best = vec2f((q.y-contour)*0.7000,12.0000);
     var w1: vec3f = q-vec3f(0.0000,2.0000,-1.0000);
     var home2: f32 = clamp(floor(w1.x/3.4000+0.5000+0.5)-0.5000,-0.5000,0.5000);
-    for(var probe2: i32 =0;probe2<3;probe2++){
-        var section2: f32 = clamp(home2+f32(probe2)-1.0,-0.5000,0.5000);
+    for(var probe2: i32 =0;probe2<2;probe2++){
+        var section2: f32 = clamp(home2+f32(probe2)*2.0-1.0,-0.5000,0.5000);
         var w2: vec3f = w1;
         w2.x -= section2*3.4000;
         var unlock: f32 = motion*smoothstep(-0.73,0.81,sin(t-0.37*section2));

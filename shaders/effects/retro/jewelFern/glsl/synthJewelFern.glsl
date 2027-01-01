@@ -198,8 +198,8 @@ vec2 rvSet(vec3 world,float t){
         float frond = motion*smoothstep(-0.562,0.93,sin(t-0.64*section2));
         vec3 w3 = rvYaw(w2-vec3(0.0000,0.0000,0.0000),(0.48*section2+0.463*frond));
         float home4 = clamp(floor(w3.x/1.9700+0.5000+0.5)-0.5000,-0.5000,0.5000);
-        for(int probe4=0;probe4<3;probe4++){
-            float section4 = clamp(home4+float(probe4)-1.0,-0.5000,0.5000);
+        for(int probe4=0;probe4<2;probe4++){
+            float section4 = clamp(home4+float(probe4)*2.0-1.0,-0.5000,0.5000);
             vec3 w4 = w3;
             w4.x -= section4*1.9700;
             vec3 w5 = rvRoll(w4-vec3(0.0000,0.0000,0.0000),(-(0.34+0.871*frond)*section4));

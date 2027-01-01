@@ -187,8 +187,8 @@ fn rvSet(world: vec3f, t: f32) -> vec2f {
     var contour: f32 = min(2.8,0.55*abs(u.x+0.73*sin(u.y*0.62)))-1.83+0.45*rvNoise(u*0.48);
     best = vec2f((q.y-contour)*0.7000,14.0000);
     var home1: f32 = clamp(floor(q.x/8.2000+0.5000+0.5)-0.5000,-0.5000,0.5000);
-    for(var probe1: i32 =0;probe1<3;probe1++){
-        var section1: f32 = clamp(home1+f32(probe1)-1.0,-0.5000,0.5000);
+    for(var probe1: i32 =0;probe1<2;probe1++){
+        var section1: f32 = clamp(home1+f32(probe1)*2.0-1.0,-0.5000,0.5000);
         var w1: vec3f = q;
         w1.x -= section1*8.2000;
         var ice: f32 = motion*smoothstep(-0.483,0.83,cos(t-1.47*section1));

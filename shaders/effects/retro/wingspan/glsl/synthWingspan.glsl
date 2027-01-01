@@ -190,8 +190,8 @@ vec2 rvSet(vec3 world,float t){
     best = vec2((q.y-contour)*0.9000,12.0000);
     vec3 w1 = q-vec3(0.0000,1.5300,-1.0000);
     float home2 = clamp(floor(w1.x/5.4000+0.5000+0.5)-0.5000,-0.5000,0.5000);
-    for(int probe2=0;probe2<3;probe2++){
-        float section2 = clamp(home2+float(probe2)-1.0,-0.5000,0.5000);
+    for(int probe2=0;probe2<2;probe2++){
+        float section2 = clamp(home2+float(probe2)*2.0-1.0,-0.5000,0.5000);
         vec3 w2 = w1;
         w2.x -= section2*5.4000;
         float raise = motion*smoothstep(-0.782,0.57,sin(t));

@@ -192,8 +192,8 @@ vec2 rvSet(vec3 world,float t){
     float contour = min(2.8,0.55*abs(u.x+0.73*sin(u.y*0.62)))-1.83+0.45*rvNoise(u*0.48);
     best = vec2((q.y-contour)*0.7000,14.0000);
     float home1 = clamp(floor(q.x/8.2000+0.5000+0.5)-0.5000,-0.5000,0.5000);
-    for(int probe1=0;probe1<3;probe1++){
-        float section1 = clamp(home1+float(probe1)-1.0,-0.5000,0.5000);
+    for(int probe1=0;probe1<2;probe1++){
+        float section1 = clamp(home1+float(probe1)*2.0-1.0,-0.5000,0.5000);
         vec3 w1 = q;
         w1.x -= section1*8.2000;
         float ice = motion*smoothstep(-0.483,0.83,cos(t-1.47*section1));

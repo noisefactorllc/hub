@@ -193,8 +193,8 @@ fn rvSet(world: vec3f, t: f32) -> vec2f {
         var frond: f32 = motion*smoothstep(-0.562,0.93,sin(t-0.64*section2));
         var w3: vec3f = rvYaw(w2-vec3f(0.0000,0.0000,0.0000),(0.48*section2+0.463*frond));
         var home4: f32 = clamp(floor(w3.x/1.9700+0.5000+0.5)-0.5000,-0.5000,0.5000);
-        for(var probe4: i32 =0;probe4<3;probe4++){
-            var section4: f32 = clamp(home4+f32(probe4)-1.0,-0.5000,0.5000);
+        for(var probe4: i32 =0;probe4<2;probe4++){
+            var section4: f32 = clamp(home4+f32(probe4)*2.0-1.0,-0.5000,0.5000);
             var w4: vec3f = w3;
             w4.x -= section4*1.9700;
             var w5: vec3f = rvRoll(w4-vec3f(0.0000,0.0000,0.0000),(-(0.34+0.871*frond)*section4));
