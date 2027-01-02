@@ -30,6 +30,9 @@ test('published hashes match fixed three-input vectors', () => {
 
 test('scalar hashes match fixed outputs', () => {
     assert.deepEqual(evaluate('pcg', [1]), [2831084092])
+    for (const [input, output] of [[0, 878055299], [1, 2491795611], [4294967295, 975606439]]) {
+        assert.deepEqual(evaluate('xxhash32', [input]), [output])
+    }
     assert.deepEqual(evaluate('lowbias32', [1]), [1753845952])
     assert.deepEqual(evaluate('triple32', [1]), [69681622])
 })

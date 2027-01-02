@@ -52,6 +52,7 @@ function pcg4d(x, y, z, w = 0) {
 function xxhash32(...inputs) {
     // The GPU multibyte variant uses the final coordinate as its seed.
     let value = 0x165667b1 + inputs.at(-1)
+    if (inputs.length === 1) value = imul(rotate(value, 17), 0x27d4eb2f)
     for (const input of inputs.slice(0, -1)) {
         value = imul(rotate(value + imul(input, 0xc2b2ae3d), 17), 0x27d4eb2f)
     }
