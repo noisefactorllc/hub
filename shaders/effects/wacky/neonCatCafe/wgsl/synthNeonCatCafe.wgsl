@@ -735,28 +735,31 @@ fn conveyor(h0: Hit, eye: vec3f, ray: vec3f, t: f32, shift: f32) -> Hit {
         }
     }
     // Cups and cakes alternate, so the loop advances by whole pairs.
-    var invLength: f32 = 1.0/dot(ray,ray);
-    for (var i: i32 = 0; i < 23; i++) {
-        var j: f32 = f32(i)-12.0;
-        var at: vec3f = lane(-3.10+GAP*j-shift);
-        var v: vec3f = at+vec3f(0.0,0.12*params.treats,0.0)-eye;
-        var off: vec3f = v-ray*(dot(v,ray)*invLength);
-        if (dot(off,off)>0.0576*params.treats*params.treats) { continue; }
-        h = drum(h,eye,ray,at.xz,0.165*params.treats,BELT,BELT+0.016,K_PLATE,0.0);
-        if (h.kind==K_CAP) { h.kind = K_PLATE; }
-        if (fract(j*0.5)<0.25) {
-            h = drum(h,eye,ray,at.xz,0.094*params.treats,BELT+0.016,BELT+0.016+0.152*params.treats,K_CUP,0.0);
-            // A handle stands in the plane that faces the counter.
-            if (abs(ray.z)>0.00001) {
-                var depth: f32 = (at.z-eye.z)/ray.z;
-                var q: vec2f = (eye.xy+ray.xy*depth-vec2f(at.x+0.106*params.treats,BELT+0.016+0.082*params.treats))/params.treats;
-                var ring: f32 = slab(q,vec2f(0.036,0.040),0.026);
-                if (abs(ring)<0.011 && q.x>-0.014) { h = take(h,depth,K_HANDLE,q,vec2f(0.0),ring,0.0); }
+    let reachY = eye.y+ray.y*h.depth;
+    if (h.kind==K_CAP || (max(eye.y,reachY)>BELT-0.002 && min(eye.y,reachY)<BELT+0.018+0.21*params.treats)) {
+        var invLength: f32 = 1.0/dot(ray,ray);
+        for (var i: i32 = 0; i < 23; i++) {
+            var j: f32 = f32(i)-12.0;
+            var at: vec3f = lane(-3.10+GAP*j-shift);
+            var v: vec3f = at+vec3f(0.0,0.12*params.treats,0.0)-eye;
+            var off: vec3f = v-ray*(dot(v,ray)*invLength);
+            if (dot(off,off)>0.0576*params.treats*params.treats) { continue; }
+            h = drum(h,eye,ray,at.xz,0.165*params.treats,BELT,BELT+0.016,K_PLATE,0.0);
+            if (h.kind==K_CAP) { h.kind = K_PLATE; }
+            if (fract(j*0.5)<0.25) {
+                h = drum(h,eye,ray,at.xz,0.094*params.treats,BELT+0.016,BELT+0.016+0.152*params.treats,K_CUP,0.0);
+                // A handle stands in the plane that faces the counter.
+                if (abs(ray.z)>0.00001) {
+                    var depth: f32 = (at.z-eye.z)/ray.z;
+                    var q: vec2f = (eye.xy+ray.xy*depth-vec2f(at.x+0.106*params.treats,BELT+0.016+0.082*params.treats))/params.treats;
+                    var ring: f32 = slab(q,vec2f(0.036,0.040),0.026);
+                    if (abs(ring)<0.011 && q.x>-0.014) { h = take(h,depth,K_HANDLE,q,vec2f(0.0),ring,0.0); }
+                }
+            } else {
+                var c: vec3f = at+vec3f(0.0,0.016+0.066*params.treats,0.0);
+                h = carton(h,eye,ray,c,vec2f(0.809,0.588),vec3f(0.080,0.066,0.080)*params.treats,K_CAKE);
+                h = bulb(h,eye,ray,c+vec3f(0.0,0.100,0.0)*params.treats,vec3f(0.040*params.treats),K_CHERRY);
             }
-        } else {
-            var c: vec3f = at+vec3f(0.0,0.016+0.066*params.treats,0.0);
-            h = carton(h,eye,ray,c,vec2f(0.809,0.588),vec3f(0.080,0.066,0.080)*params.treats,K_CAKE);
-            h = bulb(h,eye,ray,c+vec3f(0.0,0.100,0.0)*params.treats,vec3f(0.040*params.treats),K_CHERRY);
         }
     }
     return h;

@@ -738,28 +738,31 @@ Hit conveyor(Hit h0, vec3 eye, vec3 ray, float t, float shift) {
         }
     }
     // Cups and cakes alternate, so the loop advances by whole pairs.
-    float invLength = 1.0/dot(ray,ray);
-    for (int i = 0; i < 23; i++) {
-        float j = float(i)-12.0;
-        vec3 at = lane(-3.10+GAP*j-shift);
-        vec3 v = at+vec3(0.0,0.12*treats,0.0)-eye;
-        vec3 off = v-ray*(dot(v,ray)*invLength);
-        if (dot(off,off)>0.0576*treats*treats) { continue; }
-        h = drum(h,eye,ray,at.xz,0.165*treats,BELT,BELT+0.016,K_PLATE,0.0);
-        if (h.kind==K_CAP) { h.kind = K_PLATE; }
-        if (fract(j*0.5)<0.25) {
-            h = drum(h,eye,ray,at.xz,0.094*treats,BELT+0.016,BELT+0.016+0.152*treats,K_CUP,0.0);
-            // A handle stands in the plane that faces the counter.
-            if (abs(ray.z)>0.00001) {
-                float depth = (at.z-eye.z)/ray.z;
-                vec2 q = (eye.xy+ray.xy*depth-vec2(at.x+0.106*treats,BELT+0.016+0.082*treats))/treats;
-                float ring = slab(q,vec2(0.036,0.040),0.026);
-                if (abs(ring)<0.011 && q.x>-0.014) { h = take(h,depth,K_HANDLE,q,vec2(0.0),ring,0.0); }
+    float reachY = eye.y+ray.y*h.depth;
+    if (h.kind==K_CAP || (max(eye.y,reachY)>BELT-0.002 && min(eye.y,reachY)<BELT+0.018+0.21*treats)) {
+        float invLength = 1.0/dot(ray,ray);
+        for (int i = 0; i < 23; i++) {
+            float j = float(i)-12.0;
+            vec3 at = lane(-3.10+GAP*j-shift);
+            vec3 v = at+vec3(0.0,0.12*treats,0.0)-eye;
+            vec3 off = v-ray*(dot(v,ray)*invLength);
+            if (dot(off,off)>0.0576*treats*treats) { continue; }
+            h = drum(h,eye,ray,at.xz,0.165*treats,BELT,BELT+0.016,K_PLATE,0.0);
+            if (h.kind==K_CAP) { h.kind = K_PLATE; }
+            if (fract(j*0.5)<0.25) {
+                h = drum(h,eye,ray,at.xz,0.094*treats,BELT+0.016,BELT+0.016+0.152*treats,K_CUP,0.0);
+                // A handle stands in the plane that faces the counter.
+                if (abs(ray.z)>0.00001) {
+                    float depth = (at.z-eye.z)/ray.z;
+                    vec2 q = (eye.xy+ray.xy*depth-vec2(at.x+0.106*treats,BELT+0.016+0.082*treats))/treats;
+                    float ring = slab(q,vec2(0.036,0.040),0.026);
+                    if (abs(ring)<0.011 && q.x>-0.014) { h = take(h,depth,K_HANDLE,q,vec2(0.0),ring,0.0); }
+                }
+            } else {
+                vec3 c = at+vec3(0.0,0.016+0.066*treats,0.0);
+                h = carton(h,eye,ray,c,vec2(0.809,0.588),vec3(0.080,0.066,0.080)*treats,K_CAKE);
+                h = bulb(h,eye,ray,c+vec3(0.0,0.100,0.0)*treats,vec3(0.040*treats),K_CHERRY);
             }
-        } else {
-            vec3 c = at+vec3(0.0,0.016+0.066*treats,0.0);
-            h = carton(h,eye,ray,c,vec2(0.809,0.588),vec3(0.080,0.066,0.080)*treats,K_CAKE);
-            h = bulb(h,eye,ray,c+vec3(0.0,0.100,0.0)*treats,vec3(0.040*treats),K_CHERRY);
         }
     }
     return h;
