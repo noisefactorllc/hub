@@ -48,7 +48,7 @@ fn turn(p: vec2f, a: f32) -> vec2f {
     return p*cos(a)+vec2f(-p.y,p.x)*sin(a);
 }
 
-fn heightAt(p: vec2f, t: f32) -> f32 {
+fn heightAt(p: vec2f) -> f32 {
     var slope: f32 = fbm(p*0.32);
     var cut: f32 = abs(p.x-1.37*sin(0.31*p.y+0.4));
     var bank: f32 = smoothstep(0.67,4.6,cut+0.67*(slope-0.5));
@@ -66,10 +66,9 @@ fn heightAt(p: vec2f, t: f32) -> f32 {
 fn draw(pixel: vec2f) -> vec4f {
     // Share the elevation field between tracing, shading and contact tests.
     var p: vec2f = (pixel-vec2f(320.0,86.0))*0.084;
-    var t: f32 = fract(uniforms.time)*6.28318530718;
-    var h: f32 = heightAt(p,t);
+    var h: f32 = heightAt(p);
     var wideP: vec2f = (pixel-vec2f(320.0,256.0))*0.34+vec2f(0.0,9.0);
-    return vec4f(h,heightAt(wideP,t),0.0,1.0);
+    return vec4f(h,heightAt(wideP),0.0,1.0);
 }
 
 @fragment

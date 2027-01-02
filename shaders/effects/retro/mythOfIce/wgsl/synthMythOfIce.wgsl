@@ -210,9 +210,28 @@ fn rvSet(world: vec3f, t: f32) -> vec2f {
     return vec2f(best.x*min(1.0,lift),best.y);
 }
 fn rvTrace(eye: vec3f, ray: vec3f, t: f32, limitD: f32, budget: i32) -> vec2f {
+    let stretch: vec3f = vec3f(1.0,0.75+0.5*form,1.0);
+    let speed: vec3f = max(abs(ray),vec3f(1e-6));
+    let direction: vec3f = 2.0*step(vec3f(0.0),ray)-vec3f(1.0);
+    let origin1: vec3f = (eye-vec3f(1.8,1.0,-5.0)*stretch)*direction;
+    let extent1: vec3f = vec3f(2.7,3.67,2.7)*stretch;
+    let near1: vec3f = (-extent1-origin1)/speed;
+    let far1: vec3f = (extent1-origin1)/speed;
+    let entry1: f32 = max(max(near1.x,near1.y),near1.z);
+    let exit1: f32 = min(min(far1.x,far1.y),far1.z);
+    let boxExit1: f32 = select(-1.0,exit1,entry1<=exit1);
+    let origin2: vec3f = (eye-vec3f(1.8,1.59,-5.0)*stretch)*direction;
+    let extent2: vec3f = vec3f(1.33,5.13,1.33)*stretch;
+    let near2: vec3f = (-extent2-origin2)/speed;
+    let far2: vec3f = (extent2-origin2)/speed;
+    let entry2: f32 = max(max(near2.x,near2.y),near2.z);
+    let exit2: f32 = min(min(far2.x,far2.y),far2.z);
+    let boxExit2: f32 = select(-1.0,exit2,entry2<=exit2);
+    let groundExit: f32 = select(1e9,(0.92*stretch.y-eye.y)/speed.y,ray.y>0.0);
+    let traceLimit: f32 = min(limitD,max(groundExit,max(boxExit1,boxExit2)));
     var dist: f32 = 0.022;
     for(var stepN: i32 =0;stepN<92;stepN++){
-        if(stepN>=budget || dist>limitD){break;}
+        if(stepN>=budget || dist>traceLimit){break;}
         var cell: vec2f = rvSet(eye+ray*dist,t);
         if(cell.x<0.0016+dist*0.00049){return vec2f(dist,cell.y);}
         dist += cell.x*0.92;

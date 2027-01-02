@@ -215,9 +215,28 @@ vec2 rvSet(vec3 world,float t){
     return vec2(best.x*min(1.0,lift),best.y);
 }
 vec2 rvTrace(vec3 eye,vec3 ray,float t,float limitD,int budget){
+    vec3 stretch = vec3(1.0,0.75+0.5*form,1.0);
+    vec3 speed = max(abs(ray),vec3(1e-6));
+    vec3 direction = 2.0*step(vec3(0.0),ray)-vec3(1.0);
+    vec3 origin1 = (eye-vec3(1.8,1.0,-5.0)*stretch)*direction;
+    vec3 extent1 = vec3(2.7,3.67,2.7)*stretch;
+    vec3 near1 = (-extent1-origin1)/speed;
+    vec3 far1 = (extent1-origin1)/speed;
+    float entry1 = max(max(near1.x,near1.y),near1.z);
+    float exit1 = min(min(far1.x,far1.y),far1.z);
+    float boxExit1 = entry1<=exit1 ? exit1 : -1.0;
+    vec3 origin2 = (eye-vec3(1.8,1.59,-5.0)*stretch)*direction;
+    vec3 extent2 = vec3(1.33,5.13,1.33)*stretch;
+    vec3 near2 = (-extent2-origin2)/speed;
+    vec3 far2 = (extent2-origin2)/speed;
+    float entry2 = max(max(near2.x,near2.y),near2.z);
+    float exit2 = min(min(far2.x,far2.y),far2.z);
+    float boxExit2 = entry2<=exit2 ? exit2 : -1.0;
+    float groundExit = ray.y>0.0 ? (0.92*stretch.y-eye.y)/speed.y : 1e9;
+    float traceLimit = min(limitD,max(groundExit,max(boxExit1,boxExit2)));
     float dist = 0.022;
     for(int stepN=0;stepN<92;stepN++){
-        if(stepN>=budget || dist>limitD){break;}
+        if(stepN>=budget || dist>traceLimit){break;}
         vec2 cell = rvSet(eye+ray*dist,t);
         if(cell.x<0.0016+dist*0.00049){return vec2(dist,cell.y);}
         dist += cell.x*0.92;

@@ -73,7 +73,7 @@ fn melt(q: vec2f) -> vec3f {
     return vec3f(d,exp(-19.0*ridge),side*gouge);
 }
 
-fn heightAt(p: vec2f, t: f32) -> f32 {
+fn heightAt(p: vec2f) -> f32 {
 
     var uv: vec2f = p*vec2f(0.56,1.11);
     var plate: f32 = abs(fbm(uv)-0.47);
@@ -98,8 +98,7 @@ fn draw(pixel: vec2f) -> vec4f {
     var base: vec2f = logical-vec2f(0.5);
     var span: vec2f = base-clamp(base,vec2f(-32.0,-416.0),vec2f(671.0,543.0));
     var p: vec2f = (logical-vec2f(320.0,86.0)+0.081*span*abs(span))*0.084;
-    var t: f32 = fract(uniforms.time)*6.28318530718;
-    var h: f32 = heightAt(p,t);
+    var h: f32 = heightAt(p);
     if (abs(p.x)>26.88 || p.y< -7.224 || p.y>35.784) {
         var flute: vec3f = snowFlute(p);
         var outer: f32 = smoothstep(24.0,45.0,max(abs(p.x),abs(p.y)));

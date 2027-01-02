@@ -337,6 +337,14 @@ fn scene(p: vec2f, t: f32) -> vec4f {
         ray = rigDirection(normalize(rigAxial + (ray - rigAxial) * rigFov()), rigRight, rigUp, forwardV);
     }
     var limitD: f32 = 52.0;
+    if(ray.y>0.0){
+        let lift: f32 = 0.75+0.5*form;
+        let slope: f32 = max(ray.y,1e-6);
+        let xExit: f32 = (7.2-select(-(eye.x),eye.x,ray.x>=0.0))/max(abs(ray.x),1e-6);
+        let zExit: f32 = (16.0-select(-(eye.z+2.0),eye.z+2.0,ray.z>=0.0))/max(abs(ray.z),1e-6);
+        let boxExit: f32 = min(min(xExit,zExit),(4.14*lift-eye.y)/slope);
+        limitD = min(limitD,max(boxExit,(0.74*lift-eye.y)/slope));
+    }
 
     var hit: vec2f = rvTrace(eye,ray,t,limitD,92);
     var rgb: vec3f = vec3f(0.0);

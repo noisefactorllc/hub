@@ -342,6 +342,14 @@ vec4 scene(vec2 p,float t){
         ray = rigDirection(normalize(rigAxial + (ray - rigAxial) * rigFov()), rigRight, rigUp, forwardV);
     }
     float limitD = 52.0;
+    if(ray.y>0.0){
+        float lift = 0.75+0.5*form;
+        float slope = max(ray.y,1e-6);
+        float xExit = (7.2-(ray.x>=0.0?eye.x:-(eye.x)))/max(abs(ray.x),1e-6);
+        float zExit = (16.0-(ray.z>=0.0?eye.z+2.0:-(eye.z+2.0)))/max(abs(ray.z),1e-6);
+        float boxExit = min(min(xExit,zExit),(4.14*lift-eye.y)/slope);
+        limitD = min(limitD,max(boxExit,(0.74*lift-eye.y)/slope));
+    }
 
     vec2 hit = rvTrace(eye,ray,t,limitD,92);
     vec3 rgb = vec3(0.0);
