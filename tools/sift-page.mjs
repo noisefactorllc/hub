@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
-const files = new Set(['/sift-view.js', '/sift-hashes.mjs', '/sift-bench.mjs', '/sift-shaders.mjs'])
+const files = new Set(['/sift-view.js', '/sift-hashes.mjs', '/sift-bench.mjs', '/sift-shaders.mjs', '/sift.mjs'])
 const html = `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">

@@ -1,3 +1,5 @@
+import { SIFT } from './sift.mjs'
+
 // The same operation order is emitted for both shader languages.
 function source(name, webgpu) {
     const uint = webgpu ? 'u32' : 'uint'
@@ -78,9 +80,57 @@ function source(name, webgpu) {
     return `${helper}\n${signature('hash3', args, vec)} { return ${vec}(${outputs.join(', ')}); }`
 }
 
-export const SHADERS = new Map(
-    ['pcg', 'pcg3d', 'pcg4d', 'xxhash32', 'murmur3', 'lowbias32', 'triple32'].map(name => [
+// Sift in GLSL ES 3.00 or WGSL, with the constants of tools/sift.mjs.
+function sift(webgpu) {
+    const uint = webgpu ? 'u32' : 'uint'
+    const float = webgpu ? 'f32' : 'float'
+    const hex = value => `0x${value.toString(16).padStart(8, '0')}u`
+    const fn = (name, params, type, body) => {
+        const list = params.map(([param, kind]) => webgpu ? `${param}: ${kind}` : `${kind} ${param}`).join(', ')
+        return `${webgpu ? `fn ${name}(${list}) -> ${type}` : `${type} ${name}(${list})`} {\n    ${body.join('\n    ')}\n}`
+    }
+    const local = (name, expression) => `${webgpu ? `var ${name}` : `uint ${name}`} = ${expression};`
+    const signed = expression => webgpu ? `bitcast<u32>(${expression})` : `uint(${expression})`
+    const cell = size => webgpu ? `vec${size}<i32>` : `ivec${size}`
+    const { start, a, r, multiply, shift, step } = SIFT
+    const words = ['a', 'b', 'c', 'd']
+    return [
+        fn('nm_sift_scramble', [['value', uint]], uint, [
+            local('h', 'value'),
+            ...multiply.map((m, i) => `h = (h ^ (h >> ${shift[i]}u)) * ${hex(m)};`),
+            `return h ^ (h >> ${shift[multiply.length]}u);`,
+        ]),
+        fn('nm_sift_absorb', [['state', uint], ['value', uint]], uint, [
+            local('h', `(state ^ value) * ${hex(a)}`),
+            `return h ^ (h >> ${r}u);`,
+        ]),
+        ...words.map((_, i) => {
+            const used = words.slice(0, i + 1)
+            const state = used.reduce((inner, word) => `nm_sift_absorb(${inner}, ${word})`, hex(start[i]))
+            return fn(`nm_sift${i + 1}`, used.map(word => [word, uint]), uint, [`return nm_sift_scramble(${state});`])
+        }),
+        fn('nm_sift_next', [['h', uint]], uint, [`return nm_sift_scramble(h + ${hex(step)});`]),
+        fn('nm_sift_unorm', [['h', uint]], float, [`return ${float}(h >> 8u) * 5.9604644775390625e-8;`]),
+        fn('nm_sift_cell2', [['cell', cell(2)], ['seed', uint]], uint, [
+            `return nm_sift3(${signed('cell.x')}, ${signed('cell.y')}, seed);`,
+        ]),
+        fn('nm_sift_cell3', [['cell', cell(3)], ['seed', uint]], uint, [
+            `return nm_sift4(${signed('cell.x')}, ${signed('cell.y')}, ${signed('cell.z')}, seed);`,
+        ]),
+        fn('nm_sift_outputs', ['x', 'y', 'z'].map(word => [word, uint]), webgpu ? 'vec3<u32>' : 'uvec3', [
+            `return ${webgpu ? 'vec3<u32>' : 'uvec3'}(nm_sift3(x, y, z), nm_sift4(x, y, z, 1u), nm_sift4(x, y, z, 2u));`,
+        ]),
+    ].join('\n')
+}
+
+export const SHADERS = new Map([
+    ...['pcg', 'pcg3d', 'pcg4d', 'xxhash32', 'murmur3', 'lowbias32', 'triple32'].map(name => [
         name,
         { glsl: source(name, false), wgsl: source(name, true), call: { 3: 'hash3' } },
     ]),
-)
+    ['sift', {
+        glsl: sift(false),
+        wgsl: sift(true),
+        call: { 1: 'nm_sift1', 2: 'nm_sift2', 3: 'nm_sift_outputs', 4: 'nm_sift4' },
+    }],
+])

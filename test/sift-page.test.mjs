@@ -8,7 +8,7 @@ test('visual preview serves only its allowlisted files on IPv4 loopback', async 
     const { url, close } = await startPage({})
     try {
         assert.equal(new URL(url).hostname, '127.0.0.1')
-        for (const route of ['/', '/sift-view.js', '/sift-shaders.mjs', '/sift-hashes.mjs', '/sift-bench.mjs']) {
+        for (const route of ['/', '/sift-view.js', '/sift-shaders.mjs', '/sift-hashes.mjs', '/sift-bench.mjs', '/sift.mjs']) {
             assert.equal((await fetch(url + route)).status, 200, route)
         }
         for (const route of ['/../package.json', '/%2e%2e/package.json', '/sift-search.mjs']) {

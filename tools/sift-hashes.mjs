@@ -1,4 +1,6 @@
 // Non-cryptographic reference hashes for procedural shader comparisons.
+import { sift1, sift2, sift3, sift4 } from './sift.mjs'
+
 const { imul } = Math
 const rotate = (value, bits) => (value << bits) | (value >>> (32 - bits))
 
@@ -101,5 +103,6 @@ export const HASHES = new Map([
     ['murmur3', entry('MurmurHash3', 1, all, murmur3)],
     ['lowbias32', entry('lowbias32', 1, all, nested(lowbias32))],
     ['triple32', entry('triple32', 1, all, nested(triple32))],
+    ['sift', entry('Sift', 1, all, (...inputs) => [[sift1, sift2, sift3, sift4][inputs.length - 1](...inputs)])],
     ['control', entry('SplitMix64 control', 1, all, control)],
 ])
