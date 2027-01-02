@@ -430,7 +430,7 @@ fn garden(prior: Hit, eye: vec3f, ray: vec3f, t: f32, period: f32, fold: f32, sl
         for (var m: i32 = 0; m < 14; m++) {
             var index: f32 = lo+f32(m);
             if (index > hi) { break; }
-            var wrap: f32 = index-count*floor(index/count+0.5);
+            var wrap: f32 = index-count*floor(index/count+0.501);
             var x: f32 = (index+bias)*gap;
             var relative: f32 = abs(wrap+bias)*gap;
             if (min(relative,period-relative)<0.72) { continue; }
@@ -510,7 +510,7 @@ fn garden(prior: Hit, eye: vec3f, ray: vec3f, t: f32, period: f32, fold: f32, sl
             local = eye-vec3f(moveBy,0.0,0.0);
             point = (x0-moveBy)*side/scale;
             var spread: f32 = 141.0*stretch;
-            var startId: f32 = ceil((max(0.0,point-spread)-offset)/patchWidth-0.5);
+            var startId: f32 = ceil((max(0.0,point-spread)-offset)/patchWidth-0.5-0.001);
             var endId: f32 = floor((min(extent,point+spread)-offset)/patchWidth-0.5);
             for (var l: i32 = i32(max(0.0,startId)); l <= i32(endId); l++) {
                 var patchId: f32 = f32(l);

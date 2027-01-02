@@ -436,7 +436,7 @@ Hit garden(Hit prior, vec3 eye, vec3 ray, float t, float period, float fold, flo
         for (int m = 0; m < 14; m++) {
             float index = lo+float(m);
             if (index > hi) { break; }
-            float wrap = index-count*floor(index/count+0.5);
+            float wrap = index-count*floor(index/count+0.501);
             float x = (index+bias)*gap;
             float relative = abs(wrap+bias)*gap;
             if (min(relative,period-relative)<0.72) { continue; }
@@ -516,7 +516,7 @@ Hit garden(Hit prior, vec3 eye, vec3 ray, float t, float period, float fold, flo
             local = eye-vec3(moveBy,0.0,0.0);
             point = (x0-moveBy)*side/scale;
             float spread = 141.0*stretch;
-            float startId = ceil((max(0.0,point-spread)-offset)/patchWidth-0.5);
+            float startId = ceil((max(0.0,point-spread)-offset)/patchWidth-0.5-0.001);
             float endId = floor((min(extent,point+spread)-offset)/patchWidth-0.5);
             for (int l = int(max(0.0,startId)); l <= int(endId); l++) {
                 float patchId = float(l);
