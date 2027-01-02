@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { HASHES } from '../tools/sift-hashes.mjs'
+import { avalanche, evenness, GRIDS, judge, seedSplit, spectrum } from '../tools/sift-bench.mjs'
+
+const seed = 1
+const samples = 200_000
+
+function measure(fn, n, out, grids = GRIDS) {
+    return {
+        avalanche: [false, true].map(small => avalanche(fn, n, out, { samples, small, seed })),
+        grids: grids.map(kind => ({
+            kind,
+            ...spectrum(fn, n, out, kind, seed),
+            probability: evenness(fn, n, out, kind, seed),
+            seedSplit: n < 2 ? undefined : seedSplit(fn, n, out, kind, seed),
+        })),
+    }
+}
+
+test('SplitMix64 control passes on every grid at arities 1 through 4', () => {
+    for (const [n, fn] of Object.entries(HASHES.get('control').arity)) {
+        const result = judge(measure(fn, Number(n), 0))
+        assert.deepEqual(result.failures, [], `arity ${n}`)
+    }
+})
+
+test('PCG3D fails avalanche and spectrum checks on each output', () => {
+    const fn = HASHES.get('pcg3d').arity[3]
+    for (let out = 0; out < 3; out++) {
+        assert.equal(avalanche(fn, 3, out, { samples, seed }).dead, 360)
+        assert.ok(spectrum(fn, 3, out, 'small', seed).bad.length > 0)
+    }
+})
+
+test('published three-input scalar baselines pass', () => {
+    for (const name of ['xxhash32', 'murmur3', 'lowbias32', 'triple32']) {
+        const result = judge(measure(HASHES.get(name).arity[3], 3, 0))
+        assert.deepEqual(result.failures, [], name)
+    }
+})
+
+test('counter fails avalanche, spectrum, and evenness', () => {
+    const results = measure(x => [x], 1, 0, ['small'])
+    assert.ok(results.avalanche[0].dead > 0)
+    assert.ok(results.grids[0].bad.length > 0)
+    assert.equal(results.grids[0].probability, 0)
+})
+
+test('a stuck low bit fails evenness even with randomized upper bits', () => {
+    const fn = HASHES.get('pcg').arity[1]
+    assert.equal(evenness(x => [(fn(x)[0] & ~1) >>> 0], 1, 0, 'small', seed), 0)
+})
