@@ -169,6 +169,37 @@ export function seedSplit(fn, n, out, kind, seed) {
     return Math.max(...flips.map(count => Math.abs(count - CELLS / 2))) / Math.sqrt(CELLS / 4)
 }
 
+// Chi-square upper tail for integer degrees of freedom. Start with Q(1, x)
+// or Q(1/2, x), then use Q(a+1, x) = Q(a, x) + x^a exp(-x)/Gamma(a+1).
+export function chiSquareTail(statistic, degreesOfFreedom) {
+    if (statistic === 0) return 1
+    const x = statistic / 2
+    const odd = degreesOfFreedom % 2 === 1
+    let shape = odd ? 0.5 : 1
+    let tail = Math.exp(-x)
+    if (odd) {
+        // Abramowitz and Stegun 7.1.26, applied to erfc(sqrt(x)).
+        const t = 1 / (1 + 0.3275911 * Math.sqrt(x))
+        const polynomial = (((1.061405429 * t - 1.453152027) * t + 1.421413741) * t
+            - 0.284496736) * t + 0.254829592
+        tail *= t * polynomial
+    }
+    const logX = Math.log(x)
+    let logTerm = odd ? 0.5 * logX - x - Math.log(Math.sqrt(Math.PI) / 2) : logX - x
+    for (; shape < degreesOfFreedom / 2; shape++) {
+        tail += Math.exp(logTerm)
+        logTerm += logX - Math.log(shape + 1)
+    }
+    return Math.min(1, tail)
+}
+
+function uniformityProbability(counts) {
+    const expected = CELLS / counts.length
+    let statistic = 0
+    for (const count of counts) statistic += (count - expected) ** 2 / expected
+    return chiSquareTail(statistic, counts.length - 1)
+}
+
 const MODULI = [2, 3, 4, 5, 10]
 
 export function evenness(fn, n, out, kind, seed) {
@@ -178,7 +209,7 @@ export function evenness(fn, n, out, kind, seed) {
         for (let i = 0; i < 4; i++) bytes[i][(value >>> (8 * i)) & 255]++
         for (let i = 0; i < MODULI.length; i++) residues[i][value % MODULI[i]]++
     }
-    return Math.min(...bytes.flatMap(counts => [...counts]), ...residues.flatMap(counts => [...counts])) / CELLS
+    return Math.min(...[...bytes, ...residues].map(uniformityProbability))
 }
 
 export function judge(results) {

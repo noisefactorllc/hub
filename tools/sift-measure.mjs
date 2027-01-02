@@ -11,7 +11,8 @@ function measure({ name, n, out, seeds, sampleSeed }) {
         })),
         grids: [],
     }
-    for (let seed = 0; seed < seeds; seed++) {
+    for (let offset = 0; offset < seeds; offset++) {
+        const seed = (sampleSeed + offset) >>> 0
         for (const kind of GRIDS) {
             results.grids.push({
                 kind,
