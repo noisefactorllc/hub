@@ -19,9 +19,10 @@ function coordinate(kind, value, shift) {
 }
 
 export function gridInputs(kind, n, x, y, seed) {
-    if (n === 1) return [coordinate(kind, x + SIDE * y + CELLS * seed, 9)]
+    // Keep the packed positions distinct after float conversion or the high-bit shift.
+    if (n === 1) return [coordinate(kind, x + SIDE * y + CELLS * (seed % 32), 9)]
     const inputs = [
-        coordinate(kind, x + (n === 2 ? SIDE * seed : 0), 16),
+        coordinate(kind, x + (n === 2 ? SIDE * (seed % 128) : 0), 16),
         coordinate(kind, y, 16),
     ]
     if (n >= 3) inputs.push(seed >>> 0)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { HASHES } from '../tools/sift-hashes.mjs'
-import { avalanche, chiSquareTail, evenness, GRIDS, judge, LIMITS, seedSplit, spectrum } from '../tools/sift-bench.mjs'
+import { avalanche, chiSquareTail, evenness, GRIDS, gridInputs, judge, LIMITS, seedSplit, spectrum } from '../tools/sift-bench.mjs'
 
 const seed = 1
 const samples = 200_000
@@ -65,4 +65,21 @@ test('evenness catches skew while every low-two-bit bucket remains populated', (
         return [(h & 3) === 3 && (h >>> 8) % 5 === 0 ? (h & ~3) >>> 0 : h]
     }
     assert.ok(evenness(skewed, 2, 0, 'small', seed) < LIMITS.probability)
+})
+
+test('every grid cell has distinct inputs with small and large seeds', () => {
+    for (const kind of GRIDS) {
+        for (const gridSeed of [1, 500, 20270102]) {
+            for (let n = 1; n <= 4; n++) {
+                const tuples = new Set()
+                for (let y = 0; y < 512; y++) {
+                    for (let x = 0; x < 512; x++) {
+                        const inputs = gridInputs(kind, n, x, y, gridSeed)
+                        tuples.add(n === 1 ? inputs[0] : inputs.join(','))
+                    }
+                }
+                assert.equal(tuples.size, 262144, `${kind}, arity ${n}, seed ${gridSeed}`)
+            }
+        }
+    }
 })
